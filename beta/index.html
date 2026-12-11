@@ -2769,8 +2769,12 @@ const LS = {
   ptHideTypes: 'fp_pt_hide_types', // ポイントの表示で隠す種類（v241・この端末だけ。コースには入れない）
   descCache:   'fp_desc_cache',    // v252：名前から探した解説（同じ名前・場所はもう聞かない。見つからなかったことも）
   descDone:    'fp_desc_done',     // v252：自動で探したスポット（コース・スポット → 名前）。同じ名前ではもう自動で探さない
+  entryChoice: 'fp_entry',        // v300：入口で最後に選んだ方（view・make）。次の起動はそこから
+  nextGuide:   'fp_next_guide',   // v300：次のスポットの案内（'1'＝入。無ければ切）
+  rootImportAt:'fp_root_import_at', // v300：試し版に今のアプリのマップを写した日時
   myPhotos:    'fp_my_photos',     // v253：歩いた人が撮った写真の一覧（コースごと・この端末だけ）。写真そのものは IndexedDB
 };
+const LS_MAIN = Object.assign({}, LS);   // v300：今のアプリ（ルート）のキー。試し版から「写す」で読むだけに使う
 if (APP_CHANNEL === 'beta') Object.keys(LS).forEach(k => { LS[k] = 'beta.' + LS[k]; });   // v300：試し版の保存は beta. の頭（今のアプリの fp_ に書かない）
 // --- サンプルコース（初回起動時に一度だけ取り込む。削除したら復活しない）---
 const SAMPLE_URL = 'sample.json';   // index.html と同じ場所に置く
@@ -3854,7 +3858,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v300';
+const APP_VERSION = 'v301';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -12695,6 +12699,51 @@ async function applyBackupData(data) {
   });
   const saved = setCourses(list);
   return { added: added, replaced: replaced, saved: saved };
+}
+/* v300：今のアプリのマップを写す（試し版の「マップを作る」だけ）。今のアプリの保存は読むだけで、書かない・消さない。
+   マップはそのまま（写真は idb: の参照のまま）、参照している写真だけを今のアプリの入れ物 'footpath' から試し版の 'footpath-beta' へ同じ印で写す。
+   同じマップは上書き（2回押しても増えない）。同じ端末・同じブラウザ（同じ入れ物）のときだけ読める。
+   iPhone のホーム画面のアプリは入れ物が別なことがあるので、0件なら「バックアップを作る → 読み込む」を案内する。 */
+function _rootPhotoRefs(v, out){
+  if (typeof v === 'string') { if (_isPhotoRef(v)) out.add(v.slice(PHOTO_REF.length)); }
+  else if (Array.isArray(v)) v.forEach(x => _rootPhotoRefs(x, out));
+  else if (v && typeof v === 'object') for (const k in v) _rootPhotoRefs(v[k], out);
+  return out;
+}
+function _rootIdbRead(ids){   // 今のアプリの写真の入れ物を、作らずに開いて、要る写真だけ読む
+  return new Promise(res => {
+    const out = {};
+    try {
+      if (!window.indexedDB || !ids.length) return res(out);
+      const q = indexedDB.open('footpath');
+      q.onupgradeneeded = () => { try { q.transaction.abort(); } catch(_) {} };   // 無かった＝作らない
+      q.onerror = () => res(out); q.onblocked = () => res(out);
+      q.onsuccess = () => {
+        const db = q.result;
+        if (!db.objectStoreNames.contains('photos')) { db.close(); return res(out); }
+        const st = db.transaction('photos').objectStore('photos'); let left = ids.length;
+        ids.forEach(id => { const r = st.get(id); r.onsuccess = () => { if (typeof r.result === 'string') out[id] = r.result; if (!--left) { db.close(); res(out); } }; r.onerror = () => { if (!--left) { db.close(); res(out); } }; });
+      };
+    } catch(_) { res(out); }
+  });
+}
+async function copyFromRootApp(){
+  if (APP_CHANNEL !== 'beta') return null;
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(LS_MAIN.courses) || '[]') || []; } catch(_) { list = []; }
+  list = (Array.isArray(list) ? list : []).filter(c => c && c.id != null && c.name && Array.isArray(c.wps));
+  if (!list.length) return {count: 0, added: 0, replaced: 0, photos: 0, saved: true};
+  const ids = [..._rootPhotoRefs(list, new Set())];
+  const got = await _rootIdbRead(ids);
+  let photos = 0;
+  for (const id of Object.keys(got)) { if (await _photoPut(id, got[id])) photos++; }
+  const r = await applyBackupData({type: 'backup', courses: JSON.parse(JSON.stringify(list))});
+  try {   // 作者の印：試し版でまだ何も公開していなければ、今のアプリのものを写す（公開したマップを試し版からも直せる）
+    const mine = JSON.parse(localStorage.getItem(LS.boxOwn) || '[]');
+    if (!Array.isArray(mine) || !mine.length) ['devId', 'boxOwn', 'boxMine', 'pubBy'].forEach(k => { const v = localStorage.getItem(LS_MAIN[k]); if (v != null) localStorage.setItem(LS[k], v); });
+    localStorage.setItem(LS.rootImportAt, new Date().toISOString());
+  } catch(_) {}
+  return {count: list.length, added: r ? r.added : 0, replaced: r ? r.replaced : 0, photos: photos, missing: ids.length - photos, saved: r ? r.saved : false};
 }
 async function exportAllCourses() {
   const data = buildBackupData();

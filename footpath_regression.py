@@ -6596,6 +6596,8 @@ def beta_channel_checks(index_path):
                 pass
             page.wait_for_timeout(1500)
             page.evaluate("() => _photoPut('beta-test-keep', 'data:image/png;base64,iVBORw0KGgo=')")
+            page.evaluate("""async () => { await _photoPut('beta-test-ref', 'data:image/png;base64,QkVUQQ==');
+                const l = getCourses(); l.push({id: 'beta-copy-1', name: '写すテスト', area: '', wps: [{lat: 35.15, lng: 134.44, name: 'A', photos: ['idb:beta-test-ref']}], vps: []}); setCourses(l); }""")
             page.wait_for_timeout(300)
             before = page.evaluate(SNAP)
             chk('試し版', '下準備：今のアプリにコース・写真・SW がある',
@@ -6616,7 +6618,20 @@ def beta_channel_checks(index_path):
                 swScope: navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).pathname : null,
                 betaCourses: (JSON.parse(localStorage.getItem('beta.fp_courses') || '[]') || []).length,
                 du: [_dataUrl('sample.json'), _dataUrl('library/a.json'), _dataUrl('https://x.test/a.json'), _dataUrl('data:,1')].join(' ')})""")
+            cp = page.evaluate("""async () => {
+                const rootN = JSON.parse(localStorage.getItem('fp_courses') || '[]').length;
+                const r1 = await copyFromRootApp(); const n1 = getCourses().length;
+                const r2 = await copyFromRootApp(); const n2 = getCourses().length;
+                const c = getCourses().find(x => x && x.id === 'beta-copy-1');
+                return {rootN: rootN, r1: r1, r2: r2, n1: n1, n2: n2, ref: c ? c.wps[0].photos[0] : null,
+                        photo: await _photoGet('beta-test-ref'), keep: await _photoGet('beta-test-keep'), at: !!localStorage.getItem(LS.rootImportAt)};
+            }""")
             after = page.evaluate(SNAP)
+            chk('試し版', '今のアプリのマップを写せる（写真も同じ印で写る・使っていない写真は写さない）',
+                isinstance(cp, dict) and cp['r1'] and cp['r1']['count'] == cp['rootN'] and cp['ref'] == 'idb:beta-test-ref'
+                and cp['photo'] == 'data:image/png;base64,QkVUQQ==' and cp['keep'] is None and cp['r1']['photos'] >= 1 and cp['at'], str(cp)[:220])
+            chk('試し版', '2回写してもマップは増えない（同じマップは上書き）',
+                isinstance(cp, dict) and cp['n1'] == cp['n2'] and cp['r2']['added'] == 0 and cp['r2']['replaced'] == cp['rootN'], str(cp)[:220])
             chk('試し版', '場所で試し版と分かる（APP_CHANNEL=beta・版 v300 から）',
                 isinstance(info, dict) and info['ch'] == 'beta' and int(str(info['ver']).lstrip('v') or 0) >= 300, str(info)[:200])
             chk('試し版', 'localStorage のキーは全部 beta. の頭（今のアプリの fp_ に書かない）',
