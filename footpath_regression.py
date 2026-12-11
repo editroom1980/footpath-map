@@ -7022,6 +7022,29 @@ def new_view_checks(index_path):
             chk(C, '払うと次のスポットのカード。重なったスポットは歩く順でいちばん前を開き、重なっている物を札で並べる（古い選ぶ窓は出さない・見本 2-3）',
                 nx[0] == 'spot' and cl['id'] == cl['first'] and cl['chips'] == 3 and not cl['old'], str(nx) + ' ' + str(cl))
             pg.click('#nvm .nvmsph [data-m=close]'); pg.wait_for_timeout(300)
+            # v308：写真を大きく（2-4）・押されたとき（2-6）・完歩（2-8）
+            pv = pg.evaluate("""async () => { const w = _stampOrder().find(x => (x.photos || []).length); if (!w) return {none: true};
+                await _vipOpenPh(w.id, 0); const ov = document.getElementById('photoView');
+                const r = {show: ov.classList.contains('show'), cap: document.getElementById('pvCap').textContent, want: _nvmSpName(w), desc: document.getElementById('pvDesc').textContent === (w.desc || ''),
+                           x: document.getElementById('pvClose').innerText.indexOf('とじる') >= 0};
+                document.getElementById('pvClose').click(); r.closed = !ov.classList.contains('show'); return r; }""")
+            chk(C, '写真を大きく（見本 2-4）：名前・説明・「とじる」が出て、押すと閉じる',
+                pv.get('none') or (pv['show'] and pv['cap'].startswith(pv['want']) and pv['desc'] and pv['x'] and pv['closed']), str(pv))
+            st = pg.evaluate("""() => { window._v308keep = JSON.stringify(_visits); const l = _stampOrder(); _visits[l[1].id] = Date.now(); _stampFx(l[1]);
+                const e = document.querySelector('#nvm .nvmstt'); return {toast: !!e, old: !!document.querySelector('.st-fx'), txt: e ? e.innerText : '', name: _nvmSpName(l[1])}; }""")
+            pg.wait_for_timeout(4300)
+            gone = pg.evaluate("() => !document.querySelector('.nvmstt')")
+            chk(C, 'スタンプが押されたとき（見本 2-6）：窓で覆わず左下の札に名前と「記念写真を撮る」、4秒で消える',
+                st['toast'] and not st['old'] and st['name'] in st['txt'] and '記念写真を撮る' in st['txt'] and gone, str(st)[:200] + ' gone=' + str(gone))
+            fin = pg.evaluate("""() => { _stampOrder().forEach(w => _visits[w.id] = _visits[w.id] || Date.now()); _nvmOpen('rec'); const frame0 = !!document.querySelector('#nvm .nvmdone');
+                _stampDoneFx(); const e = document.querySelector('#nvm .nvmfin');
+                const r = {page: !!e, conf: !!document.querySelector('.st-confetti'), old: !!document.querySelector('.st-done'), stamps: e ? e.querySelectorAll('.col i').length : 0,
+                           btn: e ? [...e.querySelectorAll('[data-x]')].map(b => b.innerText.trim()) : []};
+                if (e) e.querySelector('[data-x=map]').click();
+                r.closed = !document.querySelector('.nvmfin'); r.frame = frame0 && !!document.querySelector('#nvm .nvmdone');
+                _visits = JSON.parse(window._v308keep); _saveVisits(); _nvmClose(); return r; }""")
+            chk(C, '完歩（見本 2-8）：紙吹雪と窓の代わりに1ページ（判と「記念写真を作る」「マップにもどる」）。閉じても記録の完歩の枠は消えない',
+                fin['page'] and not fin['conf'] and not fin['old'] and fin['stamps'] > 0 and fin['btn'] == ['記念写真を作る', 'マップにもどる'] and fin['closed'] and fin['frame'], str(fin))
             dash = pg.evaluate("() => [...document.querySelectorAll('#viewInfoPanel .vip-cv, #viewInfoPanel .vip-my-add, #viewInfoPanel .vip-my')].filter(e => { const c = getComputedStyle(e); return c.borderTopStyle === 'dashed' || c.borderLeftStyle === 'dashed'; }).length")
             pg.click('#nvm .nvm-info'); pg.wait_for_timeout(500)
             both = pg.evaluate("() => ({sheet: !!document.querySelector('#nvm.shon'), card: _viewInfoId})")

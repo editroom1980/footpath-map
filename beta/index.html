@@ -1714,6 +1714,41 @@ body.nvnext #nvm .nvmnx{display:block}
 #nvm .nvmlk .nnum{width:32px;height:32px;border-radius:16px;font-size:15px;line-height:32px;margin:0 4px}
 #nvm .nvmcv.sm .nvth{width:48px;height:48px}
 #nvm .nvmgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* v308：写真を大きく（見本 2-4）。暗い地・左上に名前と何枚目・右上に「とじる」・下に説明と前／次 */
+body.nv #photoView{background:#111C24;flex-direction:column;cursor:default}
+body.nv #photoView img{width:100%;max-height:calc(100% - var(--sat0) - var(--sab) - 280px)}
+body.nv #photoView .pv-x{top:calc(var(--sat0) + 8px);right:calc(12px + env(safe-area-inset-right,0px));width:52px;height:52px;min-height:0;padding:0;border:0;border-radius:12px;background:#FBF6EA;color:#163042;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+body.nv #photoView .pv-x span{font:700 12px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;letter-spacing:-.02em}
+body.nv #photoView .pv-cap{top:calc(var(--sat0) + 8px);bottom:auto;left:16px;right:80px;height:52px;text-align:left;font:700 17px/52px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.nv #photoView .pv-desc{width:100%;padding:20px 16px 0;color:#fff;font:500 14px/1.7 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;max-height:calc(6.8em + 20px);overflow:hidden}
+body.nv #photoView .pv-desc:empty{display:none}
+body.nv #photoView .pv-nav{top:auto;bottom:calc(var(--sab) + 20px);margin:0;width:50%;height:52px;background:none;border-radius:0;display:flex;align-items:center;justify-content:center;gap:10px;font:700 15px/52px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+body.nv #photoView .pv-nav b{font:400 26px/52px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+body.nv #photoView .pv-nav.prev{left:0}body.nv #photoView .pv-nav.next{right:0}
+body.nv #photoView .pv-nav[hidden]{display:none}body.nv #photoView .pv-hint{display:none}
+#photoView .pv-desc{display:none}body.nv #photoView .pv-desc{display:block}
+/* v308：スタンプが押されたとき（見本 2-6）。窓で覆わず、左下の札に判が入る。押すとカード、4秒で消える */
+#nvm .nvmstt{position:fixed;z-index:1150;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(max(var(--nvp,0px),var(--sab)) + 8px);width:min(300px,calc(100vw - 84px));display:flex;align-items:center;gap:8px;padding:12px 12px 12px 16px;border-radius:16px;background:#FBF6EA;box-shadow:0 4px 16px rgba(20,50,80,.3);opacity:0;transform:translateY(12px);transition:opacity .2s ease-out,transform .2s ease-out}
+#nvm .nvmstt.show{opacity:1;transform:none}
+#nvm .nvmstt .t{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+#nvm .nvmstt small{font:700 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}#nvm .nvmstt b{font:700 17px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nvm .nvmstt em{font:500 12px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-style:normal;color:#5C7790}
+#nvm .nvmstt .cam{margin-top:8px;height:44px;padding:0 14px;border:0;border-radius:22px;background:#DCE9F3;color:#2E78AE;display:flex;align-items:center;gap:6px;font:700 14px/44px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#nvm .nvmstt .sl{flex:none;width:84px;height:84px}#nvm .nvmstt .sl svg{width:100%;height:100%;display:block}
+#nvm .nvmstt.show .sl{animation:nvmDrop .45s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes nvmDrop{0%{transform:scale(1.5) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+/* v308：完歩（見本 2-8）。紙吹雪と窓の代わりに、地の1ページ。判を寄せて「完歩」の印を重ねる */
+#nvm .nvmfin{position:fixed;inset:0;z-index:1400;background:#F6EEDF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:calc(var(--sat0) + 16px) 20px calc(var(--sab) + 16px);overflow-y:auto;opacity:0;transition:opacity .25s ease-out}
+#nvm .nvmfin.show{opacity:1}
+#nvm .nvmfin small{font:700 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
+#nvm .nvmfin h2{margin:2px 0 12px;font:700 20px/28px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;text-align:center}
+#nvm .nvmfin .col{position:relative;width:260px;display:flex;flex-wrap:wrap;justify-content:center;gap:0;margin:0 0 12px}
+#nvm .nvmfin .col i{width:84px;height:84px;margin:-4px}#nvm .nvmfin .col i svg{width:100%;height:100%;display:block}
+#nvm .nvmfin .col .seal{position:absolute;left:50%;top:50%;width:124px;height:124px;margin:-62px 0 0 -62px;transform:rotate(-8deg)}#nvm .nvmfin .col .seal svg{width:100%;height:100%;display:block}
+#nvm .nvmfin b.big{font:700 22px/30px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+#nvm .nvmfin p{margin:4px 0 20px;font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5C7790}
+#nvm .nvmfin .nvmb{max-width:360px}#nvm .nvmfin .nvmb+.nvmb{margin-top:12px}
+@media (prefers-reduced-motion: reduce){#nvm .nvmstt,#nvm .nvmfin{transition:opacity .15s}#nvm .nvmstt.show .sl{animation:none}}
 #nvm .nvmsh.spot{top:calc(var(--sat0) + 128px)}
 #nvm .nvmsph{display:flex;align-items:center;gap:12px;min-height:52px}#nvm .nvmsph .nnum{width:40px;height:40px;border-radius:20px;font-size:19px;line-height:40px}
 #nvm .nvmsph .t{flex:1;min-width:0;display:flex;flex-direction:column}#nvm .nvmsph small{font:700 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
@@ -2953,6 +2988,7 @@ const VISIT_RADIUS_M = 10;    // これだけ近づいたら「訪れた」と�
 const STAMP_INKS   = ['#C43E28', '#A8263A', '#2C7350', '#284C88', '#6A428C'];   // v250：スタンプのインク（朱・紅・緑・藍・紫。駅スタンプの5色に倣う）
 const STAMP_FRAMES = ['circle', 'hex', 'oct', 'rings'];                       // v250：枠（丸・六角・八角・四つ丸。同じく駅スタンプの4つの枠）
 const STAMP_SEAL   = '#C2302A';                                                // v250：完歩之印の朱
+const NVM_STAMP_MS = 4000;   // v308：新しいデザインで「スタンプを押しました」の札を出しておく長さ（見本 2-6「4秒で次にもどる」）
 const STAMP_FX_MS  = 2600;                                                     // v250：押した瞬間の演出を出しておく長さ（押せばすぐ閉じる）
 const STAMP_BAD_KANJI = '落失死亡損敗苦病悪終';                                 // v250：スタンプの真ん中の一文字に使わない字
 // --- 地名ラベルの自動配置（重なりを避ける）---
@@ -4134,7 +4170,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v307';
+const APP_VERSION = 'v308';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -5978,11 +6014,12 @@ function _renderStampSheet(){
 /* 押した瞬間（v250）：スタンプが上から落ちて紙に押される。少しして消える（押せばすぐ）。続けて押されたら順に出す。
    全部そろったら、最後のスタンプのあとに「完歩」 */
 let _stampFxQ = [], _stampFxT = null, _stampDoneWait = false;
-function _stampFx(w){ _stampFxQ.push(w.id); if (!document.querySelector('.st-fx')) _stampFxNext(); }
+function _stampFx(w){ _stampFxQ.push(w.id); if (!document.querySelector('.st-fx, .nvmstt')) _stampFxNext(); }
 function _stampFxNext(){
   const id = _stampFxQ.shift();
   const list = _stampOrder(), i = list.findIndex(w => w.id === id), w = list[i];
   if (!w) { if (_stampFxQ.length) return _stampFxNext(); if (_stampDoneWait) { _stampDoneWait = false; _stampDoneFx(); } return; }
+  if (NEW_UI && _nvmOn()) { _nvmStampToast(w, i); return; }   // v308：見る画面では窓で覆わず、左下の札（見本 2-6）
   const vc = visitCount(), L = _stampLook(w, i);
   const fx = document.createElement('div'); fx.className = 'st-fx'; fx.setAttribute('role', 'status'); fx.setAttribute('aria-live', 'polite');
   fx.innerHTML = '<div class="st-card thud"><div class="k">スタンプ獲得</div><div class="t">' + escHtml((w.name || '').split('\n')[0] || 'スポット') + '</div>'
@@ -5998,13 +6035,14 @@ function _stampFxNext(){
 }
 function _stampFxStep(){
   clearTimeout(_stampFxT); _stampFxT = null;
-  document.querySelectorAll('.st-fx').forEach(e => e.remove());
+  document.querySelectorAll('.st-fx, .nvmstt').forEach(e => e.remove());
   if (_stampFxQ.length) { _stampFxNext(); return; }
   if (_stampDoneWait) { _stampDoneWait = false; _stampDoneFx(); }
 }
 function closeStampFx(){ clearTimeout(_stampFxT); _stampFxT = null; _stampFxQ = []; _stampDoneWait = false; document.querySelectorAll('.st-fx').forEach(e => e.remove()); }
 function _stampDoneFx(){
   closeStampDone();
+  if (NEW_UI && _nvmOn()) { _nvmDone(); return; }   // v308：見る画面では完歩の1ページ（見本 2-8）
   const vc = visitCount(), last = _stampTargets().reduce((m, w) => Math.max(m, _visits[w.id] || 0), 0);
   const el = document.createElement('div'); el.className = 'st-done'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '完歩');
   el.innerHTML = '<div class="st-card thud"><div class="k">スタンプラリー</div><div class="seal">' + _stampSealSvg('done') + '</div>'
@@ -6022,7 +6060,7 @@ function _stampDoneFx(){
   requestAnimationFrame(() => el.classList.add('show'));
   try { if (navigator.vibrate) navigator.vibrate([30, 60, 30, 60, 90]); } catch(_) {}
 }
-function closeStampDone(){ document.querySelectorAll('.st-done, .st-confetti').forEach(e => e.remove()); }
+function closeStampDone(){ document.querySelectorAll('.st-done, .st-confetti, .nvmfin').forEach(e => e.remove()); }
 // 画面上の「スタンプ n/m」。閲覧モードでスポットがあるときだけ出す。PC は右下の札、スマホは右の列のアイコン（v249）。押すとスタンプ帳（v250）
 function renderStampBar(){
   let el = document.getElementById('stampBar');
@@ -9593,7 +9631,7 @@ function _vipEdit(id){ closeViewInfo(); if (viewMode) toggleViewMode(); openModa
 async function _vipOpenPh(wpId, i){   // v251：カードの写真 → 全部を大きく（参照写真は取り出してから）
   const wp = wps.find(w => w.id === wpId); if (!wp || !wp.photos || !wp.photos.length) return;
   const srcs = (await Promise.all(wp.photos.map(p => _photoSrc(p)))).filter(Boolean);
-  if (srcs.length) openPhotoSet(srcs, Math.min(i || 0, srcs.length - 1), wp.name || '');
+  if (srcs.length) openPhotoSet(srcs, Math.min(i || 0, srcs.length - 1), NEW_UI ? _nvmSpName(wp) : (wp.name || ''), NEW_UI ? (wp.desc || '') : '');
 }
 /* 歩く人のカードを左右にフリックすると、次／前のスポットへ（v230） */
 function _viewInfoStep(d){
@@ -11852,15 +11890,19 @@ function saveInfoSheet() {
 /* 写真を画面いっぱいに見る（v244・オーナー報告「閲覧モードで写真を押すと全画面になるが、閉じることができなくて操作不能」）。
    以前は新しい窓（window.open＋document.write）を開いていた。ホーム画面から開いたアプリには「戻る」も「タブを閉じる」も無いので、
    その窓から出られなくなっていた。→ アプリの中に重ねて出す。右上の「閉じる」・どこかを押す・Esc・下へはらう、のどれでも閉じる */
-let _pvList = [], _pvIdx = 0, _pvCap = '';   // v251：大きく見ている写真の組・何枚目か・名前
+let _pvList = [], _pvIdx = 0, _pvCap = '', _pvDesc = '';   // v308：_pvDesc＝写真の下に出す説明（新しいデザインだけ）   // v251：大きく見ている写真の組・何枚目か・名前
 function openFullPhoto(src, _keep) {
   if (!src) return;
-  if (!_keep) { _pvList = [src]; _pvIdx = 0; _pvCap = ''; }
+  if (!_keep) { _pvList = [src]; _pvIdx = 0; _pvCap = ''; _pvDesc = ''; }
   let ov = document.getElementById('photoView');
   if (!ov) {
     ov = document.createElement('div'); ov.id = 'photoView';
     ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '写真（押すと閉じる）');
-    ov.innerHTML = '<img id="pvImg" alt="写真"><button type="button" class="pv-x tap" id="pvClose">閉じる</button>'
+    ov.innerHTML = NEW_UI   // v308：新しいデザイン（見本 2-4）
+      ? '<img id="pvImg" alt="写真"><div class="pv-desc" id="pvDesc"></div><button type="button" class="pv-x tap" id="pvClose" aria-label="閉じる">' + _nvI('x', 24) + '<span>とじる</span></button>'
+        + '<button type="button" class="pv-nav prev tap" id="pvPrev" aria-label="前の写真"><b>‹</b>前の写真</button><button type="button" class="pv-nav next tap" id="pvNext" aria-label="次の写真">次の写真<b>›</b></button>'
+        + '<div class="pv-cap" id="pvCap"></div><div class="pv-hint" id="pvHint">押すと閉じます</div>'
+      : '<img id="pvImg" alt="写真"><button type="button" class="pv-x tap" id="pvClose">閉じる</button>'
       + '<button type="button" class="pv-nav prev tap" id="pvPrev" aria-label="前の写真">‹</button><button type="button" class="pv-nav next tap" id="pvNext" aria-label="次の写真">›</button>'
       + '<div class="pv-cap" id="pvCap"></div><div class="pv-hint" id="pvHint">押すと閉じます</div>';
     document.body.appendChild(ov);
@@ -11878,9 +11920,9 @@ function openFullPhoto(src, _keep) {
   _pvSync();
   ov.classList.add('show');
 }
-function openPhotoSet(srcs, i, cap){   // v251：何枚かを順に見る（i 枚目から）
+function openPhotoSet(srcs, i, cap, desc){   // v251：何枚かを順に見る（i 枚目から）
   _pvList = (srcs || []).filter(Boolean); if (!_pvList.length) return;
-  _pvIdx = Math.max(0, Math.min(i || 0, _pvList.length - 1)); _pvCap = cap || '';
+  _pvIdx = Math.max(0, Math.min(i || 0, _pvList.length - 1)); _pvCap = cap || ''; _pvDesc = desc || '';
   openFullPhoto(_pvList[_pvIdx], true);
 }
 function _pvGo(d){
@@ -11894,9 +11936,10 @@ function _pvSync(){
   const cap = document.getElementById('pvCap'), hint = document.getElementById('pvHint');
   ['pvPrev', 'pvNext'].forEach(id => { const b = document.getElementById(id); if (b) b.hidden = !many; });
   if (cap) { cap.textContent = (_pvCap ? _pvCap + (many ? '　' : '') : '') + (many ? (_pvIdx + 1) + ' / ' + _pvList.length : ''); cap.hidden = !cap.textContent; }
+  { const de = document.getElementById('pvDesc'); if (de) de.textContent = _pvDesc || ''; }
   if (hint) hint.textContent = many ? '左右にはらうと次の写真・押すと閉じます' : '押すと閉じます';
 }
-function closeFullPhoto(){ const ov = document.getElementById('photoView'); if (ov) { ov.classList.remove('show'); const im = ov.querySelector('#pvImg'); if (im) im.removeAttribute('src'); } _pvList = []; _pvIdx = 0; _pvCap = ''; }
+function closeFullPhoto(){ const ov = document.getElementById('photoView'); if (ov) { ov.classList.remove('show'); const im = ov.querySelector('#pvImg'); if (im) im.removeAttribute('src'); } _pvList = []; _pvIdx = 0; _pvCap = ''; _pvDesc = ''; }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFullPhoto();
   else if (document.querySelector('#photoView.show') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) _pvGo(e.key === 'ArrowRight' ? 1 : -1); });   // v251：PC は ← → で次の写真
 
@@ -13306,6 +13349,33 @@ function _nvmInfoHtml(){
     + (!_nvmAllSp && sp.length > NVM_SP_ROWS ? '<button type="button" class="nvmlk" data-act="allsp"><span class="t"><b>すべてのスポット（' + sp.length + 'か所）</b></span>' + _nvChev() + '</button>' : '') + '</div>'
     + ((!mine || shared) ? '<p class="nvmlab">保存・送る</p><div class="nvsec">' + (!mine ? _nvmLk('keep', 'bookmark', 'この端末に保存', '自分のマップに入り、直して使えます') : '')
        + (shared ? _nvmLk('send', 'send', '送る', 'リンク・QRコード') : '') + '</div>' : '');
+}
+/* v308：スタンプが押されたとき（見本 2-6）。左下に札を出して判を入れる。押すとそのスポットのカード、「記念写真を撮る」でカメラ。NVM_STAMP_MS で消える */
+function _nvmStampToast(w, i){
+  const m = document.getElementById('nvm'); if (!m) return;
+  const vc = visitCount(), el = document.createElement('div');
+  el.className = 'nvmstt'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+  el.innerHTML = '<div class="t"><small>スタンプを押しました</small><b>' + escHtml(_nvmSpName(w)) + '</b><em>スタンプ ' + vc.done + '/' + vc.total
+    + (vc.done < vc.total ? '・あと' + (vc.total - vc.done) + 'か所' : '・そろいました') + '</em><button type="button" class="cam">' + _nvI('camera', 20) + '記念写真を撮る</button></div><span class="sl">' + _stampSvg(w, i, true) + '</span>';
+  el.addEventListener('click', e => { const cam = e.target.closest('.cam'); _stampFxStep(); if (cam) myCam(w.id); else if (!document.querySelector('.nvmfin')) _nvmSpot(w.id); });
+  m.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  try { if (navigator.vibrate) navigator.vibrate([18, 40, 30]); } catch(_) {}
+  clearTimeout(_stampFxT); _stampFxT = setTimeout(_stampFxStep, NVM_STAMP_MS);
+}
+/* v308：完歩（見本 2-8）。押した判を寄せて「完歩」の印を重ね、「記念写真を作る」（今の版の記念の1枚）と「マップにもどる」 */
+function _nvmDone(){
+  const m = document.getElementById('nvm'); if (!m) return;
+  const ord = _stampOrder(), got = ord.filter(w => _visits[w.id]), last = got.reduce((x, w) => Math.max(x, _visits[w.id] || 0), 0), d = new Date(last || Date.now());
+  let km = ''; try { const c = _nvFind(currentCourseId) || buildCurrentSaveData(), su = c && _nvSum(c); if (su && su.ok) km = '・' + _nvKm(su); } catch(_) {}
+  const el = document.createElement('div'); el.className = 'nvmfin'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '完歩');
+  el.innerHTML = '<small>完歩</small><h2>' + escHtml(courseInfo.name || '') + '</h2><div class="col">' + got.slice(0, 6).map(w => '<i>' + _stampSvg(w, ord.indexOf(w)) + '</i>').join('')
+    + '<span class="seal">' + _stampSealSvg('done') + '</span></div><b class="big">ぜんぶ歩きました</b><p>' + d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日' + escHtml(km) + '</p>'
+    + '<button type="button" class="nvmb prim" data-x="goal">' + _nvI('camera', 24) + '記念写真を作る</button><button type="button" class="nvmb sec2" data-x="map">マップにもどる</button>';
+  el.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; closeStampDone(); if (b.getAttribute('data-x') === 'goal') openGoalCard(); });
+  m.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  try { if (navigator.vibrate) navigator.vibrate([30, 60, 30, 60, 90]); } catch(_) {}
 }
 let _nvmSpotGrp = null;   // v307：重なっていたスポットの番号（札で並べる）。1つだけのときは null
 function _nvmSpot(id, grp){
