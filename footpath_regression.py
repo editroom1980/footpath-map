@@ -7005,9 +7005,23 @@ def new_view_checks(index_path):
             pg.click('#nvm [data-act=allsp]'); pg.wait_for_timeout(300)
             n_all = pg.evaluate("() => document.querySelectorAll('#nvm [data-act=spot]').length")
             pg.click('#nvm [data-act=spot] >> nth=1'); pg.wait_for_timeout(600)
-            sp = pg.evaluate("() => ({shon: !!document.querySelector('#nvm.shon'), vid: _viewInfoId})")
-            chk(C, '「すべてのスポット」で全部の行が出て、行を押すとシートを閉じてそのスポットのカードを出す',
-                n_all > 6 and not sp['shon'] and sp['vid'] is not None, str(n_all) + ' ' + str(sp))
+            sp = pg.evaluate("() => ({page: _nvmPage, vid: _viewInfoId})")
+            chk(C, '「すべてのスポット」で全部の行が出て、行を押すとそのスポットのカード（新しいシート）に替わる',
+                n_all > 6 and sp['page'] == 'spot' and sp['vid'] is not None, str(n_all) + ' ' + str(sp))
+            card = pg.evaluate("""() => { const sh = document.querySelector('#nvm .nvmsh'), ord = _stampOrder(), w = wps.find(x => x.id === _viewInfoId);
+              return {old: document.getElementById('viewInfoPanel').classList.contains('show'), name: sh.querySelector('.nvmsph b').textContent, want: _nvmSpName(w),
+                      dup: !!sh.querySelector('.nvmsph small') && sh.querySelector('.nvmsph small').textContent === sh.querySelector('.nvmsph b').textContent,
+                      strip: sh.querySelectorAll('.nvmstrip button').length, n: ord.length, cur: (sh.querySelector('.nvmstrip .cur') || {}).getAttribute && sh.querySelector('.nvmstrip .cur').getAttribute('data-v') === String(w.id),
+                      my: !!sh.querySelector('[data-act=smy]') && !!sh.querySelector('[data-act=smyp]'), st: !!sh.querySelector('.nvmst') === (ord.indexOf(w) >= 0)}; }""")
+            chk(C, 'スポットのカード（見本 2-2）：古いカードは出さない・名前・種類が名前と重ならない・スタンプの状態・撮る／写真から選ぶ・歩く順の点の列（いまの所に印）',
+                not card['old'] and card['name'] == card['want'] and not card['dup'] and card['strip'] == card['n'] and card['cur'] and card['my'] and card['st'], str(card)[:240])
+            pg.evaluate("() => _viewInfoStep(1)"); pg.wait_for_timeout(300)
+            nx = pg.evaluate("() => { const o = _stampOrder(); return [_nvmPage, String(_viewInfoId)]; }")
+            pg.evaluate("() => { const l = _stampOrder(); openClusterPicker(Object.assign({}, l[2], {_clusterIds: [l[3].id, l[2].id, l[1].id]})); }"); pg.wait_for_timeout(400)
+            cl = pg.evaluate("() => ({id: _viewInfoId, first: _stampOrder()[1].id, chips: document.querySelectorAll('#nvm .nvmchips button').length, old: !!(document.getElementById('clusterSheet') || {classList: {contains: () => false}}).classList.contains('show')})")
+            chk(C, '払うと次のスポットのカード。重なったスポットは歩く順でいちばん前を開き、重なっている物を札で並べる（古い選ぶ窓は出さない・見本 2-3）',
+                nx[0] == 'spot' and cl['id'] == cl['first'] and cl['chips'] == 3 and not cl['old'], str(nx) + ' ' + str(cl))
+            pg.click('#nvm .nvmsph [data-m=close]'); pg.wait_for_timeout(300)
             dash = pg.evaluate("() => [...document.querySelectorAll('#viewInfoPanel .vip-cv, #viewInfoPanel .vip-my-add, #viewInfoPanel .vip-my')].filter(e => { const c = getComputedStyle(e); return c.borderTopStyle === 'dashed' || c.borderLeftStyle === 'dashed'; }).length")
             pg.click('#nvm .nvm-info'); pg.wait_for_timeout(500)
             both = pg.evaluate("() => ({sheet: !!document.querySelector('#nvm.shon'), card: _viewInfoId})")
