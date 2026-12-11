@@ -6911,6 +6911,100 @@ def new_ui_checks(index_path):
         try: httpd.shutdown()
         except Exception: pass
 
+def new_view_checks(index_path):
+    """v303：新しい見る画面（試し版だけ・M3）。地図の上の札・下の板・次の行・設定のシート・表紙。HTTP で /beta/ を開く。"""
+    if not IS_BETA:
+        return
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver
+    class _Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    socketserver.TCPServer.allow_reuse_address = True
+    try:
+        httpd = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(_Quiet, directory=REPO_DIR)); httpd.daemon_threads = True
+    except Exception as e:
+        chk('見る画面', 'ローカル配信を起動できる', False, str(e)); return
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    beta = f'http://127.0.0.1:{httpd.server_address[1]}/beta/index.html'
+    C = '見る画面'
+    VIS = "e => { if (!e) return false; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return !!(r.width && r.height && cs.display !== 'none' && cs.visibility !== 'hidden'); }"
+    try:
+        with sync_playwright() as pw:
+            br = pw.chromium.launch()
+            ctx = br.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+            pg = ctx.new_page(); errs = []
+            pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('dialog', lambda d: d.accept())
+            pg.goto(beta + '?nosw=1', wait_until='domcontentloaded')
+            pg.wait_for_function("() => localStorage.getItem('beta.fp_sample_done') === '1' && document.querySelector('#nvEntry.on')", timeout=20000)
+            pg.evaluate("() => _nvOpen(_nvFind(localStorage.getItem(LS.sampleId)), 'view')")
+            ok_cover = True
+            try: pg.wait_for_function("() => document.querySelector('#nvm.shon.shdim')", timeout=15000)
+            except Exception: ok_cover = False
+            pg.wait_for_timeout(1500)
+            r = pg.evaluate("() => { const V = " + VIS + "; return {nvmap: document.body.classList.contains('nvmap'), old: ['mobileTopBar','mobileRbtns','mobileShelf','nextBar','walkTip'].filter(i => V(document.getElementById(i))),"
+                            " tiles: [...document.querySelectorAll('#nvm .nvmt:not(.in)')].filter(V).map(e => e.innerText.trim()),"
+                            " meta: (document.querySelector('#nvm .nvmcv small') || {}).textContent,"
+                            " list: (() => { const s = _nvSum(_nvFind(currentCourseId)); return _nvKm(s) + '・約' + _nvFmtMin(_nvMin(s)); })()}; }")
+            chk(C, '見る画面では古い上の帯・右の列・棚・次の帯を隠し、新しい札（もどる・設定・記録・情報・すべて・現在地）を出す',
+                r['nvmap'] and not r['old'] and all(t in r['tiles'] for t in ['もどる', '設定', '記録', '情報', 'すべて', '現在地']), str(r)[:220])
+            chk(C, '初めて開いたマップは表紙が出て、距離・時間は一覧と同じ', ok_cover and (r['meta'] or '').startswith(r['list']), str(r.get('meta')) + ' / ' + str(r.get('list')))
+            pg.click('#nvm [data-act=only]'); pg.wait_for_timeout(500)
+            g = pg.evaluate("() => { const b = document.getElementById('mobileElevBand').getBoundingClientRect(), h = document.querySelector('#nvm .nvm-here').getBoundingClientRect();"
+                            " return {shon: !!document.querySelector('#nvm.shon'), bh: Math.round(b.height), bb: Math.round(b.bottom), gap: Math.round(b.top - h.bottom), sum: document.querySelector('.nvmsum').textContent}; }")
+            chk(C, '「マップだけ見る」で表紙を閉じる。下の板は高低差の帯 76（8＋18＋42＋8）で画面の下につき、現在地の札はその 8 上',
+                not g['shon'] and g['bh'] == 76 and g['bb'] == 844 and g['gap'] == 8 and g['sum'].endswith('m'), str(g))
+            pg.evaluate("() => { backToS1(); }"); pg.wait_for_timeout(800)
+            gone = pg.evaluate("() => !document.body.classList.contains('nvmap')")
+            pg.evaluate("() => _nvOpen(_nvFind(localStorage.getItem(LS.sampleId)), 'view')"); pg.wait_for_timeout(1500)
+            again = pg.evaluate("() => ({nvmap: document.body.classList.contains('nvmap'), cover: !!document.querySelector('#nvm.shon')})")
+            chk(C, '一覧に戻ると見る画面の札は消え、同じマップを2回目に開いても表紙は出ない', gone and again['nvmap'] and not again['cover'], str(again))
+            pg.evaluate("() => { localStorage.setItem(LS.nextGuide, '1'); _nvmNext(); }"); pg.wait_for_timeout(400)
+            n = pg.evaluate("() => { const x = document.querySelector('#nvm .nvmnx').getBoundingClientRect(), b = document.getElementById('mobileElevBand').getBoundingClientRect(), r = document.querySelector('#nvm .nvmnr');"
+                            " return {on: document.body.classList.contains('nvnext'), nh: Math.round(x.height), joined: Math.round(b.bottom) === Math.round(x.top), num: r.querySelector('.nnum').textContent, name: r.querySelector('b').textContent}; }")
+            chk(C, '次のスポットの案内を入れると、帯の下に次の行（52＋8）が出て、丸に番号・横に名前', n['on'] and n['nh'] == 60 and n['joined'] and n['num'] and n['name'], str(n))
+            pg.click('#nvm .nvmnr .stop'); pg.wait_for_timeout(300)
+            off = pg.evaluate("() => ({on: document.body.classList.contains('nvnext'), ls: localStorage.getItem(LS.nextGuide)})")
+            chk(C, '「やめる」で次の行が消え、案内の設定も切れる', not off['on'] and off['ls'] is None, str(off))
+            pg.click('#nvm .nvm-set'); pg.wait_for_timeout(600)
+            st = pg.evaluate("() => { const sh = document.querySelector('#nvm .nvmsh').getBoundingClientRect(), t = document.querySelector('#nvm .nvm-set').getBoundingClientRect();"
+                             " return {open: !!document.querySelector('#nvm.shon'), dim: !!document.querySelector('#nvm.shdim'), below: sh.top >= t.bottom, rows: [...document.querySelectorAll('#nvm .nvmsh .nvmlk b')].map(e => e.textContent)}; }")
+            chk(C, '設定のシートは設定の札の下から開き（札は隠れない）、案内・コンパス・圏外・凡例・地名・ホーム画面に追加・アプリについての行がある',
+                st['open'] and not st['dim'] and st['below'] and all(k in st['rows'] for k in ['次のスポットを案内する', 'コンパスを表示', '圏外でも見られるようにする', '凡例を表示', '地名とスポット名を表示', 'アプリについて']), str(st)[:240])
+            pg.click('#nvm .nvmlook [data-v=kinari]'); pg.wait_for_timeout(300)
+            pg.click('#nvm .nvmsh [data-act=spd][data-v="2"]'); pg.wait_for_timeout(200)
+            pg.click('#nvm .nvmsh [data-act=leg]'); pg.wait_for_timeout(300)
+            v = pg.evaluate("() => ({dm: _dmStyle, ls: localStorage.getItem(LS.dmStyle), notch: getComputedStyle(document.querySelector('#nvm .nvmnotch')).backgroundColor, spd: _walkSpeedIdx,"
+                            " leg: !document.querySelector('#nvm .nvmleg').hidden, on: !!document.querySelector('#nvm .nvmlook [data-v=kinari].on'), open: !!document.querySelector('#nvm.shon')})")
+            chk(C, '設定で変えるとその場で効く（見た目＝白の町・上の帯の色も替わる・歩く速さ・凡例）。シートは開いたまま',
+                v['dm'] == 'kinari' and v['ls'] == 'kinari' and v['notch'] == 'rgb(247, 238, 220)' and v['spd'] == 2 and v['leg'] and v['on'] and v['open'], str(v))
+            pg.click('#nvm .nvmsh [data-act=about]'); pg.wait_for_timeout(200)
+            ab = pg.evaluate("() => document.querySelector('#nvm .nvmsh').innerText")
+            pg.click('#nvm .nvmhd [data-m=page]'); pg.wait_for_timeout(200)
+            back = pg.evaluate("() => !!document.querySelector('#nvm .nvmsh [data-act=about]')")
+            pg.click('#nvm .nvmhd [data-m=close]'); pg.wait_for_timeout(500)
+            chk(C, 'アプリについて（版数・プライバシーポリシー・ご利用にあたって）を開き、もどるで設定へ、とじるで閉じる',
+                'v303' in ab and 'プライバシーポリシー' in ab and back and not pg.evaluate("() => !!document.querySelector('#nvm.shon')"), ab[:80])
+            pg.evaluate("() => { document.body.classList.add('offline'); _rotOn = true; _nvmRotSync(); }"); pg.wait_for_timeout(200)
+            o = pg.evaluate("() => { const V = " + VIS + "; const t = [...document.querySelectorAll('#nvm .nvmt:not(.in), #nvm .nvmoff')].filter(V).map(e => e.getBoundingClientRect()); let ov = 0, small = 0;"
+                            " t.forEach((a, i) => { if (a.width < 43.5 || a.height < 43.5) small++; t.forEach((b, j) => { if (j > i && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) ov++; }); });"
+                            " return {off: V(document.querySelector('#nvm .nvmoff')), rot: V(document.querySelector('#nvm .nvm-rot')), ov: ov, small: small}; }")
+            pg.evaluate("() => { document.body.classList.remove('offline'); _rotOn = false; _nvmRotSync(); }")
+            chk(C, '圏外の札・北を上の札が出ても、札どうしは重ならず、どれも 44 以上', o['off'] and o['rot'] and o['ov'] == 0 and o['small'] == 0, str(o))
+            pg.evaluate("() => toggleViewMode()"); pg.wait_for_timeout(500)
+            e = pg.evaluate("() => { const V = " + VIS + "; return {nvmap: document.body.classList.contains('nvmap'), shelf: V(document.getElementById('mobileShelf'))}; }")
+            chk(C, '作るに切り替えると見る画面の札は消え、作る画面は今の版のまま（下の棚が出る）', not e['nvmap'] and e['shelf'], str(e))
+            chk(C, '見る画面の操作でエラーが出ない', not errs, '; '.join(errs)[:200])
+            br.close()
+    except Exception as ex:
+        chk(C, '見る画面の検査を最後まで流せる', False, str(ex)[:200])
+    finally:
+        try: httpd.shutdown()
+        except Exception: pass
+
+
 def main():
     if not os.path.exists(INDEX):
         print(f'対象が見つかりません: {INDEX}'); sys.exit(2)
@@ -6923,6 +7017,7 @@ def main():
     visual_checks(INDEX)
     beta_channel_checks(INDEX)   # v300：試し版の保存場所の分離（beta/index.html のときだけ）
     new_ui_checks(INDEX)         # v302：新しい入口と一覧（beta/index.html のときだけ）
+    new_view_checks(INDEX)       # v303：新しい見る画面（beta/index.html のときだけ）
 
     # 結果出力
     cats = {}

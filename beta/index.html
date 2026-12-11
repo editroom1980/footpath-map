@@ -1632,112 +1632,214 @@ body.drawing-active .leaflet-marker-icon{pointer-events:none!important}
 body.drawing-active .leaflet-overlay-pane{pointer-events:none!important}
 body.drawing-active .leaflet-marker-icon *{pointer-events:none!important}
 </style>
+<style id="nvmCss">
+/* v303：見る画面（スマホ・新しい画面）。地図の上の札・下の板（高低差＋次の行）・シート。値は見本（v279土台_描く.py の d2_walk・全部の画面_描く.py）のまま */
+#nvm{display:none}
+@media (max-width:768px){
+body.nvmap #mobileTopBar,body.nvmap #mobileRbtns,body.nvmap #mobileShelf,body.nvmap #nextBar,body.nvmap #walkTip,body.nvmap #offlineBadge,body.nvmap #modeHint{display:none!important}
+body.nvmap #nvm{display:block}
+body.nvmap #toastBox{bottom:calc(max(var(--nvp,0px),var(--sab)) + 68px)}
+body.nvmap #mobileElevBand{display:block!important;position:fixed!important;left:0!important;right:0!important;bottom:var(--nvnh,0px)!important;width:auto!important;z-index:1100!important;background:#F7EEDC!important;border:0!important;border-radius:16px 16px 0 0!important;box-shadow:0 -3px 12px rgba(0,0,0,.07)!important;padding:8px calc(8px + env(safe-area-inset-right,0px)) 8px calc(8px + env(safe-area-inset-left,0px))!important}
+body.nvmap:not(.nvnext) #mobileElevBand{padding-bottom:calc(8px + var(--sab))!important}
+body.nvmap #mobileElevBand.hidden-empty{display:none!important}
+body.nvmap #mobileElevBand #mobileElevGrip{position:relative!important;top:auto!important;right:auto!important;display:flex!important;align-items:center;gap:8px;height:18px;margin:0!important;padding:0 4px}
+body.nvmap #mobileElevBand #mobileElevGrip::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-18px}
+body.nvmap #mobileElevBand .mob-elev-hl{display:flex!important;align-items:center;gap:8px;flex:1;min-width:0}
+body.nvmap #mobileElevBand .mob-elev-hl span{font:700 12px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif!important;color:#163042!important}
+body.nvmap #mobileElevBand .mob-elev-hl strong{display:none!important}
+body.nvmap #mobileElevBand .nvmsum{font:700 12px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body.nvmap #mobileElevBand #mobileElevChev{width:auto!important;height:18px!important;margin:0!important;padding:0!important;color:#2E78AE!important;transform:none!important;flex:none}
+body.nvmap #mobileElevBand #mobileElevChev>svg{display:none}
+body.nvmap #mobileElevBand:not(.expanded) #mobileElevSvg{height:42px!important;margin-top:0}
+}
+#mobileElevChev .nvmop{display:none}
+body.nvmap #mobileElevChev .nvmop{display:inline-flex;align-items:center;gap:2px;font:700 12px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
+body.nvmap #mobileElevChev .nvmop .c{display:none}
+body.nvmap #mobileElevBand.expanded #mobileElevChev .nvmop .o{display:none}
+body.nvmap #mobileElevBand.expanded #mobileElevChev .nvmop .c{display:inline-flex}
+#nvm .nvmop i,#nvm .nvmop span{display:inline-flex;align-items:center;gap:2px}
+#nvm{color:#163042;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+#nvm .nvmnotch{position:fixed;left:0;right:0;top:0;height:var(--sat0);background:#2E78AE;z-index:1100;pointer-events:none}
+#nvm[data-dm=kinari] .nvmnotch,#nvm[data-dm=off] .nvmnotch{background:#F7EEDC}
+#nvm .nvmt{position:fixed;z-index:1100;width:52px;height:52px;border-radius:12px;background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;transition:transform .12s ease-out,background-color .12s ease-out}
+#nvm .nvmt[hidden]{display:none}
+#nvm .nvmt span{font:700 12px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+#nvm .nvmt.on{background:#163042;color:#FBF6EA}
+#nvm .nvmt:active{transform:scale(.97)}
+#nvm .nvmt.in{position:relative;z-index:auto;flex:none}
+#nvm .nvm-back{left:calc(8px + env(safe-area-inset-left,0px));top:calc(var(--sat0) + 8px)}
+#nvm .nvm-r{right:calc(8px + env(safe-area-inset-right,0px))}
+#nvm .nvm-set{top:calc(var(--sat0) + 8px)}
+#nvm .nvm-rec{top:calc(var(--sat0) + 68px)}
+#nvm .nvm-info{top:calc(var(--sat0) + 128px)}
+#nvm .nvm-pts{top:calc(var(--sat0) + 196px)}
+#nvm .nvm-rot{top:calc(var(--sat0) + 256px)}
+#nvm .nvm-here{bottom:calc(max(var(--nvp,0px),var(--sab)) + 8px)}
+#nvm .nvmoff{display:none;position:fixed;z-index:1100;left:calc(68px + env(safe-area-inset-left,0px));top:calc(var(--sat0) + 12px);height:44px;padding:0 16px 0 12px;border-radius:22px;background:#163042;color:#FBF6EA;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(20,50,80,.22);pointer-events:none}
+#nvm .nvmoff b{font:700 15px/44px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+body.offline #nvm .nvmoff{display:flex}
+#nvm .nvmleg{position:fixed;z-index:1100;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(max(var(--nvp,0px),var(--sab)) + 8px);max-width:min(230px,calc(100vw - 92px));max-height:40vh;overflow:auto;background:#FBF6EA;border-radius:12px;box-shadow:0 2px 8px rgba(20,50,80,.22);padding:6px 10px;font:500 12px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+#nvm .nvmleg[hidden]{display:none}
+#nvm .nvmnx{display:none;position:fixed;z-index:1100;left:0;right:0;bottom:0;background:#F7EEDC;padding:0 calc(8px + env(safe-area-inset-right,0px)) calc(8px + var(--sab)) calc(8px + env(safe-area-inset-left,0px))}
+body.nvnext #nvm .nvmnx{display:block}
+#nvm .nvmnx.solo{padding-top:8px;border-radius:16px 16px 0 0;box-shadow:0 -3px 12px rgba(0,0,0,.07)}
+#nvm .nvmnr{height:52px;border-radius:12px;background:#FBF6EA;box-shadow:0 1px 3px rgba(20,50,80,.12);display:flex;align-items:center;gap:8px;padding:0 10px;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#nvm .nvmnr:active{background:#F3E9D6}
+#nvm .nnum{flex:none;width:30px;height:30px;border-radius:15px;background:#2E78AE;color:#fff;font:700 16px/30px 'Avenir Next','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-style:normal;text-align:center}
+#nvm .nvmnr small{flex:none;font:700 12px/16px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+#nvm .nvmnr b{flex:1;min-width:0;font:700 16px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nvm .nvmnr em{flex:none;font:700 13px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-style:normal;color:#163042;white-space:nowrap}
+#nvm .nvmnr .stop{flex:none;height:44px;margin-right:-6px;padding:0 12px;border-radius:10px;background:#E1ECF4;color:#2E78AE;font:700 14px/44px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;white-space:nowrap;text-align:center}
+#nvm .nvmsc{position:fixed;inset:0;z-index:1190;background:rgba(22,48,66,.45);opacity:0;pointer-events:none;transition:opacity .25s ease-out}
+#nvm.shon.shdim .nvmsc{opacity:1;pointer-events:auto}
+#nvm .nvmsh{position:fixed;left:0;right:0;bottom:0;z-index:1200;max-height:calc(100% - var(--sat0) - 68px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#F7EEDC;border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(20,50,80,.22);padding:14px calc(16px + env(safe-area-inset-right,0px)) calc(16px + var(--sab)) calc(16px + env(safe-area-inset-left,0px));transform:translateY(105%);visibility:hidden;transition:transform .34s cubic-bezier(.32,.72,0,1),visibility 0s linear .34s}
+#nvm.shon .nvmsh{transform:none;visibility:visible;transition:transform .34s cubic-bezier(.32,.72,0,1),visibility 0s}
+#nvm .nvmsh.full{top:calc(var(--sat0) + 68px)}
+#nvm .nvgrab{position:absolute;left:50%;top:5px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:#D9CDB4}
+#nvm .nvmsb{display:flex;flex-direction:column;gap:8px}
+#nvm .nvmhd{display:flex;align-items:center;gap:12px;min-height:52px;touch-action:none}
+#nvm .nvmhd h2{flex:1;min-width:0;margin:0;font:700 22px/30px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+#nvm .nvmlab{margin:4px 0 0;font:700 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3A4D6B}
+#nvm .nvmlk{width:100%;min-height:64px;display:flex;align-items:center;gap:12px;padding:10px 12px;text-align:left;transition:background-color .12s ease-out}
+#nvm .nvmlk:active{background-color:#F3E9D6}
+#nvm .nvmlk+.nvmlk{box-shadow:inset 0 1px 0 #EDE3CE}
+#nvm .nvmic{flex:none;width:40px;height:40px;border-radius:12px;background:#E1ECF4;color:#2E78AE;display:flex;align-items:center;justify-content:center}
+#nvm .nvmlk .t{flex:1;min-width:0}
+#nvm .nvmlk .t b{display:block;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+#nvm .nvmlk .t small{display:block;margin-top:2px;font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+#nvm .nvmv{flex:none;display:flex;align-items:center;gap:2px;font:700 14px/20px 'Avenir Next','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;white-space:nowrap}
+#nvm .nvmlook{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#nvm .nvmlook button{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22);transition:transform .12s ease-out}
+#nvm .nvmlook button:active{transform:scale(.97)}
+#nvm .nvmlook img{display:block;width:100%;height:60px;object-fit:cover}
+#nvm .nvmlook b{display:block;height:40px;font:700 14px/40px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;text-align:center}
+#nvm .nvmlook button.on{background:#2E78AE}
+#nvm .nvmlook button.on b{color:#fff}
+#nvm .nvmb{width:100%;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 2px 8px rgba(20,50,80,.22);font:700 17px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;text-align:center;transition:transform .12s ease-out}
+#nvm .nvmb:active,#nvm .nvmsm:active{transform:scale(.97)}
+#nvm .nvmb.prim{height:64px;background:#2E78AE;color:#fff}
+#nvm .nvmb.sec2{background:#FBF6EA;color:#163042}
+#nvm .nvmsm{align-self:flex-start;height:44px;padding:0 12px 0 16px;border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;align-items:center;gap:4px;font:700 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;transition:transform .12s ease-out}
+#nvm .nvmsm .nvcv{color:#2E78AE}
+#nvm .nvmcv{display:flex;align-items:center;gap:10px;margin-top:6px}
+#nvm .nvmcv .nvth{flex:none;width:56px;height:56px;border-radius:8px;overflow:hidden;display:block;background:#2E78AE}
+#nvm .nvmcv .nvth svg{display:block;width:56px;height:56px}
+#nvm .nvmcv .t{flex:1;min-width:0}
+#nvm .nvmcv b{display:block;font:700 20px/28px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+#nvm .nvmcv small{display:block;font:500 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+#nvm .nvmtx{font:500 16px/1.75 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#nvm .nvmtx.sub{display:block;font-size:13px;line-height:1.6;color:#5B7EA0}
+.nvmcone{pointer-events:none}
+.nvmcone i{display:block;width:64px;height:64px;border-radius:50%;background:conic-gradient(from -30deg,rgba(46,120,174,.42) 0deg 60deg,transparent 60deg 360deg);-webkit-mask:radial-gradient(circle,#000 0 31px,transparent 32px);mask:radial-gradient(circle,#000 0 31px,transparent 32px)}
+@media (hover:hover) and (pointer:fine){#nvm .nvmlk:hover,#nvm .nvmnr:hover{background-color:#F7EEDC}}
+@media (prefers-reduced-motion:reduce){#nvm .nvmsh,#nvm.shon .nvmsh{transition:opacity .2s ease,visibility 0s;transform:none}#nvm .nvmsh{opacity:0}#nvm.shon .nvmsh{opacity:1}}
+</style>
 <style id="nvCss">
 /* v302：新しい入口と一覧（作り直しの計画 M2・試し版だけ。body.nv のとき #s1 の上に重ねる）。数値は見本（入口と一覧_描く.py）のとおり */
 #nv{display:none}
 body.nv #nv{display:block;position:absolute;inset:0;z-index:5;background:#F7EEDC;color:#163042;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;-webkit-text-size-adjust:100%}
 body.nv #s1>.s1-inner{visibility:hidden}
 body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
-#nv .nvs{display:none;position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#nv .nvs.on{display:block}
-#nv button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;text-align:left}
-#nv button,#nv [role=button]{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
-#nv svg{display:block;flex:none}
-#nv .nvh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:calc(var(--sat0) + 8px) 16px 8px;background:#F7EEDC}
-#nv .nvpt{flex:1;min-width:0;margin:0;font:700 24px/52px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#nv .nvt{flex:none;width:52px;height:52px;border-radius:12px;background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-#nv .nvt span{font:700 12px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
-#nv .nvb{display:flex;flex-direction:column;gap:8px;padding:0 16px 8px}
-#nv .nvt,#nv .nvr,#nv .nvbig,#nv .nvres,#nv .nvprim,#nv .nvft,#nv .nvfab,#nv .nvdel,#nv .nvxb,#nv .nvsortby,#nv .nvlk,#nv .nvsr{transition:transform .12s ease-out,background-color .12s ease-out}
-#nv .nvt:active,#nv .nvr:active,#nv .nvbig:active,#nv .nvres:active,#nv .nvprim:active,#nv .nvft:active,#nv .nvfab:active,#nv .nvdel:active,#nv .nvxb:active,#nv .nvsortby:active{transform:scale(.97)}
-#nv .nvlk:active,#nv button.nvsr:active{background-color:#F3E9D6}
+:is(#nv,#nvm) .nvs{display:none;position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+:is(#nv,#nvm) .nvs.on{display:block}
+:is(#nv,#nvm) button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;text-align:left}
+:is(#nv,#nvm) button,:is(#nv,#nvm) [role=button]{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
+:is(#nv,#nvm) svg{display:block;flex:none}
+:is(#nv,#nvm) .nvh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:calc(var(--sat0) + 8px) 16px 8px;background:#F7EEDC}
+:is(#nv,#nvm) .nvpt{flex:1;min-width:0;margin:0;font:700 24px/52px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#nv,#nvm) .nvt{flex:none;width:52px;height:52px;border-radius:12px;background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+:is(#nv,#nvm) .nvt span{font:700 12px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+:is(#nv,#nvm) .nvb{display:flex;flex-direction:column;gap:8px;padding:0 16px 8px}
+:is(#nv,#nvm) .nvt,:is(#nv,#nvm) .nvr,:is(#nv,#nvm) .nvbig,:is(#nv,#nvm) .nvres,:is(#nv,#nvm) .nvprim,:is(#nv,#nvm) .nvft,:is(#nv,#nvm) .nvfab,:is(#nv,#nvm) .nvdel,:is(#nv,#nvm) .nvxb,:is(#nv,#nvm) .nvsortby,:is(#nv,#nvm) .nvlk,:is(#nv,#nvm) .nvsr{transition:transform .12s ease-out,background-color .12s ease-out}
+:is(#nv,#nvm) .nvt:active,:is(#nv,#nvm) .nvr:active,:is(#nv,#nvm) .nvbig:active,:is(#nv,#nvm) .nvres:active,:is(#nv,#nvm) .nvprim:active,:is(#nv,#nvm) .nvft:active,:is(#nv,#nvm) .nvfab:active,:is(#nv,#nvm) .nvdel:active,:is(#nv,#nvm) .nvxb:active,:is(#nv,#nvm) .nvsortby:active{transform:scale(.97)}
+:is(#nv,#nvm) .nvlk:active,:is(#nv,#nvm) button.nvsr:active{background-color:#F3E9D6}
 /* 入口 */
 #nv #nvEntry.on{display:flex;flex-direction:column}
-#nv .nvhe{align-items:flex-start}
-#nv .nvlg{flex:1;min-width:0;display:flex;align-items:flex-start;gap:8px;padding-top:4px}
-#nv .nvlg .lgb{flex:0 1 auto;min-width:0;display:flex;flex-direction:column}
-#nv .nvlogo{width:240px;max-width:100%;height:auto}
-#nv .nvlg small{font:700 10px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;letter-spacing:.14em;margin-top:2px;white-space:nowrap}
-#nv .nvlg small em{font-style:normal;color:#2E78AE;margin-left:.6em;letter-spacing:.06em}
-#nv .nvver{flex:none;margin-top:5px;height:20px;padding:0 8px;border-radius:10px;background:#E1ECF4;color:#2E78AE;font:700 12px/20px 'Avenir Next','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+:is(#nv,#nvm) .nvhe{align-items:flex-start}
+:is(#nv,#nvm) .nvlg{flex:1;min-width:0;display:flex;align-items:flex-start;gap:8px;padding-top:4px}
+:is(#nv,#nvm) .nvlg .lgb{flex:0 1 auto;min-width:0;display:flex;flex-direction:column}
+:is(#nv,#nvm) .nvlogo{width:240px;max-width:100%;height:auto}
+:is(#nv,#nvm) .nvlg small{font:700 10px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;letter-spacing:.14em;margin-top:2px;white-space:nowrap}
+:is(#nv,#nvm) .nvlg small em{font-style:normal;color:#2E78AE;margin-left:.6em;letter-spacing:.06em}
+:is(#nv,#nvm) .nvver{flex:none;margin-top:5px;height:20px;padding:0 8px;border-radius:10px;background:#E1ECF4;color:#2E78AE;font:700 12px/20px 'Avenir Next','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 #nv #nvEntry .nvb{flex:1 1 auto;min-height:0}
 #nv #nvEntry .nvb.fab{padding-bottom:calc(var(--sab) + 88px)}
-#nv .nvbig{flex:0 1 176px;min-height:132px;width:100%;border-radius:20px;background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;align-items:center;gap:16px;padding:0 14px 0 20px}
-#nv .nvb.nores .nvbig{flex:1 1 176px}
-#nv .nvbig.on{background:#2E78AE;color:#fff}
-#nv .nvbi{flex:none;width:64px;height:64px;border-radius:32px;background:#2E78AE;color:#fff;display:flex;align-items:center;justify-content:center}
-#nv .nvbig.on .nvbi{background:#fff;color:#2E78AE}
-#nv .nvbt{flex:1;min-width:0}
-#nv .nvbig b{display:block;font:700 26px/34px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
-#nv .nvbig small{display:block;font:500 14px/21px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;margin-top:4px;opacity:.9}
-#nv .nvbig.on .nvcv{color:#fff}
-#nv .nvres{flex:1 1 228px;min-height:160px;margin-top:8px;position:relative;border-radius:16px;overflow:hidden;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22)}
-#nv .nvpic{position:absolute;left:0;right:0;top:0;bottom:72px}
-#nv .nvpic svg{width:100%;height:100%}
-#nv .nvbar{position:absolute;left:0;right:0;bottom:0;height:72px;background:#FBF6EA;display:grid;grid-template-columns:1fr auto;column-gap:12px;align-content:center;padding:0 12px 0 16px}
-#nv .nvbar small{grid-column:1;display:flex;align-items:center;gap:4px;font:700 12px/16px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
-#nv .nvbar b{grid-column:1;font:700 17px/23px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#nv .nvbar span{grid-column:1;font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#nv .nvbar .nvcv{grid-column:2;grid-row:1/4;align-self:center}
-#nv .nvfab{position:fixed;right:16px;bottom:calc(var(--sab) + 12px);max-width:calc(100% - 32px);height:64px;border-radius:16px;background:#fff;box-shadow:0 8px 28px rgba(20,50,80,.28);display:flex;align-items:center;gap:10px;padding:0 14px 0 10px;z-index:4}
-#nv .nvfab img{width:44px;height:44px;border-radius:10px;flex:none}
-#nv .nvfab span{min-width:0}
-#nv .nvfab b{display:block;font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE;white-space:nowrap}
-#nv .nvfab small{display:block;font:500 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;white-space:nowrap}
+:is(#nv,#nvm) .nvbig{flex:0 1 176px;min-height:132px;width:100%;border-radius:20px;background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;align-items:center;gap:16px;padding:0 14px 0 20px}
+:is(#nv,#nvm) .nvb.nores .nvbig{flex:1 1 176px}
+:is(#nv,#nvm) .nvbig.on{background:#2E78AE;color:#fff}
+:is(#nv,#nvm) .nvbi{flex:none;width:64px;height:64px;border-radius:32px;background:#2E78AE;color:#fff;display:flex;align-items:center;justify-content:center}
+:is(#nv,#nvm) .nvbig.on .nvbi{background:#fff;color:#2E78AE}
+:is(#nv,#nvm) .nvbt{flex:1;min-width:0}
+:is(#nv,#nvm) .nvbig b{display:block;font:700 26px/34px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+:is(#nv,#nvm) .nvbig small{display:block;font:500 14px/21px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;margin-top:4px;opacity:.9}
+:is(#nv,#nvm) .nvbig.on .nvcv{color:#fff}
+:is(#nv,#nvm) .nvres{flex:1 1 228px;min-height:160px;margin-top:8px;position:relative;border-radius:16px;overflow:hidden;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22)}
+:is(#nv,#nvm) .nvpic{position:absolute;left:0;right:0;top:0;bottom:72px}
+:is(#nv,#nvm) .nvpic svg{width:100%;height:100%}
+:is(#nv,#nvm) .nvbar{position:absolute;left:0;right:0;bottom:0;height:72px;background:#FBF6EA;display:grid;grid-template-columns:1fr auto;column-gap:12px;align-content:center;padding:0 12px 0 16px}
+:is(#nv,#nvm) .nvbar small{grid-column:1;display:flex;align-items:center;gap:4px;font:700 12px/16px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
+:is(#nv,#nvm) .nvbar b{grid-column:1;font:700 17px/23px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#nv,#nvm) .nvbar span{grid-column:1;font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#nv,#nvm) .nvbar .nvcv{grid-column:2;grid-row:1/4;align-self:center}
+:is(#nv,#nvm) .nvfab{position:fixed;right:16px;bottom:calc(var(--sab) + 12px);max-width:calc(100% - 32px);height:64px;border-radius:16px;background:#fff;box-shadow:0 8px 28px rgba(20,50,80,.28);display:flex;align-items:center;gap:10px;padding:0 14px 0 10px;z-index:4}
+:is(#nv,#nvm) .nvfab img{width:44px;height:44px;border-radius:10px;flex:none}
+:is(#nv,#nvm) .nvfab span{min-width:0}
+:is(#nv,#nvm) .nvfab b{display:block;font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE;white-space:nowrap}
+:is(#nv,#nvm) .nvfab small{display:block;font:500 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;white-space:nowrap}
 /* 一覧 */
-#nv .nvhd{flex:none;display:flex;align-items:flex-end;justify-content:space-between;min-height:26px}
-#nv .nvhd h2{margin:0;display:flex;align-items:center;gap:6px;padding:0 4px 6px;font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
-#nv .nvhd h2 .cnt{font:700 13px/18px 'Avenir Next','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;margin-left:2px}
-#nv .nvsm{height:44px;display:flex;align-items:flex-end;gap:2px;padding:0 0 6px 12px;color:#2E78AE;font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
-#nv .nvsm .nvcv{color:#2E78AE}
-#nv .nvcv{flex:none;width:20px;height:20px;color:#5B7EA0}
-#nv .nvr{flex:none;position:relative;height:76px;border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;align-items:center;gap:12px;padding:0 12px 0 10px}
-#nv .nvth{flex:none;width:56px;height:56px;border-radius:6px;overflow:hidden;display:block;object-fit:cover}
-#nv .nvth svg{width:56px;height:56px}
-#nv .nvic{flex:none;width:56px;height:56px;border-radius:28px;background:#E1ECF4;color:#2E78AE;display:flex;align-items:center;justify-content:center}
-#nv .nvtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-#nv .nvtx>small:first-child{font:700 12px/16px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
-#nv .nvtx b{font:700 17px/23px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#nv .nvtx small{display:flex;align-items:center;gap:6px;min-width:0}
-#nv .nvtx small span{font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-#nv .nvtg{flex:none;height:20px;padding:0 7px;border-radius:10px;background:#EDE3CE;color:#7A6A4E;font:700 12px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-style:normal}
-#nv .nvtg.me{background:#E1ECF4;color:#2E78AE}
-#nv .nvnote{flex:none;margin:0;padding:6px 4px;font:500 14px/1.7 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
-#nv .nvprim{flex:none;height:64px;border-radius:16px;background:#2E78AE;color:#fff;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;align-items:center;justify-content:center;gap:10px;font:700 19px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
-#nv .nvft2{flex:none;display:flex;gap:8px}
-#nv .nvft{flex:1 1 0;min-width:0;height:52px;border-radius:14px;background:#FBF6EA;color:#2E78AE;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-#nv .nvft b{font:700 12px/15px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap}
-#nv .nvdel,#nv .nvxb{flex:none;width:56px;height:56px;border-radius:12px;background:#F3E9D6;color:#8A5A3C;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 12px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
-#nv .nvxb{width:60px;color:#7A6A4E;font-size:10px;line-height:12px}
-#nv .nvsort{flex:none;height:50px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-#nv .nvsortby{flex:none;height:44px;padding:0 12px;border-radius:12px;background:#E1ECF4;color:#2E78AE;font:700 14px/44px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;white-space:nowrap}
-#nv .nvseg{display:flex;gap:4px;padding:3px;border-radius:12px;background:#EDE3CE;height:50px}
-#nv .nvsort .nvseg{width:208px}
-#nv .nvseg button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:9px;font:700 13px/16px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap;text-align:center}
-#nv .nvseg button.on{background:#2E78AE;color:#fff;box-shadow:0 1px 3px rgba(20,50,80,.25)}
-#nv .nvseg small{font:500 12px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;opacity:.85}
+:is(#nv,#nvm) .nvhd{flex:none;display:flex;align-items:flex-end;justify-content:space-between;min-height:26px}
+:is(#nv,#nvm) .nvhd h2{margin:0;display:flex;align-items:center;gap:6px;padding:0 4px 6px;font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
+:is(#nv,#nvm) .nvhd h2 .cnt{font:700 13px/18px 'Avenir Next','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;margin-left:2px}
+:is(#nv,#nvm) .nvsm{height:44px;display:flex;align-items:flex-end;gap:2px;padding:0 0 6px 12px;color:#2E78AE;font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+:is(#nv,#nvm) .nvsm .nvcv{color:#2E78AE}
+:is(#nv,#nvm) .nvcv{flex:none;width:20px;height:20px;color:#5B7EA0}
+:is(#nv,#nvm) .nvr{flex:none;position:relative;height:76px;border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;align-items:center;gap:12px;padding:0 12px 0 10px}
+:is(#nv,#nvm) .nvth{flex:none;width:56px;height:56px;border-radius:6px;overflow:hidden;display:block;object-fit:cover}
+:is(#nv,#nvm) .nvth svg{width:56px;height:56px}
+:is(#nv,#nvm) .nvic{flex:none;width:56px;height:56px;border-radius:28px;background:#E1ECF4;color:#2E78AE;display:flex;align-items:center;justify-content:center}
+:is(#nv,#nvm) .nvtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+:is(#nv,#nvm) .nvtx>small:first-child{font:700 12px/16px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
+:is(#nv,#nvm) .nvtx b{font:700 17px/23px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#nv,#nvm) .nvtx small{display:flex;align-items:center;gap:6px;min-width:0}
+:is(#nv,#nvm) .nvtx small span{font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+:is(#nv,#nvm) .nvtg{flex:none;height:20px;padding:0 7px;border-radius:10px;background:#EDE3CE;color:#7A6A4E;font:700 12px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-style:normal}
+:is(#nv,#nvm) .nvtg.me{background:#E1ECF4;color:#2E78AE}
+:is(#nv,#nvm) .nvnote{flex:none;margin:0;padding:6px 4px;font:500 14px/1.7 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+:is(#nv,#nvm) .nvprim{flex:none;height:64px;border-radius:16px;background:#2E78AE;color:#fff;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;align-items:center;justify-content:center;gap:10px;font:700 19px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+:is(#nv,#nvm) .nvft2{flex:none;display:flex;gap:8px}
+:is(#nv,#nvm) .nvft{flex:1 1 0;min-width:0;height:52px;border-radius:14px;background:#FBF6EA;color:#2E78AE;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+:is(#nv,#nvm) .nvft b{font:700 12px/15px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap}
+:is(#nv,#nvm) .nvdel,:is(#nv,#nvm) .nvxb{flex:none;width:56px;height:56px;border-radius:12px;background:#F3E9D6;color:#8A5A3C;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 12px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+:is(#nv,#nvm) .nvxb{width:60px;color:#7A6A4E;font-size:10px;line-height:12px}
+:is(#nv,#nvm) .nvsort{flex:none;height:50px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+:is(#nv,#nvm) .nvsortby{flex:none;height:44px;padding:0 12px;border-radius:12px;background:#E1ECF4;color:#2E78AE;font:700 14px/44px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;white-space:nowrap}
+:is(#nv,#nvm) .nvseg{display:flex;gap:4px;padding:3px;border-radius:12px;background:#EDE3CE;height:50px}
+:is(#nv,#nvm) .nvsort .nvseg{width:208px}
+:is(#nv,#nvm) .nvseg button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:9px;font:700 13px/16px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap;text-align:center}
+:is(#nv,#nvm) .nvseg button.on{background:#2E78AE;color:#fff;box-shadow:0 1px 3px rgba(20,50,80,.25)}
+:is(#nv,#nvm) .nvseg small{font:500 12px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;opacity:.85}
 /* 設定・文の頁 */
-#nv .nvsec{flex:none;border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22);overflow:hidden}
-#nv .nvlk{width:100%;height:60px;display:flex;align-items:center;gap:8px;padding:0 12px 0 16px}
-#nv .nvlk+.nvlk,#nv .nvsr+.nvsr,#nv .nvab+.nvlk{box-shadow:inset 0 1px 0 #EDE3CE}
-#nv .nvlk .t,#nv .nvsr .t{flex:1;min-width:0}
-#nv .nvlk b{display:block;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
-#nv .nvlk.lead b{color:#2E78AE}
-#nv .nvlk small,#nv .nvsr .t small{display:block;font:500 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#nv .nvpill{flex:none;align-self:flex-start;height:24px;padding:0 12px;border-radius:12px;background:#2E78AE;color:#fff;font:700 13px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;letter-spacing:.06em;margin-top:6px}
-#nv .nvsr{width:100%;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px}
-#nv .nvsr.sc{height:94px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px}
-#nv .nvsr>b,#nv .nvsr .t b{display:block;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
-#nv .nvsr>b small{display:inline;font:500 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;margin-left:8px}
-#nv .nvsw{flex:none;width:52px;height:32px;border-radius:16px;background:#D9CDB4;position:relative;transition:background-color .15s ease-out}
-#nv .nvsw::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s ease-out}
-#nv .nvsw.on{background:#2E78AE}#nv .nvsw.on::after{left:23px}
-#nv .nvab{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font:500 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
-#nv .nvab b{font:700 15px/20px 'Avenir Next','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
-#nv .nvdoc{flex:none;border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22);padding:16px;font:500 15px/1.8 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;-webkit-user-select:text;user-select:text}
-#nv .nvdoc h3{margin:16px 0 4px;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}#nv .nvdoc h3:first-child{margin-top:0}
-#nv .nvdoc ul{margin:0;padding-left:1.2em}#nv .nvdoc p{margin:0}
-@media (hover:hover) and (pointer:fine){#nv .nvr:hover,#nv .nvlk:hover,#nv button.nvsr:hover{background-color:#F7EEDC}}
+:is(#nv,#nvm) .nvsec{flex:none;border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22);overflow:hidden}
+:is(#nv,#nvm) .nvlk{width:100%;height:60px;display:flex;align-items:center;gap:8px;padding:0 12px 0 16px}
+:is(#nv,#nvm) .nvlk+.nvlk,:is(#nv,#nvm) .nvsr+.nvsr,:is(#nv,#nvm) .nvab+.nvlk{box-shadow:inset 0 1px 0 #EDE3CE}
+:is(#nv,#nvm) .nvlk .t,:is(#nv,#nvm) .nvsr .t{flex:1;min-width:0}
+:is(#nv,#nvm) .nvlk b{display:block;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+:is(#nv,#nvm) .nvlk.lead b{color:#2E78AE}
+:is(#nv,#nvm) .nvlk small,:is(#nv,#nvm) .nvsr .t small{display:block;font:500 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#nv,#nvm) .nvpill{flex:none;align-self:flex-start;height:24px;padding:0 12px;border-radius:12px;background:#2E78AE;color:#fff;font:700 13px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;letter-spacing:.06em;margin-top:6px}
+:is(#nv,#nvm) .nvsr{width:100%;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px}
+:is(#nv,#nvm) .nvsr.sc{height:94px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px}
+:is(#nv,#nvm) .nvsr>b,:is(#nv,#nvm) .nvsr .t b{display:block;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+:is(#nv,#nvm) .nvsr>b small{display:inline;font:500 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;margin-left:8px}
+:is(#nv,#nvm) .nvsw{flex:none;width:52px;height:32px;border-radius:16px;background:#D9CDB4;position:relative;transition:background-color .15s ease-out}
+:is(#nv,#nvm) .nvsw::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s ease-out}
+:is(#nv,#nvm) .nvsw.on{background:#2E78AE}:is(#nv,#nvm) .nvsw.on::after{left:23px}
+:is(#nv,#nvm) .nvab{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font:500 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+:is(#nv,#nvm) .nvab b{font:700 15px/20px 'Avenir Next','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+:is(#nv,#nvm) .nvdoc{flex:none;border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22);padding:16px;font:500 15px/1.8 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;-webkit-user-select:text;user-select:text}
+:is(#nv,#nvm) .nvdoc h3{margin:16px 0 4px;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}:is(#nv,#nvm) .nvdoc h3:first-child{margin-top:0}
+:is(#nv,#nvm) .nvdoc ul{margin:0;padding-left:1.2em}:is(#nv,#nvm) .nvdoc p{margin:0}
+@media (hover:hover) and (pointer:fine){:is(#nv,#nvm) .nvr:hover,:is(#nv,#nvm) .nvlk:hover,:is(#nv,#nvm) button.nvsr:hover{background-color:#F7EEDC}}
 </style>
 </head>
 <body>
@@ -2883,7 +2985,10 @@ const LS = {
   nextGuide:   'fp_next_guide',   // v300：次のスポットの案内（'1'＝入。無ければ切）
   rootImportAt:'fp_root_import_at', // v300：試し版に今のアプリのマップを写した日時
   lastMap:     'fp_last_map',     // v302：続きから（最後に開いたマップの id と、見る／作る）
-  sampleId:    'fp_sample_id',    // v302：見本のマップの id（一覧で「見本」と分けるため）
+  sampleId:    'fp_sample_id',
+  coverSeen:   'fp_cover_seen',   // v303：表紙を出したマップ（2回目からは出さない）
+  legendOn:    'fp_legend',       // v303：見る画面で凡例を出す（'1'＝出す）
+  offMaps:     'fp_off_maps',     // v303：圏外用に地図を取っておいたマップ    // v302：見本のマップの id（一覧で「見本」と分けるため）
   myPhotos:    'fp_my_photos',     // v253：歩いた人が撮った写真の一覧（コースごと・この端末だけ）。写真そのものは IndexedDB
 };
 const LS_MAIN = Object.assign({}, LS);   // v300：今のアプリ（ルート）のキー。試し版から「写す」で読むだけに使う
@@ -3473,7 +3578,7 @@ function _unzoomPage() {
 }
 if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (document.body && document.body.classList.contains('viewonly') || (typeof leafMap !== 'undefined' && leafMap)) _unzoomPage(); });
 window.addEventListener('DOMContentLoaded', () => {
-  if (NEW_UI) _nvInit();   // v302：新しい入口と一覧（前に選んだ側の一覧から始める）
+  if (NEW_UI) { _nvInit(); _nvmInit(); }   // v302：新しい入口と一覧（前に選んだ側の一覧から始める）
   renderCourseList();
   if (typeof _applyViewLock === 'function') _applyViewLock();   // v214：地図の右の「閲覧／編集」ボタンに絵を入れる
   _tourFirstRun();   // v222：はじめての人には使い方を出す
@@ -3810,6 +3915,7 @@ function _setMapBearing(deg){   // 地図の向きを決める（0＝北が上�
   if (typeof renderNextBar === 'function' && viewMode) renderNextBar();   // 次のスポットの矢印も地図の向きに合わせる
 }
 function _syncRotBtn(){
+  if (NEW_UI) _nvmRotSync();
   const b = document.getElementById('mobileRotBtn'); if (!b) return;
   b.hidden = !(_rotOn && viewMode);
   const n = b.querySelector('.rot-needle'); if (n) n.style.rotate = _mapBearing + 'deg';   // 針は画面の上での北を指す
@@ -3972,7 +4078,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v302';
+const APP_VERSION = 'v303';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -5370,6 +5476,7 @@ function _applyViewLock() {
   const on = !!viewMode;
   if (!on) resetMapBearing(); else _syncRotBtn();   // v278：地図を回せるのは閲覧モードだけ。編集モードは北が上
   document.body.classList.toggle('viewing', on);
+  if (NEW_UI) setTimeout(_nvmSync, 0);   // v303：見る画面の札と板
   _applyDesignMap(!document.body.classList.contains('embed'));   // v263：新しいデザインの地図（閲覧・編集で別々に選んだ色。off なら今までの地図）
   wps.filter(w => w.type === 'node').forEach(x => { if (x.marker && x.marker.dragging) (on ? x.marker.dragging.disable() : x.marker.dragging.enable()); });   // スポット・調整点はもともと動かない（v164・v169）
   const t = document.getElementById('btnViewTxt');
@@ -5485,6 +5592,7 @@ function nextBarTap() {
   if (typeof showViewInfo === 'function') showViewInfo(id);
 }
 function renderNextBar() {
+  if (NEW_UI) _nvmNext();   // v303：新しい見る画面の次の行
   const bar = document.getElementById('nextBar'); if (!bar) return;
   const on = viewMode && !document.body.classList.contains('embed') && _stampTargets().length > 0;
   bar.hidden = !on; if (!on) return;
@@ -5521,8 +5629,8 @@ function enableCompass() {
     let last = 0;
     window.addEventListener(ev, e => {
       const h = (typeof e.webkitCompassHeading === 'number') ? e.webkitCompassHeading : (e.absolute && typeof e.alpha === 'number' ? (360 - e.alpha) % 360 : null);
-      if (h == null) return;
-      _walkHeading = h;
+      if (h == null || (NEW_UI && !_nvmCmp)) return;   // v303：設定のコンパスを切ったら向きを使わない
+      _walkHeading = h; if (NEW_UI) _nvmCone();
       const now = Date.now(); if (now - last > 250) { last = now; renderNextBar(); }
     });
     document.getElementById('nbCompass')?.classList.add('on');
@@ -5936,6 +6044,7 @@ function _showGpsHere(lat, lng, accuracy){
   }
 }
 function _syncFollowBtn(){
+  if (NEW_UI) _nvmFollowSync();
   document.querySelectorAll('.mrb.next').forEach(b => { b.classList.toggle('on', _followOn); b.setAttribute('aria-pressed', _followOn ? 'true' : 'false'); });   // v214：追いかけ中はこのボタンが光る（v247：光る見た目を足した）
   const sw = document.getElementById('mmSwFollow');
   if (sw) sw.classList.toggle('on', _followOn);
@@ -7654,6 +7763,7 @@ function setWalkSpeed(i){
 }
 
 function updateDistanceAndTime(coords) {
+  if (NEW_UI) setTimeout(_nvmElevHead, 0);
   // v274：引数なしのときは、いま地図に描いている線で測る（道に沿った道順が描けていればそれ、まだ直線ならその直線）。
   // 前は常に直線で測っていたので、スポットの「保存」などで道順の距離（2.4km）が直線の距離（2.2km）に置き換わっていた
   const c = coords || (_lastRouteCoords && _routeLineBase === _lastRouteCoords ? _lastRouteCoords : buildStraightCoords());
@@ -9718,6 +9828,7 @@ function _ptApply(){
   const sh = document.getElementById('ptSheet'); if (sh && sh.classList.contains('show')) _ptRender();
 }
 function _ptSyncBtns(){
+  if (NEW_UI) _nvmPtsSync();
   const on = _ptActive();
   document.querySelectorAll('[data-pts]').forEach(b => {
     b.classList.toggle('on', on);
@@ -12059,7 +12170,7 @@ function _fdBuild(){               // 1回だけ作る
       if (decl.length) out.push((wrap ? wrap + '{' : '') + sel + '{' + decl.join(';') + '}' + (wrap ? '}' : ''));
     }
   };
-  [...document.styleSheets].forEach(ss => { if (ss.ownerNode && (ss.ownerNode.id === 'fdCss' || ss.ownerNode.id === 'nvCss')) return;   /* v302：新しい一覧（nvCss）は初めから新しい色なので読み替えない */ let rs; try { rs = ss.cssRules; } catch(_) { return; } if (rs) walk(rs, ''); });   // CDN の CSS は読めないので飛ばす
+  [...document.styleSheets].forEach(ss => { if (ss.ownerNode && (ss.ownerNode.id === 'fdCss' || ss.ownerNode.id === 'nvCss' || ss.ownerNode.id === 'nvmCss')) return;   /* v302：新しい一覧（nvCss）は初めから新しい色なので読み替えない */ let rs; try { rs = ss.cssRules; } catch(_) { return; } if (rs) walk(rs, ''); });   // CDN の CSS は読めないので飛ばす
   const el = document.createElement('style'); el.id = 'fdCss';
   // 種類の色で塗った小さな丸の印（カードの見出し・スポットの一覧・並べ替え・凡例・まわりの施設・種類の選択）も札の形に
   const dots = ['.vip-dot', '.wp-dot', '.ro-badge', '.sh-lgm', '.nb-dot', '.tc-dot'].map(c => 'body.fd ' + c);
@@ -12170,6 +12281,7 @@ function _scrubAttach(svg, which){   // 帯（band）と PC のグラフ（pc）
 }
 function _drawElevHere() { if (_elevData && document.getElementById('mobileElevSvg')) _drawElevBand(); }
 function _drawElevBand() {
+  if (NEW_UI) setTimeout(_nvmElevHead, 0);
   const svg = document.getElementById('mobileElevSvg');
   if (!svg || !_elevData) return;
   const {pts, elevs} = _elevData;
@@ -12840,6 +12952,284 @@ const _NV_DOCS = {   // 文は案（5-8）。公開の前にオーナーが読�
     '<h3>マップの出典</h3><ul><li>マップの絵：国土地理院・© OpenStreetMap 協力者</li><li>ルートの計算：OSRM（OpenStreetMap のデータ）</li><li>まわりの施設：OpenStreetMap・国土数値情報</li><li>スポットの説明：ウィキペディア（CC BY-SA 4.0）・文化遺産オンライン（CC BY 4.0）・地域の解説集</li></ul>']
 };
 function _nvDocHtml(){ const d = _NV_DOCS[_nvDocKey] || ['', '']; return _nvHead(d[0]) + '<div class="nvb"><div class="nvdoc">' + d[1] + '</div></div>'; }
+/* ── v303：見る画面（スマホ・新しい画面）。地図の上の札（もどる・圏外・設定・記録・情報・すべて・北を上・現在地）、
+   下の板（高低差の帯＋次の行）、設定のシート（2-17）、表紙（1-2）。見た目と位置は見本のまま。中の動きは今の関数を呼ぶだけ ── */
+Object.assign(NV_ICON, {"stamp": "<path d=\"M21 17.85h-18c0 -4.05 1.421 -4.05 3.79 -4.05c5.21 0 1.21 -4.59 1.21 -6.8a4 4 0 1 1 8 0c0 2.21 -4 6.8 1.21 6.8c2.369 0 3.79 0 3.79 4.05z\"/><path d=\"M5 21h14\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v6\"/><circle cx=\"12\" cy=\"7.6\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/>", "pts": "<path d=\"M8.5 20s-5-4.5-5-9a5 5 0 0 1 10 0c0 4.5-5 9-5 9z\"/><circle cx=\"8.5\" cy=\"11\" r=\"1.7\" fill=\"currentColor\"/><path d=\"M18 21s-3.4-3-3.4-6.1a3.4 3.4 0 0 1 6.8 0c0 3.1-3.4 6.1-3.4 6.1z\"/><circle cx=\"18\" cy=\"14.9\" r=\"1.2\" fill=\"currentColor\"/>", "follow": "<path d=\"M3 11l19 -9l-9 19l-2 -8z\"/>", "walk": "<circle cx=\"13\" cy=\"4.5\" r=\"1.8\"/><path d=\"M10 21l2-6 3 3v3\"/><path d=\"M8 11l3-3 3 1 2 3\"/><path d=\"M11 8l-1 5\"/>", "compass": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15.5 8.5l-2 5-5 2 2-5z\"/>", "cloud": "<path d=\"M7 18h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 18z\"/><path d=\"M12 11v5\"/><path d=\"M9.8 13.8L12 16l2.2-2.2\"/>", "list": "<path d=\"M9 6h11\"/><path d=\"M9 12h11\"/><path d=\"M9 18h11\"/><circle cx=\"4.5\" cy=\"6\" r=\"1\" fill=\"currentColor\"/><circle cx=\"4.5\" cy=\"12\" r=\"1\" fill=\"currentColor\"/><circle cx=\"4.5\" cy=\"18\" r=\"1\" fill=\"currentColor\"/>", "pin": "<path d=\"M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/>", "home": "<path d=\"M4 11l8-7 8 7\"/><path d=\"M6 10v10h12V10\"/>", "shield": "<path d=\"M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z\"/>", "doc": "<path d=\"M6 3h12v18H6z\"/><path d=\"M9 8h6\"/><path d=\"M9 12h6\"/><path d=\"M9 16h4\"/>", "cu": "<path d=\"M6 15l6-6 6 6\"/>", "cd": "<path d=\"M6 9l6 6 6-6\"/>"});
+const NVM_LOOK = {"aizome": "data:image/jpeg;base64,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", "kinari": "data:image/jpeg;base64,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", "off": "data:image/jpeg;base64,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"};   // 設定の「マップの見た目」の小さな絵（見本の地図から切り出した 228×120）
+const NVM_PTS = ['すべて', 'コース', '線だけ'];
+let _nvmPage = null;          // 開いているシート（set・about・privacy・terms・cover）。null＝閉じている
+let _nvmCmp = 0;              // コンパス（1＝向きを使う）。enableCompass は1回だけ呼ぶ（iPhone は押したときだけ許可を聞ける）
+let _nvmCmpStarted = false;
+let _nvmConeMk = null;        // 現在地の向き（扇形）
+function _nvmOn(){
+  const s2 = document.getElementById('s2');
+  return !!(NEW_UI && viewMode && !document.body.classList.contains('embed') && s2 && s2.style.display === 'flex');
+}
+function _nvmInit(){
+  if (!NEW_UI || document.getElementById('nvm')) return;
+  const T = (cls, k, lab, m, ex) => '<button type="button" class="nvmt ' + cls + '" data-m="' + m + '"' + (ex || '') + '>' + _nvI(k, 24) + '<span>' + lab + '</span></button>';
+  const el = document.createElement('div'); el.id = 'nvm';
+  el.innerHTML = '<i class="nvmnotch"></i>'
+    + T('nvm-back', 'back', 'もどる', 'back')
+    + '<div class="nvmoff" role="status">' + _nvI('cloud', 20) + '<b>圏外</b></div>'
+    + T('nvm-r nvm-set', 'gear', '設定', 'set') + T('nvm-r nvm-rec', 'stamp', '記録', 'rec') + T('nvm-r nvm-info', 'info', '情報', 'info')
+    + T('nvm-r nvm-pts', 'pts', 'すべて', 'pts', ' aria-label="スポットの出し方（押すと切り替え・長押しで種類を選ぶ）"')
+    + T('nvm-r nvm-rot', 'compass', '北を上', 'rot', ' hidden')
+    + T('nvm-r nvm-here', 'follow', '現在地', 'here', ' aria-pressed="false"')
+    + '<div class="nvmleg" hidden></div>'
+    + '<div class="nvmnx"><div class="nvmnr" role="button" tabindex="0" data-m="nexttap"><i class="nnum"></i><small>次</small><b></b><em></em><button type="button" class="stop" data-m="guideoff">やめる</button></div></div>'
+    + '<div class="nvmsc" data-m="scrim"></div><div class="nvmsh" role="dialog" aria-modal="true" aria-label="シート"><i class="nvgrab"></i><div class="nvmsb"></div></div>';
+  document.body.appendChild(el);
+  el.addEventListener('click', _nvmClick);
+  _ptBindHold(el.querySelector('.nvm-pts'));   // 押すと切り替え・長押しで種類（今の版と同じ）
+  _nvmDrag(el.querySelector('.nvmsh'));
+  const hl = document.querySelector('#mobileElevBand .mob-elev-hl'); if (hl && !hl.querySelector('.nvmsum')) hl.insertAdjacentHTML('beforeend', '<b class="nvmsum"></b>');
+  const ch = document.getElementById('mobileElevChev');
+  if (ch && !ch.querySelector('.nvmop')) ch.insertAdjacentHTML('beforeend', '<span class="nvmop"><i class="o">' + _nvI('cu', 14) + 'ひらく</i><i class="c">' + _nvI('cd', 14) + 'とじる</i></span>');
+  const s2 = document.getElementById('s2');
+  if (s2 && window.MutationObserver) new MutationObserver(() => _nvmSync()).observe(s2, {attributes: true, attributeFilter: ['style']});
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => _nvmLayout()); const b = document.getElementById('mobileElevBand'); if (b) ro.observe(b); ro.observe(el.querySelector('.nvmnx')); }
+  window.addEventListener('resize', _nvmLayout);
+}
+function _nvmSync(){
+  const on = _nvmOn();
+  document.body.classList.toggle('nvmap', on);
+  const m = document.getElementById('nvm'); if (!m) return;
+  if (!on) { _nvmClose(); document.body.classList.remove('nvnext'); _nvmCone(); return; }
+  m.dataset.dm = _dmCur();
+  _nvmFollowSync(); _nvmRotSync(); _nvmPtsSync(); _nvmElevHead(); _nvmLegend(); _nvmNext(); _nvmLayout();
+  setTimeout(_nvmCoverMaybe, 400);
+}
+function _nvmLayout(){
+  if (!document.body.classList.contains('nvmap')) return;
+  const b = document.getElementById('mobileElevBand'), nx = document.querySelector('#nvm .nvmnx');
+  const bandOn = !!b && getComputedStyle(b).display !== 'none';
+  const nxOn = document.body.classList.contains('nvnext');
+  if (nx) nx.classList.toggle('solo', nxOn && !bandOn);
+  const nh = (nxOn && nx) ? nx.offsetHeight : 0;
+  document.body.style.setProperty('--nvnh', nh + 'px');
+  document.body.style.setProperty('--nvp', ((bandOn ? b.offsetHeight : 0) + nh) + 'px');
+}
+function _nvmElevHead(){
+  const el = document.querySelector('#mobileElevBand .nvmsum'); if (!el) return;
+  const t = ((document.getElementById('mobileTimeDisp') || {}).textContent || '').trim();
+  let up = 0; try { up = Math.round(_totalAscent() || 0); } catch(_) {}
+  el.textContent = (_lastRouteDistM / 1000).toFixed(1) + 'km' + (t && t !== '—' ? '・' + t : '') + (up ? '・のぼり ' + up + 'm' : '');
+}
+function _nvmFollowSync(){
+  const b = document.querySelector('#nvm .nvm-here'); if (b) { b.classList.toggle('on', _followOn); b.setAttribute('aria-pressed', _followOn ? 'true' : 'false'); }
+  _nvmNext();
+}
+function _nvmRotSync(){
+  const b = document.querySelector('#nvm .nvm-rot'); if (!b) return;
+  b.hidden = !(_rotOn && viewMode);
+  const sv = b.querySelector('svg'); if (sv) sv.style.rotate = _mapBearing + 'deg';   // 針は画面の上での北を指す（今の版と同じ）
+}
+function _nvmPtsSync(){ const l = document.querySelector('#nvm .nvm-pts span'); if (l) l.textContent = NVM_PTS[_ptLevel] || NVM_PTS[0]; }
+function _nvmNum(wp){ return _hasRole(wp) ? (_roleOf(wp) === 'goal' ? 'G' : 'S') : (_isNumbered(wp) ? String(courseNum(wp) || '') : '・'); }
+function _nvmNext(){
+  const m = document.getElementById('nvm'); if (!m) return;
+  const show = document.body.classList.contains('nvmap') && _nvGuideOn() && _stampTargets().length > 0;
+  const was = document.body.classList.contains('nvnext');
+  document.body.classList.toggle('nvnext', show);
+  if (show) {
+    const here = _arrivedSpot(), info = nextSpotInfo();
+    let wp = here || (info && info.wp) || null, sub;
+    if (!_walkPos) {
+      const t = _stampTargets(), sp = _spotsAlongRoute().find(x => t.indexOf(x.wp) >= 0);
+      wp = wp || (sp && sp.wp) || t[0];
+      sub = _followOn ? '現在地を探しています' : '現在地が切れています';
+    } else if (here) sub = '着きました';
+    else if (info) sub = 'あと ' + info.distText + '・約' + info.min + '分';
+    else sub = 'ゴールに着きました';
+    const r = m.querySelector('.nvmnr');
+    r.querySelector('.nnum').textContent = wp ? _nvmNum(wp) : '';
+    r.querySelector('small').textContent = here ? 'いま' : '次';
+    r.querySelector('b').textContent = wp ? ((wp.name || '').trim() || _spotLabel(wp).replace(/^[SG]\s*/, '')) : '';   // 番号・S/G は丸の中に出すので、名前だけ
+    r.querySelector('em').textContent = sub;
+  }
+  _nvmCone();
+  if (show !== was) _nvmLayout();
+}
+function _nvmGuide(on){
+  try { if (on) localStorage.setItem(LS.nextGuide, '1'); else localStorage.removeItem(LS.nextGuide); } catch(_) {}
+  if (on && !_followOn) toggleFollowMode();
+  if (!on && _followOn) stopFollowMode(true);
+  if (!on) showToast('次のスポットの案内をやめました');
+  _nvmNext();
+}
+function _nvmCompass(on){
+  _nvmCmp = on ? 1 : 0;
+  if (on && !_nvmCmpStarted) { _nvmCmpStarted = true; enableCompass(); }
+  if (!on) _walkHeading = null;
+  _nvmCone();
+}
+function _nvmCone(){
+  const want = !!(_nvmCmp && _walkHeading != null && _walkPos && leafMap && document.body.classList.contains('nvmap'));
+  if (!want) { if (_nvmConeMk) { try { leafMap.removeLayer(_nvmConeMk); } catch(_) {} _nvmConeMk = null; } return; }
+  const ll = [_walkPos.lat, _walkPos.lng];
+  if (!_nvmConeMk) _nvmConeMk = L.marker(ll, {icon: L.divIcon({className: 'nvmcone', html: '<i></i>', iconSize: [64, 64], iconAnchor: [32, 32]}), interactive: false, keyboard: false, zIndexOffset: -1000}).addTo(leafMap);
+  else _nvmConeMk.setLatLng(ll);
+  const e = _nvmConeMk.getElement(), i = e && e.firstChild; if (i) i.style.transform = 'rotate(' + Math.round(_walkHeading) + 'deg)';   // 地図の板ごと回るので、北からの向きのまま
+}
+function _nvmKey(){ return String(currentCourseId != null ? currentCourseId : ('n:' + (courseInfo.name || ''))); }
+function _nvmList(k){ try { const a = JSON.parse(localStorage.getItem(LS[k]) || '[]'); return Array.isArray(a) ? a : []; } catch(_) { return []; } }
+function _nvmPut(k, a){ try { localStorage.setItem(LS[k], JSON.stringify(a.slice(-200))); } catch(_) {} }
+async function _nvmOffline(){
+  const k = _nvmKey(); const a = _nvmList('offMaps');
+  if (a.indexOf(k) >= 0) { _nvmPut('offMaps', a.filter(x => x !== k)); showToast('取っておいた地図は、この端末に残っています'); _nvmRe(); return; }
+  const n = await saveMapOffline();
+  if (n > 0) { a.push(k); _nvmPut('offMaps', a); }
+  _nvmRe();
+}
+function _nvmLegOn(){ try { return localStorage.getItem(LS.legendOn) === '1'; } catch(_) { return false; } }
+function _nvmLegend(){
+  const el = document.querySelector('#nvm .nvmleg'); if (!el) return;
+  const on = _nvmLegOn() && wps.length > 0; el.hidden = !on;
+  if (on) el.innerHTML = '<div class="sh-legend">' + _sheetLegend() + '</div>';
+}
+function _nvmSize(i){
+  setLabelSize(i);
+  if (_wpSizeIdx !== i) { _wpSizeIdx = i; _saveIdxPref(LS.wpSize, i); refreshIcons(); wps.forEach(w => updateTooltip(w)); _syncSizeMenu(); scheduleAutoLabels(); }
+}
+function _nvmCoverMaybe(){
+  if (_nvmPage || !document.body.classList.contains('nvmap') || !wps.length) return;
+  const k = _nvmKey(), seen = _nvmList('coverSeen');
+  if (seen.indexOf(k) >= 0) return;
+  seen.push(k); _nvmPut('coverSeen', seen);   // 2回目からは出さない
+  _nvmOpen('cover');
+}
+/* ── シートの中身 ── */
+function _nvmTile(m, k, lab, v){ return '<button type="button" class="nvmt in" data-m="' + m + '"' + (v ? ' data-v="' + v + '"' : '') + '>' + _nvI(k, 24) + '<span>' + lab + '</span></button>'; }
+function _nvmHd(title, back){ return '<div class="nvmhd">' + (back ? _nvmTile('page', 'back', 'もどる', back) : '') + '<h2>' + title + '</h2>' + (back ? '' : _nvmTile('close', 'x', 'とじる')) + '</div>'; }
+function _nvmSw(act, on, ic, t, sub){
+  return '<button type="button" class="nvmlk" role="switch" aria-checked="' + on + '" data-act="' + act + '"><i class="nvmic">' + _nvI(ic, 22) + '</i><span class="t"><b>' + t + '</b>'
+    + (sub ? '<small>' + sub + '</small>' : '') + '</span><i class="nvsw' + (on ? ' on' : '') + '"></i></button>';
+}
+function _nvmLk(act, ic, t, sub, right){
+  return '<button type="button" class="nvmlk" data-act="' + act + '"><i class="nvmic">' + _nvI(ic, 22) + '</i><span class="t"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (right || _nvChev()) + '</button>';
+}
+function _nvmSetHtml(){
+  const dm = _dmStyle || 'aizome', k = _nvmKey();
+  return _nvmHd('設定')
+    + '<p class="nvmlab">歩くとき</p><div class="nvsec">'
+    + _nvmSw('guide', _nvGuideOn(), 'walk', '次のスポットを案内する', 'マップの下に次の行き先を出す')
+    + _nvmSw('cmp', !!_nvmCmp, 'compass', 'コンパスを表示', '向いている方を、現在地に出す')
+    + _nvmSw('off', _nvmList('offMaps').indexOf(k) >= 0, 'cloud', '圏外でも見られるようにする', '出発の前に、電波のある所で') + '</div>'
+    + '<p class="nvmlab">歩く速さ（所要時間の目安）</p>'
+    + _nvSeg('spd', [[0, 'ゆっくり', '時速' + WALK_SPEEDS[0] + 'km'], [1, 'ふつう', '時速' + WALK_SPEEDS[1] + 'km'], [2, 'はやめ', '時速' + WALK_SPEEDS[2] + 'km']], _walkSpeedIdx)
+    + '<p class="nvmlab">マップの見た目</p><div class="nvmlook">'
+    + [['aizome', '藍の町'], ['kinari', '白の町'], ['off', '標準']].map(x => '<button type="button" data-act="dm" data-v="' + x[0] + '" aria-pressed="' + (dm === x[0]) + '"' + (dm === x[0] ? ' class="on"' : '') + '><img src="' + NVM_LOOK[x[0]] + '" alt=""><b>' + x[1] + '</b></button>').join('') + '</div>'
+    + '<div class="nvsec">' + _nvmSw('leg', _nvmLegOn(), 'list', '凡例を表示', '使っている種類の○と、歩く向き') + _nvmSw('lbl', !!_showMapLabels, 'pin', '地名とスポット名を表示') + '</div>'
+    + '<p class="nvmlab">文字とアイコンの大きさ</p>' + _nvSeg('sz', [[0, '標準'], [1, '大'], [2, '特大']], Math.min(_labelSizeIdx, 2))
+    + '<div class="nvsec">' + (_a2Standalone() ? '' : _nvmLk('a2hs', 'home', 'ホーム画面に追加', 'アプリのように全画面で使えます'))
+    + _nvmLk('about', 'info', 'アプリについて', null, '<span class="nvmv">' + APP_VERSION + _nvChev() + '</span>') + '</div>';
+}
+function _nvmAboutHtml(){
+  return _nvmHd('アプリについて', 'set') + '<div class="nvsec"><div class="nvab"><span>バージョン</span><b>' + APP_VERSION + '</b></div>'
+    + _nvmLk('privacy', 'shield', 'プライバシーポリシー', '位置・写真・保存したマップの扱い') + _nvmLk('terms', 'doc', 'ご利用にあたって', 'マップの出典') + '</div>';
+}
+function _nvmDocHtml(k){ const d = _NV_DOCS[k] || ['', '']; return _nvmHd(d[0], 'about') + '<div class="nvsec"><div class="nvdoc">' + d[1] + '</div></div>'; }
+function _nvmCoverHtml(){
+  let th = '', meta = '';
+  try { th = _nvThumb(buildCurrentSaveData() || {wps: wps}); } catch(_) {}
+  const n = _stampTargets().length;
+  try {   // 一覧と同じ式（道の計算が終わる前に開いても、一覧と同じ距離・時間になる）
+    const c = _nvFind(currentCourseId) || buildCurrentSaveData(), su = c && _nvSum(c);
+    if (su && su.ok) meta = _nvKm(su) + '・約' + _nvFmtMin(_nvMin(su)) + (n ? '・' + n + 'か所' : '');
+  } catch(_) {}
+  const desc = ((document.getElementById('iDesc') || {}).value || '').replace(/\s+/g, ' ').trim();
+  return '<div class="nvmcv">' + th + '<span class="t"><b>' + escHtml(courseInfo.name || 'マップ') + '</b><small>' + meta + '</small></span></div>'
+    + (desc ? '<p class="nvmtx">' + escHtml(desc) + '</p>' : '')
+    + '<button type="button" class="nvmsm" data-act="more">つづきを読む' + _nvChev() + '</button>'
+    + '<button type="button" class="nvmb prim" data-act="walk">' + _nvI('walk', 22) + '歩きはじめる</button>'
+    + '<p class="nvmtx sub">現在地を使って、次のスポットまでの道のりを出します。着くとスタンプが押されます。現在地を使わなくても、マップは見られます。</p>'
+    + '<button type="button" class="nvmb sec2" data-act="only">マップだけ見る</button>';
+}
+function _nvmBody(page){
+  return page === 'cover' ? _nvmCoverHtml() : page === 'about' ? _nvmAboutHtml() : (page === 'privacy' || page === 'terms') ? _nvmDocHtml(page) : _nvmSetHtml();
+}
+function _nvmOpen(page){
+  const m = document.getElementById('nvm'); if (!m) return;
+  const sh = m.querySelector('.nvmsh');
+  _nvmPage = page;
+  sh.querySelector('.nvmsb').innerHTML = _nvmBody(page);
+  sh.classList.toggle('full', page !== 'cover');
+  sh.setAttribute('aria-label', page === 'cover' ? 'マップの表紙' : '設定');
+  m.classList.toggle('shdim', page === 'cover');
+  sh.scrollTop = 0; sh.style.transform = '';
+  m.classList.add('shon');
+}
+function _nvmRe(){
+  const sh = document.querySelector('#nvm .nvmsh'); if (!sh || !_nvmPage) return;
+  const y = sh.scrollTop; sh.querySelector('.nvmsb').innerHTML = _nvmBody(_nvmPage); sh.scrollTop = y;
+}
+function _nvmClose(){
+  const m = document.getElementById('nvm'); if (!m) return;
+  _nvmPage = null; m.classList.remove('shon', 'shdim');
+  const sh = m.querySelector('.nvmsh'); if (sh) sh.style.transform = '';
+}
+/* 下へ引くと閉じる。指に 1:1 でついていき、離したときの速さで行き先を決める（Apple の投げ出しの式）。上へは少しだけ動く */
+function _nvmDrag(sh){
+  if (!sh) return;
+  let y0 = null, dy = 0, t0 = 0, v = 0, ly = 0, lt = 0, id = null;
+  sh.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.nvgrab,.nvmhd') || e.target.closest('button') || sh.scrollTop > 0) return;
+    y0 = e.clientY; dy = 0; v = 0; ly = y0; lt = t0 = e.timeStamp; id = e.pointerId;
+    try { sh.setPointerCapture(id); } catch(_) {}
+    sh.style.transition = 'none';
+  });
+  sh.addEventListener('pointermove', e => {
+    if (y0 == null || e.pointerId !== id) return;
+    const d = e.clientY - y0; dy = d > 0 ? d : -Math.pow(-d, .7);   // 上は手ごたえだけ
+    const dt = e.timeStamp - lt; if (dt > 0) v = (e.clientY - ly) / dt * 1000; ly = e.clientY; lt = e.timeStamp;
+    sh.style.transform = 'translateY(' + dy + 'px)';
+  });
+  const end = e => {
+    if (y0 == null || (e && e.pointerId !== id)) return;
+    y0 = null; sh.style.transition = '';
+    const proj = dy + (v / 1000) * .998 / (1 - .998);
+    if (dy > 8 && proj > Math.min(160, sh.offsetHeight / 3)) { _nvmClose(); return; }
+    sh.style.transform = '';
+  };
+  sh.addEventListener('pointerup', end); sh.addEventListener('pointercancel', end);
+}
+function _nvmClick(e){
+  const t = e.target && e.target.closest ? e.target.closest('[data-m],[data-act]') : null;
+  if (!t || !t.closest('#nvm')) return;
+  const d = t.dataset, v = d.v;
+  switch (d.m) {
+    case 'back':     backToS1(); return;
+    case 'set':      if (_nvmPage) _nvmClose(); else _nvmOpen('set'); return;
+    case 'rec':      _nvmClose(); openStampSheet(); return;
+    case 'info':     _nvmClose(); openInfoSheet('view'); return;
+    case 'pts':      return;   // 押す・長押しは _ptBindHold
+    case 'rot':      resetMapBearing(); return;
+    case 'here':     toggleFollowMode(); return;
+    case 'nexttap':  if (!e.target.closest('.stop')) nextBarTap(); return;
+    case 'guideoff': e.stopPropagation(); _nvmGuide(false); return;
+    case 'scrim':    _nvmClose(); return;
+    case 'close':    _nvmClose(); return;
+    case 'page':     _nvmOpen(v); return;
+  }
+  switch (d.act) {
+    case 'guide':  _nvmGuide(!_nvGuideOn()); break;
+    case 'cmp':    _nvmCompass(!_nvmCmp); break;
+    case 'off':    _nvmOffline(); return;
+    case 'spd':    setWalkSpeed(Number(v)); break;
+    case 'dm':     _dmStyle = v; try { localStorage.setItem(LS.dmStyle, v); } catch(_) {} _applyDesignMap(true); _syncDmBtn(); const m = document.getElementById('nvm'); if (m) m.dataset.dm = _dmCur(); break;
+    case 'leg':    try { if (_nvmLegOn()) localStorage.removeItem(LS.legendOn); else localStorage.setItem(LS.legendOn, '1'); } catch(_) {} _nvmLegend(); break;
+    case 'lbl':    toggleMapLabels(); break;
+    case 'sz':     _nvmSize(Number(v)); break;
+    case 'a2hs':   openA2hs(); return;
+    case 'about': case 'privacy': case 'terms': _nvmOpen(d.act); return;
+    case 'more':   _nvmClose(); openInfoSheet('view'); return;
+    case 'walk':   _nvmClose(); _nvmGuide(true); return;
+    case 'only':   _nvmClose(); return;
+    default: return;
+  }
+  _nvmRe();
+}
 /* ── マップを見る ── */
 function _nvLoadLib(){
   if (_nvLibState === 'loading' || Array.isArray(_nvLibState)) return;
