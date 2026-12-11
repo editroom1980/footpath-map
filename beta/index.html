@@ -1714,6 +1714,21 @@ body.nvnext #nvm .nvmnx{display:block}
 #nvm .nvmlk .nnum{width:32px;height:32px;border-radius:16px;font-size:15px;line-height:32px;margin:0 4px}
 #nvm .nvmcv.sm .nvth{width:48px;height:48px}
 #nvm .nvmgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#nvm .nvmsh.pts{top:calc(var(--sat0) + 128px)}#nvm .nvmsh.guide{top:45%}   /* v309：右の列の札を半分だけ隠さない（出し方は記録の札の下から・案内は地図を見せて半分） */
+#nvm .nvmgd{display:flex;align-items:center;gap:12px;min-height:56px}#nvm .nvmgd .gi{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#163042}#nvm .nvmgd .gi.c{color:#B4442E}
+#nvm .nvmgd .t{flex:1;min-width:0;display:flex;flex-direction:column}#nvm .nvmgd b{font:700 17px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}#nvm .nvmgd small{font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5C7790}
+#nvm .nvmptr{width:100%;min-height:60px;display:flex;align-items:center;gap:12px;padding:8px 12px 8px 16px;text-align:left}#nvm .nvmptr+.nvmptr{box-shadow:inset 0 1px 0 #EDE3CE}
+#nvm .nvmptr .t{flex:1;min-width:0;display:flex;flex-direction:column}#nvm .nvmptr b{font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}#nvm .nvmptr small{font:500 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5C7790}
+#nvm .nvmpnote{margin:0;font:500 13px/1.6 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5C7790}
+/* v309：読めなかったとき（見本 2-16）。地図の代わりに1ページ */
+#nvErr{position:fixed;inset:0;z-index:1500;background:#F6EEDF;overflow-y:auto;padding:calc(var(--sat0) + 8px) 16px calc(var(--sab) + 16px);display:flex;flex-direction:column;gap:12px}
+#nvErr .hd{display:flex;align-items:center;gap:12px;min-height:52px}#nvErr .hd h2{margin:0;font:700 20px/28px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+#nvErr .tile{flex:none;width:52px;height:52px;border:0;border-radius:12px;background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 12px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;letter-spacing:-.02em}
+#nvErr .card{border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22);padding:16px;display:flex;flex-direction:column;gap:8px}
+#nvErr .ol{display:flex;align-items:center;gap:12px}#nvErr .ic{flex:none;width:44px;height:44px;border-radius:12px;background:#F6E1D8;color:#B4442E;display:flex;align-items:center;justify-content:center}
+#nvErr .ol b{font:700 17px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}#nvErr p{margin:0;font:500 14px/1.7 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3A4D6B}
+#nvErr .btn{width:100%;height:56px;border:0;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 2px 8px rgba(20,50,80,.22);font:700 17px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#nvErr .btn.pri{background:#2E78AE;color:#fff}#nvErr .btn.sec{background:#FBF6EA;color:#163042}
 /* v308：写真を大きく（見本 2-4）。暗い地・左上に名前と何枚目・右上に「とじる」・下に説明と前／次 */
 body.nv #photoView{background:#111C24;flex-direction:column;cursor:default}
 body.nv #photoView img{width:100%;max-height:calc(100% - var(--sat0) - var(--sab) - 280px)}
@@ -4170,7 +4185,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v308';
+const APP_VERSION = 'v309';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -9544,6 +9559,7 @@ function _fillEmbedBar() {
 }
 
 function _showViewError(msg) {
+  if (NEW_UI) { _nvErrPage(msg); return; }   // v309：見本 2-16
   const mapArea = document.getElementById('mapArea');
   if (mapArea) mapArea.innerHTML = '<div style="padding:40px;text-align:center;color:#6B6055;line-height:1.8">' + escHtml(msg) + '</div>';
 }
@@ -9983,6 +9999,7 @@ function _ptRevealNew(list){
   if (msg) showToast(msg);
 }
 function openPtSheet(){
+  if (NEW_UI && _nvmOn()) { _nvmOpen('pts'); return; }   // v309：見る画面では新しいシート（見本 2-14）
   let sh = document.getElementById('ptSheet');
   if (!sh) {
     sh = document.createElement('div'); sh.id = 'ptSheet';
@@ -11779,6 +11796,7 @@ function removeGuide() {
 }
 /* 歩く人：分岐・注意のカード（○のカードと同じ置き場に出す） */
 function showGuideInfo(vpId) {
+  if (NEW_UI && _nvmOn()) { const vp = vps.find(v => v.id === vpId); if (vp && vp.guide) { _nvmGuideVp = vp.id; _nvmOpen('guide'); } return; }   // v309：見本 2-5
   const vp = vps.find(v => v.id === vpId); if (!vp || !vp.guide) return;
   const g = vp.guide, panel = document.getElementById('viewInfoPanel'); if (!panel) return;
   let h = '<div class="vip-handle"></div><div class="vip-hdr"><div class="vip-gdir"' + (g.kind === 'caution' ? ' style="color:#B87503"' : '') + '>' + escHtml(_guideGlyph(g)) + '</div>'
@@ -13118,7 +13136,8 @@ const NVM_LOOK = {"aizome": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/
 Object.assign(NV_ICON, {"send": "<path d=\"M12 15V4\"/><path d=\"M8 8l4-4 4 4\"/><path d=\"M5 13v6h14v-6\"/>", "route": "<circle cx=\"6\" cy=\"18\" r=\"2\"/><circle cx=\"18\" cy=\"6\" r=\"2\"/><path d=\"M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6\"/>"});   // v304
 Object.assign(NV_ICON, {"camera": "<path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "start": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M10 8.5l5 3.5-5 3.5z\" fill=\"currentColor\"/>"});   // v305
 Object.assign(NV_ICON, {"phone": "<path d=\"M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2\"/>", "globe": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M3.6 9h16.8\"/><path d=\"M3.6 15h16.8\"/><path d=\"M11.5 3a17 17 0 0 0 0 18\"/><path d=\"M12.5 3a17 17 0 0 1 0 18\"/>"});   // v307
-const NVM_PTS = ['すべて', 'コース', '線だけ'];
+Object.assign(NV_ICON, {"turnl": "<path d=\"M18 18v-6a3 3 0 0 0 -3 -3h-10l4 -4m0 8l-4 -4\"/>", "turnr": "<path d=\"M6 18v-6a3 3 0 0 1 3 -3h10l-4 -4m0 8l4 -4\"/>", "warn": "<path d=\"M12 9v4\"/><path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z\"/><path d=\"M12 16h.01\"/>"});   // v309
+const NVM_PTS = ['すべて', 'スポット', 'ルート'];   // v309：見本 2-14 の言葉（すべて＝お店やトイレも・スポット＝ルートのスポットだけ・ルート＝線だけ）
 let _nvmPage = null;          // 開いているシート（set・about・privacy・terms・cover）。null＝閉じている
 let _nvmCmp = 0;              // コンパス（1＝向きを使う）。enableCompass は1回だけ呼ぶ（iPhone は押したときだけ許可を聞ける）
 let _nvmCmpStarted = false;
@@ -13205,6 +13224,10 @@ function _nvmNext(){
     } else if (here) sub = '着きました';
     else if (info) sub = 'あと ' + info.distText + '・約' + info.min + '分';
     else sub = 'ゴールに着きました';
+    const gi = (_walkPos && !here) ? _nextGuideInfo(info && info.along != null ? info.along : null) : null;   // v309：分かれ道の手前では「この先を左へ」（見本 2-5）
+    if (gi) { const r0 = m.querySelector('.nvmnr'); r0.querySelector('.nnum').textContent = ''; r0.querySelector('.nnum').innerHTML = _nvI(gi.g.kind === 'caution' ? 'warn' : gi.g.dir === 'left' ? 'turnl' : gi.g.dir === 'right' ? 'turnr' : 'up', 20);
+      r0.querySelector('small').textContent = '案内'; r0.querySelector('b').textContent = _nvmGuideTitle(gi.g); r0.querySelector('em').textContent = gi.here ? 'ここ' : 'あと ' + _fmtDistM(gi.dist); r0.dataset.gvp = gi.vp.id; _nvmCone(); if (show !== was) _nvmLayout(); return; }
+    delete m.querySelector('.nvmnr').dataset.gvp;
     const r = m.querySelector('.nvmnr');
     r.querySelector('.nnum').textContent = wp ? _nvmNum(wp) : '';
     r.querySelector('small').textContent = here ? 'いま' : '次';
@@ -13377,6 +13400,43 @@ function _nvmDone(){
   requestAnimationFrame(() => el.classList.add('show'));
   try { if (navigator.vibrate) navigator.vibrate([30, 60, 30, 60, 90]); } catch(_) {}
 }
+/* v309：スポットの出し方（見本 2-14）。右の列の札を長押しで開く。見せ方（すべて／スポット／ルート）と、種類ごとに出す・隠す。表示だけを変える（今の _ptLevel・_ptHideTypes） */
+function _nvmPtsHtml(){
+  const pts = wps.filter(w => w && w.type !== 'node');
+  const types = WT.filter(t => t.v !== 'node' && (pts.some(w => w.type === t.v) || _ptHideTypes.has(t.v)));
+  const rows = types.map(t => { const n = pts.filter(w => w.type === t.v).length, on = !_ptHideTypes.has(t.v);
+    return '<button type="button" class="nvmptr" role="switch" aria-checked="' + on + '" data-act="pty" data-v="' + escHtml(t.v) + '"><span class="t"><b>' + escHtml(t.l) + '</b><small>' + n + 'か所</small></span><i class="nvsw' + (on ? ' on' : '') + '"></i></button>'; }).join('');
+  return _nvmHd('スポットの出し方') + _nvSeg('ptlv', NVM_PTS.map((l, i) => [i, l]), _ptLevel)
+    + '<p class="nvmpnote">すべて＝お店やトイレも出す。スポット＝ルートのスポットだけ。ルート＝線だけ。</p>'
+    + (rows ? '<p class="nvmlab">種類ごとに出す・隠す</p><div class="nvsec">' + rows + '</div>' : '')
+    + '<button type="button" class="nvmb sec2" data-act="ptall">ぜんぶ出す</button>';
+}
+/* v309：分かれ道・注意の案内（見本 2-5）。作る人が付けた曲がる向き・注意を押したとき */
+let _nvmGuideVp = null;   // いま開いている案内の手直し点の id
+function _nvmGuideTitle(g){ return g.kind === 'caution' ? (GUIDE_CAUTIONS[g.ctype] || '注意') : (g.dir === 'straight' ? 'この先はまっすぐ' : 'この先を' + (GUIDE_DIRS[g.dir] || 'まっすぐ') + 'へ'); }
+function _nvmGuideHtml(){
+  const vp = vps.find(x => x.id === _nvmGuideVp); if (!vp || !vp.guide) return _nvmHd('道の案内');
+  const g = vp.guide, c = g.kind === 'caution', ic = c ? 'warn' : g.dir === 'left' ? 'turnl' : g.dir === 'right' ? 'turnr' : 'up';
+  let where = 'この地点';
+  if (_walkPos && _walkPos.along != null) { const at = _guidesAlongRoute().find(x => x.vp.id === vp.id); if (at) { const d = at.along - _walkPos.along; where = Math.abs(d) <= GUIDE_HERE_M ? 'ここ' : d > 0 ? _fmtDistM(d) + ' 先' : '通りすぎました'; } }
+  let h = _nvmHd(escHtml(_nvmGuideTitle(g))) + '<div class="nvmgd"><i class="gi' + (c ? ' c' : '') + '">' + _nvI(ic, 44) + '</i><span class="t"><b>' + where + '</b>' + (g.note ? '<small>' + escHtml(g.note) + '</small>' : '') + '</span></div>';
+  if (g.photos && g.photos.length) h += '<button type="button" class="nvmpic" data-act="gph" aria-label="写真を大きく見る"><img ' + _photoAttr(g.photos[0]) + ' alt="">' + (g.photos.length > 1 ? '<i>1 / ' + g.photos.length + '</i>' : '') + '</button>';
+  return h;
+}
+/* v309：マップを開けなかったとき（見本 2-16）。何が起きたかと、次にすること（みんなのマップから探す・最初の画面にもどる） */
+function _nvErrPage(msg){
+  const lines = String(msg || '').replace(/コース/g, 'マップ').split('\n'), el = document.getElementById('nvErr') || document.createElement('div');
+  el.id = 'nvErr'; el.setAttribute('role', 'alert');
+  el.innerHTML = '<div class="hd"><button type="button" class="tile" data-e="home">' + _nvI('back', 24) + '<span>もどる</span></button><h2>マップを開けません</h2></div>'
+    + '<div class="card"><div class="ol"><i class="ic">' + _nvI('warn', 22) + '</i><b>' + escHtml((lines[0] || '').replace(/。$/, '')) + '</b></div>' + (lines.length > 1 ? '<p>' + escHtml(lines.slice(1).join('\n')) + '</p>' : '') + '</div>'
+    + '<button type="button" class="btn pri" data-e="lib">' + _nvI('people', 22) + 'みんなのマップから探す</button><button type="button" class="btn sec" data-e="home">最初の画面にもどる</button>';
+  if (!el.parentNode) {
+    document.body.appendChild(el);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (!b) return; const k = b.getAttribute('data-e'); el.remove();
+      try { history.replaceState(null, '', location.pathname); } catch(_) {}
+      Promise.resolve(backToS1()).then(() => { if (k === 'lib') openLibrarySheet(); }); });
+  }
+}
 let _nvmSpotGrp = null;   // v307：重なっていたスポットの番号（札で並べる）。1つだけのときは null
 function _nvmSpot(id, grp){
   const wp = wps.find(w => String(w.id) === String(id)); if (!wp) return;
@@ -13460,7 +13520,7 @@ function _nvmRecHtml(){
   return _nvmHd('記録') + _nvSeg('rtab', [['st', 'スタンプ　' + vc.done + '/' + vc.total], ['fd', '見つけた　' + finds.length], ['ph', '写真　' + my.length]], t) + body;
 }
 function _nvmBody(page){
-  return page === 'spot' ? _nvmSpotHtml() : page === 'rec' ? _nvmRecHtml() : page === 'info' ? _nvmInfoHtml() : page === 'cover' ? _nvmCoverHtml() : page === 'about' ? _nvmAboutHtml() : (page === 'privacy' || page === 'terms') ? _nvmDocHtml(page) : _nvmSetHtml();
+  return page === 'spot' ? _nvmSpotHtml() : page === 'pts' ? _nvmPtsHtml() : page === 'guide' ? _nvmGuideHtml() : page === 'rec' ? _nvmRecHtml() : page === 'info' ? _nvmInfoHtml() : page === 'cover' ? _nvmCoverHtml() : page === 'about' ? _nvmAboutHtml() : (page === 'privacy' || page === 'terms') ? _nvmDocHtml(page) : _nvmSetHtml();
 }
 function _nvmOpen(page){
   const m = document.getElementById('nvm'); if (!m) return;
@@ -13470,11 +13530,12 @@ function _nvmOpen(page){
   const sh = m.querySelector('.nvmsh');
   _nvmPage = page;
   sh.querySelector('.nvmsb').innerHTML = _nvmBody(page);
-  sh.classList.toggle('full', page !== 'cover' && page !== 'info' && page !== 'spot');
+  sh.classList.toggle('full', page !== 'cover' && page !== 'info' && page !== 'spot' && page !== 'pts' && page !== 'guide');
   sh.classList.toggle('spot', page === 'spot');
+  sh.classList.toggle('pts', page === 'pts'); sh.classList.toggle('guide', page === 'guide');
   sh.classList.toggle('half', page === 'info');   // 情報は半分の高さで開き、上へ引くと全部
   if (page === 'info') _nvmAllSp = false;
-  sh.setAttribute('aria-label', page === 'cover' ? 'マップの表紙' : page === 'info' ? '情報' : page === 'rec' ? '記録' : page === 'spot' ? 'スポット' : '設定');
+  sh.setAttribute('aria-label', page === 'cover' ? 'マップの表紙' : page === 'info' ? '情報' : page === 'rec' ? '記録' : page === 'spot' ? 'スポット' : page === 'pts' ? 'スポットの出し方' : page === 'guide' ? '道の案内' : '設定');
   m.classList.toggle('shdim', page === 'cover');
   sh.scrollTop = 0; sh.style.transform = '';
   m.classList.add('shon');
@@ -13486,6 +13547,7 @@ function _nvmRe(){
 function _nvmClose(){
   const m = document.getElementById('nvm'); if (!m) return;
   if (_nvmPage === 'spot') { _viewInfoId = null; _nvmSpotGrp = null; }
+  if (_nvmPage === 'guide') _nvmGuideVp = null;
   _nvmPage = null; m.classList.remove('shon', 'shdim');
   const sh = m.querySelector('.nvmsh'); if (sh) sh.style.transform = '';
 }
@@ -13546,6 +13608,10 @@ function _nvmClick(e){
     case 'a2hs':   openA2hs(); return;
     case 'about': case 'privacy': case 'terms': _nvmOpen(d.act); return;
     case 'more':   _nvmOpen('info'); return;
+    case 'ptlv':   _ptLevel = Number(v) || 0; _ptSave(); _ptApply(); break;
+    case 'pty':    ptToggleType(v); break;
+    case 'ptall':  ptShowAll(); break;
+    case 'gph':    { const vp = vps.find(x => x.id === _nvmGuideVp); if (vp && vp.guide && vp.guide.photos) Promise.all(vp.guide.photos.map(p => _photoSrc(p))).then(a => openPhotoSet(a.filter(Boolean), 0, _nvmGuideTitle(vp.guide), vp.guide.note || '')); return; }
     case 'sgo':    { const w = wps.find(x => String(x.id) === String(v)); if (w) { try { leafMap.panTo([w.lat, w.lng], {animate: true}); } catch(_) {} _nvmSpot(w.id, _nvmSpotGrp); } return; }
     case 'sph':    _vipOpenPh(_viewInfoId, Number(v) || 0); return;
     case 'smy':    myCam(_viewInfoId); return;

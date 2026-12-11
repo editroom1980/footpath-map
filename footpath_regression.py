@@ -7045,6 +7045,24 @@ def new_view_checks(index_path):
                 _visits = JSON.parse(window._v308keep); _saveVisits(); _nvmClose(); return r; }""")
             chk(C, '完歩（見本 2-8）：紙吹雪と窓の代わりに1ページ（判と「記念写真を作る」「マップにもどる」）。閉じても記録の完歩の枠は消えない',
                 fin['page'] and not fin['conf'] and not fin['old'] and fin['stamps'] > 0 and fin['btn'] == ['記念写真を作る', 'マップにもどる'] and fin['closed'] and fin['frame'], str(fin))
+            # v309：スポットの出し方（2-14）・分かれ道の案内（2-5）・読めなかったとき（2-16）
+            pt = pg.evaluate("""() => { openPtSheet(); const r = {page: _nvmPage, old: !!(document.getElementById('ptSheet') || {classList: {contains: () => false}}).classList.contains('show'),
+                    seg: [...document.querySelectorAll('#nvm [data-act=ptlv]')].map(b => b.textContent)};
+                document.querySelector('#nvm [data-act=ptlv][data-v="1"]').click(); r.lv = _ptLevel; r.tile = document.querySelector('#nvm .nvm-pts span').textContent;
+                const ty = document.querySelector('#nvm [data-act=pty]'); r.ty = !!ty; if (ty) { const v = ty.getAttribute('data-v'); document.querySelector('#nvm [data-act=pty][data-v="' + v + '"]').click(); r.hid = _ptHideTypes.has(v); }
+                document.querySelector('#nvm [data-act=ptall]').click(); r.back = _ptLevel === 0 && _ptHideTypes.size === 0; _nvmClose(); return r; }""")
+            chk(C, 'スポットの出し方（見本 2-14）：長押しで新しいシート。すべて／スポット／ルート・種類ごとの切り替え・ぜんぶ出す（古い板は出さない）',
+                pt['page'] == 'pts' and not pt['old'] and pt['seg'] == ['すべて', 'スポット', 'ルート'] and pt['lv'] == 1 and pt['tile'] == 'スポット' and pt['ty'] and pt['hid'] and pt['back'], str(pt))
+            gd = pg.evaluate("""() => { const r0 = _lastRouteCoords || [], p = r0[Math.floor(r0.length / 2)] || [wps[0].lat, wps[0].lng];
+                vps.push({id: 'tgv309', lat: p[0], lng: p[1], guide: {kind: 'turn', dir: 'right', note: 'テストの案内'}}); showGuideInfo('tgv309');
+                const sh = document.querySelector('#nvm .nvmsh'), r = {page: _nvmPage, title: sh.querySelector('.nvmhd h2').textContent, note: sh.innerText.indexOf('テストの案内') >= 0, old: document.getElementById('viewInfoPanel').classList.contains('show')};
+                _nvmClose(); vps.splice(vps.findIndex(v => v.id === 'tgv309'), 1); r.cleared = _nvmGuideVp === null; return r; }""")
+            chk(C, '分かれ道の案内（見本 2-5）：印を押すと新しいシートに「この先を右へ」とメモ（古いカードは出さない）',
+                gd['page'] == 'guide' and gd['title'] == 'この先を右へ' and gd['note'] and not gd['old'] and gd['cleared'], str(gd))
+            er = pg.evaluate("""() => { _showViewError('リンクからコースを読み取れませんでした。\\nもう一度送ってもらってください。'); const e = document.getElementById('nvErr');
+                const r = {on: !!e, txt: e ? e.innerText : '', btn: e ? [...e.querySelectorAll('.btn')].map(b => b.innerText.trim()) : []}; if (e) e.remove(); return r; }""")
+            chk(C, '読めなかったとき（見本 2-16）：「マップを開けません」の1ページ・何が起きたか・みんなのマップから探す／最初の画面にもどる',
+                er['on'] and 'マップを開けません' in er['txt'] and 'リンクからマップを読み取れませんでした' in er['txt'] and er['btn'] == ['みんなのマップから探す', '最初の画面にもどる'], str(er)[:240])
             dash = pg.evaluate("() => [...document.querySelectorAll('#viewInfoPanel .vip-cv, #viewInfoPanel .vip-my-add, #viewInfoPanel .vip-my')].filter(e => { const c = getComputedStyle(e); return c.borderTopStyle === 'dashed' || c.borderLeftStyle === 'dashed'; }).length")
             pg.click('#nvm .nvm-info'); pg.wait_for_timeout(500)
             both = pg.evaluate("() => ({sheet: !!document.querySelector('#nvm.shon'), card: _viewInfoId})")
