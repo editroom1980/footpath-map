@@ -7201,9 +7201,45 @@ def new_make_checks(index_path):
             pg.click('#nvm .nvetb [data-v=wp]'); pg.wait_for_timeout(200)
             pg.click('#nvm .nvetb [data-m=menu]'); pg.wait_for_timeout(400)
             mn = pg.evaluate("() => ({page: _nvmPage, labs: [...document.querySelectorAll('#nvm .nvmsh .nvmlab')].map(e => e.innerText.trim()), rows: [...document.querySelectorAll('#nvm .nvmsh .nvmlk .t b')].map(e => e.innerText.trim())})")
+            pg.click('#nvm [data-act=einfo]'); pg.wait_for_timeout(400)
+            pi = pg.evaluate("() => { const p = document.getElementById('nvePg'); return {show: !!p && p.classList.contains('show'), h: (p.querySelector('h2') || {}).textContent, n: p.querySelectorAll('[data-k]').length}; }")
+            pg.fill('#nvePg [data-k=access]', 'テストの行き方'); pg.click('#nvePg [data-act=pdiff][data-v="2"]'); pg.click('#nvePg .nvsp-done'); pg.wait_for_timeout(400)
+            pi2 = pg.evaluate("() => ({acc: (courseInfo.info || {}).access, diff: (courseInfo.info || {}).diff, closed: !document.getElementById('nvePg').classList.contains('show'), menu: _nvmPage})")
+            pg.click('#nvm [data-act=ekoko]'); pg.wait_for_timeout(300); pg.fill('#nvePgKk', 'テストのお願い'); pg.click('#nvePg [data-pg=done]'); pg.wait_for_timeout(300)
+            pg.click('#nvm [data-act=ename]'); pg.wait_for_timeout(300)
+            nm0 = pg.evaluate("() => courseInfo.name")
+            pg.fill('#nvePgName', ''); pg.click('#nvePg .nvsp-done'); pg.wait_for_timeout(300)
+            still = pg.evaluate("() => document.getElementById('nvePg').classList.contains('show') && courseInfo.name")
+            pg.fill('#nvePgName', nm0 + 'テスト'); pg.fill('#nvePgDesc', 'テストの説明'); pg.click('#nvePg .nvsp-done'); pg.wait_for_timeout(300)
+            pn = pg.evaluate("() => ({name: courseInfo.name, desc: document.getElementById('iDesc').value, koko: courseInfo.kokoroe, dirty: _dirty, row: [...document.querySelectorAll('#nvm .nvmsh .nvmlk .t small')].map(e => e.textContent)[0]})")
+            chk(C, 'メニューのマップの情報・歩く人の心得・名前と説明は見本 3-8〜3-10 の全面の頁。完了で入りメニューへもどる。名前が空のときは閉じない',
+                pi['show'] and pi['h'] == 'マップの情報' and pi['n'] == 7 and pi2['acc'] == 'テストの行き方' and pi2['diff'] == '2' and pi2['closed'] and pi2['menu'] == 'emenu'
+                and still == nm0 and pn['name'] == nm0 + 'テスト' and pn['desc'] == 'テストの説明' and pn['koko'] == 'テストのお願い' and pn['dirty'] and pn['row'] == nm0 + 'テスト',
+                str(pi) + str(pi2) + str(still)[:40] + str(pn))
             pg.click('#nvm [data-act=elist]'); pg.wait_for_timeout(400)
-            ro = pg.evaluate("() => { const e = document.getElementById('reorderSheet'); return {page: _nvmPage, open: !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 50}; }")
-            pg.evaluate("() => { if (typeof closeReorderSheet === 'function') closeReorderSheet(); }"); pg.wait_for_timeout(200)
+            ls = pg.evaluate("""() => { const p = document.getElementById('nvePg'); return {show: p.classList.contains('show'), h: (p.querySelector('h2') || {}).textContent,
+                labs: [...p.querySelectorAll('.nvsp-lab')].map(e => e.textContent), rows: p.querySelectorAll('#roList .nvls-r').length, route: _roTargets().length,
+                handles: p.querySelectorAll('#roList .ro-handle').length, first: _roTargets()[0].id, u: undoStack.length, n: wps.length}; }""")
+            hb = pg.locator('#nvePg #roList .ro-handle').first.bounding_box()
+            pg.mouse.move(hb['x'] + hb['width'] / 2, hb['y'] + hb['height'] / 2); pg.mouse.down(); pg.mouse.move(hb['x'] + hb['width'] / 2, hb['y'] + hb['height'] / 2 + 70, steps=6); pg.mouse.up(); pg.wait_for_timeout(400)
+            mv = pg.evaluate("(f) => ({first: _roTargets()[0].id, moved: _roTargets()[1].id === f, u: undoStack.length, rows: document.querySelectorAll('#nvePg #roList .nvls-r').length})", ls['first'])
+            pg.click('#nvePg [data-pg=lsel]'); pg.wait_for_timeout(200); pg.click('#nvePg [data-pg=lpick][data-v=all]'); pg.wait_for_timeout(200)
+            sl = pg.evaluate("() => ({all: wps.filter(w => w && w.type !== 'node').length, vis: [...document.querySelectorAll('#nvePg .nvls-r')].filter(r => _nveLs.has(Number(r.dataset.id))).length, n: _nveLs ? _nveLs.size : -1, btn: (document.querySelector('#nvePg .nvls-del') || {}).textContent, ck: document.querySelectorAll('#nvePg .ck.on').length})")
+            pg.click('#nvePg [data-pg=lpick][data-v=off]'); pg.wait_for_timeout(200)
+            off = pg.evaluate("() => ({n: _nveLs.size, exp: wps.filter(w => w && w.type !== 'node' && !_onRouteOf(w)).length})")
+            pg.click('#nvePg .nvls-del'); pg.wait_for_timeout(400)
+            dl = pg.evaluate("() => ({n: wps.length, sel: _nveLs, rows: document.querySelectorAll('#nvePg .nvls-r').length, toast: !!document.querySelector('#toastBox .undo, .undo-toast, #undoToast')})")
+            pg.evaluate("() => undoLast()"); pg.wait_for_timeout(300)
+            back = pg.evaluate("() => wps.length")
+            pg.click('#nvePg [data-pg=done]'); pg.wait_for_timeout(300)
+            lsb = pg.evaluate("() => ({page: _nvmPage, show: document.getElementById('nvePg').classList.contains('show')})")
+            chk(C, 'スポットの一覧の「もどる」でメニューにもどる', lsb['page'] == 'emenu' and not lsb['show'], str(lsb))
+            pg.evaluate("() => _nvmClose()"); pg.wait_for_timeout(200)
+            ro = {'page': None, 'open': True}
+            chk(C, 'スポットの一覧は見本 3-11・3-13 の全面の頁。≡ で並べ替えると取り消しに積まれ、選ぶ→条件でまとめて選んで削除・取り消しでもどる',
+                ls['show'] and ls['h'] == 'スポットの一覧' and ls['labs'][0].startswith('ルート') and ls['rows'] == ls['route'] and ls['handles'] == ls['route']
+                and mv['moved'] and mv['u'] == ls['u'] + 1 and sl['n'] == sl['all'] and sl['ck'] == sl['vis'] and ('選んだ%d件を削除' % sl['n']) in (sl['btn'] or '')
+                and off['n'] == off['exp'] and dl['n'] == ls['n'] - off['exp'] and dl['sel'] is None and back == ls['n'], str(ls) + str(mv) + str(sl) + str(off) + str(dl) + str(back))
             chk(C, 'メニューは見本 3-7 の4つのまとまり（マップの中身・スポットとルート・バックアップ・削除）と8行。行を押すとその窓が開く',
                 mn['page'] == 'emenu' and mn['labs'] == ['マップの中身', 'スポットとルート', 'バックアップ', '削除'] and len(mn['rows']) == 8 and 'このマップを削除' in mn['rows'] and ro['page'] is None and ro['open'], str(mn)[:240] + str(ro))
             pg.click('#nvm .nvm-set'); pg.wait_for_timeout(400)
