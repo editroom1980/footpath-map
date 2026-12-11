@@ -11,6 +11,14 @@ Footpath Mapmaker 回帰テスト (regression harness)
 import sys, re, json, os, subprocess, tempfile
 
 INDEX = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'index.html')
+# v300：試し版（beta/index.html）も同じ検査にかける。アプリのファイル（sw.js・version.json・manifest.json）は index.html の隣、
+# コース・データ・道具・アイコンはルートに1つ（REPO_DIR）。HTTP で /beta/ を開く検査は、保存の頭が beta. になる（LSP）。
+APP_DIR = os.path.dirname(os.path.abspath(INDEX))
+IS_BETA = os.path.basename(APP_DIR) == 'beta'
+REPO_DIR = os.path.dirname(APP_DIR) if IS_BETA else APP_DIR
+LSP = 'beta.' if IS_BETA else ''
+CPX = 'fpb-' if IS_BETA else 'fp-'      # キャッシュの頭
+APP_PATH = '/beta/index.html' if IS_BETA else '/index.html'
 
 # === 固定テスト資産：実コース「千種町千草〜岩野辺」の実OSRM形状(249点) ===
 REAL_ROUTE = [
@@ -216,7 +224,7 @@ def static_checks(src):
         'function _photoAttr' in src and 'function _fillPhotoImgs' in src)
     chk('静的', '取り込んだ写真も退避する', 'await _stashPhotos([data])' in src)
     # --- v90: オフライン対応（サービスワーカー）---
-    sw_path = os.path.join(os.path.dirname(os.path.abspath(INDEX)), 'sw.js')
+    sw_path = os.path.join(APP_DIR, 'sw.js')
     sw = open(sw_path, encoding='utf-8').read() if os.path.exists(sw_path) else ''
     chk('静的', 'sw.js がある', bool(sw), sw_path)
     chk('静的', 'アプリ本体はネット優先（古い版で固まらない）',
@@ -225,7 +233,7 @@ def static_checks(src):
         'cacheFirst(req, TILE_CACHE' in sw and 'TILE_MAX' in sw and 'trimTiles' in sw)
     chk('静的', '新しい版をすぐ有効にする（skipWaiting/claim）',
         'skipWaiting()' in sw and 'clients.claim()' in sw)
-    chk('静的', '旧版のアプリキャッシュを片づける', "startsWith('fp-app-')" in sw)
+    chk('静的', '旧版のアプリキャッシュを片づける', f"startsWith('{CPX}app-')" in sw)
     chk('静的', 'オフライン解除スイッチ ?nosw=1',
         "get('nosw')" in src and 'function _swUnregisterAll' in src)
     chk('静的', 'オフライン保存 saveMapOffline 存在', 'async function saveMapOffline' in src)
@@ -242,7 +250,7 @@ def static_checks(src):
     chk('静的', '結果をコピーできる', 'function copySelfCheck' in src and 'function _selfCheckText' in src)
     chk('静的', '圏外での確認手順を載せている', '機内モード' in src)
     # --- v92: 新しい版のお知らせ（?v= の手作業をなくす）---
-    ver_path = os.path.join(os.path.dirname(os.path.abspath(INDEX)), 'version.json')
+    ver_path = os.path.join(APP_DIR, 'version.json')
     ver_txt = open(ver_path, encoding='utf-8').read() if os.path.exists(ver_path) else ''
     m_app = re.search(r"const APP_VERSION = '([^']+)'", src)
     m_ver = re.search(r'"version"\s*:\s*"([^"]+)"', ver_txt)
@@ -735,8 +743,8 @@ def static_checks(src):
         and "_goShare('#d=' + entry.d);" in src and 'location.reload();' in src
         and "location.href = _shareBaseUrl() + '#d=" not in src)
     # --- v200: 箱に出たコースを自動で GitHub へ写し、以降は保存先のぶんを読む ---
-    _mir_py = os.path.join(os.path.dirname(os.path.abspath(INDEX)), 'tools', 'box_mirror.py')
-    _mir_yml = os.path.join(os.path.dirname(os.path.abspath(INDEX)), '.github', 'workflows', 'box_mirror.yml')
+    _mir_py = os.path.join(REPO_DIR, 'tools', 'box_mirror.py')
+    _mir_yml = os.path.join(REPO_DIR, '.github', 'workflows', 'box_mirror.yml')
     _mir = open(_mir_py, encoding='utf-8').read() if os.path.exists(_mir_py) else ''
     _yml = open(_mir_yml, encoding='utf-8').read() if os.path.exists(_mir_yml) else ''
     chk('静的', '箱→保存先の写し取り：定期実行の手順と写し取りの道具がある（library/box-<ID>.json へ・荒らし対策の上限つき）',
@@ -1061,10 +1069,10 @@ def static_checks(src):
         "if (_a2Waiting) { _a2Waiting = false; _a2AutoShow(); return; }" in src and "b:'インストールする', alt:'あとにする'" in src and 'async function _a2Installed()' in src
         and "kind === 'installed'" in src and "go.textContent = '準備しています…'" in src and "_a2Waiting = true;" in src)
     try:
-        _mf = json.load(open(os.path.join(os.path.dirname(os.path.abspath(INDEX)), 'manifest.json'), encoding='utf-8'))
+        _mf = json.load(open(os.path.join(APP_DIR, 'manifest.json'), encoding='utf-8'))
         chk('静的', 'manifest に画面の写真（Android の確認が写真つきの大きなシートになる）と、入れ済みを見分ける related_applications、今までと同じ id（v276）',
-            len(_mf.get('screenshots', [])) == 2 and all(os.path.exists(os.path.join(os.path.dirname(os.path.abspath(INDEX)), x['src'])) and x.get('form_factor') == 'narrow' for x in _mf['screenshots'])
-            and _mf.get('related_applications', [{}])[0].get('url') == 'https://editroom1980.github.io/footpath-map/manifest.json' and _mf.get('id') == '/footpath-map/index.html'
+            len(_mf.get('screenshots', [])) == 2 and all(os.path.exists(os.path.join(APP_DIR, x['src'])) and x.get('form_factor') == 'narrow' for x in _mf['screenshots'])
+            and _mf.get('related_applications', [{}])[0].get('url') == 'https://editroom1980.github.io/footpath-map' + ('/beta' if IS_BETA else '') + '/manifest.json' and _mf.get('id') == '/footpath-map' + ('/beta' if IS_BETA else '') + '/index.html'
             and _mf.get('start_url') == './index.html' and _mf.get('display') == 'standalone', str(_mf.get('screenshots'))[:120])
     except Exception as _e:
         chk('静的', 'manifest に画面の写真と related_applications（v276）', False, str(_e)[:120])
@@ -1088,7 +1096,7 @@ def static_checks(src):
     # v268：ホーム画面のアイコンを新しいデザイン（藍の町）に。大きさ（PNG の IHDR）と、差し替えた絵の指紋を確かめる
     def _png_info(fn):
         import hashlib, struct
-        p = os.path.join(os.path.dirname(INDEX), fn)
+        p = os.path.join(REPO_DIR, fn)
         if not os.path.exists(p): return None
         b = open(p, 'rb').read()
         return (struct.unpack('>II', b[16:24]) if b[:8] == b'\x89PNG\r\n\x1a\n' else None, hashlib.sha256(b).hexdigest()[:16])
@@ -1174,7 +1182,7 @@ def static_checks(src):
         "NEARBY_OVERPASS   = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']" in src and "NEARBY_WIKI       = 'https://ja.wikipedia.org/w/api.php'" in src
         and 'maps.googleapis.com' not in src and 'places.googleapis.com' not in src
         and 'nwr["name"]["highway"!~"."]' in src and 'function _nbFetchKsj' in src and "KSJ_INDEX = 'data/ksj/index.json'" in src and 'function _nbFetchNominatim' in src and 'id="nbKw"' in src
-        and os.path.exists(os.path.join(os.path.dirname(INDEX), 'data', 'ksj', 'index.json')) and os.path.exists(os.path.join(os.path.dirname(INDEX), 'data', 'ksj', '28', 'P29.json')))
+        and os.path.exists(os.path.join(REPO_DIR, 'data', 'ksj', 'index.json')) and os.path.exists(os.path.join(REPO_DIR, 'data', 'ksj', '28', 'P29.json')))
     chk('静的', '候補は距離・種類で絞り、既にあるスポットと重複は除き、選んだものだけを道順に入れないスポットとしてまとめて置く（取り消しは1回）',
         'function nearbySearch' in src and 'function _nbIsDup' in src and 'function _addSpotsBulk' in src and "onRoute:false, lat:it.lat, lng:it.lng" in src and src.count('saveSnapshot();\n  items.forEach') == 1)
     chk('静的', '入口は PC「その他」とスマホのコース欄（編集のときだけ）。出典を説明に書く',
@@ -1262,10 +1270,10 @@ def static_checks(src):
         and "el.onclick = openStampSheet;" in src and '_stampTap' not in src
         and "mb.querySelector('.st-l').textContent = c.done + '/' + c.total;" in src and '#nextBar:not([hidden]) ~ #stampBar' not in src)
     # --- v256: 地域の解説集（公開データに無いスポットを調べて書いた解説。オーナー指示「調べて書いて入れる」）---
-    _dd = os.path.join(os.path.dirname(os.path.abspath(INDEX)), 'data', 'desc')
+    _dd = os.path.join(REPO_DIR, 'data', 'desc')
     try:
         _didx = json.load(open(os.path.join(_dd, 'index.json'), encoding='utf-8'))
-        _dsets = [(st, json.load(open(os.path.join(os.path.dirname(os.path.abspath(INDEX)), st['file']), encoding='utf-8'))) for st in _didx.get('sets', [])]
+        _dsets = [(st, json.load(open(os.path.join(REPO_DIR, st['file']), encoding='utf-8'))) for st in _didx.get('sets', [])]
         _ditems = [(st, it) for st, d in _dsets for it in d.get('items', [])]
         _dbad = [it.get('name') for st, it in _ditems if not (it.get('name') and it.get('text') and it.get('src') and it.get('u') and it.get('at')
                  and len(it['text']) <= 220 and st['bbox'][0] <= it.get('lat', 0) <= st['bbox'][2] and st['bbox'][1] <= it.get('lng', 0) <= st['bbox'][3]
@@ -1429,7 +1437,7 @@ def static_checks(src):
     chk('静的', '標高が揃っていれば2秒待たずに描く', "_elevAllCached(combined) ? 0 : 2000" in src)
     try:
         import json as _json
-        _smp = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(INDEX)), 'sample.json'), encoding='utf-8'))
+        _smp = _json.load(open(os.path.join(REPO_DIR, 'sample.json'), encoding='utf-8'))
         chk('静的', 'サンプルコースに道順と標高が同梱されている（開いても問い合わせ0）',
             isinstance(_smp.get('routes'), dict) and len(_smp['routes']) >= 15 and isinstance(_smp.get('elevs'), dict) and len(_smp['elevs']) >= 40
             and len(_smp.get('wps', [])) >= 10, f"routes={len(_smp.get('routes') or {})} elevs={len(_smp.get('elevs') or {})}")
@@ -6001,7 +6009,7 @@ def offline_checks(index_path):
     except Exception:
         return                                   # Playwright 未導入は機能チェック側で報告済み
     import threading, functools, http.server, socketserver
-    here = os.path.dirname(os.path.abspath(index_path))
+    here = REPO_DIR   # v300：試し版はルートから配って /beta/ を開く（コースやデータはルートの1つ）
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=here)
     socketserver.TCPServer.allow_reuse_address = True
     try:
@@ -6015,12 +6023,12 @@ def offline_checks(index_path):
     launch_kwargs = {}
     if os.path.exists(sandbox_chrome):
         launch_kwargs['executable_path'] = sandbox_chrome
-    url = f'http://127.0.0.1:{port}/index.html'
+    url = f'http://127.0.0.1:{port}{APP_PATH}'
     try:
         with sync_playwright() as pw:
             b = pw.chromium.launch(**launch_kwargs)
             ctx = b.new_context(viewport={'width': 390, 'height': 812})
-            ctx.add_init_script("try { localStorage.setItem('fp_dm_style', 'off'); } catch(_) {}")   # v263：前の印の検査は「いつもの地図」で
+            ctx.add_init_script("try { localStorage.setItem('" + LSP + "fp_dm_style', 'off'); } catch(_) {}")   # v263：前の印の検査は「いつもの地図」で
             page = ctx.new_page()
             page.goto(url, wait_until='domcontentloaded')
             # サービスワーカーが有効になるまで待つ
@@ -6040,7 +6048,7 @@ def offline_checks(index_path):
                     const c = await caches.open(app);
                     const hit = await c.match(location.origin + '/index.html', {ignoreSearch:true});
                     return {keys:keys, hit:!!hit};
-                }""")
+                }""".replace("'fp-app-'", "'" + CPX + "app-'").replace("'/index.html'", "'" + APP_PATH + "'"))   # v300：試し版は fpb- と /beta/index.html
                 chk('オフライン', 'アプリ本体がキャッシュされる',
                     isinstance(cached, dict) and cached.get('hit') is True, str(cached)[:120])
 
@@ -6086,7 +6094,7 @@ def offline_checks(index_path):
                 page.goto(url + '?nosw=1', wait_until='domcontentloaded')
                 page.wait_for_timeout(900)
                 left = page.evaluate("async () => { const r = await navigator.serviceWorker.getRegistrations();"
-                                     " const k = await caches.keys(); return {regs:r.length, caches:k.filter(x=>x.indexOf('fp-')===0).length}; }")
+                                     " const k = await caches.keys(); return {regs:r.length, caches:k.filter(x=>x.indexOf('" + CPX + "')===0).length}; }")
                 chk('オフライン', '?nosw=1 でオフライン機能を解除できる',
                     isinstance(left, dict) and left.get('regs') == 0 and left.get('caches') == 0, str(left))
             b.close()
@@ -6143,7 +6151,7 @@ def webkit_checks(index_path):
     except Exception:
         return
     import threading, functools, http.server, socketserver
-    here = os.path.dirname(os.path.abspath(index_path))
+    here = REPO_DIR   # v300：試し版はルートから配って /beta/ を開く（コースやデータはルートの1つ）
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=here)
     socketserver.TCPServer.allow_reuse_address = True
     try:
@@ -6152,7 +6160,7 @@ def webkit_checks(index_path):
         chk('WebKit', 'ローカル配信を起動できる', False, str(e)); return
     port = httpd.server_address[1]
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    url = f'http://127.0.0.1:{port}/index.html'
+    url = f'http://127.0.0.1:{port}{APP_PATH}'
     OVERFLOW = """() => { const bad = [];
         document.querySelectorAll('button, .mrb, .pc-pill, #nextBar, #stampBar').forEach(b => { const s = getComputedStyle(b); if (s.display === 'none' || s.visibility === 'hidden') return;
           const r = b.getBoundingClientRect(); if (r.width === 0 || r.height === 0) return;
@@ -6165,7 +6173,7 @@ def webkit_checks(index_path):
             except Exception as e:
                 chk('WebKit', 'WebKit（iPhone と同じエンジン）で開ける', True, '未導入のため見送り: ' + str(e).splitlines()[0][:90]); return
             ctx = b.new_context(viewport={'width': 390, 'height': 812}, is_mobile=True, has_touch=True, device_scale_factor=2)
-            ctx.add_init_script("try { localStorage.setItem('fp_dm_style', 'off'); } catch(_) {}")   # v263：前の印の検査は「いつもの地図」で
+            ctx.add_init_script("try { localStorage.setItem('" + LSP + "fp_dm_style', 'off'); } catch(_) {}")   # v263：前の印の検査は「いつもの地図」で
             page = ctx.new_page()
             errs = []
             page.on('pageerror', lambda e: errs.append(str(e)))
@@ -6393,8 +6401,8 @@ def visual_checks(index_path):
     except Exception:
         chk('見た目', '画像比較の準備', False, 'Pillow が未導入 → pip install pillow'); return
 
-    here = os.path.dirname(os.path.abspath(index_path))
-    base_dir = os.path.join(here, 'tests', 'baseline')
+    here = REPO_DIR
+    base_dir = os.path.join(here, 'tests', 'baseline_beta' if IS_BETA else 'baseline')   # v300：試し版は画面が変わるので基準画像を分ける
     os.makedirs(base_dir, exist_ok=True)
     mark = os.path.join(base_dir, 'PLATFORM.txt')
     plat = _visual_platform()
@@ -6535,6 +6543,119 @@ def visual_checks(index_path):
         chk('見た目', '印刷用シートを作成できる', False, 'シートが取得できなかった')
 
 # ----------------------------------------------------------------------
+
+# ============================================================
+# v300：試し版（/beta/）の保存場所の分離。今のアプリ（ルート）で写真とコースを入れてから試し版を開き、
+#   ・試し版は beta. の頭・IndexedDB 'footpath-beta'・キャッシュ fpb-・SW は /beta/ だけを使う
+#   ・今のアプリの localStorage・写真（IndexedDB 'footpath'）・SW・キャッシュは1つも変わらない
+#   ・コースやデータはルートの1つを読む（見本のコースが ../sample.json から入る）。配るリンクに /beta/ が入らない
+#   ・試し版の ?nosw=1 は試し版の受け持ちだけ消す
+# を、ルートから HTTP で配って確かめる（SW は file:// では動かないため）。
+# ============================================================
+def beta_channel_checks(index_path):
+    if not IS_BETA:
+        return
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=REPO_DIR)
+    socketserver.TCPServer.allow_reuse_address = True
+    try:
+        httpd = socketserver.ThreadingTCPServer(('127.0.0.1', 0), handler); httpd.daemon_threads = True
+    except Exception as e:
+        chk('試し版', 'ローカル配信を起動できる', False, str(e)); return
+    port = httpd.server_address[1]
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    root = f'http://127.0.0.1:{port}/index.html'
+    beta = f'http://127.0.0.1:{port}/beta/index.html'
+    SNAP = """async () => {
+        const ls = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.indexOf('beta.') !== 0) ls[k] = localStorage.getItem(k); }
+        const idbKeys = await new Promise(res => { try { const q = indexedDB.open('footpath'); q.onsuccess = () => { const db = q.result;
+            if (!db.objectStoreNames.contains('photos')) { db.close(); return res([]); }
+            const r = db.transaction('photos').objectStore('photos').getAllKeys(); r.onsuccess = () => { db.close(); res(r.result.map(String).sort()); }; r.onerror = () => res(null); };
+            q.onerror = () => res(null); } catch(_) { res(null); } });
+        const regs = (await navigator.serviceWorker.getRegistrations()).map(r => new URL(r.scope).pathname).sort();
+        const keys = (await caches.keys()).sort();
+        return {ls: ls, idb: idbKeys, regs: regs, caches: keys};
+    }"""
+    try:
+        with sync_playwright() as pw:
+            b = pw.chromium.launch()
+            ctx = b.new_context(viewport={'width': 390, 'height': 812})
+            page = ctx.new_page()
+            errs = []
+            page.on('pageerror', lambda e: errs.append(str(e)))
+            page.on('dialog', lambda d: d.accept())
+            # ── 1. 今のアプリ：起動して見本のコースが入るのを待ち、使われていない写真を1枚入れる（試し版が消さないか見る） ──
+            page.goto(root + '?offauto=0', wait_until='domcontentloaded')
+            try:
+                page.wait_for_function("() => !!(navigator.serviceWorker && navigator.serviceWorker.controller) && !!localStorage.getItem('fp_sample_done')", timeout=20000)
+            except Exception:
+                pass
+            page.wait_for_timeout(1500)
+            page.evaluate("() => _photoPut('beta-test-keep', 'data:image/png;base64,iVBORw0KGgo=')")
+            page.wait_for_timeout(300)
+            before = page.evaluate(SNAP)
+            chk('試し版', '下準備：今のアプリにコース・写真・SW がある',
+                isinstance(before, dict) and 'fp_courses' in before['ls'] and 'beta-test-keep' in (before['idb'] or []) and '/' in before['regs'],
+                str({k: (v if k != 'ls' else sorted(v)[:6]) for k, v in (before or {}).items()})[:220])
+            # ── 2. 試し版を開く（起動の片づけ gcPhotos まで済ませる） ──
+            page.goto(beta + '?offauto=0', wait_until='domcontentloaded')
+            try:
+                page.wait_for_function("() => typeof APP_CHANNEL !== 'undefined' && !!(navigator.serviceWorker && navigator.serviceWorker.controller && /\\/beta\\/sw\\.js$/.test(navigator.serviceWorker.controller.scriptURL)) && !!localStorage.getItem('beta.fp_sample_done')", timeout=25000)   # 試し版の SW が受け持つまで（clients.claim）
+            except Exception:
+                pass
+            page.wait_for_timeout(2500)
+            info = page.evaluate("""() => ({ch: APP_CHANNEL, ver: APP_VERSION, idb: IDB_NAME, base: DATA_BASE, courses: LS.courses, share: SHARE_PH_KEY + '|' + SHARE_ORG_KEY,
+                lsAllBeta: Object.values(LS).every(v => v.indexOf('beta.') === 0),
+                shareBase: _shareBaseUrl(), title: document.title,
+                touch: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'), icon: document.querySelector('link[rel="icon"]').getAttribute('href'),
+                manifest: new URL(document.querySelector('link[rel="manifest"]').href).pathname,
+                swScope: navigator.serviceWorker.controller ? new URL(navigator.serviceWorker.controller.scriptURL).pathname : null,
+                betaCourses: (JSON.parse(localStorage.getItem('beta.fp_courses') || '[]') || []).length,
+                du: [_dataUrl('sample.json'), _dataUrl('library/a.json'), _dataUrl('https://x.test/a.json'), _dataUrl('data:,1')].join(' ')})""")
+            after = page.evaluate(SNAP)
+            chk('試し版', '場所で試し版と分かる（APP_CHANNEL=beta・版 v300 から）',
+                isinstance(info, dict) and info['ch'] == 'beta' and int(str(info['ver']).lstrip('v') or 0) >= 300, str(info)[:200])
+            chk('試し版', 'localStorage のキーは全部 beta. の頭（今のアプリの fp_ に書かない）',
+                isinstance(info, dict) and info['lsAllBeta'] and info['courses'] == 'beta.fp_courses' and info['share'] == 'beta.fp_share_ph|beta.fp_share_org', str(info)[:200])
+            chk('試し版', '写真の入れ物は IndexedDB の footpath-beta', isinstance(info, dict) and info['idb'] == 'footpath-beta', str(info.get('idb') if isinstance(info, dict) else info))
+            chk('試し版', 'SW は /beta/sw.js（受け持ちは /beta/ だけ）', isinstance(info, dict) and info['swScope'] == '/beta/sw.js' and '/beta/' in (after or {}).get('regs', []), str((info or {}).get('swScope')) + ' ' + str((after or {}).get('regs')))
+            chk('試し版', 'キャッシュは fpb- の頭（今のアプリの fp- と別）',
+                isinstance(after, dict) and any(k.startswith('fpb-app-') for k in after['caches']) and all(k.startswith('fp-') or k.startswith('fpb-') for k in after['caches']), str((after or {}).get('caches')))
+            chk('試し版', 'コース・データはルートの1つを読む（見本のコースが ../sample.json から入る）',
+                isinstance(info, dict) and info['base'] == '../' and info['betaCourses'] >= 1
+                and info['du'] == '../sample.json ../library/a.json https://x.test/a.json data:,1', str(info)[:200])
+            chk('試し版', '配るリンクの元はルート（/beta/ が入らない）',
+                isinstance(info, dict) and info['shareBase'] == f'http://127.0.0.1:{port}/', str((info or {}).get('shareBase')))
+            chk('試し版', 'ホーム画面のアイコンはルートの絵・題に（試し版）・manifest は試し版のもの',
+                isinstance(info, dict) and info['touch'] == '../apple-touch-icon.png' and info['icon'] == '../icon-192.png'
+                and '試し版' in info['title'] and info['manifest'] == '/beta/manifest.json', str(info)[:200])
+            # ── 3. 今のアプリの物は1つも変わらない ──
+            same_ls = isinstance(before, dict) and isinstance(after, dict) and before['ls'] == after['ls']
+            diff = '' if same_ls else str([k for k in set(before['ls']) | set(after['ls']) if before['ls'].get(k) != after['ls'].get(k)][:6])
+            chk('試し版', '試し版を開いても、今のアプリの localStorage は1つも変わらない', same_ls, diff)
+            chk('試し版', '試し版の写真の片づけは、今のアプリの写真（IndexedDB footpath）を消さない',
+                isinstance(after, dict) and after['idb'] == before['idb'] and 'beta-test-keep' in (after['idb'] or []), str((after or {}).get('idb'))[:160])
+            chk('試し版', '今のアプリの SW とキャッシュはそのまま残る',
+                isinstance(after, dict) and '/' in after['regs'] and all(k in after['caches'] for k in before['caches']), str(after.get('regs') if isinstance(after, dict) else after) + ' ' + str(after.get('caches') if isinstance(after, dict) else ''))
+            # ── 4. 試し版の ?nosw=1 は試し版の受け持ちだけ消す ──
+            page.goto(beta + '?nosw=1&offauto=0', wait_until='domcontentloaded')
+            page.wait_for_timeout(1500)
+            off = page.evaluate(SNAP)
+            chk('試し版', '試し版の ?nosw=1 は試し版の SW と fpb- だけ消す（今のアプリのものは残る）',
+                isinstance(off, dict) and '/beta/' not in off['regs'] and '/' in off['regs']
+                and not any(k.startswith('fpb-') for k in off['caches']) and any(k.startswith('fp-') for k in off['caches']), str(off.get('regs') if isinstance(off, dict) else off) + ' ' + str(off.get('caches') if isinstance(off, dict) else ''))
+            chk('試し版', '試し版の起動でエラーが出ない', not errs, str(errs[:3])[:200])
+            b.close()
+    except Exception as e:
+        chk('試し版', '保存場所の分離の検査を実行できる', False, str(e)[:200])
+    finally:
+        try: httpd.shutdown()
+        except Exception: pass
+
 def main():
     if not os.path.exists(INDEX):
         print(f'対象が見つかりません: {INDEX}'); sys.exit(2)
@@ -6545,6 +6666,7 @@ def main():
     offline_checks(INDEX)
     webkit_checks(INDEX)
     visual_checks(INDEX)
+    beta_channel_checks(INDEX)   # v300：試し版の保存場所の分離（beta/index.html のときだけ）
 
     # 結果出力
     cats = {}

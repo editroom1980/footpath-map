@@ -4,8 +4,10 @@
   "description": "フットパスマップメーカー — 歩くコース設計 Web アプリ（単一 index.html）",
   "private": true,
   "scripts": {
-    "test": "python3 footpath_regression.py index.html",
-    "serve": "python3 -m http.server 8080"
+    "test": "python3 footpath_regression.py index.html && python3 footpath_regression.py beta/index.html",
+    "serve": "python3 -m http.server 8080",
+    "test:root": "python3 footpath_regression.py index.html",
+    "test:beta": "python3 footpath_regression.py beta/index.html"
   },
   "devDependencies": {
     "html2canvas": "^1.4.1",
