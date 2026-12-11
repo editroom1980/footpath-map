@@ -19,6 +19,9 @@ REPO_DIR = os.path.dirname(APP_DIR) if IS_BETA else APP_DIR
 LSP = 'beta.' if IS_BETA else ''
 CPX = 'fpb-' if IS_BETA else 'fp-'      # キャッシュの頭
 APP_PATH = '/beta/index.html' if IS_BETA else '/index.html'
+# v302：試し版は新しい入口と一覧で始まる。今までの画面の検査（圏外・WebKit）は ?ui=old で古い一覧を出して確かめる。新しい画面は new_ui_checks
+UIQ = '?ui=old&' if IS_BETA else '?'
+UIQ0 = '?ui=old' if IS_BETA else ''
 
 # === 固定テスト資産：実コース「千種町千草〜岩野辺」の実OSRM形状(249点) ===
 REAL_ROUTE = [
@@ -854,7 +857,7 @@ def static_checks(src):
         and "return /\\.json$/i.test(s) ? dir + s : null;" in src and "/[:?#%<>\"|*]/.test(s)" in src)
     # --- v196: library に置いた「コースのファイル」もそのまま並ぶ（写真つきで開ける）---
     chk('静的', 'library/ の .json は共有リンクとして開ける。書き出したコースのファイルを置いただけでも一覧に並ぶ。ファイルで出すときは library の画面を開く',
-        "if (s.slice(0, 8) === 'library/')" in src and "if (entry.file) { location.href = _shareBaseUrl() + '?course=' + encodeURIComponent(entry.file); return; }" in src
+        "if (s.slice(0, 8) === 'library/')" in src and ("if (entry.file) { location.href = " + ('_appBaseUrl()' if IS_BETA else '_shareBaseUrl()') + " + '?course=' + encodeURIComponent(entry.file); return; }") in src   # v302：試し版は試し版の中で開く
         and 'if (Array.isArray(c.wps)) out.push({name: c.name' in src)
     # --- v195: 保存先を持たない人は「作者に送って載せてもらう」／受け取った作者はそのまま載せる ---
     # --- v194: 合言葉の作り方を、GitHub の画面の順番どおりに出す ---
@@ -6030,7 +6033,7 @@ def offline_checks(index_path):
             ctx = b.new_context(viewport={'width': 390, 'height': 812})
             ctx.add_init_script("try { localStorage.setItem('" + LSP + "fp_dm_style', 'off'); } catch(_) {}")   # v263：前の印の検査は「いつもの地図」で
             page = ctx.new_page()
-            page.goto(url, wait_until='domcontentloaded')
+            page.goto(url + UIQ0, wait_until='domcontentloaded')
             # サービスワーカーが有効になるまで待つ
             try:
                 page.wait_for_function("() => !!(navigator.serviceWorker && navigator.serviceWorker.controller)", timeout=12000)
@@ -6071,7 +6074,7 @@ def offline_checks(index_path):
                 ctx.set_offline(False)
 
                 # ── 共有リンク（v135）：オンラインで開く（同じ場所のJSONがキャッシュに入る）→ 圏外で開き直してもコースが出る ──
-                page.goto(url + '?course=sample.json&offauto=0', wait_until='domcontentloaded')
+                page.goto(url + UIQ + 'course=sample.json&offauto=0', wait_until='domcontentloaded')
                 try:
                     page.wait_for_function("() => document.body.classList.contains('viewonly') && typeof wps !== 'undefined' && wps.length > 10", timeout=30000)
                 except Exception:
@@ -6079,7 +6082,7 @@ def offline_checks(index_path):
                 page.wait_for_timeout(800)
                 ctx.set_offline(True)
                 try:
-                    page.goto(url + '?course=sample.json&offauto=0', wait_until='domcontentloaded')
+                    page.goto(url + UIQ + 'course=sample.json&offauto=0', wait_until='domcontentloaded')
                     page.wait_for_function("() => document.body.classList.contains('viewonly') && typeof wps !== 'undefined' && wps.length > 10", timeout=20000)
                     page.wait_for_timeout(1500)
                     link_off = page.evaluate("() => ({viewonly: document.body.classList.contains('viewonly'), wps: wps.length,"
@@ -6091,7 +6094,7 @@ def offline_checks(index_path):
                     isinstance(link_off, dict) and link_off.get('viewonly') and link_off.get('wps', 0) > 10 and link_off.get('route'), str(link_off)[:160])
 
                 # ── 解除スイッチ（?nosw=1）──
-                page.goto(url + '?nosw=1', wait_until='domcontentloaded')
+                page.goto(url + UIQ + 'nosw=1', wait_until='domcontentloaded')
                 page.wait_for_timeout(900)
                 left = page.evaluate("async () => { const r = await navigator.serviceWorker.getRegistrations();"
                                      " const k = await caches.keys(); return {regs:r.length, caches:k.filter(x=>x.indexOf('" + CPX + "')===0).length}; }")
@@ -6179,7 +6182,7 @@ def webkit_checks(index_path):
             page.on('pageerror', lambda e: errs.append(str(e)))
             page.on('dialog', lambda d: d.accept())
             # 共有リンク（歩く人の画面）
-            page.goto(url + '?nosw=1&course=sample.json&offauto=0', wait_until='domcontentloaded')
+            page.goto(url + UIQ + 'nosw=1&course=sample.json&offauto=0', wait_until='domcontentloaded')
             page.wait_for_function("() => document.body.classList.contains('viewonly') && typeof wps !== 'undefined' && wps.length > 5", timeout=30000)
             try: page.wait_for_function("() => _lastRouteCoords && _lastRouteCoords.length > 50", timeout=20000)
             except Exception: pass
@@ -6223,7 +6226,7 @@ def webkit_checks(index_path):
             chk('WebKit', '次のスポットの帯は「戻る」と右の列の真ん中に出て、右の列（➤ ほか）は「戻る」と同じ高さ。帯は右の列・戻る・スタンプの札に重ならない（縦・狭い横向き・広い横向き。v248）',
                 all(v.get('bar') and not v['hit'] and v.get('mid') and v.get('colUp') for v in nb_res.values()) and nb_res['390x812'].get('next'), str(nb_res)[:260])
             # 編集画面（サンプルを開く）＋メニュー
-            page.goto(url + '?nosw=1', wait_until='domcontentloaded')
+            page.goto(url + UIQ + 'nosw=1', wait_until='domcontentloaded')
             page.wait_for_function("() => { try { return getCourses().length > 0; } catch(e){ return false; } }", timeout=30000)
             page.evaluate("() => loadCourseData(getCourses()[0])"); page.wait_for_timeout(1200)
             r2 = page.evaluate(OVERFLOW)
@@ -6256,7 +6259,7 @@ def webkit_checks(index_path):
                 and w5['rows'] == w5['want'] and w5['hit'] and w5['corner'] and not errs,
                 str([w1, w2, w3])[:200] + ' ' + str(w4)[:80] + ' ' + str(w5) + (' err:' + errs[0][:80] if errs else ''))
             # v244: iPhone と同じエンジンで、写真を押すとアプリの中で全画面になり（新しい窓を開かない）、閉じるで戻れる
-            page.goto(url + '?nosw=1&safe=59&course=sample.json&offauto=0', wait_until='domcontentloaded')
+            page.goto(url + UIQ + 'nosw=1&safe=59&course=sample.json&offauto=0', wait_until='domcontentloaded')
             page.wait_for_function("() => document.body.classList.contains('viewonly') && typeof wps !== 'undefined' && wps.length > 5", timeout=30000)
             page.wait_for_timeout(800)
             npg = len(ctx.pages)
@@ -6346,7 +6349,7 @@ def webkit_checks(index_path):
                 cvr.get('before', {}).get('ok') and cvr['before'].get('h', 0) >= 44 and cvr['before'].get('txt') == '📷 入れ替える' and cvr['before'].get('multi') is False
                 and cvr.get('mine') and cvr.get('act') == '元の写真に戻す' and (cvr.get('more') or '').startswith('+') and not errs, str(r7.get('cover'))[:300])
             # v161: ノッチ（安全域 59px）を偽装：地図は上端から、押す部品は 59px より下
-            page.goto(url + '?nosw=1&safe=59', wait_until='domcontentloaded')
+            page.goto(url + UIQ + 'nosw=1&safe=59', wait_until='domcontentloaded')
             page.wait_for_function("() => { try { return getCourses().length > 0; } catch(e){ return false; } }", timeout=30000)
             page.evaluate("() => loadCourseData(getCourses()[0])"); page.wait_for_timeout(1200)
             r3 = page.evaluate("""() => { const vis = b => { const s = getComputedStyle(b); if (s.display === 'none' || s.visibility === 'hidden') return false; const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
@@ -6671,6 +6674,243 @@ def beta_channel_checks(index_path):
         try: httpd.shutdown()
         except Exception: pass
 
+def new_ui_checks(index_path):
+    """v302：新しい入口と一覧（試し版だけ・作り直しの計画 M2）。HTTP で /beta/ を開く。みんなのマップは差し替えて、本物の箱にはつながない。"""
+    if not IS_BETA:
+        return
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver
+    class _Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    handler = functools.partial(_Quiet, directory=REPO_DIR)
+    socketserver.TCPServer.allow_reuse_address = True
+    try:
+        httpd = socketserver.ThreadingTCPServer(('127.0.0.1', 0), handler); httpd.daemon_threads = True
+    except Exception as e:
+        chk('新しい画面', 'ローカル配信を起動できる', False, str(e)); return
+    port = httpd.server_address[1]
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    beta = f'http://127.0.0.1:{port}/beta/index.html'
+    C = '新しい画面'
+    # 押す所は 44 以上・画面の端から 16・押す所どうしが重ならない・横にはみ出さない（今出ている画面）
+    LAYOUT = """() => { const P = document.querySelector('#nv .nvs.on'); if (!P) return ['画面が出ていない']; const out = [];
+      const els = [...P.querySelectorAll('button, [role=button]')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height && getComputedStyle(e).visibility !== 'hidden'; });
+      const name = e => (e.innerText || '').replace(/\\s+/g, '').slice(0, 10);
+      els.forEach(e => { const r = e.getBoundingClientRect(); if (r.height < 43.5 || r.width < 43.5) out.push('44未満:' + name(e) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); });
+      const top = els.filter(e => !e.parentElement.closest('button,[role=button]'));
+      top.forEach(e => { const r = e.getBoundingClientRect(); if (r.left < 15.5 || r.right > innerWidth - 15.5) out.push('端:' + name(e) + ' ' + Math.round(r.left) + '-' + Math.round(r.right)); });
+      for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) { const a = top[i].getBoundingClientRect(), b = top[j].getBoundingClientRect();
+        if (a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5) out.push('重なり:' + name(top[i]) + '/' + name(top[j])); }
+      if (P.scrollWidth > P.clientWidth + 1) out.push('横にはみ出す');
+      return out; }"""
+    STUB = """() => { window.__noAutoSave = true; _boxCfgCache = null; _libCache = null; _nvLibState = null;
+        _libLoad = async () => [{name: 'テストの新着A', area: '佐用町', by: 'テスト', at: '2026-12-10', file: 'sample.json'},
+                                {name: 'テストの新着B', area: '宍粟市', by: 'テスト', at: '2026-12-09', file: 'sample.json'}]; }"""
+    ON = "() => (document.querySelector('#nv .nvs.on') || {}).id || ''"
+    lay = {}
+    try:
+        with sync_playwright() as pw:
+            b = pw.chromium.launch()
+            ctx = b.new_context(viewport={'width': 390, 'height': 812}, is_mobile=True, has_touch=True, device_scale_factor=2)
+            page = ctx.new_page()
+            errs = []
+            page.on('pageerror', lambda e: errs.append(str(e)))
+            page.on('dialog', lambda d: d.accept())
+            # ── 1. はじめて開く：入口 ──
+            page.goto(beta + '?nosw=1&offauto=0', wait_until='domcontentloaded')
+            page.wait_for_function("() => localStorage.getItem('beta.fp_sample_done') === '1' && !!document.querySelector('#nvEntry.on')", timeout=20000)
+            page.wait_for_timeout(2500)   # 古い案内（17段・ホーム画面に追加）が出るならこの間に出る
+            page.evaluate(STUB)
+            st = page.evaluate("""() => ({nv: document.body.classList.contains('nv'), on: [...document.querySelectorAll('#nv .nvs.on')].map(e => e.id),
+                oldHidden: getComputedStyle(document.querySelector('#s1 > .s1-inner')).visibility === 'hidden',
+                tour: !!document.getElementById('tourSheet'), a2: !!document.getElementById('a2hsSheet'),
+                text: document.getElementById('nvEntry').innerText, ver: APP_VERSION, res: !!document.querySelector('#nvEntry .nvres'), fab: !!document.querySelector('#nvEntry .nvfab'),
+                theme: document.querySelector('meta[name=theme-color]').content, appBase: _appBaseUrl(), shareBase: _shareBaseUrl(), sampleId: localStorage.getItem(LS.sampleId)})""")
+            chk(C, '試し版は新しい入口から始まる（古い一覧・17段の案内・ホーム画面に追加の窓は出さない）',
+                st['nv'] and st['on'] == ['nvEntry'] and st['oldHidden'] and not st['tour'] and not st['a2'], str({k: st[k] for k in ('nv', 'on', 'oldHidden', 'tour', 'a2')}))
+            chk(C, '入口に「マップを見る」「マップを作る」・設定・版・ホーム画面に追加の札。初めては続きからを出さない',
+                all(w in st['text'] for w in ('マップを見る', 'マップを作る', '設定', st['ver'], 'ホーム画面に追加しませんか')) and st['fab'] and not st['res'], st['text'][:120])
+            chk(C, '上の帯の色は一覧の地の色（theme-color #F7EEDC）', st['theme'] == '#F7EEDC', st['theme'])
+            chk(C, 'アプリの中の移動は試し版のまま（/beta/）・配るリンクの元はルート',
+                st['appBase'] == f'http://127.0.0.1:{port}/beta/' and st['shareBase'] == f'http://127.0.0.1:{port}/', st['appBase'] + ' ' + st['shareBase'])
+            chk(C, '見本のマップの id を覚える（一覧で見本と分ける）', bool(st['sampleId']), str(st['sampleId']))
+            lay['入口'] = page.evaluate(LAYOUT)
+            # ── 2. 作る一覧（空）→ 次の起動はその一覧から → もどるで入口 ──
+            page.click('#nvEntry [data-go=make]'); page.wait_for_timeout(200)
+            mk = page.evaluate("() => ({on: document.querySelector('#nv .nvs.on').id, choice: localStorage.getItem(LS.entryChoice), text: document.getElementById('nvMake').innerText, rows: document.querySelectorAll('#nvMake .nvr[data-open]').length})")
+            chk(C, '作る一覧：新しいマップを作る・読み込む・バックアップを作る。見本は自分のマップに入れない',
+                mk['on'] == 'nvMake' and mk['choice'] == 'make' and mk['rows'] == 0 and all(w in mk['text'] for w in ('新しいマップを作る', '読み込む', 'バックアップを作る')), str(mk)[:160])
+            lay['作る（空）'] = page.evaluate(LAYOUT)
+            page.reload(wait_until='domcontentloaded')
+            page.wait_for_function("() => !!document.querySelector('#nv .nvs.on')", timeout=15000); page.evaluate(STUB)
+            r1 = page.evaluate(ON)
+            page.click('#nvMake [data-go=back]'); page.wait_for_timeout(150)
+            r2 = page.evaluate(ON)
+            chk(C, '次の起動は前に選んだ側の一覧から（作る）・もどるで入口', r1 == 'nvMake' and r2 == 'nvEntry', r1 + ' ' + r2)
+            # ── 3. 見る一覧（保存なし）──
+            page.click('#nvEntry [data-go=view]')
+            page.wait_for_function("() => Array.isArray(_nvLibState)", timeout=10000); page.wait_for_timeout(200)
+            vw = page.evaluate("""() => ({on: document.querySelector('#nv .nvs.on').id, choice: localStorage.getItem(LS.entryChoice), text: document.getElementById('nvView').innerText,
+                lib: document.querySelectorAll('#nvView [data-act=libopen]').length, sample: !!document.querySelector('#nvView .nvr[data-open] .nvxb')})""")
+            chk(C, '見る一覧：保存が無ければ見本のマップと「見本を削除」・みんなのマップの新着・近くのマップを探す',
+                vw['on'] == 'nvView' and vw['choice'] == 'view' and vw['sample'] and vw['lib'] == 2 and '近くのマップを探す' in vw['text'], str(vw)[:160])
+            lay['見る（見本だけ）'] = page.evaluate(LAYOUT)
+            # ── 4. 見本を開く：見る側の地図の画面・続きからを覚える・距離と時間が地図の画面と同じ ──
+            page.click('#nvView .nvr[data-open]')
+            page.wait_for_function("() => document.getElementById('s2').style.display === 'flex' && _lastRouteDistM > 0", timeout=20000)
+            page.wait_for_timeout(3000)
+            op = page.evaluate("""() => { const id = localStorage.getItem(LS.sampleId); const c = getCourses().find(x => String(x.id) === id); const s = _nvSum(c);
+                const cp0 = JSON.stringify(customPaths), g0 = _alongGraph;
+                _nvSum({id: 'nv-x', wps: c.wps, vps: c.vps, routes: c.routes, customPaths: [{id: 'zz', pts: [[0, 0], [0, 1]]}]});
+                return {vm: !!viewMode, last: JSON.parse(localStorage.getItem(LS.lastMap) || 'null'), id: id, m: s.m, map_m: _lastRouteDistM, t: '約' + _nvFmtMin(_nvMin(s)),
+                        map_t: document.getElementById('mobileTimeDisp').textContent.trim(), up: s.up, map_up: _totalAscent(),
+                        cpSame: JSON.stringify(customPaths) === cp0 && _alongGraph === g0}; }""")
+            chk(C, '見る一覧から開くと、地図の画面が見る側で開き、続きからを覚える',
+                op['vm'] and isinstance(op['last'], dict) and str(op['last'].get('id')) == op['id'] and op['last'].get('how') == 'view', str({k: op[k] for k in ('vm', 'last', 'id')}))
+            chk(C, '一覧の距離・時間・登りが地図の画面と同じ（距離は 1% 以内）',
+                op['map_m'] > 0 and abs(op['m'] - op['map_m']) <= op['map_m'] * 0.01 and op['t'] == '約' + op['map_t']
+                and (op['up'] is None or op['map_up'] is None or abs(op['up'] - op['map_up']) < 1), str({k: op[k] for k in ('m', 'map_m', 't', 'map_t', 'up', 'map_up')}))
+            chk(C, '一覧の計算は、地図の画面の手描きの道を変えない', op['cpSame'], '')
+            page.evaluate("() => backToS1()"); page.wait_for_timeout(500)
+            r3 = page.evaluate(ON)
+            chk(C, '地図の画面からもどると、開く前の一覧（見る）に戻る', r3 == 'nvView', r3)
+            page.click('#nvView [data-go=back]'); page.wait_for_timeout(200)
+            en2 = page.evaluate("""() => { const r = document.querySelector('#nvEntry .nvres'); const c = getCourses().find(x => String(x.id) === localStorage.getItem(LS.sampleId));
+                return {res: !!r, text: r ? r.innerText : '', name: c ? c.name : '', big: document.querySelector('#nvEntry .nvbig').getBoundingClientRect().height}; }""")
+            chk(C, '入口に続きからの札（名前・距離・スタンプ）。大きい札は 176',
+                en2['res'] and en2['name'] in en2['text'] and 'スタンプ' in en2['text'] and 'km' in en2['text'] and abs(en2['big'] - 176) < 1, str(en2)[:160])
+            lay['入口（続きから）'] = page.evaluate(LAYOUT)
+            # ── 5. 設定 ──
+            page.click('#nvEntry [data-go=set]'); page.wait_for_timeout(150)
+            lay['設定'] = page.evaluate(LAYOUT)
+            for sel in ('#nvSet [data-act=dm][data-v=kinari]', '#nvSet [data-act=lbl][data-v="1"]', '#nvSet [data-act=spd][data-v="2"]', '#nvSet [data-act=guide]'):
+                page.click(sel); page.wait_for_timeout(80)
+            se = page.evaluate("""() => ({dm: _dmStyle, dmLs: localStorage.getItem(LS.dmStyle), lbl: _labelSizeIdx, lblLs: localStorage.getItem(LS.labelSize),
+                spd: _walkSpeedIdx, spdLs: localStorage.getItem(LS.walkSpeed), guide: localStorage.getItem(LS.nextGuide),
+                sw: document.querySelector('#nvSet [data-act=guide]').getAttribute('aria-checked'),
+                on: [...document.querySelectorAll('#nvSet .nvseg button.on')].map(b => b.innerText.replace(/\\s+/g, '')).join(',')})""")
+            chk(C, '設定：マップの見た目・文字の大きさ・歩く速さ・次のスポットの案内が変わり、保存される',
+                se['dm'] == 'kinari' and se['dmLs'] == 'kinari' and se['lbl'] == 1 and se['lblLs'] == '1' and se['spd'] == 2 and se['spdLs'] == '2'
+                and se['guide'] == '1' and se['sw'] == 'true' and se['on'] == '白の町,大,はやめ時速5km', str(se)[:200])
+            page.click('#nvSet [data-act=privacy]'); page.wait_for_timeout(120)
+            d1 = page.evaluate("() => [document.querySelector('#nv .nvs.on').id, document.getElementById('nvDoc').innerText.slice(0, 40)]")
+            page.click('#nvDoc [data-go=back]'); page.wait_for_timeout(100); d2 = page.evaluate(ON)
+            page.click('#nvSet [data-go=back]'); page.wait_for_timeout(100); d3 = page.evaluate(ON)
+            chk(C, '文の頁（プライバシーポリシー）のもどるは設定へ・設定のもどるは開いた画面へ',
+                d1[0] == 'nvDoc' and 'プライバシーポリシー' in d1[1] and d2 == 'nvSet' and d3 == 'nvEntry', str([d1, d2, d3]))
+            # ── 6. 自分のマップ（7つ）と、みんなのマップ1つを入れる ──
+            page.evaluate("""() => { const l = getCourses(); const s = l.find(c => String(c.id) === localStorage.getItem(LS.sampleId));
+                const mk = (id, name, days, origin) => Object.assign(JSON.parse(JSON.stringify(s)), {id: id, name: name, savedAt: new Date(Date.now() - days * 864e5).toISOString(), origin: origin});
+                for (let i = 1; i <= 7; i++) l.push(mk('nv-own-' + i, '自分のテスト' + i, i));
+                l.push(mk('nv-other-1', 'みんなのテスト', 3, {oid: 'other:1', by: 'テスト'}));
+                setCourses(l); renderCourseList(); }""")
+            page.click('#nvEntry [data-go=make]'); page.wait_for_timeout(200)
+            m2 = page.evaluate("() => ({rows: [...document.querySelectorAll('#nvMake .nvr[data-open] b')].map(b => b.textContent), all: !!document.querySelector('#nvMake [data-go=own]'), cnt: (document.querySelector('#nvMake .nvhd .cnt') || {}).textContent})")
+            chk(C, '作る一覧：自分のマップを新しい順に6つ（見本・みんなのマップは入れない）・数・すべて見る',
+                len(m2['rows']) == 6 and m2['rows'][0] == '自分のテスト1' and 'みんなのテスト' not in m2['rows'] and m2['cnt'] == '7' and m2['all'], str(m2)[:200])
+            lay['作る'] = page.evaluate(LAYOUT)
+            page.click('#nvMake .nvr[data-open]')
+            page.wait_for_function("() => document.getElementById('s2').style.display === 'flex'", timeout=15000); page.wait_for_timeout(1200)
+            om = page.evaluate("() => ({vm: !!viewMode, last: JSON.parse(localStorage.getItem(LS.lastMap) || 'null')})")
+            page.evaluate("() => backToS1()"); page.wait_for_timeout(500)
+            r4 = page.evaluate(ON)
+            chk(C, '作る一覧から開くと作る側の地図の画面・もどると作る一覧',
+                not om['vm'] and isinstance(om['last'], dict) and om['last'].get('how') == 'make' and r4 == 'nvMake', str(om) + ' ' + r4)
+            page.click('#nvMake [data-go=own]'); page.wait_for_timeout(150)
+            o1 = page.evaluate("() => document.querySelectorAll('#nvOwn .nvr .nvdel').length")
+            lay['自分のマップ'] = page.evaluate(LAYOUT)
+            page.click('#nvOwn [data-act=filt][data-v=pub]'); page.wait_for_timeout(100)
+            o2 = page.evaluate("() => document.querySelectorAll('#nvOwn .nvr').length")
+            page.click('#nvOwn [data-act=filt][data-v=all]'); page.click('#nvOwn [data-act=sort]'); page.wait_for_timeout(100)
+            o3 = page.evaluate("() => [document.querySelector('#nvOwn .nvsortby').innerText, document.querySelector('#nvOwn .nvr b').textContent]")
+            page.click('#nvOwn .nvr .nvdel'); page.wait_for_timeout(300)
+            o4 = page.evaluate("() => ({rows: document.querySelectorAll('#nvOwn .nvr').length, undo: !!document.getElementById('undoToast')})")
+            page.click('#undoToast button'); page.wait_for_timeout(300)
+            o5 = page.evaluate("() => document.querySelectorAll('#nvOwn .nvr').length")
+            chk(C, '自分のマップ（すべて）：絞り込み（公開中）・名前の順・削除と元に戻す',
+                o1 == 7 and o2 == 0 and o3[0].startswith('名前の順') and o3[1] == '自分のテスト1' and o4['rows'] == 6 and o4['undo'] and o5 == 7, str([o1, o2, o3, o4, o5])[:200])
+            # ── 7. 今のアプリのマップを写す（試し版の作る一覧）──
+            page.evaluate("""() => { const s = getCourses().find(c => String(c.id) === localStorage.getItem(LS.sampleId));
+                localStorage.setItem('fp_courses', JSON.stringify([Object.assign(JSON.parse(JSON.stringify(s)), {id: 'nv-root-1', name: '今のアプリのテスト', origin: undefined})])); _nvGo('make'); }""")
+            row = page.evaluate("() => !!document.querySelector('#nvMake [data-act=copy]')")
+            page.click('#nvMake [data-act=copy]')
+            try:
+                page.wait_for_function("() => getCourses().some(c => c && c.id === 'nv-root-1')", timeout=10000); cp = True
+            except Exception:
+                cp = False
+            chk(C, '作る一覧に「今のアプリのマップを写す」が出て、押すと写る', row and cp, str([row, cp]))
+            # ── 8. 読み込む：バックアップ（全部のマップ）を中身で見分ける ──
+            bk = page.evaluate("() => JSON.stringify({type: 'backup', courses: [Object.assign(JSON.parse(JSON.stringify(getCourses().find(c => c.id === 'nv-own-1'))), {id: 'nv-imp-1', name: '読み込みのテスト'})]})")
+            page.set_input_files('#nvFile', files=[{'name': 'backup.json', 'mimeType': 'application/json', 'buffer': bk.encode('utf-8')}])
+            try:
+                page.wait_for_function("() => getCourses().some(c => c && c.id === 'nv-imp-1')", timeout=10000); im = True
+            except Exception:
+                im = False
+            chk(C, '読み込むは、バックアップのファイルを見分けて全部のマップを読み込む', im, '')
+            # ── 9. 保存したマップ（すべて）の絞り込み ──
+            page.evaluate("() => _nvGo('view')"); page.wait_for_timeout(200)
+            lay['見る'] = page.evaluate(LAYOUT)
+            page.click('#nvView [data-go=saved]'); page.wait_for_timeout(150)
+            lay['保存したマップ'] = page.evaluate(LAYOUT)
+            page.click('#nvSaved [data-act=filt][data-v=me]'); page.wait_for_timeout(100)
+            s1 = page.evaluate("() => [...document.querySelectorAll('#nvSaved .nvr b')].map(b => b.textContent)")
+            page.click('#nvSaved [data-act=filt][data-v=other]'); page.wait_for_timeout(100)
+            s2 = page.evaluate("() => [...document.querySelectorAll('#nvSaved .nvr b')].map(b => b.textContent)")
+            chk(C, '保存したマップ：自分／みんな（見本はみんなの側）で絞り込める',
+                'みんなのテスト' not in s1 and '自分のテスト1' in s1 and 'みんなのテスト' in s2 and '自分のテスト1' not in s2 and len(s2) == 2, str([s1[:3], s2])[:200])
+            # ── 10. 背の低い iPhone（375×667）でも押す所が重ならない ──
+            page.set_viewport_size({'width': 375, 'height': 667})
+            for k in ('entry', 'make', 'view', 'set'):
+                page.evaluate("k => _nvGo(k)", k); page.wait_for_timeout(150)
+                lay['375x667 ' + k] = page.evaluate(LAYOUT)
+            page.set_viewport_size({'width': 390, 'height': 812})
+            # ── 11. みんなのマップの新着から開くと、試し版の中で開く ──
+            page.evaluate("() => { localStorage.setItem(LS.entryChoice, 'make'); }")
+            page.goto(beta + '?nosw=1&offauto=0', wait_until='domcontentloaded')
+            page.wait_for_function("() => !!document.querySelector('#nv .nvs.on')", timeout=15000); page.evaluate(STUB)
+            page.click('#nvMake [data-go=back]'); page.click('#nvEntry [data-go=view]')
+            page.wait_for_function("() => Array.isArray(_nvLibState) && !!document.querySelector('#nvView [data-act=libopen]')", timeout=10000)
+            page.click('#nvView [data-act=libopen]')
+            try:
+                page.wait_for_url('**/beta/?course=sample.json*', timeout=10000); lo = page.url
+            except Exception:
+                lo = 'NG ' + page.url
+            chk(C, 'みんなのマップの新着から開くと、試し版の中で開く（/beta/ のまま）', '/beta/?course=sample.json' in lo and not lo.startswith('NG'), lo)
+            # ── 12. ?ui=old は今までの一覧 ──
+            page.goto(beta + '?nosw=1&offauto=0&ui=old', wait_until='domcontentloaded')
+            page.wait_for_function("() => typeof NEW_UI !== 'undefined'", timeout=15000); page.wait_for_timeout(600)
+            old = page.evaluate("() => ({nv: document.body.classList.contains('nv'), shown: getComputedStyle(document.getElementById('nv')).display, inner: getComputedStyle(document.querySelector('#s1 > .s1-inner')).visibility})")
+            chk(C, '?ui=old では今までの一覧（回帰テストが古い画面を確かめる道）', not old['nv'] and old['shown'] == 'none' and old['inner'] == 'visible', str(old))
+            chk(C, '新しい画面でエラーが出ない', not errs, str(errs[:3])[:200])
+            b.close()
+            # ── 13. WebKit（iPhone と同じエンジン）でも並びを測る ──
+            try:
+                wb = pw.webkit.launch()
+            except Exception as e:
+                wb = None; lay['WebKit'] = []   # 未導入なら見送り
+            if wb:
+                wctx = wb.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2)
+                wp = wctx.new_page(); werrs = []
+                wp.on('pageerror', lambda e: werrs.append(str(e))); wp.on('dialog', lambda d: d.accept())
+                wp.goto(beta + '?nosw=1&offauto=0', wait_until='domcontentloaded')
+                wp.wait_for_function("() => localStorage.getItem('beta.fp_sample_done') === '1' && !!document.querySelector('#nvEntry.on')", timeout=20000)
+                wp.evaluate(STUB)
+                for k in ('entry', 'make', 'view', 'set'):
+                    wp.evaluate("k => _nvGo(k)", k); wp.wait_for_timeout(200)
+                    lay['WebKit ' + k] = wp.evaluate(LAYOUT)
+                chk(C, 'WebKit でも新しい画面でエラーが出ない', not werrs, str(werrs[:3])[:200])
+                wb.close()
+            bad = {k: v for k, v in lay.items() if v}
+            chk(C, '押す所は 44 以上・端から 16・重なりなし・横にはみ出さない（390×812・375×667・WebKit 390×844）', not bad, str(bad)[:240])
+    except Exception as e:
+        chk(C, '新しい入口と一覧の検査を実行できる', False, str(e)[:200])
+    finally:
+        try: httpd.shutdown()
+        except Exception: pass
+
 def main():
     if not os.path.exists(INDEX):
         print(f'対象が見つかりません: {INDEX}'); sys.exit(2)
@@ -6682,6 +6922,7 @@ def main():
     webkit_checks(INDEX)
     visual_checks(INDEX)
     beta_channel_checks(INDEX)   # v300：試し版の保存場所の分離（beta/index.html のときだけ）
+    new_ui_checks(INDEX)         # v302：新しい入口と一覧（beta/index.html のときだけ）
 
     # 結果出力
     cats = {}
