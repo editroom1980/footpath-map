@@ -7038,6 +7038,17 @@ def new_view_checks(index_path):
             chk(C, '古いスタンプ帳の入口（押した瞬間の「スタンプ帳を見る」など）も、見る画面では新しい記録のシートのスタンプを開く', old['page'] == 'rec' and old['tab'] == 'st' and old['oldSheet'] != 'block', str(old))
             pg.click('#nvm .nvmhd [data-m=close]'); pg.wait_for_timeout(300)
             pg.evaluate("() => clearVisits()")
+            bd = pg.evaluate("""() => { const v = document.getElementById('mobileElevSvg');
+              return {poly: v.querySelectorAll('polyline').length, cols: [...new Set([...v.querySelectorAll('polyline')].map(e => e.getAttribute('stroke')))],
+                      mk: [...v.querySelectorAll('circle')].filter(c => c.getAttribute('fill') === '#2E78AE').length, n: routeWps().filter(w => w.type !== 'node').length,
+                      rect: v.querySelectorAll('rect').length, h: Math.round(v.getBoundingClientRect().height)}; }""")
+            chk(C, '高低差の帯は見本の描き方（線を坂の色で塗り分け・急は赤 #D7261E・番号の丸は塗った藍・坂の縦じまの四角は無い・図 42）',
+                bd['poly'] > 1 and '#D7261E' in bd['cols'] and '#9A5A14' not in bd['cols'] and bd['mk'] == bd['n'] and bd['rect'] == 0 and bd['h'] == 42, str(bd))
+            pg.evaluate("() => { _scrub = {d: _elevLayout.band.totalM / 2}; _drawElevBand(); }"); pg.wait_for_timeout(100)
+            hd = pg.evaluate("() => document.querySelector('#mobileElevBand .nvmsum').textContent")
+            pg.evaluate("() => { _scrubClear(); _drawElevBand(); }"); pg.wait_for_timeout(100)
+            hd2 = pg.evaluate("() => document.querySelector('#mobileElevBand .nvmsum').textContent")
+            chk(C, '帯をなぞっている間は頭の行に「◯km 地点・◯m・坂」、離すと距離・時間・のぼりに戻る', '地点' in hd and '坂' in hd and 'のぼり' in hd2, hd + ' / ' + hd2)
             pg.evaluate("() => toggleViewMode()"); pg.wait_for_timeout(500)
             e = pg.evaluate("() => { const V = " + VIS + "; return {nvmap: document.body.classList.contains('nvmap'), shelf: V(document.getElementById('mobileShelf'))}; }")
             chk(C, '作るに切り替えると見る画面の札は消え、作る画面は今の版のまま（下の棚が出る）', not e['nvmap'] and e['shelf'], str(e))
