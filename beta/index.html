@@ -400,6 +400,7 @@ body.fd #mobileShelf,body.fd .mrb:not(.on):not(.done):not(.mob-save),body.fd .mo
 body.fd .mrb,body.fd .mob-back{box-shadow:0 2px 8px rgba(20,50,80,.22)!important}
 body.fd #mobileElevBand .mob-elev-hl span,body.fd #mobileElevBand .mob-elev-hl strong,body.fd #mobileElevStatsRow{color:#2E78AE}
 body.fd .lg-mid{background:#E8A83A!important}body.fd .lg-steep{background:#E9603B!important}
+body.nvui .lg-mid{background:#E8A83A!important;opacity:1}body.nvui .lg-steep{background:#D7261E!important;opacity:1}   /* v332 */
 .fd-bd{position:relative;box-sizing:border-box;border-radius:50%;background:#F7EEDC;border:2.5px solid #2E78AE;box-shadow:0 0 0 2px #F7EEDC,0 2px 6px 2px rgba(10,30,50,.35);display:flex;align-items:center;justify-content:center;cursor:pointer}   /* v263：札 */
 .fd-bd.sm{border:2px solid #E8A83A}
 .fd-bd svg{display:block}
@@ -601,6 +602,30 @@ body.viewonly #descSec.view-desc{display:block!important}
 body.viewonly #descSec.view-desc textarea{background:#F9F7F4;border-color:#E6DCCB;min-height:70px}
 /* ===== 動作確認（実機チェック）===== */
 #checkOver{position:fixed;inset:0;z-index:6800;display:none;overflow:auto;background:rgba(40,30,20,.55);padding:16px}
+#checkOver.nv{background:#F7EEDC;padding:0;overscroll-behavior:contain}
+#checkOver.nv #checkBox{max-width:560px;margin:0 auto;padding:calc(var(--sat0,0px) + 8px) 16px 0;background:none;border-radius:0;box-shadow:none;color:#163042;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#checkOver.nv .hd{display:flex;align-items:center;gap:12px;min-height:52px}
+#checkOver.nv .hd h2{flex:1;margin:0;font:700 24px/32px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#checkOver.nv button{border:0;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#checkOver.nv .bk{flex:none;width:52px;height:52px;border-radius:12px;background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700}
+#checkOver.nv .sub{margin:8px 0 0;font:500 14px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3A4D6B}
+#checkOver.nv .lab{margin:12px 0 4px;font:700 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+#checkOver.nv .card{border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.12);overflow:hidden}
+#checkOver.nv .row{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px}
+#checkOver.nv .row+.row{box-shadow:inset 0 1px 0 #EDE3CE}
+#checkOver.nv .ic{flex:none;width:30px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;font:800 16px/1 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-style:normal;background:#DCE9F3;color:#2E78AE}
+#checkOver.nv .ic.warn,#checkOver.nv .ic.ng{background:#F6DED8;color:#C0392B}
+#checkOver.nv .ic.info{background:#EDE3CE;color:#7A6A4E}
+#checkOver.nv .row .t{flex:1;min-width:0}
+#checkOver.nv .row b{display:block;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#checkOver.nv .row small{display:block;font:500 13px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3A4D6B;overflow-wrap:anywhere}
+#checkOver.nv .gd{padding:10px 14px}
+#checkOver.nv .gd p{margin:0;font:500 14px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#checkOver.nv .ft{position:sticky;bottom:0;display:flex;gap:8px;margin-top:14px;padding:12px 0 calc(var(--sab,0px) + 12px);background:#F7EEDC}
+#checkOver.nv .ft button{flex:1 1 0;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:700}
+#checkOver.nv .ft .sc{background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.16)}
+#checkOver.nv .ft .sc svg{color:#2E78AE}
+#checkOver.nv .ft .pr{background:#2E78AE;color:#fff;box-shadow:0 2px 8px rgba(20,50,80,.22)}
 #checkBox{max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:18px 16px calc(16px + var(--sab));box-shadow:0 12px 40px rgba(0,0,0,.35)}
 #checkBox h3{font-size:16px;font-weight:700;color:#4A2E0E;margin-bottom:2px}
 #checkBox .ck-top{position:sticky;top:-16px;z-index:2;display:flex;align-items:center;gap:8px;background:#fff;margin:-18px -16px 4px;padding:12px 16px 8px;border-radius:16px 16px 0 0;box-shadow:0 1px 0 rgba(0,0,0,.06)}
@@ -662,6 +687,32 @@ body.viewonly #descSec.view-desc textarea{background:#F9F7F4;border-color:#E6DCC
 .sh-foot{margin-top:10px;padding-top:6px;border-top:1px solid #EFE7DA;font-size:9.5px;color:#8A7A63;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 @media (max-width:760px){#sheetOver{padding:calc(10px + var(--sat)) 10px calc(10px + var(--sab))}.sh-body{grid-template-columns:1fr}#printSheet{padding:12px}}
 #sheetOver .sheet-actions .sh-btn{min-height:var(--tap)}
+#sheetOver.nv{background:#F7EEDC;padding:calc(var(--sat0,0px) + 8px) 16px 0;overscroll-behavior:contain}
+#sheetOver.nv .nvps-hd{display:flex;align-items:center;justify-content:flex-start;flex-wrap:nowrap;gap:12px;max-width:1040px;min-height:52px;margin:0 auto 8px}
+#sheetOver.nv .nvps-hd h2{flex:1;min-width:0;margin:0;font:700 24px/32px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+#sheetOver.nv button{border:0;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#sheetOver.nv .nvps-bk{flex:none;width:52px;height:52px;border-radius:12px;background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700}
+#sheetOver.nv #printSheet{border-radius:16px;box-shadow:0 2px 10px rgba(20,50,80,.16)}
+#sheetOver.nv .nvps-ft{position:sticky;bottom:0;flex-direction:column;flex-wrap:nowrap;gap:8px;max-width:1040px;margin:0 auto;padding:12px 0 calc(var(--sab,0px) + 12px);background:#F7EEDC}
+#sheetOver.nv .nvps-ft button{width:100%;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:700}
+#sheetOver.nv .nvps-ft .pr{background:#2E78AE;color:#fff;box-shadow:0 2px 8px rgba(20,50,80,.22)}
+#sheetOver.nv .nvps-ft .sc{background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.16)}
+#sheetOver.nv .nvps-ft .sc svg{color:#2E78AE}
+#newCourseSheet.nv2{background:#F7EEDC;padding:8px 16px calc(var(--sab,0px) + 16px);box-shadow:0 -6px 24px rgba(20,40,60,.22);color:#163042;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#newCourseSheet.nv2 .ncs-dh{width:36px;height:5px;margin:0 auto 8px;background:#DCCFB4}
+#newCourseSheet.nv2 .nvn-hd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+#newCourseSheet.nv2 .nvn-hd h2{flex:1;margin:0;font:800 22px/30px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+#newCourseSheet.nv2 button{border:0;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#newCourseSheet.nv2 .nvn-x{flex:none;width:52px;height:52px;border-radius:14px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.18);color:#163042;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;font-weight:700}
+#newCourseSheet.nv2 .nvn-l{display:block;margin:0 0 8px;font:700 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+#newCourseSheet.nv2 .nvn-l small{margin-left:10px;font:inherit;color:#163042}
+#newCourseSheet.nv2 .s1-input{display:block;box-sizing:border-box;width:100%;height:52px;margin:0 0 16px;padding:0 14px;border:1.5px solid #E3D7BF;border-radius:14px;background:#FFFDF8;color:#163042;font:500 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#newCourseSheet.nv2 .s1-input:focus{border-color:#2E78AE}
+#newCourseSheet.nv2 .s1-input::placeholder{color:#9AA7B4}
+#newCourseSheet.nv2 #s1Area{margin-bottom:8px}
+#newCourseSheet.nv2 .nvn-h{margin:0 0 14px;font:500 13px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+#newCourseSheet.nv2 #s1Btn{width:100%;height:56px;border-radius:16px;background:#2E78AE;color:#fff;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;align-items:center;justify-content:center;gap:8px;font:700 17px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#newCourseSheet.nv2 #s1Btn:disabled{opacity:.6}
 @media print{.sh-nop{display:none!important}
   body > *:not(#sheetOver){display:none!important}
   #sheetOver{position:static!important;display:block!important;background:#fff!important;padding:0!important;overflow:visible!important}
@@ -1046,6 +1097,20 @@ body.embed #nextBar{display:none!important}
 #undoToast{position:fixed;bottom:max(104px,calc(var(--sab) + 96px));left:50%;transform:translateX(-50%);background:rgba(62,42,14,.94);color:#F5EDD8;
   padding:6px 6px 6px 16px;border-radius:24px;font-size:13px;z-index:9999;display:flex;align-items:center;gap:12px;box-shadow:0 2px 12px rgba(0,0,0,.3);max-width:calc(100vw - 24px)}
 #undoToast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#undoToast.nv{left:16px;right:16px;transform:none;max-width:528px;margin:0 auto;bottom:calc(max(var(--nvp,0px),var(--sab,0px)) + 16px);padding:8px 8px 8px 16px;border-radius:16px;background:#163042;color:#fff;box-shadow:0 4px 16px rgba(20,40,60,.3);font:700 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#undoToast.nv span{flex:1;min-width:0;white-space:normal;overflow:visible;font-size:14px;line-height:20px}
+#undoToast.nv button{min-height:44px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font:700 15px/1 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#nvask{position:fixed;inset:0;z-index:7000;display:none}
+#nvask.show{display:block}
+#nvask .sc{position:absolute;inset:0;background:rgba(20,40,60,.32)}
+#nvask .sh{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;padding:20px 16px calc(var(--sab,0px) + 16px);border-radius:24px 24px 0 0;background:#F7EEDC;box-shadow:0 -6px 24px rgba(20,40,60,.22);display:flex;flex-direction:column;gap:10px;color:#163042;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#nvask .sh::before,#nva2 .sh::before{content:'';align-self:center;flex:none;width:36px;height:5px;margin:-12px 0 4px;border-radius:3px;background:#DCCFB4}
+#nvask h2{margin:0;font:800 22px/30px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#nvask p{margin:0 0 6px;font:500 16px/28px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+#nvask button{height:56px;border:0;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font:700 17px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nvask .ok{background:#2E78AE;color:#fff;box-shadow:0 2px 8px rgba(20,50,80,.22)}
+#nvask .ok.red{background:#F6DED8;color:#C0392B;box-shadow:0 2px 8px rgba(120,40,30,.14)}
+#nvask .no{background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.16)}
 #undoToast button{border:none;border-radius:18px;background:#F5EDD8;color:#3E2A0E;font-weight:800;font-family:inherit;font-size:13px;padding:0 14px;min-height:36px;cursor:pointer;flex:none}
 #shareScrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:3400;display:none}
 #shareSheet{position:fixed;left:0;right:0;bottom:0;z-index:3401;display:none;background:#fff;
@@ -1649,6 +1714,8 @@ body.drawing-active .leaflet-marker-icon *{pointer-events:none!important}
 body.nvmap #mobileTopBar,body.nvmap #mobileRbtns,body.nvmap #mobileShelf,body.nvmap #nextBar,body.nvmap #walkTip,body.nvmap #offlineBadge,body.nvmap #modeHint{display:none!important}
 body.nvmap #nvm,body.nvedit #nvm{display:block}
 body.nvui #toastBox{bottom:calc(max(var(--nvp,0px),var(--sab)) + 68px)}
+#toastBox.nv{left:16px;right:16px;transform:none;width:auto;max-width:528px;margin:0 auto;align-items:stretch;gap:8px}
+#toastBox.nv .toast{max-width:none;padding:12px 16px;border-radius:16px;background:#163042;color:#fff;text-align:left;box-shadow:0 4px 16px rgba(20,40,60,.3);font:700 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 body.nvui #mobileElevBand{display:block!important;position:fixed!important;left:0!important;right:0!important;bottom:var(--nvnh,0px)!important;width:auto!important;z-index:1100!important;background:#F7EEDC!important;border:0!important;border-radius:16px 16px 0 0!important;box-shadow:0 -3px 12px rgba(0,0,0,.07)!important;padding:8px calc(8px + env(safe-area-inset-right,0px)) 8px calc(8px + env(safe-area-inset-left,0px))!important}
 body.nvmap:not(.nvnext) #mobileElevBand{padding-bottom:calc(8px + var(--sab))!important}
 body.nvui #mobileElevBand.hidden-empty{display:none!important}
@@ -2196,6 +2263,25 @@ body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
 :is(#nv,#nvm) .nvtx small span{font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 :is(#nv,#nvm) .nvtg{flex:none;height:20px;padding:0 7px;border-radius:10px;background:#EDE3CE;color:#7A6A4E;font:700 12px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-style:normal}
 :is(#nv,#nvm) .nvtg.me{background:#E1ECF4;color:#2E78AE}
+#nv .nvtg.ed{background:#DCE9F3;color:#2E78AE}
+#nv .nvntc{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 10px 10px 12px;border-radius:16px;box-shadow:0 2px 8px rgba(20,50,80,.12)}
+#nv .nvntc.bl{background:#DCE9F3}
+#nv .nvntc.rd{background:#F6DED8}
+#nv .nvntc>i{flex:none;display:flex;color:#2E78AE}
+#nv .nvntc.rd>i{color:#C0392B}
+#nv .nvntc .t{flex:1;min-width:0}
+#nv .nvntc .t b{display:block;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+#nv .nvntc .t small{display:block;font:500 13px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3A4D6B}
+#nv .nvntc button{flex:none;height:44px;padding:0 12px;border:0;border-radius:12px;background:#FFFDF8;color:#2E78AE;box-shadow:0 1px 4px rgba(20,50,80,.14);font:700 15px/1 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nv .nvntc.rd button{color:#C0392B}
+#nv .nvlibs{display:flex;align-items:center;gap:12px}
+#nv .nvlibs .n{flex:1;font:700 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+#nv .nvlibs .nvseg{flex:none;width:204px}
+#nv .nvthi{background:#2E78AE;color:#F7EEDC;display:flex!important;align-items:center;justify-content:center}
+#nv .nvthi svg{width:26px;height:26px;flex:none}
+#nv .nvnote.sm{font-size:13px;line-height:20px}
+#nv .nvsub2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border:0;border-radius:16px;background:#DCE9F3;color:#2E78AE;font:700 17px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nv .nvsub2 b{font-weight:700}
 :is(#nv,#nvm) .nvnote{flex:none;margin:0;padding:6px 4px;font:500 14px/1.7 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
 :is(#nv,#nvm) .nvprim{flex:none;height:64px;border-radius:16px;background:#2E78AE;color:#fff;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;align-items:center;justify-content:center;gap:10px;font:700 19px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 :is(#nv,#nvm) .nvft2{flex:none;display:flex;gap:8px}
@@ -2239,7 +2325,7 @@ body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
 <!-- SCREEN 1 -->
 <div id="s1">
 <!-- v302：新しい入口と一覧（試し版）。中身は _nvRender() が描く。古い一覧（.s1-inner）は ?ui=old のときだけ見える -->
-<div id="nv"><section class="nvs" id="nvEntry"></section><section class="nvs" id="nvSet"></section><section class="nvs" id="nvView"></section><section class="nvs" id="nvSaved"></section><section class="nvs" id="nvMake"></section><section class="nvs" id="nvOwn"></section><section class="nvs" id="nvDoc"></section><input type="file" id="nvFile" accept=".json,.gpx,application/gpx+xml,application/json" hidden></div>
+<div id="nv"><section class="nvs" id="nvEntry"></section><section class="nvs" id="nvSet"></section><section class="nvs" id="nvView"></section><section class="nvs" id="nvSaved"></section><section class="nvs" id="nvMake"></section><section class="nvs" id="nvOwn"></section><section class="nvs" id="nvDoc"></section><section class="nvs" id="nvLib"></section><input type="file" id="nvFile" accept=".json,.gpx,application/gpx+xml,application/json" hidden></div>
 <div class="s1-inner">
   <div class="s1-header"><div class="s1-wordmark">Footpath <em>Mapmaker</em> <span class="s1-ver" id="s1Ver"></span></div></div>
   <div style="flex:1;overflow-y:auto;min-height:0">
@@ -3390,6 +3476,8 @@ if (APP_CHANNEL === 'beta') Object.keys(LS).forEach(k => { LS[k] = 'beta.' + LS[
 // --- サンプルコース（初回起動時に一度だけ取り込む。削除したら復活しない）---
 const SAMPLE_URL = 'sample.json';   // index.html と同じ場所に置く
 const NVE_SAVE_MS = 30000;          // v314：新しい作る画面で、直したところを自動で保存する間（依頼者 2026-12-12「定期的に自動保存」）
+const NV_TOAST_MS = 4000;          // v330：新しい画面の知らせを出しておく時間（見本 5-5）
+const NV_UNDO_MS = 7000;           // v327：新しい画面の「元にもどす」を出しておく時間（見本 5-2・5-5）
 const DELETE_UNDO_MS = 10000;       // コースを削除したあと「元に戻す」を出しておく時間（v130）
 let   _dblOn = true;         // 往復ずらし表示 ON/OFF（falseで完全に従来の見た目）
 let   _labelSizeIdx = 0;     // 名称ラベルの文字サイズ段階（0=標準/1=大/2=特大）。LABEL_SIZES の添字
@@ -3517,6 +3605,7 @@ function _onCourseList(){
   return !s2 || getComputedStyle(s2).display === 'none';
 }
 function showUpdateBar(v){
+  if (NEW_UI) { _nvRender(); return; }   // v329：新しい画面は一覧のいちばん上の行で知らせる（見本 5-4）
   if (document.getElementById('updBar')) return;
   if (!_onCourseList()) return;
   const bar = document.createElement('div');
@@ -4028,7 +4117,7 @@ window.addEventListener('DOMContentLoaded', () => {
 async function newCourse() {
   const name  = document.getElementById('s1Name').value.trim();
   const area  = document.getElementById('s1Area').value.trim();
-  if (!name) { alert('コース名を入れてください。'); document.getElementById('s1Name').focus(); return; }   // v149：必須はコース名だけ
+  if (!name) { alert(NEW_UI ? 'マップの名前を入れてください。' : 'コース名を入れてください。'); document.getElementById('s1Name').focus(); return; }   // v149：必須はコース名だけ
   courseInfo  = {name, area, start:'', goal:'', kokoroe:'', info:{}};
   currentCourseId = null;
   _scDismissed = false;    // 新しいコース＝はじめかたを出す（v165）
@@ -4475,7 +4564,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v325';
+const APP_VERSION = 'v332';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -6139,6 +6228,16 @@ function _syncMmValues(){
 
 /* 新規コース作成シート */
 function openNewCourseSheet() {
+  const sh0 = document.getElementById('newCourseSheet');
+  if (NEW_UI && sh0 && !sh0.classList.contains('nv2')) {   // v326：見本 1-6。欄の id（s1Name・s1Area・s1Btn）と作る処理（newCourse）は今の版のまま
+    sh0.classList.add('nv2');
+    sh0.innerHTML = '<div class="ncs-dh"></div><div class="nvn-hd"><h2>新しいマップ</h2><button type="button" class="nvn-x" onclick="closeNewCourseSheet()" aria-label="とじる">' + _nvI('x', 22) + '<span>とじる</span></button></div>'
+      + '<label class="nvn-l" for="s1Name">マップの名前</label><input class="s1-input" id="s1Name" enterkeyhint="next" placeholder="例：飯見の棚田おにぎりウォーク">'
+      + '<label class="nvn-l" for="s1Area">エリア（住所・地名）<small>任意</small></label><input class="s1-input" id="s1Area" enterkeyhint="go" placeholder="例：宍粟市波賀町">'
+      + '<p class="nvn-h">ここを中心にマップが開きます。空欄なら現在地から始まります。</p>'
+      + '<button type="button" id="s1Btn" onclick="newCourse()">' + _nvI('plus', 24) + '作る</button>';
+    sh0.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; if (e.target.id === 's1Name') { e.preventDefault(); document.getElementById('s1Area').focus(); } else if (e.target.id === 's1Area') { e.preventDefault(); newCourse(); } });
+  }
   /* v239（オーナー報告「前の画面で開いた設定が残ってる」）：前のコース名が入ったままだった。毎回まっさらにする */
   const n = document.getElementById('s1Name'), a = document.getElementById('s1Area');
   if (n) n.value = ''; if (a) a.value = '';
@@ -9297,6 +9396,16 @@ async function runSelfCheck(){
 }
 
 function _renderSelfCheck(rows){
+  if (NEW_UI) {   // v331：見本 5-6。区切りの見出し＋札の中に行
+    const IC = {ok: _nvI('check', 18), warn: '!', ng: '!', info: '・'};
+    let h = '', open = false;
+    rows.forEach(r => {
+      if (r.sec) { if (open) h += '</div>'; h += '<p class="lab">' + escHtml(r.sec) + '</p><div class="card">'; open = true; return; }
+      if (!open) { h += '<div class="card">'; open = true; }
+      h += '<div class="row"><i class="ic ' + r.state + '">' + IC[r.state] + '</i><span class="t"><b>' + escHtml(r.label) + '</b>' + (r.detail ? '<small>' + escHtml(r.detail) + '</small>' : '') + '</span></div>';
+    });
+    return h + (open ? '</div>' : '');
+  }
   const ICON = {ok: '✓', warn: '!', ng: '✕', info: '・'};
   let html = '';
   rows.forEach(r => {
@@ -9315,6 +9424,14 @@ function _selfCheckText(rows){
 
 async function openSelfCheck(){
   let ov = document.getElementById('checkOver');
+  if (!ov && NEW_UI) {   // v331：見本 5-6
+    ov = document.createElement('div'); ov.id = 'checkOver'; ov.className = 'nv';
+    ov.innerHTML = '<div id="checkBox"><div class="hd"><button type="button" class="bk" onclick="closeSelfCheck()">' + _nvI('back', 24) + '<span>もどる</span></button><h2>動作確認</h2></div>'
+      + '<p class="sub">この端末で正しく動いているかを、実際に調べます。</p><div id="ckList"></div>'
+      + '<p class="lab">圏外での確かめ方</p><div class="card gd"><p>① マップを開き、設定の「圏外でも見られるようにする」をオンにする</p><p>② 機内モードをオンにする</p><p>③ このページを開き直す</p><p>④ マップが出れば成功です</p></div>'
+      + '<div class="ft"><button type="button" class="sc" onclick="openSelfCheck()">' + _nvI('loop', 22) + 'もう一度調べる</button><button type="button" class="pr" onclick="copySelfCheck()">' + _nvI('pbcopy', 22) + '結果をコピー</button></div></div>';
+    document.body.appendChild(ov);
+  }
   if (!ov) {
     ov = document.createElement('div'); ov.id = 'checkOver';
     ov.innerHTML = '<div id="checkBox">'
@@ -9467,6 +9584,15 @@ function _ensureSheetOverlay() {
   let ov = document.getElementById('sheetOver');
   if (ov) return ov;
   ov = document.createElement('div'); ov.id = 'sheetOver';
+  if (NEW_UI) {   // v326：見本 4-7。上に「もどる」と題、紙の見本、下に 印刷・PDF で保存／画像で保存（どちらも印刷には写らない）
+    ov.classList.add('nv');
+    ov.innerHTML = '<div class="sheet-actions nvps-hd"><button type="button" class="nvps-bk" onclick="closePrintSheet()">' + _nvI('back', 24) + '<span>もどる</span></button><h2>印刷用シート</h2></div>'
+      + '<div id="printSheet"></div>'
+      + '<div class="sheet-actions nvps-ft"><button type="button" class="pr" onclick="window.print()">' + _nvI('pbprint', 22) + '印刷・PDF で保存</button><button type="button" class="sc" onclick="saveSheetAsImage()">' + _nvI('image', 22) + '画像で保存</button></div>';
+    ov.addEventListener('click', e => { if (e.target === ov) closePrintSheet(); });
+    document.body.appendChild(ov);
+    return ov;
+  }
   ov.innerHTML =
       '<div class="sheet-actions">'
     +   '<button class="sh-btn sh-primary" onclick="window.print()">印刷 / PDFで保存</button>'
@@ -12492,6 +12618,7 @@ function _drawElevChart(pts, elevs) {
     `<path d="${fillD}" fill="${EC.fill}" fill-opacity="${EC.fillOp}"/>`+
     _gradeFills(dists, elevs, xi, yi, PL, PT, iH)+
     `<path d="${lineD}" fill="none" stroke="${EC.line}" stroke-width="2"/>`+
+    (NEW_UI ? _gradeSteepLines(dists, elevs, xi, yi, PL, PT, 3.6) : '')+   // v332
     wpMarks+
     `<line x1="${PL}" y1="${PT}" x2="${PL}" y2="${PT+iH}" stroke="${EC.axis}" stroke-width="1"/>`+
     `<line x1="${PL}" y1="${PT+iH}" x2="${PL+iW}" y2="${PT+iH}" stroke="${EC.axis}" stroke-width="1"/>`+
@@ -12645,7 +12772,7 @@ function _fdc(c){ return (document.body && document.body.classList.contains('fd'
 function _fdApply(){ const on = _dmMarks(); if (on) _fdBuild(); document.body.classList.toggle('fd', on); }
 function _evC(){
   return _dmMarks()
-    ? {line:'#2E78AE', fill:'#B9D2E8', fillOp:0.75, grid:'#E4D6BA', axis:'#9DB8D2', sub:'#5B7EA0', mid:'#E8A83A', steep:'#E9603B'}
+    ? {line:'#2E78AE', fill:'#B9D2E8', fillOp:0.75, grid:'#E4D6BA', axis:'#9DB8D2', sub:'#5B7EA0', mid:'#E8A83A', steep: NEW_UI ? '#D7261E' : '#E9603B'}   // v332：新しい画面は帯と同じ赤
     : {line:COLOR.brand, fill:COLOR.brand, fillOp:0.18, grid:'#E8DDD0', axis:'#C0A882', sub:COLOR.sub, mid:GRADE_COL.mid, steep:GRADE_COL.steep};
 }
 function _gradeCol(c){ const k = _evC(); return c === 'steep' ? k.steep : c === 'mid' ? k.mid : '#231C14'; }
@@ -12665,6 +12792,18 @@ function _evMark(wp, xp, PT, iH, r, fs){   // 高低差の上の印（番号・S
     + (lbl ? `<text x="${xp}" y="${(PT + fs * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fs}" fill="${txt}" font-weight="bold" font-family="Avenir Next,Futura,Hiragino Sans,sans-serif">${lbl}</text>` : '');
 }
 function _evRedraw(){ try { if (_elevData) { _drawElevBand(); if (_elevData.pts && _elevData.elevs) _drawElevChart(_elevData.pts, _elevData.elevs); } } catch(_) {} }
+function _gradeSteepLines(dists, elevs, xi, yi, PL, PT, w){   // v332：急（8%〜）の区間に太い赤の線（依頼者「目立つ赤」）
+  const n = dists.length, st = i => _gradeClass(_gradeAtD(dists, elevs, (dists[i-1] + dists[i]) / 2)) === 'steep';
+  let out = '', i = 1;
+  while (i < n) {
+    if (!st(i)) { i++; continue; }
+    let j = i; while (j + 1 < n && st(j + 1)) j++;
+    const p = []; for (let k = i - 1; k <= j; k++) p.push((PL + xi(dists[k])).toFixed(1) + ',' + (PT + yi(elevs[k])).toFixed(1));
+    out += '<polyline class="ev-steep" points="' + p.join(' ') + '" fill="none" stroke="' + NVM_EV.steep + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round"/>';
+    i = j + 1;
+  }
+  return out;
+}
 function _gradeFills(dists, elevs, xi, yi, PL, PT, iH){   // やや急・急の区間だけ色の面を重ねる（同じ色が続く区間は1つの面に）
   const n = dists.length; if (n < 2) return '';
   const cls = i => _gradeClass(_gradeAtD(dists, elevs, (dists[i-1] + dists[i]) / 2));   // 区間の真ん中の勾配（前後 SCRUB_WIN_M の平均）
@@ -12674,7 +12813,8 @@ function _gradeFills(dists, elevs, xi, yi, PL, PT, iH){   // やや急・急の�
     const c = cls(i); if (!c) { i++; continue; }
     let j = i; while (j + 1 < n && cls(j + 1) === c) j++;
     let d = `M${X(i-1)},${base} L${X(i-1)},${Y(i-1)}`; for (let k = i; k <= j; k++) d += ` L${X(k)},${Y(k)}`; d += ` L${X(j)},${base} Z`;
-    out += `<path class="ev-grade ${c}" d="${d}" fill="${_gradeCol(c)}" fill-opacity="0.38"/>`;
+    out += NEW_UI ? `<path class="ev-grade ${c}" d="${d}" fill="${c === 'steep' ? NVM_EV.steepArea : '#F8E2B4'}"/>`   // v332
+      : `<path class="ev-grade ${c}" d="${d}" fill="${_gradeCol(c)}" fill-opacity="0.38"/>`;
     i = j + 1;
   }
   return out;
@@ -12840,13 +12980,13 @@ function _drawElevBand() {
 
 /* v306：新しいデザインの高低差の図（見本 v279土台 の evChart と同じ）。線を坂の色で塗り分け（やや急 4%〜 山吹・急 8%〜 赤。2026-12-12 オーナー「急はもっと目立つ赤にしろ」）、
    面は薄い青、目盛りは数だけ、スポットは塗った番号の丸（S・番号・G）を図の上に並べ、点線で下ろす。開いたときは格子と距離の目盛り。 */
-const NVM_EV = {line: '#2E78AE', area: '#D3E4F1', grid: '#E2D5BC', sub: '#5B7EA0', mid: '#E8A83A', steep: '#D7261E', mk: '#2E78AE', here: '#163042'};
+const NVM_EV = {line: '#2E78AE', area: '#D3E4F1', grid: '#E2D5BC', sub: '#5B7EA0', mid: '#E8A83A', steep: '#D7261E', steepArea: '#F6C4BE', mk: '#2E78AE', here: '#163042'};
 function _nvmNiceGrid(mn, mx, n){ const st = [5, 10, 20, 25, 50, 100, 200].find(v => (mx - mn) / v <= n) || 200; const lo = Math.floor(mn / st) * st, hi = Math.ceil(mx / st) * st; const g = []; for (let v = lo; v <= hi + .1; v += st) g.push(v); return {lo, hi, g}; }
 function _nvmBand(svg, W, H, big, dists, elevs, tot, mn, mx){
   const E = NVM_EV;
   let o;
   if (big) { const ng = _nvmNiceGrid(mn, mx, 3), km = tot / 1000, stp = km > 4 ? 1 : .5, xt = []; for (let k = 0; k <= km + 1e-9; k += stp) xt.push(+k.toFixed(1));
-             if (xt[xt.length - 1] < km - .05) xt.push(+km.toFixed(1));
+             if (xt[xt.length - 1] < km - .05) { if (xt.length > 1 && km - xt[xt.length - 1] < stp * .5) xt.pop(); xt.push(+km.toFixed(1)); }   // v332：右端の重なり
              o = {PL: 30, PR: 6, PT: 26, PB: 18, r: 8, cy: 9, fs: 10, lw: 2.4, lo: ng.lo, hi: ng.hi, grid: ng.g, xt: xt}; }
   else o = {PL: 30, PR: 6, PT: 20, PB: 2, r: 8, cy: 9, fs: 10, lw: 2, lo: mn, hi: (mx - mn) < 1 ? mn + 1 : mx, grid: [Math.round(mx), Math.round(mn)], xt: []};
   const {PL, PT, PB, PR} = o, iW = W - PL - PR, iH = H - PT - PB, lo = o.lo, hi = o.hi;
@@ -12862,8 +13002,12 @@ function _nvmBand(svg, W, H, big, dists, elevs, tot, mn, mx){
     if (big) s += '<line x1="' + PL + '" y1="' + y + '" x2="' + (PL + iW) + '" y2="' + y + '" stroke="' + E.grid + '" stroke-width="1"/>';
     s += '<text x="' + (PL - 5) + '" y="' + Math.min(+y + 3.6, H - 1).toFixed(1) + '" text-anchor="end" font-size="' + o.fs + '" font-weight="700" fill="' + E.sub + '" ' + F + '>' + g + '</text>'; }
   s += '<path d="M' + pts[0][0] + ',' + (PT + iH) + ' L' + pts.map(p => p.join(',')).join(' L') + ' L' + pts[pts.length - 1][0] + ',' + (PT + iH) + ' Z" fill="' + E.area + '"/>';
-  for (let i = 1; i < pts.length;) { const c = cls(i); let j = i; while (j + 1 < pts.length && cls(j + 1) === c) j++;
-    s += '<polyline points="' + pts.slice(i - 1, j + 1).map(p => p.join(',')).join(' ') + '" fill="none" stroke="' + (c === 'steep' ? E.steep : c === 'mid' ? E.mid : E.line) + '" stroke-width="' + o.lw + '" stroke-linejoin="round" stroke-linecap="round"/>'; i = j + 1; }
+  const runs = [];
+  for (let i = 1; i < pts.length;) { const c = cls(i); let j = i; while (j + 1 < pts.length && cls(j + 1) === c) j++; runs.push([c, i, j]); i = j + 1; }
+  for (const [c, i, j] of runs) if (c === 'steep') { const q = pts.slice(i - 1, j + 1);   // v332：急な所は下の面も薄い赤に（依頼者「目立つ赤」）
+    s += '<path class="nvm-steep" d="M' + q[0][0] + ',' + (PT + iH) + ' L' + q.map(p => p.join(',')).join(' L') + ' L' + q[q.length - 1][0] + ',' + (PT + iH) + ' Z" fill="' + E.steepArea + '"/>'; }
+  for (const c0 of ['flat', 'mid', 'steep']) for (const [c, i, j] of runs) if (c === c0)   // 急を最後に描いて、上に重ねる
+    s += '<polyline points="' + pts.slice(i - 1, j + 1).map(p => p.join(',')).join(' ') + '" fill="none" stroke="' + (c === 'steep' ? E.steep : c === 'mid' ? E.mid : E.line) + '" stroke-width="' + (c === 'steep' ? o.lw * 1.75 : o.lw) + '" stroke-linejoin="round" stroke-linecap="round"/>';
   for (const k of o.xt) { const x = X(k * 1000);
     s += '<text x="' + x.toFixed(1) + '" y="' + (H - 3) + '" text-anchor="' + (k === 0 ? 'start' : k === o.xt[o.xt.length - 1] ? 'end' : 'middle') + '" font-size="' + o.fs + '" font-weight="700" fill="' + E.sub + '" ' + F + '>' + (k === 0 ? '0' : k + (k === o.xt[o.xt.length - 1] ? 'km' : '')) + '</text>'; }
   const rw = routeWps();
@@ -13043,7 +13187,7 @@ function deleteCourse(id) {
   setCourses(list.filter(c => c.id !== id));
   renderCourseList();
   _delPending = {course, index: idx};
-  _showUndoToast('「' + (course.name || '(名称未設定)') + '」を削除しました', undoDeleteCourse, DELETE_UNDO_MS);
+  _showUndoToast('「' + (course.name || '(名称未設定)') + '」を削除しました', undoDeleteCourse, NEW_UI ? NV_UNDO_MS : DELETE_UNDO_MS);
 }
 function undoDeleteCourse() {
   if (!_delPending) return;
@@ -13059,6 +13203,7 @@ function _showUndoToast(msg, onUndo, ms) {
   const t = document.createElement('div'); t.id = 'undoToast'; t.setAttribute('role', 'status');
   const sp = document.createElement('span'); sp.textContent = msg;
   const b  = document.createElement('button'); b.type = 'button'; b.className = 'tap'; b.textContent = '元に戻す';
+  if (NEW_UI) { b.textContent = '元にもどす'; t.classList.add('nv'); }   // v327：見本 5-2
   b.onclick = () => { clearTimeout(t._timer); t.remove(); onUndo(); };
   t.appendChild(sp); t.appendChild(b); document.body.appendChild(t);
   t._timer = setTimeout(() => { t.remove(); _finalizeDelete(); }, ms);
@@ -13214,8 +13359,8 @@ function _courseThumbSvg(){ return `<svg viewBox="0 0 56 56" width="56" height="
 const NV_ICON = {"back": "<path d=\"M5 12l14 0\"/><path d=\"M5 12l6 6\"/><path d=\"M5 12l6 -6\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/>", "map": "<path d=\"M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z\"/><path d=\"M9 4v13\"/><path d=\"M15 7v13\"/>", "pen": "<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\"/><path d=\"M13.5 6.5l4 4\"/>", "chev": "<path d=\"M9 6l6 6-6 6\"/>", "plus": "<path d=\"M12 5v14\"/><path d=\"M5 12h14\"/>", "up": "<path d=\"M12 15V4\"/><path d=\"M8 8l4-4 4 4\"/><path d=\"M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3\"/>", "down": "<path d=\"M12 4v11\"/><path d=\"M8 11l4 4 4-4\"/><path d=\"M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3\"/>", "people": "<circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M15.5 14.2c3 .2 5.5 2.6 5.5 5.8\"/>", "bookmark": "<path d=\"M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z\"/>", "trash": "<path d=\"M4 7h16\"/><path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12\"/><path d=\"M9 7V4h6v3\"/>", "x": "<path d=\"M6 6l12 12\"/><path d=\"M18 6L6 18\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "restore": "<path d=\"M3 12a9 9 0 1 0 3-6.7\"/><path d=\"M3 4v5h5\"/><path d=\"M12 8v4l3 2\"/>"};
 const NV_LOGO = '<svg class="nvlogo" viewBox="61 79 9221 866" role="img" aria-label="Footpath Map Maker"><path fill="#163042" d="M491 157Q498 168 503.5 186.5Q509 205 509 225Q509 264 492.5 280.5Q476 297 448 297H238V410H457Q465 421 470.5 439.0Q476 457 476 477Q476 515 459.5 531.5Q443 548 415 548H240V759Q229 762 205.5 765.0Q182 768 159 768Q136 768 118.5 764.5Q101 761 89.0 752.0Q77 743 71.0 727.0Q65 711 65 685V250Q65 207 90.0 182.0Q115 157 158 157Z"/><g fill="#2E78AE" transform="translate(531.0 83.0) scale(1.0000)"><path d="M502.59999999999997 437.16607999999997Q502.59999999999997 499.16607999999997 487.4 547.66608Q472.2 596.16608 444.6 629.16608Q417.0 662.16608 378.6 679.16608Q340.2 696.16608 293.0 696.16608Q245.8 696.16608 207.4 678.16608Q169.0 660.16608 141.39999999999998 626.66608Q113.79999999999998 593.16608 98.6 545.16608Q83.39999999999999 497.16607999999997 83.39999999999999 437.16607999999997Q83.39999999999999 378.16607999999997 98.6 330.16607999999997Q113.79999999999998 282.16607999999997 141.39999999999998 248.66607999999997Q169.0 215.16607999999997 207.4 197.16607999999997Q245.8 179.16607999999997 293.0 179.16607999999997Q340.2 179.16607999999997 378.6 197.66607999999997Q417.0 216.16607999999997 444.6 249.66607999999997Q472.2 283.16607999999997 487.4 331.16607999999997Q502.59999999999997 379.16607999999997 502.59999999999997 437.16607999999997Z"/><circle cx="408.5" cy="147.8" r="54.0"/><circle cx="308.2" cy="109.8" r="40.9"/><circle cx="214.9" cy="133.8" r="37.6"/><circle cx="144.3" cy="202.0" r="34.3"/><circle cx="98.8" cy="292.9" r="31.1"/><path d="M1005.2 437.16607999999997Q1005.2 499.16607999999997 990.0 547.66608Q974.8000000000001 596.16608 947.2 629.16608Q919.6000000000001 662.16608 881.2 679.16608Q842.8000000000001 696.16608 795.6 696.16608Q748.4000000000001 696.16608 710.0 678.16608Q671.6 660.16608 644.0 626.66608Q616.4000000000001 593.16608 601.2 545.16608Q586.0 497.16607999999997 586.0 437.16607999999997Q586.0 378.16607999999997 601.2 330.16607999999997Q616.4000000000001 282.16607999999997 644.0 248.66607999999997Q671.6 215.16607999999997 710.0 197.16607999999997Q748.4000000000001 179.16607999999997 795.6 179.16607999999997Q842.8000000000001 179.16607999999997 881.2 197.66607999999997Q919.6000000000001 216.16607999999997 947.2 249.66607999999997Q974.8000000000001 283.16607999999997 990.0 331.16607999999997Q1005.2 379.16607999999997 1005.2 437.16607999999997Z"/><circle cx="680.1" cy="147.8" r="54.0"/><circle cx="780.4" cy="109.8" r="40.9"/><circle cx="873.7" cy="133.8" r="37.6"/><circle cx="944.3" cy="202.0" r="34.3"/><circle cx="989.8" cy="292.9" r="31.1"/></g><path fill="#163042" d="M1842 596Q1842 622 1858.5 633.0Q1875 644 1905 644Q1920 644 1936.0 641.5Q1952 639 1964 635Q1973 646 1979.5 659.5Q1986 673 1986 692Q1986 730 1957.5 754.0Q1929 778 1857 778Q1769 778 1721.5 738.0Q1674 698 1674 608V180Q1685 177 1705.5 173.5Q1726 170 1749 170Q1793 170 1817.5 185.5Q1842 201 1842 251V315H1973Q1979 326 1984.5 342.5Q1990 359 1990 379Q1990 414 1974.5 429.5Q1959 445 1933 445H1842Z"/><path fill="#163042" d="M2295 262Q2355 262 2406.5 277.5Q2458 293 2495.0 325.0Q2532 357 2553.0 405.5Q2574 454 2574 521Q2574 585 2556.0 633.0Q2538 681 2505.0 713.5Q2472 746 2425.5 762.0Q2379 778 2322 778Q2279 778 2242 765V931Q2232 934 2210.0 937.5Q2188 941 2165 941Q2143 941 2125.5 938.0Q2108 935 2096.0 926.0Q2084 917 2078.0 901.5Q2072 886 2072 861V381Q2072 354 2083.5 337.0Q2095 320 2115 306Q2146 286 2192.0 274.0Q2238 262 2295 262ZM2297 644Q2400 644 2400 521Q2400 457 2374.5 426.0Q2349 395 2301 395Q2282 395 2267.0 399.5Q2252 404 2241 410V630Q2253 636 2267.0 640.0Q2281 644 2297 644Z"/><path fill="#163042" d="M2867 655Q2884 655 2904.5 651.5Q2925 648 2935 642V562L2863 568Q2835 570 2817.0 580.0Q2799 590 2799 610Q2799 630 2814.5 642.5Q2830 655 2867 655ZM2859 262Q2913 262 2957.5 273.0Q3002 284 3033.5 306.5Q3065 329 3082.0 363.5Q3099 398 3099 445V669Q3099 695 3084.5 711.5Q3070 728 3050 740Q2985 779 2867 779Q2814 779 2771.5 769.0Q2729 759 2698.5 739.0Q2668 719 2651.5 688.0Q2635 657 2635 616Q2635 547 2676.0 510.0Q2717 473 2803 464L2934 450V443Q2934 414 2908.5 401.5Q2883 389 2835 389Q2797 389 2761.0 397.0Q2725 405 2696 417Q2683 408 2674.0 389.5Q2665 371 2665 351Q2665 325 2677.5 309.5Q2690 294 2716 283Q2745 272 2784.5 267.0Q2824 262 2859 262Z"/><path fill="#163042" d="M3373 596Q3373 622 3389.5 633.0Q3406 644 3436 644Q3451 644 3467.0 641.5Q3483 639 3495 635Q3504 646 3510.5 659.5Q3517 673 3517 692Q3517 730 3488.5 754.0Q3460 778 3388 778Q3300 778 3252.5 738.0Q3205 698 3205 608V180Q3216 177 3236.5 173.5Q3257 170 3280 170Q3324 170 3348.5 185.5Q3373 201 3373 251V315H3504Q3510 326 3515.5 342.5Q3521 359 3521 379Q3521 414 3505.5 429.5Q3490 445 3464 445H3373Z"/><path fill="#163042" d="M4083 762Q4073 765 4051.5 768.0Q4030 771 4007 771Q3985 771 3967.5 768.0Q3950 765 3938.0 756.0Q3926 747 3919.5 731.5Q3913 716 3913 691V469Q3913 428 3892.5 411.5Q3872 395 3842 395Q3822 395 3804.0 400.0Q3786 405 3775 412V762Q3765 765 3743.5 768.0Q3722 771 3699 771Q3677 771 3659.5 768.0Q3642 765 3630.0 756.0Q3618 747 3611.5 731.5Q3605 716 3605 691V111Q3616 109 3637.5 105.5Q3659 102 3681 102Q3703 102 3720.5 105.0Q3738 108 3750.0 117.0Q3762 126 3768.5 141.5Q3775 157 3775 182V280Q3788 275 3814.5 268.5Q3841 262 3873 262Q3972 262 4027.5 311.5Q4083 361 4083 459Z"/><path fill="#163042" d="M4820 614Q4807 625 4786.5 631.5Q4766 638 4739 638Q4703 638 4679.5 629.0Q4656 620 4649 598Q4621 510 4603.0 455.5Q4585 401 4575 360H4570Q4567 419 4565.5 467.5Q4564 516 4563.5 562.0Q4563 608 4561.5 655.0Q4560 702 4557 759Q4544 764 4523.0 767.5Q4502 771 4481 771Q4437 771 4412.5 757.0Q4388 743 4388 706L4417 196Q4425 183 4452.0 168.0Q4479 153 4528 153Q4581 153 4611.0 169.5Q4641 186 4655 223Q4664 247 4674.5 278.0Q4685 309 4695.5 342.0Q4706 375 4716.0 407.5Q4726 440 4734 466H4739Q4763 382 4787.0 303.5Q4811 225 4831 172Q4846 164 4869.5 158.5Q4893 153 4922 153Q4971 153 5002.0 167.5Q5033 182 5038 209Q5042 229 5046.5 270.5Q5051 312 5056.0 364.0Q5061 416 5066.0 474.0Q5071 532 5075.5 585.5Q5080 639 5083.0 683.5Q5086 728 5087 752Q5070 762 5051.5 766.5Q5033 771 5004 771Q4966 771 4940.0 758.0Q4914 745 4912 707Q4906 598 4904.5 511.0Q4903 424 4900 365H4895Q4885 404 4866.0 463.0Q4847 522 4820 614Z"/><path fill="#163042" d="M5393 655Q5410 655 5430.5 651.5Q5451 648 5461 642V562L5389 568Q5361 570 5343.0 580.0Q5325 590 5325 610Q5325 630 5340.5 642.5Q5356 655 5393 655ZM5385 262Q5439 262 5483.5 273.0Q5528 284 5559.5 306.5Q5591 329 5608.0 363.5Q5625 398 5625 445V669Q5625 695 5610.5 711.5Q5596 728 5576 740Q5511 779 5393 779Q5340 779 5297.5 769.0Q5255 759 5224.5 739.0Q5194 719 5177.5 688.0Q5161 657 5161 616Q5161 547 5202.0 510.0Q5243 473 5329 464L5460 450V443Q5460 414 5434.5 401.5Q5409 389 5361 389Q5323 389 5287.0 397.0Q5251 405 5222 417Q5209 408 5200.0 389.5Q5191 371 5191 351Q5191 325 5203.5 309.5Q5216 294 5242 283Q5271 272 5310.5 267.0Q5350 262 5385 262Z"/><path fill="#163042" d="M5952 262Q6012 262 6063.5 277.5Q6115 293 6152.0 325.0Q6189 357 6210.0 405.5Q6231 454 6231 521Q6231 585 6213.0 633.0Q6195 681 6162.0 713.5Q6129 746 6082.5 762.0Q6036 778 5979 778Q5936 778 5899 765V931Q5889 934 5867.0 937.5Q5845 941 5822 941Q5800 941 5782.5 938.0Q5765 935 5753.0 926.0Q5741 917 5735.0 901.5Q5729 886 5729 861V381Q5729 354 5740.5 337.0Q5752 320 5772 306Q5803 286 5849.0 274.0Q5895 262 5952 262ZM5954 644Q6057 644 6057 521Q6057 457 6031.5 426.0Q6006 395 5958 395Q5939 395 5924.0 399.5Q5909 404 5898 410V630Q5910 636 5924.0 640.0Q5938 644 5954 644Z"/><path fill="#163042" d="M6946 614Q6933 625 6912.5 631.5Q6892 638 6865 638Q6829 638 6805.5 629.0Q6782 620 6775 598Q6747 510 6729.0 455.5Q6711 401 6701 360H6696Q6693 419 6691.5 467.5Q6690 516 6689.5 562.0Q6689 608 6687.5 655.0Q6686 702 6683 759Q6670 764 6649.0 767.5Q6628 771 6607 771Q6563 771 6538.5 757.0Q6514 743 6514 706L6543 196Q6551 183 6578.0 168.0Q6605 153 6654 153Q6707 153 6737.0 169.5Q6767 186 6781 223Q6790 247 6800.5 278.0Q6811 309 6821.5 342.0Q6832 375 6842.0 407.5Q6852 440 6860 466H6865Q6889 382 6913.0 303.5Q6937 225 6957 172Q6972 164 6995.5 158.5Q7019 153 7048 153Q7097 153 7128.0 167.5Q7159 182 7164 209Q7168 229 7172.5 270.5Q7177 312 7182.0 364.0Q7187 416 7192.0 474.0Q7197 532 7201.5 585.5Q7206 639 7209.0 683.5Q7212 728 7213 752Q7196 762 7177.5 766.5Q7159 771 7130 771Q7092 771 7066.0 758.0Q7040 745 7038 707Q7032 598 7030.5 511.0Q7029 424 7026 365H7021Q7011 404 6992.0 463.0Q6973 522 6946 614Z"/><path fill="#163042" d="M7519 655Q7536 655 7556.5 651.5Q7577 648 7587 642V562L7515 568Q7487 570 7469.0 580.0Q7451 590 7451 610Q7451 630 7466.5 642.5Q7482 655 7519 655ZM7511 262Q7565 262 7609.5 273.0Q7654 284 7685.5 306.5Q7717 329 7734.0 363.5Q7751 398 7751 445V669Q7751 695 7736.5 711.5Q7722 728 7702 740Q7637 779 7519 779Q7466 779 7423.5 769.0Q7381 759 7350.5 739.0Q7320 719 7303.5 688.0Q7287 657 7287 616Q7287 547 7328.0 510.0Q7369 473 7455 464L7586 450V443Q7586 414 7560.5 401.5Q7535 389 7487 389Q7449 389 7413.0 397.0Q7377 405 7348 417Q7335 408 7326.0 389.5Q7317 371 7317 351Q7317 325 7329.5 309.5Q7342 294 7368 283Q7397 272 7436.5 267.0Q7476 262 7511 262Z"/><path fill="#163042" d="M8330 675Q8325 722 8302.5 747.0Q8280 772 8237 772Q8205 772 8180.0 756.5Q8155 741 8126 704L8027 580V762Q8016 764 7994.5 767.5Q7973 771 7951 771Q7929 771 7911.5 768.0Q7894 765 7882.0 756.0Q7870 747 7863.5 731.5Q7857 716 7857 691V112Q7868 109 7889.5 105.5Q7911 102 7933 102Q7955 102 7972.5 105.0Q7990 108 8002.0 117.0Q8014 126 8020.5 141.5Q8027 157 8027 182V446L8199 270Q8251 270 8282.5 293.0Q8314 316 8314 351Q8314 366 8309.0 378.5Q8304 391 8293.5 404.0Q8283 417 8266.5 431.5Q8250 446 8228 465L8170 515Z"/><path fill="#163042" d="M8645 779Q8586 779 8535.5 762.5Q8485 746 8447.5 713.0Q8410 680 8388.5 630.0Q8367 580 8367 513Q8367 447 8388.5 399.5Q8410 352 8445.0 321.5Q8480 291 8525.0 276.5Q8570 262 8617 262Q8670 262 8713.5 278.0Q8757 294 8788.5 322.0Q8820 350 8837.5 389.0Q8855 428 8855 474Q8855 508 8836.0 526.0Q8817 544 8783 549L8536 586Q8547 619 8581.0 635.5Q8615 652 8659 652Q8700 652 8736.5 641.5Q8773 631 8796 617Q8812 627 8823.0 645.0Q8834 663 8834 683Q8834 728 8792 750Q8760 767 8720.0 773.0Q8680 779 8645 779ZM8617 386Q8593 386 8575.5 394.0Q8558 402 8547.0 414.5Q8536 427 8530.5 442.5Q8525 458 8524 474L8695 446Q8692 426 8673.0 406.0Q8654 386 8617 386Z"/><path fill="#163042" d="M9107 762Q9097 765 9075.5 768.0Q9054 771 9031 771Q9009 771 8991.5 768.0Q8974 765 8962.0 756.0Q8950 747 8943.5 731.5Q8937 716 8937 691V391Q8937 368 8945.5 351.5Q8954 335 8970 322Q8986 309 9009.5 298.5Q9033 288 9060.0 280.0Q9087 272 9116.0 267.5Q9145 263 9174 263Q9222 263 9250.0 281.5Q9278 300 9278 342Q9278 356 9274.0 369.5Q9270 383 9264 394Q9243 394 9221.0 396.0Q9199 398 9178.0 402.0Q9157 406 9138.5 410.5Q9120 415 9107 421Z"/></svg>';
 const NV_SAVED_ROWS = 2, NV_OWN_ROWS = 6, NV_LIB_ROWS = 2, NV_LIB_ROWS_EMPTY = 4;   // 一覧に出す行の数（見本のとおり）
-const _NV_SCR = {entry: 'nvEntry', set: 'nvSet', view: 'nvView', saved: 'nvSaved', make: 'nvMake', own: 'nvOwn', doc: 'nvDoc'};
-const _NV_UP  = {set: 'entry', doc: 'set', saved: 'view', own: 'make', view: 'entry', make: 'entry'};   // もどる先（設定は開いた画面へ）
+const _NV_SCR = {entry: 'nvEntry', set: 'nvSet', view: 'nvView', saved: 'nvSaved', make: 'nvMake', own: 'nvOwn', doc: 'nvDoc', lib: 'nvLib'};
+const _NV_UP  = {set: 'entry', doc: 'set', saved: 'view', own: 'make', view: 'entry', make: 'entry', lib: 'view'};   // もどる先（設定は開いた画面へ）
 let _nvCur = 'entry';            // いま出している画面
 let _nvFrom = 'entry';           // 設定を開いた画面（もどる先）
 let _nvDocKey = '';              // 文の頁の中身
@@ -13241,7 +13386,7 @@ function _nvGo(k){
 }
 function _nvRender(){
   if (!NEW_UI) return;
-  const fn = {entry: _nvEntryHtml, set: _nvSetHtml, view: _nvViewHtml, saved: _nvSavedHtml, make: _nvMakeHtml, own: _nvOwnHtml, doc: _nvDocHtml}[_nvCur];
+  const fn = {entry: _nvEntryHtml, set: _nvSetHtml, view: _nvViewHtml, saved: _nvSavedHtml, make: _nvMakeHtml, own: _nvOwnHtml, doc: _nvDocHtml, lib: _nvLibHtml}[_nvCur];
   const el = document.getElementById(_NV_SCR[_nvCur]); if (!el || !fn) return;
   const top = el.scrollTop;
   _nvMemo = new Map();
@@ -13265,7 +13410,14 @@ function _nvClick(e){
   const v = d.v;
   switch (d.act) {
     case 'resume': { const l = _nvLast(); if (l) _nvOpen(l.c, l.how); return; }
-    case 'lib':     openLibrarySheet(); return;
+    case 'lib':     _nvGo('lib'); _nvLibAll(); return;   // v328：見本 5-1
+    case 'lsort':   _nvLibSortK = v; if (v === 'near') _nvLibHere(true); _nvRender(); return;
+    case 'lrow':    { const a = Array.isArray(_nvLibAllSt) ? _nvLibSorted() : []; const it = a[Number(d.i)]; if (it) _nvLibOpenRow(it); return; }
+    case 'nupd':    if (_updVersion) applyUpdate(_updVersion); return;   // v329：お知らせ（見本 5-4）
+    case 'nbk':     exportAllCourses(); return;
+    case 'nfull':   _nvGo('own'); showToast('使っていないマップを削除すると、空きが増えます', 4000); return;
+    case 'ninapp':  _a2Open('inapp'); return;
+    case 'lpub':    _nvGo('own'); showToast('公開するマップを開いて、右上の「公開」を押してください', 4000); return;
     case 'libopen': { const a = Array.isArray(_nvLibState) ? _nvLibState : []; const it = a[Number(d.i)]; if (it) _libOpen(it); return; }
     case 'new':     openNewCourseSheet(); return;
     case 'import':  { const fi = document.getElementById('nvFile'); if (fi) { fi.value = ''; fi.click(); } return; }
@@ -13422,7 +13574,7 @@ function _nvEntryHtml(){
   const last = _nvLast(), fab = !_a2Standalone();
   let h = '<div class="nvh nvhe"><div class="nvlg"><span class="lgb">' + NV_LOGO + '<small>フットパスマップメーカー' + (APP_CHANNEL === 'beta' ? '<em>試し版</em>' : '') + '</small></span>'
     + '<span class="nvver">' + APP_VERSION + '</span></div><button type="button" class="nvt" data-go="set">' + _nvI('gear', 24) + '<span>設定</span></button></div>';
-  h += '<div class="nvb' + (last ? '' : ' nores') + (fab ? ' fab' : '') + '">'
+  h += '<div class="nvb' + (last ? '' : ' nores') + (fab ? ' fab' : '') + '">' + _nvNotices()   // v329
     + '<button type="button" class="nvbig on" data-go="view"><i class="nvbi">' + _nvI('map', 30) + '</i><span class="nvbt"><b>マップを見る</b><small>みんなのマップを探して歩く</small></span>' + _nvChev() + '</button>'
     + '<button type="button" class="nvbig" data-go="make"><i class="nvbi">' + _nvI('pen', 30) + '</i><span class="nvbt"><b>マップを作る</b><small>スポットと道を置いて作る</small></span>' + _nvChev() + '</button>';
   if (last) {
@@ -13584,7 +13736,7 @@ function _nveTypeHtml(){
   const vs = TYPE_BIG.concat(WT.map(t => t.v).filter(x => TYPE_BIG.indexOf(x) < 0 && skip.indexOf(x) < 0));
   const chip = x => { const t = WT.find(y => y.v === x); return t ? '<button type="button" class="nvetc' + (wp.type === x ? ' on' : '') + '" data-act="etyp" data-v="' + x + '"><span class="d" style="background:' + t.c + '">' + _typeMarkHtml(x, 14) + '</span>' + escHtml(t.l) + '</button>' : ''; };
   return _nvmHd('スポットの種類')
-    + '<div class="nvsec"><button type="button" class="nvmptr" role="switch" aria-checked="' + on + '" data-act="eroute"><span class="t"><b>ルートに入れる</b><small>' + (on ? '番号が付き、ルートがつながります' : 'ルートには入れず、目印だけ置きます') + '</small></span><i class="nvsw' + (on ? ' on' : '') + '"></i></button></div>'
+    + '<div class="nvsec"><button type="button" class="nvmptr" role="switch" aria-checked="' + on + '" data-act="eroute"><span class="t"><b>ルートに入れる</b><small>' + (on ? '番号が付き、ルートがつながります' : 'ルートには入れず、目印だけ置きます。あとからでも入れられます') + '</small></span><i class="nvsw' + (on ? ' on' : '') + '"></i></button></div>'
     + '<p class="nvmlab">種類を選ぶと、名前と写真の入力に進みます</p>'
     + '<div class="nvetg">' + vs.map(chip).join('') + '</div>'
     + '<button type="button" class="nvmb sec2" data-act="enone">種類を選ばずに進む</button>'
@@ -13634,7 +13786,7 @@ function _nveHowHtml(){
   return _nvePgHd('使い方') + '<div class="nvhw"><h3>マップの作り方</h3><p>歩くマップを作り、写真と説明をつけて、歩く人に渡すまでを順番にご案内します。</p>'
     + '<h3>1. マップを作る</h3><p>入口の ' + B('マップを作る') + ' → ' + B('＋ 新しいマップを作る') + ' を押します。名前（例：波賀町の棚田マップ）を入れると、マップの画面になります。</p>'
     + '<h3>2. スポットを置く</h3><p>下の帯の ' + B('スポット') + ' を選んでいるときに、マップを押すとそこにスポットが置かれ、種類を選べます。続けて名前や写真を入れられます。</p>'
-    + '<ul><li><b>押す</b>＝立ち寄り先として置く（歩く順番には入らない）</li><li><b>長押し</b>＝ルートに入れて置く（歩く順番に入る）</li></ul>'
+    + '<ul><li><b>押す</b>＝立ち寄り先として置く（歩く順番には入らない）</li><li><b>長押し</b>＝ルートに入れて置く（歩く順番に入る）</li><li>押して置いたスポットも、あとから押して ' + B('ルートに入れる') + ' をオンにすると、ルートに入ります</li></ul>'
     + '<p>お店や神社は、メニューの ' + B('まわりの施設を探す') + ' でまとめて置けます。多すぎたら、メニューの ' + B('スポットの一覧') + ' の ' + B('選ぶ') + ' でまとめて消せます。</p>'
     + '<h3>3. 写真と説明を入れる</h3><p>スポットを押すと、名前・種類・写真・説明を書けます。写真はスポットのカードに表示され、公開したマップにも載ります。</p>'
     + '<h3>4. ルートを整える</h3><p>ルートに入れたスポットが2つ以上になると、道なりに線が引かれます。</p>'
@@ -13710,7 +13862,7 @@ function _nvePubHtml(){
     return h + '<div class="nvpb-now"><i class="ic">' + _nvI('people', 24) + '</i><span class="t"><b>みんなのマップに公開中</b><small>' + (isNaN(d) ? '' : (d.getMonth() + 1) + '月' + d.getDate() + '日に公開') + (ch ? '・そのあと直しました' : '') + '</small></span></div>'
       + (ch ? '<button type="button" class="nvsp-done" data-pg="pbre"' + (P.busy ? ' disabled' : '') + '>' + _nvI('pbre', 22) + (P.busy ? '公開しています…' : '公開を新しくする') + '</button><p class="nvsp-note">直した所を、みんなのマップにも載せます。</p>' : '')
       + '<div class="nvsec nvls">' + _nvePubLk('pbtolink', 'share', 'リンクで渡す', 'リンク・QRコード') + _nvePubLk('pbtofile', 'pbprint', '画像・印刷・GPX', '') + '</div>'
-      + '<div class="nvsec nvls">' + _nvePubLk('pbstop', 'x', '公開をやめる', 'みんなのマップの一覧から消えます', 'red') + '</div>';
+      + '<div class="nvsec nvls">' + _nvePubLk('pbstop', 'x', '公開をやめる', '一覧から外れ、送ったリンクも使えなくなります', 'red') + '</div>';
   }
   h += _nvePubSteps();
   if (P.step === 1) return h + _nvePubOpt('pub', 'people', 'みんなのマップに公開', 'アプリの一覧に並び、だれでも見られます') + _nvePubOpt('link', 'share', 'リンクで渡す', '知っている人に、LINE やメールで送れます')
@@ -13748,8 +13900,8 @@ function _nvePubHtml(){
       + '<div class="nvsec nvls">' + _nvePubLk('pbfile', 'image', '写真付きで送る', 'ファイルにして保存先に置く') + _nvePubLk('pbfile', 'pbdoc', 'ホームページに埋め込む', '埋め込みのコードをコピー') + '</div>';
     return h;
   }
-  return h + '<div class="nvsec nvls">' + _nvePubLk('pbimg', 'image', '画像で保存', 'SNS・チラシに貼る PNG') + _nvePubLk('pbsheet', 'pbprint', '印刷用シート', 'A4 で印刷・PDF。凡例・縮尺・方位つき')
-    + _nvePubLk('pbgpx', 'pbgpx', 'GPX で書き出す', 'YAMAP・ヤマレコ・Garmin などで開く') + '</div>';   // 見本 4-6
+  return h + '<div class="nvsec nvls">' + _nvePubLk('pbimg', 'image', '画像で保存', 'SNS・チラシに貼る PNG') + _nvePubLk('pbsheet', 'pbprint', '印刷用シート', 'A4・PDF。凡例・縮尺・方位つき')
+    + _nvePubLk('pbgpx', 'pbgpx', 'GPX で書き出す', 'YAMAP・ヤマレコ・Garmin で開く') + '</div>';   // 見本 4-6
 }
 const NVE_PUB_CK = {walked: '実際に歩いて確かめた', private: '私有地・立ち入り禁止を通らない', guide: '分かれ道に案内を付けた', caution: '危ない所に注意を付けた', info: 'トイレの場所を書いた', contact: '問い合わせ先を書いた'};
 async function _nvePubSave(){   // リンクと公開は保存したマップから作る（今の版と同じ）
@@ -14267,6 +14419,13 @@ function _nveDelete(){
 async function _nveBackSave(){
   if (_dirty && await saveCourse({quiet: true}) === false) return;   // 保存できなかったら残る（知らせは saveCourse が出す）
   _nvmClose(); _doBackToS1();
+}
+async function _nveRevertAsk(){   // v332：依頼者 2026-12-12「念のためもう一度確認」
+  const o = !!_nveOrig;
+  const ok = await _nvAsk({t: o ? '開いたときの状態に戻しますか？' : 'このマップを残さずにもどりますか？',
+    d: o ? '一覧から開いたときの状態にもどります。今回直したところは消え、あとから取り出せません。' : '作ったマップは一覧に残りません。あとから取り出せません。',
+    ok: o ? '戻す' : '残さずにもどる', ic: 'restore', red: true});
+  if (ok) _nveRevert();
 }
 function _nveRevert(){
   const l = getCourses(), id = currentCourseId, i = l.findIndex(c => c && id != null && String(c.id) === String(id));
@@ -14816,7 +14975,7 @@ function _nvmClick(e){
     case 'theme':  _nvmClose(); _nvePgRet = 'set'; _nvePgOpen('theme'); return;   // v321：見本 3-16
     case 'base':   _nvmClose(); _nvePgRet = 'set'; _nvePgOpen('base'); return;    // v321：見本 3-17
     case 'howto':  _nvmClose(); _nvePgRet = 'set'; _nvePgOpen(document.body.classList.contains('nvedit') ? 'howto' : 'howtov'); return;   // v325：見本 1-1・1-9
-    case 'brevert': _nveRevert(); return;
+    case 'brevert': _nveRevertAsk(); return;   // v332：もう一度確かめる
     case 'more':   _nvmOpen('info'); return;
     case 'gretake': _goalImg = null; _goalFile = null; break;
     case 'gshare': shareGoalPhoto(); return;
@@ -14863,7 +15022,7 @@ function _nvViewHtml(){
   _nvLoadLib();
   const all = getCourses().filter(c => c && c.name && Array.isArray(c.wps));
   const saved = _nvSorted(all.filter(c => !_nvIsSample(c))), sample = all.find(_nvIsSample);
-  let h = _nvHead('マップを見る') + '<div class="nvb">';
+  let h = _nvHead('マップを見る') + '<div class="nvb">' + _nvNotices();   // v329
   if (saved.length) {
     h += _nvHd('保存したマップ', saved.length, 'bookmark', 'saved');   // すべて見るの先に絞り込みがあるので、いつも出す
     saved.slice(0, NV_SAVED_ROWS).forEach(c => { const t = _nvTagMine(c); h += _nvRow(c, 'view', t[0], t[1], _nvViewSub(c)); });
@@ -14894,6 +15053,76 @@ function _nvSavedHtml(){
   if (!list.length) h += '<p class="nvnote">ここに出るマップはありません</p>';
   return h + '</div>';
 }
+/* ── v328：みんなのマップ（見本 5-1）。近い順＝今いる所から（位置情報を許していなければ、いまの地図の真ん中から）。全長は公開したときの道のり ── */
+let _nvLibAllSt = null, _nvLibSortK = 'near', _nvLibRef = null;   // 一覧（null＝読み込み中・'err'）／並べ方／近さを測る所 {lat, lng, here}
+function _nvLibGeo(c){
+  const co = _nvCoords(c); if (co.length < 2) return {};
+  let a = 90, b = -90, x = 180, y = -180; co.forEach(p => { a = Math.min(a, p[0]); b = Math.max(b, p[0]); x = Math.min(x, p[1]); y = Math.max(y, p[1]); });
+  return {ll: [(a + b) / 2, (x + y) / 2], km: Math.round(_nvSum(c).m / 100) / 10};
+}
+function _nvLibHere(ask){
+  if (!_nvLibRef && leafMap) { const m = leafMap.getCenter(); _nvLibRef = {lat: m.lat, lng: m.lng, here: false}; }
+  if (!navigator.geolocation || (_nvLibRef && _nvLibRef.here)) return;
+  const go = () => navigator.geolocation.getCurrentPosition(p => { _nvLibRef = {lat: p.coords.latitude, lng: p.coords.longitude, here: true}; if (_nvCur === 'lib') _nvRender(); }, () => {}, {maximumAge: 600000, timeout: 8000});
+  if (ask) { go(); return; }
+  try { navigator.permissions.query({name: 'geolocation'}).then(r => { if (r.state === 'granted') go(); }).catch(() => {}); } catch(_) {}
+}
+async function _nvLibAll(){
+  _nvLibHere(false);
+  const fresh = _libCache && (Date.now() - _libCache.at < LIB_CACHE_MS);
+  _nvLibAllSt = fresh ? _libCache.list : null; _nvRender();
+  try {
+    const list = await _libLoad();
+    _lib = {courses: list}; _libCache = {at: Date.now(), list: list}; _nvLibAllSt = list;
+    _boxMirror(list).then(n => { if (n) { _libCache = null; showToast(n + '件を保存先に保存しました（消えなくなりました）'); } });   // 今の版と同じ（作者の端末なら写す）
+  } catch(_) { if (!fresh) _nvLibAllSt = 'err'; }
+  if (_nvCur === 'lib') _nvRender();
+}
+function _nvLibSorted(){
+  const a = Array.isArray(_nvLibAllSt) ? _nvLibAllSt.slice() : [];
+  const R0 = _nvLibRef;
+  if (_nvLibSortK === 'near' && R0) {
+    const d = e => e.ll ? haversine(R0.lat, R0.lng, e.ll[0], e.ll[1]) : Infinity;
+    a.sort((p, q) => d(p) - d(q));
+  }
+  return a;   // 新しい順は読み込んだ並び（_boxNorm が新しい順に並べる）
+}
+function _nvLibOpenRow(e){
+  if (_boxIsMine(e)) {   // 自分が出したマップ＝公開の頁（4-4）へ
+    const c = e.cid ? _nvFind(e.cid) : null;
+    if (c) { _nvOpen(c, 'make'); setTimeout(() => { try { _nvePgOpen('pub'); } catch(_) {} }, 700); return; }
+  }
+  _libOpen(e);
+}
+function _nvLibHtml(){
+  const L = _nvLibAllSt, list = _nvLibSorted();
+  let h = _nvHead('みんなのマップ') + '<div class="nvb">'
+    + '<div class="nvlibs"><span class="n">' + (Array.isArray(L) ? L.length + '件' : '') + '</span>' + _nvSeg('lsort', [['near', '近い順'], ['new', '新しい順']], _nvLibSortK) + '</div>';
+  if (!Array.isArray(L)) h += '<p class="nvnote">' + (L === 'err' ? 'みんなのマップを読めませんでした<br>電波の良い所で開き直してください' : '読み込んでいます…') + '</p>';
+  else if (!L.length) h += '<p class="nvnote">まだ1つも出ていません</p>';
+  list.forEach((e, i) => {
+    const mine = _boxIsMine(e);
+    const tag = mine ? '<em class="nvtg me">公開中</em>' : (e.allowEdit !== false ? '<em class="nvtg ed">直して使える</em>' : '');
+    const sub = [typeof e.km === 'number' ? '全長 ' + e.km.toFixed(1) + 'km' : '', mine ? '自分が出した' : e.area, mine ? '' : _nvDate(e.at)].filter(Boolean).join('・');
+    h += '<div class="nvr" role="button" tabindex="0" data-act="lrow" data-i="' + i + '"><span class="nvth nvthi">' + _nvI('map', 26) + '</span><span class="nvtx"><b>' + escHtml(e.name || '（名前なし）') + '</b><small>' + tag + '<span>' + escHtml(sub) + '</span></small></span>' + _nvChev() + '</div>';
+  });
+  if (_nvLibSortK === 'near' && _nvLibRef && !_nvLibRef.here && Array.isArray(L) && L.length) h += '<p class="nvnote sm">いまの地図の真ん中から近い順です（位置情報を許すと、今いる所から）</p>';
+  return h + '<button type="button" class="nvsub2" data-act="lpub">' + _nvI('plus', 22) + '<b>自分のマップを公開</b></button></div>';
+}
+/* v329：お知らせ（見本 5-4）。出ているときだけ。押す所は今の版の処理（更新・すべて書き出す・ホーム画面に追加の「ブラウザで開いて」） */
+function _nvNotices(){
+  const row = (cls, ic, t, sub, act, b) => '<div class="nvntc ' + cls + '"><i>' + _nvI(ic, 24) + '</i><span class="t"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><button type="button" data-act="' + act + '">' + b + '</button></div>';
+  let h = '';
+  if (_updVersion) h += row('bl', 'loop', escHtml(_updVersion) + ' に更新できます', 'マップと写真はそのまま残ります', 'nupd', '更新する');
+  try {
+    const st = backupStatus();
+    if (st && st.level !== 'ok' && getCourses().some(c => c && _nvMine(c) && !_nvIsSample(c)))
+      h += row('rd', 'down', st.backupAt ? 'バックアップは' + st.days + '日前' : 'バックアップをまだ作っていません', '機種を替えると消えます', 'nbk', '作る');
+  } catch(_) {}
+  try { const si = storageInfo(); if (lsAvail() && si.mb >= 3.5) h += row('rd', 'warn', '保存できる量がいっぱいに近づいています', '使用 ' + si.mb.toFixed(1) + 'MB / 約5MB', 'nfull', '整理する'); } catch(_) {}
+  try { if (_a2InApp() && !_a2Standalone()) h += row('bl', 'globe', /\sLine\//.test(navigator.userAgent) ? 'LINE で開いています' : 'アプリの中で開いています', '保存と現在地が使えません', 'ninapp', 'ブラウザで開く'); } catch(_) {}
+  return h;
+}
 /* ── マップを作る ── */
 function _nvOwnList(){ return _nvSorted(getCourses().filter(c => c && c.name && Array.isArray(c.wps) && _nvMine(c) && !_nvIsSample(c))); }
 function _nvRootCount(){
@@ -14902,7 +15131,7 @@ function _nvRootCount(){
 }
 function _nvMakeHtml(){
   const own = _nvOwnList();
-  let h = _nvHead('マップを作る') + '<div class="nvb">';
+  let h = _nvHead('マップを作る') + '<div class="nvb">' + _nvNotices();   // v329
   const rc = _nvRootCount();
   if (rc) {   // 試し版だけ：今のアプリのマップを写す（M1 の copyFromRootApp）
     let at = ''; try { at = localStorage.getItem(LS.rootImportAt) || ''; } catch(_) {}
@@ -14934,11 +15163,34 @@ function _nvOpen(c, how){
   if ((how === 'view') !== !!viewMode) { try { toggleViewMode(); } catch(_) {} }
   try { if (typeof _syncMobileMenu === 'function') _syncMobileMenu(); } catch(_) {}
 }
-function _nvDel(id){
+function _nvDel(id){   // v327：見本 5-2。確かめずにすぐ削除し、下に「元にもどす」を7秒。みんなのマップに出しているマップだけ、先に1回確かめる（5-9）
   const c = _nvFind(id); if (!c) return;
-  if (_nvPublished(c) && !confirm('「' + (c.name || '') + '」は公開中です。\nこの端末から削除しても、みんなのマップと配ったリンクには残ります。\n削除しますか？')) return;
-  deleteCourse(c.id);   // 下に「元に戻す」が出る
+  const pub = _boxOwnList().filter(e => e && String(e.cid) === String(c.id));
+  if (!pub.length) { deleteCourse(c.id); return; }
+  _nvAsk({t: 'このマップは公開中です', d: '削除すると、みんなのマップの公開もやめます。送ったリンクも使えなくなります。', ok: '削除して公開もやめる', ic: 'trash', red: true}).then(async yes => {
+    if (!yes) return;
+    showToast('公開をやめています…');
+    let ok = true;
+    for (const e of pub) { if (!(await _boxDelete(e.id, _phCount(e.phn || e.ph)))) ok = false; }
+    if (!ok) { showToast('公開をやめられませんでした。電波の良いところでもう一度お試しください', 4000); return; }   // やめられないときは削除もしない
+    _libCache = null; deleteCourse(c.id);
+  });
 }
+/* v327：確かめの窓（見本 5-3・5-9）。下からのシート。はい＝true／やめる・外側＝false */
+let _nvAskDone = null;
+function _nvAsk(o){
+  let sh = document.getElementById('nvask');
+  if (!sh) {
+    sh = document.createElement('div'); sh.id = 'nvask'; sh.innerHTML = '<div class="sc"></div><div class="sh" role="dialog" aria-modal="true"></div>'; document.body.appendChild(sh);
+    sh.addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if (!b && !e.target.classList.contains('sc')) return; _nvAskEnd(!!b && b.dataset.ask === 'ok'); });
+  }
+  if (_nvAskDone) _nvAskEnd(false);
+  sh.querySelector('.sh').innerHTML = '<h2>' + escHtml(o.t) + '</h2><p>' + escHtml(o.d) + '</p>'
+    + '<button type="button" class="ok' + (o.red ? ' red' : '') + '" data-ask="ok">' + (o.ic ? _nvI(o.ic, 22) : '') + escHtml(o.ok) + '</button><button type="button" class="no" data-ask="no">やめる</button>';
+  sh.classList.add('show');
+  return new Promise(r => { _nvAskDone = r; });
+}
+function _nvAskEnd(v){ const sh = document.getElementById('nvask'); if (sh) sh.classList.remove('show'); const r = _nvAskDone; _nvAskDone = null; if (r) r(v); }
 async function _nvCopy(){
   const n = _nvRootCount(); if (!n) { showToast('今のアプリにマップがありません'); return; }
   if (!confirm('今のアプリのマップ ' + n + ' 件を、試し版に写します。\n同じマップは上書きします。今のアプリのマップはそのまま残ります。')) return;
@@ -15253,19 +15505,22 @@ function importBackupFile(input) {
   reader.onload = async e => {
     let data = null;
     try { data = JSON.parse(e.target.result); }
-    catch (err) { alert('ファイルを読み込めませんでした（JSONではありません）。'); return; }
+    catch (err) { if (NEW_UI) showToast('このファイルは読み込めません（バックアップのファイルではありません）', 4000); else alert('ファイルを読み込めませんでした（JSONではありません）。'); return; }
+    if (NEW_UI && (!data || data.type !== 'backup' || !Array.isArray(data.courses))) { showToast('このファイルは読み込めません（バックアップのファイルではありません）', 4000); return; }
     if (!data || data.type !== 'backup' || !Array.isArray(data.courses)) {
       alert('バックアップファイルではないようです。\n1コースだけの読み込みは「JSONファイルから読み込む」をお使いください。');
       return;
     }
-    if (!confirm('バックアップから ' + data.courses.length + ' 件を復元します。\n同じコースは上書きされます。よろしいですか？')) return;
+    if (NEW_UI) {   // v327：見本 5-3。言葉は「バックアップ」と「読み込む」だけ
+      if (!(await _nvAsk({t: data.courses.length + '件のマップを読み込みます', d: 'バックアップのファイルから読み込みます。同じマップがこの端末にあるときは、バックアップの内容で上書きされます。', ok: '読み込む', ic: 'up'}))) return;
+    } else if (!confirm('バックアップから ' + data.courses.length + ' 件を復元します。\n同じコースは上書きされます。よろしいですか？')) return;
     const r = await applyBackupData(data);
-    if (!r) { alert('復元できるコースがありませんでした。'); return; }
+    if (!r) { if (NEW_UI) showToast('読み込めるマップがありませんでした', 4000); else alert('復元できるコースがありませんでした。'); return; }
     renderCourseList();
     if (!r.saved && lsAvail()) {
       alert('⚠️ 復元しましたが保存できませんでした（ブラウザの保存容量がいっぱいです）\n\n不要なコースを削除してから、もう一度お試しください。');
     } else {
-      showToast('♻️ 復元しました（追加 ' + r.added + ' / 上書き ' + r.replaced + '）');
+      showToast(NEW_UI ? r.added + r.replaced + '件のマップを読み込みました（新しく ' + r.added + '・上書き ' + r.replaced + '）' : '♻️ 復元しました（追加 ' + r.added + ' / 上書き ' + r.replaced + '）', NEW_UI ? 4000 : 0);
     }
   };
   reader.readAsText(file);
@@ -15674,7 +15929,9 @@ function _boxNorm(arr){   // 並べ替え・重複外し・長すぎる項目の
     out.push({id: String(e.id).slice(0, 40), name: String(e.name).slice(0, 80), area: String(e.area || '').slice(0, 40),
               by: String(e.by || '').slice(0, 24), at: String(e.at || '').slice(0, 10), allowEdit: e.allowEdit !== false,
               ph: e.ph ? (_phCount(e.ph) || 1) : undefined, box: true,    // v202：写真が付いているか（v242：何個に分けて置いたか）
-              cid: e.cid ? String(e.cid).slice(0, 24) : undefined, ts: e.ts ? String(e.ts).slice(0, 24) : undefined});   // v204：同じコースの出し直しを見分ける
+              cid: e.cid ? String(e.cid).slice(0, 24) : undefined, ts: e.ts ? String(e.ts).slice(0, 24) : undefined,   // v204：同じコースの出し直しを見分ける
+              km: (typeof e.km === 'number' && e.km > 0 && e.km < 1000) ? Math.round(e.km * 10) / 10 : undefined,   // v328：全長（見本 5-1）
+              ll: (Array.isArray(e.ll) && e.ll.length === 2 && e.ll.every(x => typeof x === 'number' && isFinite(x)) && Math.abs(e.ll[0]) <= 90 && Math.abs(e.ll[1]) <= 180) ? [Math.round(e.ll[0] * 1000) / 1000, Math.round(e.ll[1] * 1000) / 1000] : undefined});   // v328：真ん中（近い順）
   });
   out.sort((a, b) => String(b.at).localeCompare(String(a.at)) || String(b.id).localeCompare(String(a.id)));
   return out.slice(0, BOX_MAX_ROWS);
@@ -16147,6 +16404,7 @@ async function _pubOut(){
   const entry = {id: _boxNewId(), name: r.c.name || '(名称未設定)', area: r.c.area || '', by: by,
                  at: new Date().toISOString().slice(0, 10), allowEdit: _pubAllowEdit, box: true,
                  cid: String(r.c.id || ''), ts: new Date().toISOString()};   // v204：出し直したら古いほうは並べない
+  if (NEW_UI) { try { Object.assign(entry, _nvLibGeo(r.c)); } catch(_) {} }   // v328：真ん中と全長（みんなのマップの近い順・全長）
   let sp = _pubPh;                                             // v207：出す画面を開いたときに用意済みなら、それを使う
   if (!sp) { if (go) go.textContent = '写真を用意しています…'; try { sp = await _sharePhotos(r.c); } catch(_) { sp = null; } }
   if (go) go.textContent = (sp && sp.count) ? ('写真' + sp.count + '枚を送っています…') : '出しています…';
@@ -16479,10 +16737,15 @@ function escHtml(s) {
 function showToast(msg, ms) {   // ms＝出しておく長さ（v255：長い知らせ用。無ければ 1.8秒）
   let box = document.getElementById('toastBox');
   if (!box) { box = document.createElement('div'); box.id = 'toastBox'; document.body.appendChild(box); }
+  if (NEW_UI) {   // v330：見本 5-5。同じ知らせが出ていれば重ねずに延ばす
+    box.classList.add('nv');
+    const same = [...box.querySelectorAll('.toast:not(.sticky)')].find(x => x.textContent === String(msg) && x.style.opacity !== '0');
+    if (same) { clearTimeout(same._t); same._t = setTimeout(() => { same.style.opacity = '0'; setTimeout(() => same.remove(), 500); }, ms || NV_TOAST_MS); return; }
+  }
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
   box.appendChild(t);
   while (box.querySelectorAll('.toast:not(.sticky)').length > 3) box.querySelector('.toast:not(.sticky)').remove();   // 出し続ける知らせ（.sticky）は消さない
-  setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>{ t.remove(); }, 500); }, ms || 1800);
+  t._t = setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>{ t.remove(); }, 500); }, ms || (NEW_UI ? NV_TOAST_MS : 1800));
 }
 try { _loadDmStyle(); _fdApply(); } catch(_) {}   // v264：起動したときに画面全体の色を当てる（一覧は地図より先に出る）
 </script>
