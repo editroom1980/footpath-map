@@ -7199,6 +7199,19 @@ def new_make_checks(index_path):
             chk(C, '道具を押すと選ばれ（もう一度押しても外れない）、線を描くでは「なぞって線を描きます」と道なりの切り替えが1行で出る（見本 3-4）',
                 d['mode'] == 'draw' and d['on'] == ['線を描く'] and 'なぞって線を描きます' in d['hint'] and '道なり' in d['hint'] and d['sw'] and 'コースになります' not in d['toast'], str(d))
             pg.click('#nvm .nvetb [data-v=wp]'); pg.wait_for_timeout(200)
+            pg.click('#nvm .nvetb [data-m=menu]'); pg.wait_for_timeout(400)
+            mn = pg.evaluate("() => ({page: _nvmPage, labs: [...document.querySelectorAll('#nvm .nvmsh .nvmlab')].map(e => e.innerText.trim()), rows: [...document.querySelectorAll('#nvm .nvmsh .nvmlk .t b')].map(e => e.innerText.trim())})")
+            pg.click('#nvm [data-act=elist]'); pg.wait_for_timeout(400)
+            ro = pg.evaluate("() => { const e = document.getElementById('reorderSheet'); return {page: _nvmPage, open: !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 50}; }")
+            pg.evaluate("() => { if (typeof closeReorderSheet === 'function') closeReorderSheet(); }"); pg.wait_for_timeout(200)
+            chk(C, 'メニューは見本 3-7 の4つのまとまり（マップの中身・スポットとルート・バックアップ・削除）と8行。行を押すとその窓が開く',
+                mn['page'] == 'emenu' and mn['labs'] == ['マップの中身', 'スポットとルート', 'バックアップ', '削除'] and len(mn['rows']) == 8 and 'このマップを削除' in mn['rows'] and ro['page'] is None and ro['open'], str(mn)[:240] + str(ro))
+            pg.click('#nvm .nvm-set'); pg.wait_for_timeout(400)
+            st = pg.evaluate("() => ({page: _nvmPage, t: document.querySelector('#nvm .nvmsh').innerText})")
+            pg.evaluate("() => _nvmClose()")
+            chk(C, '作る画面の設定は見本 3-18（線とスポットの色・航空写真と地形・使い方。歩くときの案内・圏外・ホーム画面に追加は出さない）',
+                st['page'] == 'set' and all(x in st['t'] for x in ['歩く速さ', 'マップの見た目', '線とスポットの色', '航空写真・地形', '凡例を表示', '使い方', 'アプリについて'])
+                and not any(x in st['t'] for x in ['歩くとき', '圏外', 'ホーム画面に追加']), st['t'][:200])
             pg.click('#nvm [data-m=tview]'); pg.wait_for_timeout(600)
             v = pg.evaluate("() => ({vm: viewMode, map: document.body.classList.contains('nvmap'), seg: [...document.querySelectorAll('#nvm .nvmseg .nvmt.on')].map(e => e.innerText.trim())})")
             pg.evaluate("() => _nvmClose()"); pg.click('#nvm [data-m=tedit]'); pg.wait_for_timeout(500)
