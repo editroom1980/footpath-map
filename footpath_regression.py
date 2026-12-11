@@ -7008,7 +7008,36 @@ def new_view_checks(index_path):
             sp = pg.evaluate("() => ({shon: !!document.querySelector('#nvm.shon'), vid: _viewInfoId})")
             chk(C, '「すべてのスポット」で全部の行が出て、行を押すとシートを閉じてそのスポットのカードを出す',
                 n_all > 6 and not sp['shon'] and sp['vid'] is not None, str(n_all) + ' ' + str(sp))
-            pg.evaluate("() => { try { closeViewInfo(); } catch(_) {} }")
+            dash = pg.evaluate("() => [...document.querySelectorAll('#viewInfoPanel .vip-cv, #viewInfoPanel .vip-my-add, #viewInfoPanel .vip-my')].filter(e => { const c = getComputedStyle(e); return c.borderTopStyle === 'dashed' || c.borderLeftStyle === 'dashed'; }).length")
+            pg.click('#nvm .nvm-info'); pg.wait_for_timeout(500)
+            both = pg.evaluate("() => ({sheet: !!document.querySelector('#nvm.shon'), card: _viewInfoId})")
+            pg.click('#nvm .nvm-set'); pg.wait_for_timeout(400)
+            sw = pg.evaluate("() => _nvmPage")
+            chk(C, '見る画面のスポットのカードに点線を使わない。カードが出ているときに情報を開くとカードを閉じ、情報が開いているときに設定を押すと設定に替わる',
+                dash == 0 and both['sheet'] and both['card'] is None and sw == 'set', str(dash) + ' ' + str(both) + ' ' + str(sw))
+            pg.click('#nvm .nvmhd [data-m=close]'); pg.wait_for_timeout(300)
+            pg.evaluate("() => { const l = _stampOrder(); _visits[l[0].id] = Date.now(); _saveVisits(); }")
+            pg.click('#nvm .nvm-rec'); pg.wait_for_timeout(600)
+            rc = pg.evaluate("""() => { const sh = document.querySelector('#nvm .nvmsh');
+              return {open: !!document.querySelector('#nvm.shon'), label: sh.getAttribute('aria-label'), seg: [...sh.querySelectorAll('.nvseg button')].map(b => b.innerText.replace(/\\s+/g, '')),
+                      cells: sh.querySelectorAll('.nvmcell').length, got: sh.querySelectorAll('.nvmcell:not(.todo)').length, n: _stampTargets().length, dash: sh.querySelectorAll('.nvmcell [stroke-dasharray]').length,
+                      todoSvg: [...sh.querySelectorAll('.nvmcell.todo .sl svg')].every(g => g.querySelector('g, text'))}; }""")
+            chk(C, '記録の札で記録のシートが開き、切り替え（スタンプ 押した数/全部・見つけた・写真）とスタンプのますが出る。まだのますは線を使わず、中に種類の絵か字',
+                rc['open'] and rc['label'] == '記録' and rc['seg'][0] == 'スタンプ1/' + str(rc['n']) and rc['seg'][1].startswith('見つけた') and rc['seg'][2].startswith('写真')
+                and rc['cells'] == rc['n'] and rc['got'] == 1 and rc['dash'] == 0 and rc['todoSvg'], str(rc)[:240])
+            pg.evaluate("() => { const c = leafMap.getCenter(); finds.push({id: 'tst-rec', lat: c.lat, lng: c.lng, word: 'テスト', at: new Date().toISOString(), photos: []}); _saveFinds(); _syncFindUi(); }")
+            pg.click('#nvm [data-act=rtab][data-v=fd]'); pg.wait_for_timeout(400)
+            fd = pg.evaluate("() => ({rows: document.querySelectorAll('#nvm [data-act=fd]').length, rec: !!document.querySelector('#nvm [data-act=fdnew]'), seg: document.querySelector('#nvm .nvseg .on').innerText.replace(/\\s+/g, '')})")
+            pg.click('#nvm [data-act=rtab][data-v=ph]'); pg.wait_for_timeout(400)
+            ph = pg.evaluate("() => document.querySelector('#nvm .nvmsb').innerText")
+            chk(C, '見つけたに切り替えると「見つけたものを記録」と一覧、写真に切り替えると写真（無ければその案内）が出る',
+                fd['rows'] == 1 and fd['rec'] and fd['seg'] == '見つけた1' and 'まだありません' in ph, str(fd))
+            pg.click('#nvm .nvmhd [data-m=close]'); pg.wait_for_timeout(400)
+            pg.evaluate("() => { finds = finds.filter(f => f.id !== 'tst-rec'); _saveFinds(); _syncFindUi(); openStampSheet(); }"); pg.wait_for_timeout(400)
+            old = pg.evaluate("() => ({page: _nvmPage, tab: _nvmRecTab, oldSheet: document.getElementById('stampSheet').style.display})")
+            chk(C, '古いスタンプ帳の入口（押した瞬間の「スタンプ帳を見る」など）も、見る画面では新しい記録のシートのスタンプを開く', old['page'] == 'rec' and old['tab'] == 'st' and old['oldSheet'] != 'block', str(old))
+            pg.click('#nvm .nvmhd [data-m=close]'); pg.wait_for_timeout(300)
+            pg.evaluate("() => clearVisits()")
             pg.evaluate("() => toggleViewMode()"); pg.wait_for_timeout(500)
             e = pg.evaluate("() => { const V = " + VIS + "; return {nvmap: document.body.classList.contains('nvmap'), shelf: V(document.getElementById('mobileShelf'))}; }")
             chk(C, '作るに切り替えると見る画面の札は消え、作る画面は今の版のまま（下の棚が出る）', not e['nvmap'] and e['shelf'], str(e))
