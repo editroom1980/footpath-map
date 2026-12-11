@@ -7012,8 +7012,8 @@ def new_view_checks(index_path):
               return {old: document.getElementById('viewInfoPanel').classList.contains('show'), name: sh.querySelector('.nvmsph b').textContent, want: _nvmSpName(w),
                       dup: !!sh.querySelector('.nvmsph small') && sh.querySelector('.nvmsph small').textContent === sh.querySelector('.nvmsph b').textContent,
                       strip: sh.querySelectorAll('.nvmstrip button').length, n: ord.length, cur: (sh.querySelector('.nvmstrip .cur') || {}).getAttribute && sh.querySelector('.nvmstrip .cur').getAttribute('data-v') === String(w.id),
-                      my: !!sh.querySelector('[data-act=smy]') && !!sh.querySelector('[data-act=smyp]'), st: !!sh.querySelector('.nvmst') === (ord.indexOf(w) >= 0)}; }""")
-            chk(C, 'スポットのカード（見本 2-2）：古いカードは出さない・名前・種類が名前と重ならない・スタンプの状態・撮る／写真から選ぶ・歩く順の点の列（いまの所に印）',
+                      my: !sh.querySelector('[data-act=smy]') && !!sh.querySelector('[data-act=smyp]') && sh.querySelector('[data-act=smyp]').innerText.trim() === '写真を足す', st: !!sh.querySelector('.nvmst') === (ord.indexOf(w) >= 0)}; }""")
+            chk(C, 'スポットのカード（見本 2-2）：古いカードは出さない・名前・種類が名前と重ならない・スタンプの状態・「写真を足す」1つ・歩く順の点の列（いまの所に印）',
                 not card['old'] and card['name'] == card['want'] and not card['dup'] and card['strip'] == card['n'] and card['cur'] and card['my'] and card['st'], str(card)[:240])
             pg.evaluate("() => _viewInfoStep(1)"); pg.wait_for_timeout(300)
             nx = pg.evaluate("() => { const o = _stampOrder(); return [_nvmPage, String(_viewInfoId)]; }")
@@ -7029,7 +7029,7 @@ def new_view_checks(index_path):
                            x: document.getElementById('pvClose').innerText.indexOf('とじる') >= 0};
                 document.getElementById('pvClose').click(); r.closed = !ov.classList.contains('show'); return r; }""")
             chk(C, '写真を大きく（見本 2-4）：名前・説明・「とじる」が出て、押すと閉じる',
-                pv.get('none') or (pv['show'] and pv['cap'].startswith(pv['want']) and pv['desc'] and pv['x'] and pv['closed']), str(pv))
+                not pv.get('none') and (pv['show'] and pv['cap'].startswith(pv['want']) and pv['desc'] and pv['x'] and pv['closed']), str(pv))
             st = pg.evaluate("""() => { window._v308keep = JSON.stringify(_visits); const l = _stampOrder(); _visits[l[1].id] = Date.now(); _stampFx(l[1]);
                 const e = document.querySelector('#nvm .nvmstt'); return {toast: !!e, old: !!document.querySelector('.st-fx'), txt: e ? e.innerText : '', name: _nvmSpName(l[1])}; }""")
             pg.wait_for_timeout(4300)
@@ -7071,9 +7071,15 @@ def new_view_checks(index_path):
                 _fEdit.word = 'テスト'; _nvmPickStart(); r.pick = !!document.getElementById('nvmPick') && _nvmPage === null && !!_fEdit;
                 document.querySelector('#nvmPick .ok').click(); r.picked = _nvmPage === 'find' && _fEdit.where === 'pick' && document.querySelector('#nvm .nvmin').value === 'テスト';
                 const n0 = finds.length; await _nvmFindSave(); r.saved = finds.length - n0; r.rec = _nvmPage === 'rec' && _nvmRecTab === 'fd';
-                finds = keep; _saveFinds(); _walkPos = null; _nvmClose(); _nvmRecTab = 'st'; return r; }""")
-            chk(C, '見つけたものを記録（見本 2-12）：新しいシート（欄はメモ1つ・場所は今いる所から・マップで選ぶ）。記録すると記録の「見つけた」へ。シートの下に空きを残さない',
-                fd['page'] == 'find' and not fd['old'] and not fd['by'] and fd['gap'] <= 60 and fd['where'] and fd['pick'] and fd['picked'] and fd['saved'] == 1 and fd['rec'], str(fd))
+                finds = keep; _saveFinds();
+                openFindSheet(); _fEdit.word = '書きかけ'; document.querySelector('#nvm [data-m=scrim]').click(); r.keepDraft = _nvmPage === 'find' && _fEdit && _fEdit.word === '書きかけ';
+                _fEdit.where = 'pick'; _fEdit.pos = {lat: 1, lng: 2}; const g0 = navigator.geolocation.getCurrentPosition;
+                navigator.geolocation.getCurrentPosition = ok => ok({coords: {latitude: 9, longitude: 9, accuracy: 5}}); _fUseGps(true); navigator.geolocation.getCurrentPosition = g0;
+                r.pickKept = _fEdit.where === 'pick' && _fEdit.pos.lat === 1;
+                document.querySelector('#nvm .nvmhd [data-m=close]').click(); r.closed = _nvmPage === null && _fEdit === null;
+                _walkPos = null; _nvmRecTab = 'st'; return r; }""")
+            chk(C, '見つけたものを記録（見本 2-12）：新しいシート（欄はメモ1つ・場所は今いる所から・マップで選ぶ）。記録すると記録の「見つけた」へ。シートの下に空きを残さない。書きかけは暗い所を押しても消さない・マップで選んだ場所を遅れた現在地で上書きしない',
+                fd['page'] == 'find' and not fd['old'] and not fd['by'] and fd['gap'] <= 60 and fd['where'] and fd['pick'] and fd['picked'] and fd['saved'] == 1 and fd['rec'] and fd['keepDraft'] and fd['pickKept'] and fd['closed'], str(fd))
             # v311：記念写真（2-9）・わたしの写真を1枚ずつ（2-11）
             gl = pg.evaluate("""async () => { const keep = JSON.stringify(_visits); _stampOrder().forEach(w => _visits[w.id] = Date.now()); openGoalCard();
                 const r = {page: _nvmPage, old: getComputedStyle(document.getElementById('goalSheet')).display !== 'none', pick: document.querySelectorAll('#nvm .nvmfp input[type=file]').length};

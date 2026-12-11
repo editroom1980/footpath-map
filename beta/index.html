@@ -4217,7 +4217,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v311';
+const APP_VERSION = 'v312';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -11664,7 +11664,11 @@ function openFindSheet(){
 }
 function _fRender(){
   if (!_fEdit) return;
-  if (_nvmPage === 'find') { _nvmRe(); return; }   // v310
+  if (_nvmPage === 'find') {   // v310
+    const a = document.activeElement, wl = document.querySelector('#nvm .nvmwh small');
+    if (a && a.classList && a.classList.contains('nvmin') && wl) { wl.textContent = _nvmFindWhere(); return; }   // v312：打っている途中は場所の行だけ
+    _nvmRe(); return;
+  }
   const box = document.getElementById('fPhoto'), ph = _fEdit.photos[0];
   box.innerHTML = ph ? '<img src="' + ph + '" alt="写真"><button type="button" class="tap f-ghost" onclick="_fEdit.photos=[];_fRender()">写真を外す</button>'
                      : '<label class="f-pick tap">📷 撮る<input type="file" accept="image/*" capture="environment" style="display:none" onchange="_fAddPhoto(this)"></label><label class="f-pick tap">🖼 写真から選ぶ<input type="file" accept="image/*" style="display:none" onchange="_fAddPhoto(this)"></label>';
@@ -11678,7 +11682,7 @@ async function _fAddPhoto(input){
 function _fUseGps(quiet){
   if (!navigator.geolocation) { if (!quiet) showToast('この端末では位置情報を使えません'); return; }
   if (!quiet) showToast('現在地を取得中…');
-  navigator.geolocation.getCurrentPosition(pos => { if (!_fEdit) return; _fEdit.where = 'gps'; _fEdit.pos = {lat:pos.coords.latitude, lng:pos.coords.longitude, acc:pos.coords.accuracy}; _fRender(); },
+  navigator.geolocation.getCurrentPosition(pos => { if (!_fEdit || _fEdit.where === 'pick') return; _fEdit.where = 'gps'; _fEdit.pos = {lat:pos.coords.latitude, lng:pos.coords.longitude, acc:pos.coords.accuracy}; _fRender(); },
     () => { if (!quiet) showToast('現在地が取れませんでした。地図の中心に貼ります'); }, {enableHighAccuracy:true, timeout:8000, maximumAge:15000});
 }
 function closeFindSheet(){ document.getElementById('findScrim').style.display = 'none'; document.getElementById('findSheet').style.display = 'none'; _fEdit = null; }
@@ -13218,7 +13222,7 @@ function _nvmSync(){
   const on = _nvmOn();
   document.body.classList.toggle('nvmap', on);
   const m = document.getElementById('nvm'); if (!m) return;
-  if (!on) { _nvmClose(); document.body.classList.remove('nvnext'); _nvmCone(); return; }
+  if (!on) { _nvmClose(); document.body.classList.remove('nvnext'); _nvmCone(); { const pk = document.getElementById('nvmPick'); if (pk) pk.remove(); document.body.classList.remove('nvpick'); } return; }   // v312：マップで選ぶの途中も片付ける
   m.dataset.dm = _dmCur();
   _nvmFollowSync(); _nvmRotSync(); _nvmPtsSync(); _nvmElevHead(); _nvmLegend(); _nvmNext(); _nvmLayout();
   setTimeout(_nvmCoverMaybe, 400);
@@ -13485,24 +13489,25 @@ function _nvErrPage(msg){
 }
 /* v310：見つけたものを記録（見本 2-12）。撮る／写真から選ぶ・メモ（30字まで）・場所（今いる所から。ちがえばマップで選ぶ）・記録する。この端末にだけ残る */
 let _nvmPicking = false;   // マップで場所を選んでいる間（シートを閉じても書きかけを残す）
+function _nvmFindWhere(){ const e = _fEdit || {}; return e.where === 'gps' && e.pos ? '今いる所' + (e.pos.acc ? '・精度 ±' + Math.round(e.pos.acc) + 'm' : '') : e.where === 'pick' ? 'マップで選んだ所' : 'マップの真ん中・今いる所が取れないとき'; }
 function _nvmFindHtml(){
   const e = _fEdit; if (!e) return _nvmHd('見つけたものを記録');
   const ph = e.photos[0];
-  const where = e.where === 'gps' && e.pos ? ['今いる所', e.pos.acc ? '精度 ±' + Math.round(e.pos.acc) + 'm' : ''] : e.where === 'pick' ? ['マップで選んだ所', ''] : ['マップの真ん中', '今いる所が取れないとき'];
   return _nvmHd('見つけたものを記録')
     + (ph ? '<div class="nvmfimg"><img src="' + ph + '" alt="写真"><button type="button" data-act="fphx">写真を外す</button></div>'
           : '<div class="nvmfp"><label>' + _nvI('camera', 22) + '撮る<input type="file" accept="image/*" capture="environment" onchange="_fAddPhoto(this)"></label><label>' + _nvI('list', 22) + '写真から選ぶ<input type="file" accept="image/*" onchange="_fAddPhoto(this)"></label></div>')
     + '<p class="nvmlab">メモ（' + FIND_WORD_MAX + '字まで）</p><input class="nvmin" type="text" maxlength="' + FIND_WORD_MAX + '" placeholder="例：石垣のすきまにホタルブクロ" value="' + escHtml(e.word || '') + '" oninput="if(_fEdit)_fEdit.word=this.value">'
-    + '<div class="nvmcard nvmwh" style="padding:10px 10px 10px 14px"><i class="ic">' + _nvI('pin', 20) + '</i><span class="t"><b>場所</b><small>' + where[0] + (where[1] ? '・' + where[1] : '') + '</small></span><button type="button" data-act="fpick">マップで選ぶ</button></div>'
+    + '<div class="nvmcard nvmwh" style="padding:10px 10px 10px 14px"><i class="ic">' + _nvI('pin', 20) + '</i><span class="t"><b>場所</b><small>' + _nvmFindWhere() + '</small></span><button type="button" data-act="fpick">マップで選ぶ</button></div>'
     + '<button type="button" class="nvmb prim" data-act="fsave">' + _nvI('check', 22) + '記録する</button>';
 }
+let _nvmFindBusy = false;   // v312：「記録する」の2度押しで2件にしない
 async function _nvmFindSave(){
-  const e = _fEdit; if (!e) return;
+  const e = _fEdit; if (!e || _nvmFindBusy) return;
   const word = (e.word || '').trim().slice(0, FIND_WORD_MAX);
   if (!word && !e.photos.length) { showToast('写真かメモを入れてください'); return; }
   const c = ((e.where === 'gps' || e.where === 'pick') && e.pos) ? e.pos : leafMap.getCenter();
   const by = (lsAvail() && localStorage.getItem(LS.findBy)) || '';
-  const f = await _addFind({lat: c.lat, lng: c.lng, word, by, photos: e.photos.slice()});
+  _nvmFindBusy = true; let f = null; try { f = await _addFind({lat: c.lat, lng: c.lng, word, by, photos: e.photos.slice()}); } finally { _nvmFindBusy = false; }
   _fEdit = null;
   if (f) { _nvmRecTab = 'fd'; _nvmOpen('rec'); showToast('記録しました：' + (word || '写真')); }
 }
@@ -13534,7 +13539,7 @@ function _nvmSpot(id, grp){
   const wp = wps.find(w => String(w.id) === String(id)); if (!wp) return;
   _viewInfoId = wp.id; _nvmSpotGrp = grp && grp.length > 1 ? grp : (grp === undefined ? null : _nvmSpotGrp);
   if (grp === undefined && _nvmSpotGrp && _nvmSpotGrp.map(String).indexOf(String(wp.id)) < 0) _nvmSpotGrp = null;
-  _nvmOpen('spot');
+  if (_nvmPage === 'spot') _nvmRe(); else _nvmOpen('spot');   // v312：開いたままなら作り直すだけ（スクロールを保つ）
   const sh = document.querySelector('#nvm .nvmsh');
   if (sh && !sh._nvmSw) { sh._nvmSw = 1; _onSwipe(sh, () => { if (_nvmPage === 'spot') _viewInfoStep(1); }, () => { if (_nvmPage === 'spot') _viewInfoStep(-1); }); }
   setTimeout(() => { const b = document.querySelector('#nvm .nvmsb'); if (b && _nvmPage === 'spot') { try { _fillPhotoImgs(b); } catch(_) {} try { _myFillThumbs(b); } catch(_) {} } }, 0);
@@ -13564,7 +13569,7 @@ function _nvmSpotHtml(){
   const mine = _myOfSpot(wp.id), all = _myList();
   h += '<p class="nvmlab">わたしの写真（この端末だけ）</p>'
      + (mine.length ? '<div class="nvmmy">' + mine.map(m => '<button type="button" data-act="smys" data-v="' + all.findIndex(x => x.id === m.id) + '" aria-label="わたしの写真を見る"><img data-my="' + m.id + '" alt=""></button>').join('') + '</div>' : '')
-     + '<div class="nvm2"><button type="button" class="nvmb soft" data-act="smy">' + _nvI('camera', 22) + '撮る</button><button type="button" class="nvmb soft" data-act="smyp">' + _nvI('list', 22) + '写真から選ぶ</button></div>';
+     + '<button type="button" class="nvmb soft" data-act="smyp">' + _nvI('camera', 22) + '写真を足す</button>';   // v312：見本 2-2 のとおり1つ（選ぶ画面に「写真を撮る」もある）
   if (ord.length > 1) h += '<div class="nvmcard nvmstrip" style="padding:10px 12px">' + ord.map((w, k) => (k ? '<span' + (_visits[w.id] && _visits[ord[k - 1].id] ? ' class="done"' : '') + '></span>' : '')
        + '<button type="button" data-act="sgo" data-v="' + escHtml(String(w.id)) + '" class="' + (w.id === wp.id ? 'cur' : _visits[w.id] ? 'done' : '') + '" aria-label="' + escHtml(_nvmSpName(w)) + '">' + escHtml(_nvmNum(w)) + '</button>').join('') + '</div>';
   return h;
@@ -13615,6 +13620,8 @@ function _nvmBody(page){
   return page === 'goal' ? _nvmGoalHtml() : page === 'find' ? _nvmFindHtml() : page === 'spot' ? _nvmSpotHtml() : page === 'pts' ? _nvmPtsHtml() : page === 'guide' ? _nvmGuideHtml() : page === 'rec' ? _nvmRecHtml() : page === 'info' ? _nvmInfoHtml() : page === 'cover' ? _nvmCoverHtml() : page === 'about' ? _nvmAboutHtml() : (page === 'privacy' || page === 'terms') ? _nvmDocHtml(page) : _nvmSetHtml();
 }
 function _nvmOpen(page){
+  if (_nvmPage === 'guide' && page !== 'guide') _nvmGuideVp = null;   // v312：替えたときも片付ける
+  if (_nvmPage === 'find' && page !== 'find' && !_nvmPicking) _fEdit = null;
   const m = document.getElementById('nvm'); if (!m) return;
   { const vp = document.getElementById('viewInfoPanel'), vid = _viewInfoId;   // v305：古いスポットのカードと重ねない（出ているときだけ閉じる。v307：新しいカードの番号は残す）
     if (vp && vp.classList.contains('show')) { try { closeViewInfo(); } catch(_) {} }
@@ -13685,7 +13692,8 @@ function _nvmClick(e){
     case 'here':     toggleFollowMode(); return;
     case 'nexttap':  if (!e.target.closest('.stop')) nextBarTap(); return;
     case 'guideoff': e.stopPropagation(); _nvmGuide(false); return;
-    case 'scrim':    _nvmClose(); return;
+    case 'scrim':    if (_nvmPage === 'find' && _fEdit && ((_fEdit.word || '').trim() || _fEdit.photos.length)) { showToast('書きかけです。閉じるときは「とじる」を押してください'); return; }   // v312
+                     _nvmClose(); return;
     case 'close':    _nvmClose(); return;
     case 'page':     _nvmOpen(v); return;
   }
