@@ -1739,6 +1739,17 @@ body.nvedit #nvm .nvm-pts{top:calc(var(--sat0) + 136px)}
 #nvePg .nvls-r{display:flex;align-items:center;gap:12px;min-height:64px;padding:0 12px 0 14px;background:#FBF6EA}
 #nvePg .nvls-r+.nvls-r,#nvePg .nvls-r+.nvls-more{box-shadow:inset 0 1px 0 #EDE3CE}
 #nvePg .nvls-r.node{min-height:44px}
+#nvePg .nvls-r .nb.nd{width:12px;height:12px;margin:0 9px;background:#7C8FA8}
+#nvePg .nvrt-r{display:flex;align-items:center;gap:10px;min-height:76px;padding:10px 12px 10px 14px;background:#FBF6EA}
+#nvePg .nvrt-r+.nvrt-r{box-shadow:inset 0 1px 0 #EDE3CE}
+#nvePg .nvrt-r .t{flex:1;min-width:0}
+#nvePg .nvrt-r .t b{display:block;font:700 18px/24px 'Avenir Next','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+#nvePg .nvrt-r .t small{display:block;margin-top:2px;font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+#nvePg .nvrt-r .t em{display:block;margin-top:2px;font:700 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-style:normal;color:#2E78AE}
+#nvePg .nvsp-in .nvseg.nvrt-s{flex:none;width:172px;height:48px}
+#nvePg .nvsp-in .nvseg.nvrt-s button{flex:1 1 0}
+#nvm .nvmck{flex:none;width:28px;height:28px;border-radius:14px;background:#DCE9F3;color:#2E78AE;display:flex;align-items:center;justify-content:center}
+#nvm .nvmb:disabled{opacity:.5}
 #nvePg .nvls-r .nb{flex:none;width:30px;height:30px;border-radius:15px;background:#2E78AE;color:#fff;display:flex;align-items:center;justify-content:center;font:700 14px/1 'Avenir Next','Hiragino Sans',system-ui,sans-serif}
 #nvePg .nvls-r .nb svg{width:16px;height:16px}
 #nvePg .nvsp-in .nvls-r .t{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:8px 0;text-align:left;background:none}
@@ -4363,7 +4374,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v319';
+const APP_VERSION = 'v320';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -11674,6 +11685,11 @@ function _startPickAuto(){
 }
 function openStartPick(force){
   if (viewMode) return;
+  if (NEW_UI && document.body.classList.contains('nvedit')) {   // v320：見本 3-14（マップの上のシート）
+    if (!force && wps.some(_isStart)) return;
+    if (!wps.some(w => w && w.type !== 'node')) { showToast('先にスポットを置いてください'); return; }
+    _spSel = null; _nvmOpen('start'); return;
+  }
   if (!force && wps.some(_isStart)) return;        // もう決まっている
   const list = wps.filter(w => w && w.type !== 'node');
   if (!list.length) { showToast('先にスポットを置いてください'); return; }
@@ -13497,6 +13513,33 @@ function _nveBackHtml(){
     + '<button type="button" class="nvmb sec2" data-act="brevert">' + _nvI('restore', 22) + (_nveOrig ? '開いたときの状態に戻す' : '作る前に戻す') + '</button>'
     + '<p class="nvmpnote">' + (_nveOrig ? '一覧から開いたときの状態にもどして、一覧にもどります。今回直したところは消えます。' : 'このマップは残さずに、一覧にもどります。') + '</p>';
 }
+/* v320：ルートの引き方（見本 3-12）。区間ごとに 道なり／まっすぐ。手で直した区間は「手直し ◯か所」。いま選んでいる方をもう一度押しても何もしない（手直しを消すのは下の「すべて引き直す」） */
+function _nveShort(w){ return _isStart(w) ? 'S' : _isGoal(w) ? 'G' : _isNumbered(w) ? String(courseNum(w) || '?') : '・'; }
+function _nveName(w){ return ((w.name || '').split('\n')[0]) || (WT.find(x => x.v === w.type) || WT[0]).l; }
+function _nvePgRouteHtml(){
+  const secs = _routeSections(), nv = secs.reduce((n, x) => n + (x.straight ? 0 : x.vps.length), 0);
+  let h = _nvePgHd('ルートの引き方');
+  if (!secs.length) return h + '<p class="nvsp-note">スポットを2つ以上置くと、区間が出ます</p>';
+  h += '<div class="nvsec nvls">' + secs.map(x => '<div class="nvrt-r"><span class="t"><b>' + _nveShort(x.a) + ' → ' + _nveShort(x.b) + '</b><small>' + escHtml(_nveName(x.a)) + ' → ' + escHtml(_nveName(x.b)) + '</small>'
+      + (!x.straight && x.vps.length ? '<em>手直し ' + x.vps.length + 'か所</em>' : '') + '</span>'
+      + '<div class="nvseg nvrt-s" role="radiogroup"><button type="button" role="radio" aria-checked="' + !x.straight + '"' + (x.straight ? '' : ' class="on"') + ' data-pg="rauto" data-v="' + x.i + '">道なり</button>'
+      + '<button type="button" role="radio" aria-checked="' + !!x.straight + '"' + (x.straight ? ' class="on"' : '') + ' data-pg="rstr" data-v="' + x.i + '">まっすぐ</button></div></div>').join('') + '</div>';
+  return h + '<button type="button" class="nvls-no" data-pg="rall">すべて引き直す' + (nv ? '（手直し' + nv + 'か所が消えます）' : '') + '</button>';
+}
+function _nvePgRe(){
+  const pg = document.getElementById('nvePg'); if (!pg || !_nvePgKind) return;
+  if (_nvePgKind === 'list') { _nvePgList(); return; }
+  const y = pg.scrollTop; pg.innerHTML = '<div class="nvsp-in">' + _nvePgHtml(_nvePgKind) + '</div>'; pg.scrollTop = y;
+}
+/* v320：出発点を決める（見本 3-14）。歩き出す場所をルートから近い順に。まわりの施設を探して置いた後に1回だけ出る（今の版と同じ） */
+function _nveStartHtml(){
+  const list = wps.filter(w => w && w.type !== 'node' && !_isGoal(w)).map(w => ({w: w, d: _nveRouteDist(w)})).sort((a, b) => a.d - b.d).slice(0, 5);
+  return _nvmHd('出発点を決める') + '<p class="nvmtx sub">歩き出す場所を選んでください。駐車場やバス停が便利です。</p><div class="nvsec">'
+    + list.map(it => { const w = it.w, on = _spSel === w.id, t = WT.find(x => x.v === w.type) || WT[0];
+        return '<button type="button" class="nvmlk" role="radio" aria-checked="' + on + '" data-act="spick" data-v="' + w.id + '"><span class="t"><b>' + escHtml(_nveName(w)) + '</b><small>'
+          + escHtml(w.type === 'spot' ? 'スポット' : t.l) + '・ルートから ' + _fmtDistM(it.d) + '</small></span>' + (on ? '<i class="nvmck">' + _nvI('check', 18) + '</i>' : '') + '</button>'; }).join('')
+    + '</div><button type="button" class="nvmb prim" data-act="sgo"' + (_spSel == null ? ' disabled' : '') + '>' + _nvI('check', 22) + 'ここを出発点にする</button><button type="button" class="nvmb sec2" data-act="slater">あとで決める</button>';
+}
 /* v319：スポットの一覧（見本 3-11）と選んでいるとき（3-13）。ルートのスポットは ≡ を押したまま上下で並べ替え（今の版の _roStart の仕組み）、下に立ち寄り先。
    「選ぶ」で同じ一覧が選べる形に替わり、条件でまとめて選んで削除。削除した後は「元に戻す」で7秒もどせる。距離はルートの線から（線がまだ無ければマップの真ん中から） */
 let _nveLs = null, _nveLsPick = 'none', _nveLsMore = false;   // 選んでいる id（null＝並べ替えの形）／押した条件／ルートを全部出すか
@@ -13524,7 +13567,7 @@ function _nveLsRow(w, route){
   const nm = escHtml(((w.name || '').split('\n')[0]) || (w.type === 'node' ? '手描きの道の点' : t.l));
   const sub = route ? (_isStart(w) ? '出発点' : _isGoal(w) ? 'ゴール' : '') : _nveLsSub(w);
   return '<div class="nvls-r' + (route ? ' ro-row' : '') + (w.type === 'node' ? ' node' : '') + '" data-id="' + w.id + '">'
-    + (route ? '<i class="nb">' + _wpMarkHtml(w, 13) + '</i>' : '')
+    + (route ? (w.type === 'node' ? '<i class="nb nd"></i>' : '<i class="nb">' + _nveShort(w) + '</i>') : '')
     + '<button type="button" class="t" data-pg="lrow" data-id="' + w.id + '"><b>' + nm + '</b>' + (sub ? '<small>' + escHtml(sub) + '</small>' : '') + '</button>'
     + (sel ? '<button type="button" class="ck' + (on ? ' on' : '') + '" data-pg="lrow" data-id="' + w.id + '" role="checkbox" aria-checked="' + on + '" aria-label="選ぶ">' + (on ? _nvI('check', 18) : '') + '</button>'
            : (route ? '<span class="ro-handle" aria-label="押したまま上下に動かして並べ替え">' + _nvI('grip', 24) + '</span>' : ''))
@@ -13576,6 +13619,7 @@ function _nvePgHd(t){ return '<div class="nvsp-hd"><button type="button" class="
 function _nvePgDone(){ return '<button type="button" class="nvsp-done" data-pg="done">' + _nvI('check', 22) + '完了</button>'; }
 function _nvePgHtml(k){
   if (k === 'list') return _nvePgListHtml();   // v319
+  if (k === 'route') return _nvePgRouteHtml();   // v320
   if (k === 'info') {
     const c = _courseInfoClean();
     return _nvePgHd('マップの情報') + '<p class="nvsp-lab">難易度</p><div id="nvePgDiff">' + _nvePgDiff() + '</div>'
@@ -13643,6 +13687,8 @@ function _nvePgClick(e){
     box.hidden = false; _fillPhotoImgs(box);
   }
   else if (a === 'cvpick') _nvePgSetCover(b.getAttribute('data-ph'));
+  else if (a === 'rauto' || a === 'rstr') { const i = Number(v), sec = _routeSections()[i]; if (sec && !!sec.straight !== (a === 'rstr')) { if (a === 'rstr') fixSectionStraight(i); else fixSectionAuto(i); } _nvePgRe(); }
+  else if (a === 'rall') { fixAllRoutes(); _nvePgRe(); }
   else if (a === 'lrev') { reverseCourse(); _nvePgList(); }
   else if (a === 'lloop') { loopCourse(); _nvePgList(); }
   else if (a === 'lsel') { _nveLs = new Set(); _nveLsPick = 'none'; _nvePgList(); }
@@ -14212,7 +14258,7 @@ function _nvmRecHtml(){
   return _nvmHd('記録') + _nvSeg('rtab', [['st', 'スタンプ　' + vc.done + '/' + vc.total], ['fd', '見つけた　' + finds.length], ['ph', '写真　' + my.length]], t) + body;
 }
 function _nvmBody(page){
-  return page === 'emenu' ? _nveMenuHtml() : page === 'eback' ? _nveBackHtml() : page === 'etype' ? _nveTypeHtml() : page === 'goal' ? _nvmGoalHtml() : page === 'find' ? _nvmFindHtml() : page === 'spot' ? _nvmSpotHtml() : page === 'pts' ? _nvmPtsHtml() : page === 'guide' ? _nvmGuideHtml() : page === 'rec' ? _nvmRecHtml() : page === 'info' ? _nvmInfoHtml() : page === 'cover' ? _nvmCoverHtml() : page === 'about' ? _nvmAboutHtml() : (page === 'privacy' || page === 'terms') ? _nvmDocHtml(page) : _nvmSetHtml();
+  return page === 'start' ? _nveStartHtml() : page === 'emenu' ? _nveMenuHtml() : page === 'eback' ? _nveBackHtml() : page === 'etype' ? _nveTypeHtml() : page === 'goal' ? _nvmGoalHtml() : page === 'find' ? _nvmFindHtml() : page === 'spot' ? _nvmSpotHtml() : page === 'pts' ? _nvmPtsHtml() : page === 'guide' ? _nvmGuideHtml() : page === 'rec' ? _nvmRecHtml() : page === 'info' ? _nvmInfoHtml() : page === 'cover' ? _nvmCoverHtml() : page === 'about' ? _nvmAboutHtml() : (page === 'privacy' || page === 'terms') ? _nvmDocHtml(page) : _nvmSetHtml();
 }
 function _nvmOpen(page){
   if (_nvmPage === 'guide' && page !== 'guide') _nvmGuideVp = null;   // v312：替えたときも片付ける
@@ -14224,9 +14270,9 @@ function _nvmOpen(page){
   const sh = m.querySelector('.nvmsh');
   _nvmPage = page;
   sh.querySelector('.nvmsb').innerHTML = _nvmBody(page);
-  sh.classList.toggle('full', page !== 'eback' && page !== 'etype' && page !== 'cover' && page !== 'info' && page !== 'spot' && page !== 'pts' && page !== 'guide' && page !== 'find' && page !== 'goal');
+  sh.classList.toggle('full', page !== 'eback' && page !== 'etype' && page !== 'start' && page !== 'cover' && page !== 'info' && page !== 'spot' && page !== 'pts' && page !== 'guide' && page !== 'find' && page !== 'goal');
   sh.classList.toggle('spot', page === 'spot');
-  sh.classList.toggle('pts', page === 'pts' || page === 'etype' || page === 'eback'); sh.classList.toggle('find', page === 'find'); sh.classList.toggle('goal', page === 'goal'); sh.classList.toggle('guide', page === 'guide');
+  sh.classList.toggle('pts', page === 'pts' || page === 'etype' || page === 'eback' || page === 'start'); sh.classList.toggle('find', page === 'find'); sh.classList.toggle('goal', page === 'goal'); sh.classList.toggle('guide', page === 'guide');
   sh.classList.toggle('half', page === 'info');   // 情報は半分の高さで開き、上へ引くと全部
   if (page === 'info') _nvmAllSp = false;
   sh.setAttribute('aria-label', page === 'cover' ? 'マップの表紙' : page === 'info' ? '情報' : page === 'rec' ? '記録' : page === 'spot' ? 'スポット' : page === 'pts' ? 'スポットの出し方' : page === 'find' ? '見つけたものを記録' : page === 'goal' ? '記念写真' : page === 'guide' ? '道の案内' : '設定');
@@ -14319,12 +14365,15 @@ function _nvmClick(e){
     case 'eroute': _nveRouteToggle(); break;
     case 'ecancel': _nveTypeCancel(); return;
     case 'bsave':  _nveBackSave(); return;   // v314
+    case 'spick':  _spSel = Number(v); _nvmRe(); return;   // v320：見本 3-14
+    case 'sgo':    if (_spSel != null) { _nvmClose(); _startPickGo(); } return;
+    case 'slater': _nvmClose(); return;
     case 'ename':  _nvmClose(); _nvePgOpen('name'); return;   // v318：見本 3-10
     case 'einfo':  _nvmClose(); _nvePgOpen('info'); return;   // v318：見本 3-8
     case 'ekoko':  _nvmClose(); _nvePgOpen('koko'); return;   // v318：見本 3-9
     case 'elist':  _nvmClose(); _nvePgOpen('list'); return;   // v319：見本 3-11
     case 'enear':  _nvmClose(); openNearbySheet(); return;
-    case 'efix':   _nvmClose(); openFixRouteSheet(); return;
+    case 'efix':   _nvmClose(); _nvePgOpen('route'); return;   // v320：見本 3-12
     case 'ebak':   _nvmClose(); exportCourse(); return;
     case 'edel':   _nveDelete(); return;
     case 'theme':  _nvmClose(); openThemeSheet(); return;

@@ -7240,6 +7240,27 @@ def new_make_checks(index_path):
                 ls['show'] and ls['h'] == 'スポットの一覧' and ls['labs'][0].startswith('ルート') and ls['rows'] == ls['route'] and ls['handles'] == ls['route']
                 and mv['moved'] and mv['u'] == ls['u'] + 1 and sl['n'] == sl['all'] and sl['ck'] == sl['vis'] and ('選んだ%d件を削除' % sl['n']) in (sl['btn'] or '')
                 and off['n'] == off['exp'] and dl['n'] == ls['n'] - off['exp'] and dl['sel'] is None and back == ls['n'], str(ls) + str(mv) + str(sl) + str(off) + str(dl) + str(back))
+            pg.click('#nvm .nvetb [data-m=menu]'); pg.wait_for_timeout(300); pg.click('#nvm [data-act=efix]'); pg.wait_for_timeout(400)
+            rt = pg.evaluate("() => ({h: (document.querySelector('#nvePg h2') || {}).textContent, rows: document.querySelectorAll('#nvePg .nvrt-r').length, secs: _routeSections().length, u: undoStack.length, st: !!_routeSections()[0].straight})")
+            pg.click('#nvePg [data-pg=rstr][data-v="0"]'); pg.wait_for_timeout(300)
+            r1 = pg.evaluate("() => ({st: !!_routeSections()[0].straight, on: (document.querySelector('#nvePg [data-pg=rstr][data-v=\"0\"]') || {}).className, u: undoStack.length})")
+            pg.click('#nvePg [data-pg=rstr][data-v="0"]'); pg.wait_for_timeout(200)
+            r2 = pg.evaluate("() => undoStack.length")
+            pg.click('#nvePg [data-pg=rauto][data-v="0"]'); pg.wait_for_timeout(300)
+            r3 = pg.evaluate("() => ({st: !!_routeSections()[0].straight, u: undoStack.length})")
+            pg.evaluate("() => _nvePgClose(true)"); pg.wait_for_timeout(200)
+            chk(C, 'ルートの引き方は見本 3-12 の全面の頁。区間ごとに まっすぐ／道なり が入り取り消しに積まれ、選んでいる方をもう一度押しても何もしない',
+                rt['h'] == 'ルートの引き方' and rt['rows'] == rt['secs'] and rt['secs'] > 0 and not rt['st'] and r1['st'] and r1['on'] == 'on' and r1['u'] == rt['u'] + 1 and r2 == r1['u']
+                and not r3['st'] and r3['u'] == r1['u'] + 1, str(rt) + str(r1) + str(r2) + str(r3))
+            pg.evaluate("() => openStartPick(true)"); pg.wait_for_timeout(400)
+            sp0 = pg.evaluate("() => ({page: _nvmPage, rows: document.querySelectorAll('#nvm .nvmsh [data-act=spick]').length, dis: document.querySelector('#nvm .nvmsh [data-act=sgo]').disabled, h: document.querySelector('#nvm .nvmsh h2').textContent})")
+            pg.click('#nvm .nvmsh [data-act=spick] >> nth=1'); pg.wait_for_timeout(200)
+            sid2 = pg.evaluate("() => _spSel")
+            pg.click('#nvm .nvmsh [data-act=sgo]'); pg.wait_for_timeout(400)
+            sp1 = pg.evaluate("(id) => ({st: _isStart(wps.find(w => w.id === id)), page: _nvmPage})", sid2)
+            pg.evaluate("() => undoLast()"); pg.wait_for_timeout(300)
+            chk(C, '出発点を決めるは見本 3-14 のシート（ルートから近い順・選ぶまで押せない）。選んで「ここを出発点にする」で出発点になる',
+                sp0['page'] == 'start' and sp0['rows'] > 0 and sp0['dis'] and sp0['h'] == '出発点を決める' and sp1['st'] and sp1['page'] is None, str(sp0) + str(sp1))
             chk(C, 'メニューは見本 3-7 の4つのまとまり（マップの中身・スポットとルート・バックアップ・削除）と8行。行を押すとその窓が開く',
                 mn['page'] == 'emenu' and mn['labs'] == ['マップの中身', 'スポットとルート', 'バックアップ', '削除'] and len(mn['rows']) == 8 and 'このマップを削除' in mn['rows'] and ro['page'] is None and ro['open'], str(mn)[:240] + str(ro))
             pg.click('#nvm .nvm-set'); pg.wait_for_timeout(400)
