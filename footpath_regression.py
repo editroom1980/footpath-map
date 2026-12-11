@@ -6944,6 +6944,7 @@ def new_view_checks(index_path):
             try: pg.wait_for_function("() => document.querySelector('#nvm.shon.shdim')", timeout=15000)
             except Exception: ok_cover = False
             pg.wait_for_timeout(1500)
+            chk(C, '見るの入口から開いたマップには「編集｜見る」の札を出さない（v313）', not pg.evaluate("() => { const e = document.querySelector('#nvm .nvmseg'); return !!e && getComputedStyle(e).display !== 'none'; }"))
             r = pg.evaluate("() => { const V = " + VIS + "; return {nvmap: document.body.classList.contains('nvmap'), old: ['mobileTopBar','mobileRbtns','mobileShelf','nextBar','walkTip'].filter(i => V(document.getElementById(i))),"
                             " tiles: [...document.querySelectorAll('#nvm .nvmt:not(.in)')].filter(V).map(e => e.innerText.trim()),"
                             " meta: (document.querySelector('#nvm .nvmcv small') || {}).textContent,"
@@ -7144,12 +7145,86 @@ def new_view_checks(index_path):
             hd2 = pg.evaluate("() => document.querySelector('#mobileElevBand .nvmsum').textContent")
             chk(C, '帯をなぞっている間は頭の行に「◯km 地点・◯m・坂」、離すと距離・時間・のぼりに戻る', '地点' in hd and '坂' in hd and 'のぼり' in hd2, hd + ' / ' + hd2)
             pg.evaluate("() => toggleViewMode()"); pg.wait_for_timeout(500)
-            e = pg.evaluate("() => { const V = " + VIS + "; return {nvmap: document.body.classList.contains('nvmap'), shelf: V(document.getElementById('mobileShelf'))}; }")
-            chk(C, '作るに切り替えると見る画面の札は消え、作る画面は今の版のまま（下の棚が出る）', not e['nvmap'] and e['shelf'], str(e))
+            e = pg.evaluate("() => { const V = " + VIS + "; return {nvmap: document.body.classList.contains('nvmap'), nvedit: document.body.classList.contains('nvedit'), shelf: V(document.getElementById('mobileShelf')), tb: V(document.querySelector('#nvm .nvetb'))}; }")
+            chk(C, '作るに切り替えると見る画面の札は消え、作る画面の新しい下の帯が出る（v313：今の版の棚は隠す）', not e['nvmap'] and e['nvedit'] and not e['shelf'] and e['tb'], str(e))
             chk(C, '見る画面の操作でエラーが出ない', not errs, '; '.join(errs)[:200])
             br.close()
     except Exception as ex:
         chk(C, '見る画面の検査を最後まで流せる', False, str(ex)[:200])
+    finally:
+        try: httpd.shutdown()
+        except Exception: pass
+
+
+def new_make_checks(index_path):
+    """v313：新しい作る画面（試し版だけ・M4）。上の札・右の列・下の道具の帯・道具ごとの一言・作り始めの札、
+    タップ＝立ち寄り先で置き種類→入力、長押し＝ルートに入れて置く（2026-12-12 依頼者の決め）。"""
+    if not IS_BETA:
+        return
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver
+    class _Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    socketserver.TCPServer.allow_reuse_address = True
+    try:
+        httpd = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(_Quiet, directory=REPO_DIR)); httpd.daemon_threads = True
+    except Exception as e:
+        chk('作る画面', 'ローカル配信を起動できる', False, str(e)); return
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    beta = f'http://127.0.0.1:{httpd.server_address[1]}/beta/index.html'
+    C = '作る画面'
+    VIS = "e => { if (!e) return false; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return !!(r.width && r.height && cs.display !== 'none' && cs.visibility !== 'hidden'); }"
+    try:
+        with sync_playwright() as pw:
+            br = pw.chromium.launch()
+            ctx = br.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+            pg = ctx.new_page(); errs = []
+            pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('dialog', lambda d: d.accept())
+            pg.goto(beta + '?nosw=1', wait_until='domcontentloaded')
+            pg.wait_for_function("() => localStorage.getItem('beta.fp_sample_done') === '1' && document.querySelector('#nvEntry.on')", timeout=20000)
+            pg.evaluate("() => _nvOpen(_nvFind(localStorage.getItem(LS.sampleId)), 'make')"); pg.wait_for_timeout(2000)
+            r = pg.evaluate("() => { const V = " + VIS + "; return {ed: document.body.classList.contains('nvedit'), old: ['mobileTopBar','mobileRbtns','mobileShelf','modeHint','firstTip'].filter(i => V(document.getElementById(i))),"
+                            " tiles: [...document.querySelectorAll('#nvm .nvmt')].filter(V).map(e => e.innerText.trim()), on: [...document.querySelectorAll('#nvm .nvetb .nvmt.on')].map(e => e.innerText.trim()),"
+                            " seg: [...document.querySelectorAll('#nvm .nvmseg .nvmt.on')].map(e => e.innerText.trim())}; }")
+            chk(C, '作る画面では古い上の帯・右の列・棚・案内を隠し、見本 1-7 の札（もどる・編集｜見る・設定・公開・すべて・取り消し・やり直し・現在地）と下の帯（スポット・線を描く・ルート調整・道を書き足す・メニュー）を出す',
+                r['ed'] and not r['old'] and all(x in r['tiles'] for x in ['もどる', '編集', '見る', '設定', '公開', 'すべて', '取り消し', 'やり直し', '現在地', 'スポット', '線を描く', 'ルート調整', '道を書き足す', 'メニュー'])
+                and '記録' not in r['tiles'] and r['on'] == ['スポット'] and r['seg'] == ['編集'], str(r)[:260])
+            pg.click('#nvm .nvetb [data-v=draw]'); pg.wait_for_timeout(300); pg.click('#nvm .nvetb [data-v=draw]'); pg.wait_for_timeout(300)
+            d = pg.evaluate("() => ({mode: mode, on: [...document.querySelectorAll('#nvm .nvetb .nvmt.on')].map(e => e.innerText.trim()), hint: document.querySelector('#nvm .nvehint').innerText.replace(/\\s+/g, ''), sw: !!document.querySelector('#nvm .nvehint [data-m=hmag] .nvsw'), toast: (document.getElementById('toastBox') || {}).innerText || ''})")
+            chk(C, '道具を押すと選ばれ（もう一度押しても外れない）、線を描くでは「なぞって線を描きます」と道なりの切り替えが1行で出る（見本 3-4）',
+                d['mode'] == 'draw' and d['on'] == ['線を描く'] and 'なぞって線を描きます' in d['hint'] and '道なり' in d['hint'] and d['sw'] and 'コースになります' not in d['toast'], str(d))
+            pg.click('#nvm .nvetb [data-v=wp]'); pg.wait_for_timeout(200)
+            pg.click('#nvm [data-m=tview]'); pg.wait_for_timeout(600)
+            v = pg.evaluate("() => ({vm: viewMode, map: document.body.classList.contains('nvmap'), seg: [...document.querySelectorAll('#nvm .nvmseg .nvmt.on')].map(e => e.innerText.trim())})")
+            pg.evaluate("() => _nvmClose()"); pg.click('#nvm [data-m=tedit]'); pg.wait_for_timeout(500)
+            v2 = pg.evaluate("() => ({vm: viewMode, ed: document.body.classList.contains('nvedit')})")
+            chk(C, '「編集｜見る」の札で見る画面と作る画面を行き来できる', v['vm'] and v['map'] and v['seg'] == ['見る'] and not v2['vm'] and v2['ed'], str(v) + str(v2))
+            pg.evaluate("() => { const c = {id: 'v313-empty', name: '空のテスト', area: '', wps: [], vps: []}; const l = getCourses(); l.push(c); setCourses(l); _nvOpen(c, 'make'); }"); pg.wait_for_timeout(1200)
+            h0 = pg.evaluate("() => document.querySelector('#nvm .nvehint').innerText.replace(/\\s+/g, '')")
+            chk(C, 'スポットが無いマップは「タップしたところにアイコンを置けます」の札に、線を描く・施設を探すが付く（見本 1-7）', 'タップしたところに' in h0 and '線を描く' in h0 and '施設を探す' in h0, h0)
+            pg.mouse.click(200, 400); pg.wait_for_timeout(700)
+            a = pg.evaluate("() => ({n: wps.length, route: wps[0] && _onRouteOf(wps[0]), page: _nvmPage, chips: document.querySelectorAll('#nvm [data-act=etyp]').length})")
+            pg.click('#nvm [data-act=etyp][data-v=shrine]'); pg.wait_for_timeout(500)
+            b = pg.evaluate("() => ({type: wps[0].type, modal: document.getElementById('mOver').classList.contains('show'), page: _nvmPage})")
+            chk(C, 'マップをタップすると立ち寄り先（ルートに入れない）で置き、種類のシートが開く。種類を押すと名前・写真の入力に進む（2026-12-12 依頼者の決め）',
+                a['n'] == 1 and a['route'] is False and a['page'] == 'etype' and a['chips'] >= 10 and b['type'] == 'shrine' and b['modal'] and b['page'] is None, str(a) + str(b))
+            pg.evaluate("() => closeModal()"); pg.wait_for_timeout(300)
+            h1 = pg.evaluate("() => document.querySelector('#nvm .nvehint').innerText.replace(/\\s+/g, '')")
+            chk(C, '1つ置いた後は札が替わり、自動で保存していることを知らせる（見本 1-8）', 'スポットを置きました' in h1 and '自動で保存' in h1, h1)
+            pg.evaluate("() => _askAddWp(leafMap.containerPointToLatLng([120, 300]))"); pg.wait_for_timeout(600)
+            c = pg.evaluate("() => ({n: wps.length, route: _onRouteOf(wps[1]), page: _nvmPage})")
+            pg.click('#nvm [data-act=ecancel]'); pg.wait_for_timeout(500)
+            c2 = pg.evaluate("() => ({n: wps.length, page: _nvmPage, hint: document.querySelector('#nvm .nvehint').hidden})")
+            chk(C, '長押しはルートに入れて置き、同じく種類のシートが開く。「置くのをやめる」で置いたものだけ消える',
+                c['n'] == 2 and c['route'] is True and c['page'] == 'etype' and c2['n'] == 1 and c2['page'] is None and c2['hint'] is False, str(c) + str(c2))
+            pg.evaluate("() => { setCourses(getCourses().filter(x => x.id !== 'v313-empty')); }")
+            chk(C, '作る画面の操作でエラーが出ない', not errs, '; '.join(errs)[:200])
+            br.close()
+    except Exception as ex:
+        chk(C, '作る画面の検査を最後まで流せる', False, str(ex)[:200])
     finally:
         try: httpd.shutdown()
         except Exception: pass
@@ -7168,6 +7243,7 @@ def main():
     beta_channel_checks(INDEX)   # v300：試し版の保存場所の分離（beta/index.html のときだけ）
     new_ui_checks(INDEX)         # v302：新しい入口と一覧（beta/index.html のときだけ）
     new_view_checks(INDEX)       # v303：新しい見る画面（beta/index.html のときだけ）
+    new_make_checks(INDEX)       # v313：新しい作る画面（beta/index.html のときだけ）
 
     # 結果出力
     cats = {}
