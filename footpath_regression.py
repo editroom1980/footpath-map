@@ -7063,6 +7063,17 @@ def new_view_checks(index_path):
                 const r = {on: !!e, txt: e ? e.innerText : '', btn: e ? [...e.querySelectorAll('.btn')].map(b => b.innerText.trim()) : []}; if (e) e.remove(); return r; }""")
             chk(C, '読めなかったとき（見本 2-16）：「マップを開けません」の1ページ・何が起きたか・みんなのマップから探す／最初の画面にもどる',
                 er['on'] and 'マップを開けません' in er['txt'] and 'リンクからマップを読み取れませんでした' in er['txt'] and er['btn'] == ['みんなのマップから探す', '最初の画面にもどる'], str(er)[:240])
+            # v310：見つけたものを記録（2-12）。シートは中身の高さ（下に空きを残さない）
+            fd = pg.evaluate("""async () => { const keep = finds.slice(); _walkPos = {lat: wps[0].lat, lng: wps[0].lng, acc: 8, at: Date.now()}; openFindSheet();
+                const sh = document.querySelector('#nvm .nvmsh'), last = sh.lastElementChild;
+                const r = {page: _nvmPage, old: getComputedStyle(document.getElementById('findSheet')).display !== 'none', by: !!sh.querySelector('#fBy, [placeholder*="はなこ"]'),
+                           gap: Math.round(sh.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom), where: sh.innerText.indexOf('今いる所') >= 0};
+                _fEdit.word = 'テスト'; _nvmPickStart(); r.pick = !!document.getElementById('nvmPick') && _nvmPage === null && !!_fEdit;
+                document.querySelector('#nvmPick .ok').click(); r.picked = _nvmPage === 'find' && _fEdit.where === 'pick' && document.querySelector('#nvm .nvmin').value === 'テスト';
+                const n0 = finds.length; await _nvmFindSave(); r.saved = finds.length - n0; r.rec = _nvmPage === 'rec' && _nvmRecTab === 'fd';
+                finds = keep; _saveFinds(); _walkPos = null; _nvmClose(); _nvmRecTab = 'st'; return r; }""")
+            chk(C, '見つけたものを記録（見本 2-12）：新しいシート（欄はメモ1つ・場所は今いる所から・マップで選ぶ）。記録すると記録の「見つけた」へ。シートの下に空きを残さない',
+                fd['page'] == 'find' and not fd['old'] and not fd['by'] and fd['gap'] <= 60 and fd['where'] and fd['pick'] and fd['picked'] and fd['saved'] == 1 and fd['rec'], str(fd))
             dash = pg.evaluate("() => [...document.querySelectorAll('#viewInfoPanel .vip-cv, #viewInfoPanel .vip-my-add, #viewInfoPanel .vip-my')].filter(e => { const c = getComputedStyle(e); return c.borderTopStyle === 'dashed' || c.borderLeftStyle === 'dashed'; }).length")
             pg.click('#nvm .nvm-info'); pg.wait_for_timeout(500)
             both = pg.evaluate("() => ({sheet: !!document.querySelector('#nvm.shon'), card: _viewInfoId})")
