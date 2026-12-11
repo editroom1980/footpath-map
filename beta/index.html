@@ -1716,6 +1716,65 @@ body.nvedit #nvm .nvm-pts{top:calc(var(--sat0) + 136px)}
 #nvm .nvetc{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 8px;border:0;border-radius:22px;background:#FBF6EA;color:#163042;box-shadow:0 1px 4px rgba(20,50,80,.16);font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;white-space:nowrap}
 #nvm .nvetc .d{width:28px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
 #nvm .nvetc.on{background:#2E78AE;color:#fff}
+#mOver.nvsp{position:fixed;inset:0;z-index:3000;display:none;padding:0;background:#F7EEDC;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-items:stretch;justify-content:flex-start}
+#mOver.nvsp.show{display:block}
+#mOver.nvsp>.m-box{display:none}
+#mOver .nvsp-in{max-width:560px;margin:0 auto;padding:calc(var(--sat0,0px) + 8px) 16px calc(var(--sab,0px) + 16px);display:flex;flex-direction:column;gap:8px;color:#163042;font:500 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#mOver .nvsp-in button{border:0;margin:0;font:inherit;color:inherit;-webkit-user-select:none;user-select:none;touch-action:manipulation;cursor:pointer}
+#mOver .nvsp-hd{display:flex;align-items:center;gap:12px;min-height:52px}
+#mOver .nvsp-hd h2{flex:1;min-width:0;margin:0;font:700 24px/32px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+#mOver .nvsp-bk{flex:none;width:52px;height:52px;border-radius:12px;background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .12s ease-out}
+#mOver .nvsp-bk span{font:700 12px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+#mOver .nvsp-lab{margin:4px 0 0;font:700 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3A4D6B}
+#mOver .nvsp-chips{display:flex;flex-wrap:wrap;gap:8px}
+#mOver .nvsp-chips button{height:44px;padding:0 14px;border-radius:22px;background:#FBF6EA;box-shadow:0 2px 6px rgba(20,50,80,.18);display:inline-flex;align-items:center;gap:6px;font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;transition:transform .12s ease-out}
+#mOver .nvsp-chips button.on{background:#2E78AE;color:#fff}
+#mOver .nvsp-chips button.sm{height:40px;padding:0 14px;font-size:15px}
+#mOver .nvsp-chips .rest{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
+#mOver .nvsp-chips .cr{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor;margin-left:2px}
+#mOver .nvsp-chips .cr.up{border-top:0;border-bottom:6px solid currentColor}
+#mOver .nvsp-in .nvseg{width:100%;height:50px}
+#mOver .nvsp-in .nvseg button{flex:1 1 auto;padding:0 6px}
+#mOver .nvsp-card{margin-top:4px}
+#mOver .nvsp-row{width:100%;min-height:64px;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;text-align:left;background:none}
+#mOver .nvsp-row .t{flex:1;min-width:0}
+#mOver .nvsp-row .t b,#mOver #mMore summary .t b{display:block;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+#mOver .nvsp-row .t small,#mOver #mMore summary .t small{display:block;margin-top:2px;font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+#mOver .nvsp-in input:not([type=checkbox]):not([type=file]),#mOver .nvsp-in textarea,#mOver .nvsp-in select{display:block;width:100%;box-sizing:border-box;height:52px;margin:0;padding:0 14px;border:1.5px solid #E3D7BF;border-radius:14px;background:#FFFDF8;color:#163042;font:500 17px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;outline:none;-webkit-appearance:none;appearance:none}
+#mOver .nvsp-in textarea{height:auto;min-height:110px;padding:12px 14px;resize:vertical}
+#mOver .nvsp-in input:focus,#mOver .nvsp-in textarea:focus,#mOver .nvsp-in select:focus{border-color:#2E78AE}
+#mOver .nvsp-in ::placeholder{color:#A89A80}
+#mOver .nvsp-ph{display:flex;gap:8px;align-items:stretch}
+#mOver .nvsp-ph #mPhotoStrip{flex:0 1 auto;min-width:0;display:flex;flex-wrap:nowrap;gap:8px;margin:0;overflow-x:auto}
+#mOver .nvsp-ph #mPhotoStrip:empty{display:none}
+#mOver .nvsp-ph .photo-thumb{width:64px;height:64px;border:0;border-radius:10px}
+#mOver .nvsp-ph .photo-del{top:3px;right:3px;width:22px;height:22px;font-size:11px}
+#mOver .nvsp-soft{flex:1 1 auto;min-height:64px;border-radius:14px;background:#DCE9F3;color:#2E78AE;box-shadow:0 2px 6px rgba(20,50,80,.14);display:flex;align-items:center;justify-content:center;gap:8px;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;transition:transform .12s ease-out}
+#mOver .nvsp-soft.nvsp-find{min-height:52px}
+#mOver .nvsp-soft[hidden]{display:none}
+#mOver #mDescSt{margin:0;font-size:13px;line-height:19px}
+#mOver #mMore{margin-top:8px;border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22);overflow:hidden;padding:0}
+#mOver #mMore summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 12px 10px 14px;cursor:pointer}
+#mOver #mMore summary::-webkit-details-marker{display:none}
+#mOver #mMore summary::marker{content:''}
+#mOver #mMore summary::before{content:none}
+#mOver #mMore{border:0}
+#mOver #mMore[open] summary{border-bottom:0;box-shadow:inset 0 -1px 0 #EDE3CE}
+#mOver #mMore select{height:44px!important;width:auto!important;min-width:180px;padding:0 12px!important;border:1.5px solid #E3D7BF!important;border-radius:12px!important;background:#FFFDF8!important;font-size:16px!important}
+#mOver #mMore input[type=checkbox]{width:20px;height:20px;accent-color:#2E78AE}
+#mOver .nvsp-in .nvseg button:not(.on){background:none}
+#mOver #mMore>div>span{font:500 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif!important;color:#3A4D6B!important}
+#mOver #mMore summary .t{flex:1;min-width:0}
+#mOver #mMore[open] summary svg{transform:rotate(90deg)}
+#mOver #mMore[open]{padding:0 14px 14px}
+#mOver #mMore[open] summary{margin:0 -14px 8px;padding:10px 12px 10px 14px}
+#mOver #mMore label,#mOver #mMore>div{font:500 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif!important;color:#3A4D6B!important;margin:8px 0 4px!important}
+#mOver #mMore input[type=number]{width:120px}
+#mOver .nvsp-acts{display:flex;gap:10px;margin-top:8px}
+#mOver .nvsp-acts button{flex:1 1 0;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 2px 8px rgba(20,50,80,.18);font:700 17px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;transition:transform .12s ease-out}
+#mOver .nvsp-acts .mv{background:#FBF6EA;color:#163042}
+#mOver .nvsp-acts .del{background:#F7E1DC;color:#C0392B}
+#mOver .nvsp-in button:active{transform:scale(.97)}
 #nvm .nvmv.warn{color:#B5651D}
 #nvm .nvmlk.red .t b{color:#C0392B}
 #nvm .nvmlk.red .nvmic{background:#F7E1DC;color:#C0392B}
@@ -1986,13 +2045,13 @@ body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
 :is(#nv,#nvm) .nvxb{width:60px;color:#7A6A4E;font-size:10px;line-height:12px}
 :is(#nv,#nvm) .nvsort{flex:none;height:50px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 :is(#nv,#nvm) .nvsortby{flex:none;height:44px;padding:0 12px;border-radius:12px;background:#E1ECF4;color:#2E78AE;font:700 14px/44px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;white-space:nowrap}
-:is(#nv,#nvm) .nvseg{display:flex;gap:4px;padding:3px;border-radius:12px;background:#EDE3CE;height:50px}
+:is(#nv,#nvm,#mOver) .nvseg{display:flex;gap:4px;padding:3px;border-radius:12px;background:#EDE3CE;height:50px}
 :is(#nv,#nvm) .nvsort .nvseg{width:208px}
-:is(#nv,#nvm) .nvseg button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:9px;font:700 13px/16px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap;text-align:center}
-:is(#nv,#nvm) .nvseg button.on{background:#2E78AE;color:#fff;box-shadow:0 1px 3px rgba(20,50,80,.25)}
-:is(#nv,#nvm) .nvseg small{font:500 12px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;opacity:.85}
+:is(#nv,#nvm,#mOver) .nvseg button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:9px;font:700 13px/16px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap;text-align:center}
+:is(#nv,#nvm,#mOver) .nvseg button.on{background:#2E78AE;color:#fff;box-shadow:0 1px 3px rgba(20,50,80,.25)}
+:is(#nv,#nvm,#mOver) .nvseg small{font:500 12px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;opacity:.85}
 /* 設定・文の頁 */
-:is(#nv,#nvm) .nvsec{flex:none;border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22);overflow:hidden}
+:is(#nv,#nvm,#mOver) .nvsec{flex:none;border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22);overflow:hidden}
 :is(#nv,#nvm) .nvlk{width:100%;height:60px;display:flex;align-items:center;gap:8px;padding:0 12px 0 16px}
 :is(#nv,#nvm) .nvlk+.nvlk,:is(#nv,#nvm) .nvsr+.nvsr,:is(#nv,#nvm) .nvab+.nvlk{box-shadow:inset 0 1px 0 #EDE3CE}
 :is(#nv,#nvm) .nvlk .t,:is(#nv,#nvm) .nvsr .t{flex:1;min-width:0}
@@ -2004,9 +2063,9 @@ body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
 :is(#nv,#nvm) .nvsr.sc{height:94px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px}
 :is(#nv,#nvm) .nvsr>b,:is(#nv,#nvm) .nvsr .t b{display:block;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
 :is(#nv,#nvm) .nvsr>b small{display:inline;font:500 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;margin-left:8px}
-:is(#nv,#nvm) .nvsw{flex:none;width:52px;height:32px;border-radius:16px;background:#D9CDB4;position:relative;transition:background-color .15s ease-out}
-:is(#nv,#nvm) .nvsw::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s ease-out}
-:is(#nv,#nvm) .nvsw.on{background:#2E78AE}:is(#nv,#nvm) .nvsw.on::after{left:23px}
+:is(#nv,#nvm,#mOver) .nvsw{flex:none;width:52px;height:32px;border-radius:16px;background:#D9CDB4;position:relative;transition:background-color .15s ease-out}
+:is(#nv,#nvm,#mOver) .nvsw::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s ease-out}
+:is(#nv,#nvm,#mOver) .nvsw.on{background:#2E78AE}:is(#nv,#nvm,#mOver) .nvsw.on::after{left:23px}
 :is(#nv,#nvm) .nvab{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font:500 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
 :is(#nv,#nvm) .nvab b{font:700 15px/20px 'Avenir Next','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
 :is(#nv,#nvm) .nvdoc{flex:none;border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22);padding:16px;font:500 15px/1.8 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;-webkit-user-select:text;user-select:text}
@@ -4256,7 +4315,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v315';
+const APP_VERSION = 'v316';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -8081,7 +8140,7 @@ function _renderTypeChips() {
 let _typeAuto = false;   // いまの種類が名前からの自動か（手で選んだら false・v160）
 function _pickType(v, auto) {
   const sel = document.getElementById('mType'); if (!sel) return;
-  sel.value = v; _typeAuto = !!auto; _renderTypeChips();
+  sel.value = v; _typeAuto = !!auto; _renderTypeChips(); if (NEW_UI) _nveSpChips();
   const h = document.getElementById('mTypeHint');
   if (h) { const t = WT.find(x => x.v === v); h.hidden = !(auto && v !== 'spot'); if (auto && t) h.textContent = '名前から「' + t.l + '」にしました。違えば上で直せます'; }
 }
@@ -8255,6 +8314,7 @@ function openModal(id) {
   setTimeout(() => { if (editId === id) mDescFind(false); }, 300);   // v252：説明が空なら、名前から探して入れる
   const _more = document.getElementById('mMore');   // くわしい設定は、何か入っているときだけ開いておく（v148）
   if (_more) _more.open = !!((_nameParts[1] || '').trim() || (wp.dwell || 0) > 0 || (wp.labelDir && wp.labelDir !== 'auto') || wp.fitBefore === false || wp.fitAfter === false);   // 置いたときの既定（道順に入れる・道に沿う・名札は自動）から変えてあるときだけ
+  if (NEW_UI) { _nveSpOpen(wp); return; }   // v316：見本 3-2 の頁
   document.getElementById('mOver').classList.add('show');
   setTimeout(()=>document.getElementById('mName').focus(), 50);
 }
@@ -8271,7 +8331,7 @@ function _mRoleSet(r){
   _mRole = r || '';
   document.querySelectorAll('#mRoleRow .m-role-b').forEach(b => b.classList.toggle('on', (b.getAttribute('data-role') || '') === _mRole));
 }
-function saveModal() {
+function saveModal(keep) {   // v316：keep＝閉じずに中身だけ入れる（新しい画面のスポットの頁）
   if (editId===null) return;
   const wp = wps.find(w=>w.id===editId);
   if (!wp) return;
@@ -8293,7 +8353,7 @@ function saveModal() {
   wp.photos    = [..._modalPhotos];
   if (wp.marker) wp.marker.setIcon(wpIcon(wp));
   updateTooltip(wp);
-  closeModal();
+  if (keep !== true) closeModal();
   refreshIcons();
   redrawList();
   // type変更またはonRoute変更時はルートを再計算
@@ -9377,10 +9437,10 @@ function _setSaveState(st){
   });
 }
 let _opSeq = 0;   // v251：編集の操作の通し番号（undoStack の長さは上限30で止まるので、操作があったかはこれで見る）
-function saveSnapshot() {
+function saveSnapshot(snap) {
   _markDirty();              // 編集操作は必ずここを通る＝未保存フラグの唯一の立て場所（自動保存もここから）
   _opSeq++;
-  undoStack.push(_makeSnapshot());
+  undoStack.push(snap || _makeSnapshot());   // v316：スポットの頁は、開いたときに取った控えを積む
   if (undoStack.length > 30) undoStack.shift();
   redoStack = [];          // 新操作でやり直し履歴をクリア
   updateUndoRedoBtns();
@@ -11526,7 +11586,7 @@ async function descFillAll(manual){
 }
 /* スポットの編集：開いたとき・名前を入れ終えたときに、説明が空（またはメモだけ）なら探して入れる。「名前から探す」で何度でも */
 let _mDescT = null, _mDescSeq = 0;
-function _mDescStatus(t, cls){ const el = document.getElementById('mDescSt'); if (!el) return; el.textContent = t || ''; el.hidden = !t; el.className = 'm-desc-st' + (cls ? ' ' + cls : ''); }
+function _mDescStatus(t, cls){ const el = document.getElementById('mDescSt'); if (!el) return; el.textContent = t || ''; el.hidden = !t; el.className = 'm-desc-st' + (cls ? ' ' + cls : ''); if (NEW_UI) _nveSpDescBtn(); }
 async function mDescFind(manual){
   const wp = wps.find(w => w.id === editId); if (!wp) return;
   const name = ((document.getElementById('mName') || {}).value || '').trim(), ta = document.getElementById('mDesc2');
@@ -13230,6 +13290,7 @@ Object.assign(NV_ICON, {"camera": "<path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle
 Object.assign(NV_ICON, {"phone": "<path d=\"M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2\"/>", "globe": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M3.6 9h16.8\"/><path d=\"M3.6 15h16.8\"/><path d=\"M11.5 3a17 17 0 0 0 0 18\"/><path d=\"M12.5 3a17 17 0 0 1 0 18\"/>"});   // v307
 Object.assign(NV_ICON, {"turnl": "<path d=\"M18 18v-6a3 3 0 0 0 -3 -3h-10l4 -4m0 8l-4 -4\"/>", "turnr": "<path d=\"M6 18v-6a3 3 0 0 1 3 -3h10l-4 -4m0 8l4 -4\"/>", "warn": "<path d=\"M12 9v4\"/><path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z\"/><path d=\"M12 16h.01\"/>"});   // v309
 Object.assign(NV_ICON, {"check": '<path d="M5 12l5 5l10 -10"/>'});   // v310
+Object.assign(NV_ICON, {"move": '<path d="M12 3v18"/><path d="M3 12h18"/><path d="M9 6l3-3 3 3"/><path d="M9 18l3 3 3-3"/><path d="M6 9l-3 3 3 3"/><path d="M18 9l3 3-3 3"/>'});   // v316
 Object.assign(NV_ICON, {"image": '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/>', "palette": '<path d="M12 21a9 9 0 0 1 0-18c4.97 0 9 3.58 9 8c0 1.06-.47 2.08-1.32 2.83c-.84.75-1.99 1.17-3.18 1.17H14a2 2 0 0 0-1 3.75A1.3 1.3 0 0 1 12 21"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/>', "help": '<circle cx="12" cy="12" r="9"/><path d="M12 17v.01"/><path d="M12 13.5a1.5 1.5 0 0 1 1-1.5a2.6 2.6 0 1 0-3-4"/>'});   // v315
 Object.assign(NV_ICON, {"eye": '<path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M21 12c-2.4 4-5.4 6-9 6s-6.6-2-9-6c2.4-4 5.4-6 9-6s6.6 2 9 6"/>', "share": '<path d="M8 9H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1"/><path d="M12 14V3"/><path d="M9 6l3-3l3 3"/>', "undo": '<path d="M9 14l-4-4l4-4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/>', "redo": '<path d="M15 14l4-4l-4-4"/><path d="M19 10H8a4 4 0 1 0 0 8h1"/>', "dots": '<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>', "search": '<path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0"/><path d="M21 21l-6-6"/>', "via": '<path d="M3 18c4 0 5-12 9-12s5 12 9 12"/><circle cx="12" cy="9.5" r="2.5" fill="currentColor"/>'});   // v313：作る画面
 const NVM_PTS = ['すべて', 'スポット', 'ルート'];   // v309：見本 2-14 の言葉（すべて＝お店やトイレも・スポット＝ルートのスポットだけ・ルート＝線だけ）
@@ -13363,6 +13424,7 @@ function _nveTypeCancel(){   // 置いたばかりの1つだけを取り消す
 /* v314：自動で保存（依頼者 2026-12-12）。新しい画面で、直したところを NVE_SAVE_MS ごと・アプリを離れるときに保存する。
    一覧へもどるときに「保存してもどる」か「開いたときの状態に戻す」（一覧から開いたときのマップ。新しいマップは残さない）を選ぶ */
 async function _nveAutoSave(){
+  if (_nveSpIsOpen()) _nveSpSave(true);   // v316：スポットの頁を開いている間も、直した所をその場で入れる
   if (window.__noAutoSave || !_dirty || _nveSaving || !document.body.classList.contains('nvui') || document.body.classList.contains('viewonly') || !courseInfo || !courseInfo.name) return false;
   _nveSaving = true; let ok = false;
   try { ok = await saveCourse({quiet: true}); } catch(_) { ok = false; }
@@ -13379,6 +13441,79 @@ function _nveBackHtml(){
     + '<button type="button" class="nvmb prim" data-act="bsave">' + _nvI('check', 24) + '保存してもどる</button>'
     + '<button type="button" class="nvmb sec2" data-act="brevert">' + _nvI('restore', 22) + (_nveOrig ? '開いたときの状態に戻す' : '作る前に戻す') + '</button>'
     + '<p class="nvmpnote">' + (_nveOrig ? '一覧から開いたときの状態にもどして、一覧にもどります。今回直したところは消えます。' : 'このマップは残さずに、一覧にもどります。') + '</p>';
+}
+/* v316：スポットを直す（見本 3-2）。今の編集窓の入力欄を一度だけ新しい頁へ移し、種類・出発とゴール・ルートに入れるは頁の部品で選ぶ。
+   直した所はもどるとき（と30秒ごと・アプリを離れるとき）に入れ、直していれば取り消しで1回分もどせる。保存の札は無い */
+const NVE_SP_MAIN = [['view', '見どころ'], ['shrine', '神社・寺'], ['shop', 'お店'], ['toilet', 'トイレ'], ['parking', '駐車場']];
+let _nveSpBuilt = false, _nveSpSnap = null, _nveSpSig0 = '', _nveSpMore = false;
+function _nveSpIsOpen(){ const o = document.getElementById('mOver'); return !!(NEW_UI && editId !== null && o && o.classList.contains('nvsp') && o.classList.contains('show')); }
+function _nveSpBuild(){
+  if (_nveSpBuilt) return; _nveSpBuilt = true;
+  const o = document.getElementById('mOver'), $ = id => document.getElementById(id);
+  const pg = document.createElement('div'); pg.className = 'nvsp-in';
+  pg.innerHTML = '<div class="nvsp-hd"><button type="button" class="nvsp-bk" data-sp="back">' + _nvI('back', 24) + '<span>もどる</span></button><h2>スポットを直す</h2></div>'
+    + '<p class="nvsp-lab">種類</p><div class="nvsp-chips" id="nveSpType"></div>'
+    + '<p class="nvsp-lab">出発・ゴール</p><div id="nveSpRole"></div>'
+    + '<div class="nvsec nvsp-card" id="nveSpSw"></div>'
+    + '<p class="nvsp-lab">名前</p><i data-slot="mName"></i>'
+    + '<p class="nvsp-lab">写真（' + 12 + '枚まで）</p><div class="nvsp-ph"><i data-slot="mPhotoStrip"></i><button type="button" class="nvsp-soft" data-sp="photo">' + _nvI('camera', 22) + '写真を足す</button></div>'
+    + '<p class="nvsp-lab">説明</p><i data-slot="mDesc2"></i><button type="button" class="nvsp-soft nvsp-find" data-sp="find">' + _nvI('search', 22) + '説明を自動で探す</button><i data-slot="mDescSt"></i>'
+    + '<p class="nvsp-lab">電話</p><i data-slot="mTel"></i>'
+    + '<p class="nvsp-lab">サイト</p><i data-slot="mUrl"></i>'
+    + '<i data-slot="mMore"></i>'
+    + '<div class="nvsp-acts"><button type="button" class="mv" data-sp="move">' + _nvI('move', 22) + '動かす</button><button type="button" class="del" data-sp="del">' + _nvI('trash', 22) + '削除</button></div>';
+  pg.querySelectorAll('[data-slot]').forEach(sl => { const el = $(sl.dataset.slot); if (el) sl.replaceWith(el); else sl.remove(); });
+  ['mPhotoFile', 'mPhotoCamera'].forEach(id => { const el = $(id); if (el) { el.hidden = true; pg.appendChild(el); } });
+  o.classList.add('nvsp'); o.appendChild(pg);   // 先に差し込む（移した入力欄を id で探せるように）
+  const sm = o.querySelector('#mMore summary'); if (sm) sm.innerHTML = '<span class="t"><b>詳細設定</b><small>名前の2行目・滞在時間・名札の位置</small></span>' + _nvChev();
+  $('mDesc2').placeholder = 'まだ書いていません';
+  $('mDesc2').addEventListener('input', _nveSpDescBtn);
+  pg.addEventListener('click', e => {
+    const b = e.target.closest('[data-sp],[data-act]'); if (!b || !pg.contains(b)) return;
+    const a = b.dataset.sp, act = b.dataset.act, v = b.dataset.v;
+    if (a === 'back') _nveSpSave(false);
+    else if (a === 'photo') $('mPhotoFile').click();
+    else if (a === 'find') mDescFind(true);
+    else if (a === 'move') { _nveSpSave(true); startMoveSpot(); }
+    else if (a === 'del') { _nveSpSnap = null; deleteEditing(); }
+    else if (a === 'type') { const sel = $('mType'); _pickType(sel.value === v ? 'spot' : v); if (_nveSpRest().indexOf(v) < 0) _nveSpMore = false; _nveSpChips(); }
+    else if (a === 'more') { _nveSpMore = !_nveSpMore; _nveSpChips(); }
+    else if (act === 'role') { _mRoleSet(v); _nveSpRole(); }
+    else if (a === 'onroute') { const c = $('mOnRoute'); c.checked = !c.checked; _nveSpSw(); }
+  });
+}
+function _nveSpRest(){
+  const sel = document.getElementById('mType'), cur = sel.value, main = NVE_SP_MAIN.map(x => x[0]);
+  return [...sel.options].map(x => x.value).filter(v => main.indexOf(v) < 0 && v !== 'spot' && v !== 'node' && ((v !== 'start' && v !== 'goal') || v === cur));
+}
+function _nveSpChips(){
+  const box = document.getElementById('nveSpType'), sel = document.getElementById('mType'); if (!box || !sel) return;
+  const cur = sel.value, opts = [...sel.options].map(x => x.value), rest = _nveSpRest(), inRest = rest.indexOf(cur) >= 0;
+  const chip = (v, l, cls) => '<button type="button" class="' + (cls || '') + (v === cur ? ' on' : '') + '" data-sp="type" data-v="' + v + '" aria-pressed="' + (v === cur) + '">' + (v === cur ? _nvI('check', 18) : '') + escHtml(l) + '</button>';
+  const lab = v => (WT.find(x => x.v === v) || {l: v}).l;
+  box.innerHTML = NVE_SP_MAIN.filter(x => opts.indexOf(x[0]) >= 0).map(x => chip(x[0], x[1])).join('')
+    + (rest.length ? '<button type="button" class="' + (inRest ? 'on' : '') + '" data-sp="more" aria-expanded="' + _nveSpMore + '">' + (inRest ? _nvI('check', 18) + escHtml(lab(cur)) : 'そのほか') + '<i class="cr' + (_nveSpMore ? ' up' : '') + '"></i></button>' : '')
+    + (_nveSpMore ? '<div class="rest">' + rest.map(v => chip(v, lab(v), 'sm')).join('') + '</div>' : '');
+}
+function _nveSpRole(){ const el = document.getElementById('nveSpRole'); if (el) el.innerHTML = _nvSeg('role', [['', 'どちらでもない'], ['start', '出発点'], ['goal', 'ゴール'], ['both', '出発とゴール']], _mRole); }
+function _nveSpSw(){
+  const el = document.getElementById('nveSpSw'); if (!el) return; const on = document.getElementById('mOnRoute').checked;
+  el.innerHTML = '<button type="button" class="nvsp-row" role="switch" aria-checked="' + on + '" data-sp="onroute"><span class="t"><b>ルートに入れる</b><small>番号が付き、ルートがつながります</small></span><i class="nvsw' + (on ? ' on' : '') + '"></i></button>';
+}
+function _nveSpDescBtn(){ const b = document.querySelector('#mOver .nvsp-find'), t = document.getElementById('mDesc2'); if (b && t) b.hidden = !!t.value.trim(); }
+function _nveSpSig(wp){ return JSON.stringify([wp.type, wp.name || '', wp.desc || '', wp.tel || '', wp.url || '', wp.dwell || 0, wp.fitBefore !== false, wp.fitAfter !== false, wp.labelDir || 'auto', _onRouteOf(wp), _roleOf(wp) || '', wp.photos || [], wp.lat, wp.lng]); }   // 保存で埋まる既定値はそろえて比べる
+function _nveSpOpen(wp){
+  _nveSpBuild();
+  _nveSpSnap = _makeSnapshot(); _nveSpSig0 = _nveSpSig(wp); _nveSpMore = false;
+  _nveSpChips(); _nveSpRole(); _nveSpSw(); _nveSpDescBtn();
+  const o = document.getElementById('mOver'); o.classList.add('show'); o.scrollTop = 0;
+  if (!(wp.name || '').trim()) setTimeout(() => { if (editId === wp.id) document.getElementById('mName').focus(); }, 50);
+}
+function _nveSpSave(keep){   // 頁の中身を入れる。直した所があれば、開いたときの控えを取り消しに1回分積む
+  if (editId === null) return;
+  const wp = wps.find(w => w.id === editId); if (!wp) { closeModal(); return; }
+  saveModal(keep);
+  if (_nveSpSnap && _nveSpSig(wp) !== _nveSpSig0) { saveSnapshot(_nveSpSnap); _nveSpSnap = keep ? _makeSnapshot() : null; _nveSpSig0 = _nveSpSig(wp); }
 }
 /* v315：作る画面のメニュー（見本 3-7）。8行を4つのまとまりに。行の先は、作り直すまでは今の版の窓 */
 function _nveMenuHtml(){

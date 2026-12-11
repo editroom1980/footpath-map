@@ -7212,6 +7212,22 @@ def new_make_checks(index_path):
             chk(C, '作る画面の設定は見本 3-18（線とスポットの色・航空写真と地形・使い方。歩くときの案内・圏外・ホーム画面に追加は出さない）',
                 st['page'] == 'set' and all(x in st['t'] for x in ['歩く速さ', 'マップの見た目', '線とスポットの色', '航空写真・地形', '凡例を表示', '使い方', 'アプリについて'])
                 and not any(x in st['t'] for x in ['歩くとき', '圏外', 'ホーム画面に追加']), st['t'][:200])
+            sid = pg.evaluate("() => { const w = wps.find(x => x && x.type !== 'node' && _isNumbered(x)); openModal(w.id); return w.id; }"); pg.wait_for_timeout(400)
+            sp = pg.evaluate("""() => { const o = document.getElementById('mOver'), r = o.getBoundingClientRect();
+                return {show: o.classList.contains('show') && o.classList.contains('nvsp'), full: r.top <= 0 && r.height >= innerHeight - 1 && r.width >= innerWidth - 1,
+                        labs: [...o.querySelectorAll('.nvsp-lab')].map(e => e.textContent), save: [...o.querySelectorAll('button')].some(b => b.offsetParent && b.textContent.trim() === '保存'),
+                        h: (o.querySelector('.nvsp-hd h2') || {}).textContent, u: undoStack.length}; }""")
+            pg.fill('#mName', 'テストの名前'); pg.click('#mOver [data-sp=type][data-v=toilet]'); pg.wait_for_timeout(150)
+            pg.click('#mOver [data-sp=back]'); pg.wait_for_timeout(400)
+            sv = pg.evaluate("(id) => { const w = wps.find(x => x.id === id); return {name: w.name.split('\\n')[0], type: w.type, open: document.getElementById('mOver').classList.contains('show'), u: undoStack.length, dirty: _dirty}; }", sid)
+            pg.evaluate("() => undoLast()"); pg.wait_for_timeout(300)
+            ud = pg.evaluate("(id) => { const w = wps.find(x => x.id === id); return {name: w.name, type: w.type}; }", sid)
+            pg.evaluate("(id) => openModal(id)", sid); pg.wait_for_timeout(300); pg.click('#mOver [data-sp=back]'); pg.wait_for_timeout(300)
+            u2 = pg.evaluate("() => undoStack.length")
+            chk(C, 'スポットを直すは見本 3-2 の全面の頁（種類・出発ゴール・名前・写真・説明・電話・サイト。保存の札は無い）。もどると入り、取り消しで1回分もどる。直さなければ控えを積まない',
+                sp['show'] and sp['full'] and sp['h'] == 'スポットを直す' and sp['labs'] == ['種類', '出発・ゴール', '名前', '写真（12枚まで）', '説明', '電話', 'サイト'] and not sp['save']
+                and sv['name'] == 'テストの名前' and sv['type'] == 'toilet' and not sv['open'] and sv['u'] == sp['u'] + 1 and sv['dirty']
+                and ud['name'] != 'テストの名前' and ud['type'] != 'toilet' and u2 == sp['u'], str(sp)[:200] + str(sv) + str(ud) + str(u2))
             pg.click('#nvm [data-m=tview]'); pg.wait_for_timeout(600)
             v = pg.evaluate("() => ({vm: viewMode, map: document.body.classList.contains('nvmap'), seg: [...document.querySelectorAll('#nvm .nvmseg .nvmt.on')].map(e => e.innerText.trim())})")
             pg.evaluate("() => _nvmClose()"); pg.click('#nvm [data-m=tedit]'); pg.wait_for_timeout(500)
