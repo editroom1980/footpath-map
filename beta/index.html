@@ -366,6 +366,16 @@ body.onezoom #map{touch-action:none}   /* 片手で拡大縮小している間�
 #movePin.show{display:block}
 #movePin .mp-dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;border:2px solid #E84040;box-sizing:content-box}
 body.moving #modeHint{display:none!important}
+body.nvui #moveBar{top:auto;bottom:0;left:0;right:0;transform:none;width:auto;z-index:1400;flex-direction:column;align-items:stretch;gap:12px;border:0;border-radius:24px 24px 0 0;background:#F7EEDC;padding:16px 16px calc(var(--sab,0px) + 12px);box-shadow:0 -4px 16px rgba(20,50,80,.18)}
+body.nvui #moveBar .mv-t{flex:none;font:700 16px/26px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+body.nvui #moveBar .mv-acts{display:flex;gap:10px;margin:0}
+body.nvui #moveBar .mv-b{flex:1 1 0;height:56px;border:0;border-radius:16px;padding:0 12px;background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.18);display:flex;align-items:center;justify-content:center;gap:8px;font:700 17px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .12s ease-out}
+body.nvui #moveBar .mv-b.go{background:#2E78AE;color:#fff}
+body.nvui #moveBar .mv-b:active{transform:scale(.97)}
+body.nvui #movePin{filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+body.nvui #movePin .nvx{display:block}
+body.nvui.moving #nvm .nvetb,body.nvui.moving #nvm .nvehint{display:none!important}
+body.nvui.moving #mobileElevBand{display:none!important}
 .m-move{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;width:100%;margin:0 0 12px;padding:10px 12px;border:1.5px solid #C4B89A;border-radius:10px;background:#fff;color:var(--brand);font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;text-align:left;min-height:var(--tap)}
 .m-move small{flex-basis:100%;font-size:11px;font-weight:normal;color:var(--t-sub);padding-left:22px}
 /* 写真プレビュー */
@@ -4315,7 +4325,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v316';
+const APP_VERSION = 'v317';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -6682,8 +6692,10 @@ function startMoveSpot(){
   document.body.classList.add('moving');
   try { wp.marker.setOpacity(0.35); } catch(_) {}
   const pin = document.getElementById('movePin');
-  if (pin) { const ic = wpIcon(wp); pin.innerHTML = (ic.options.html || '') + '<span class="mp-dot"></span>'; pin.classList.add('show'); _movePinPlace(); }
+  if (NEW_UI) _nveMoveLook();   // v317：見本 3-3
+  if (pin) { const ic = wpIcon(wp); pin.innerHTML = NEW_UI ? NVE_XHAIR : (ic.options.html || '') + '<span class="mp-dot"></span>'; pin.classList.add('show'); _movePinPlace(); }
   const bar = document.getElementById('moveBar'); if (bar) bar.classList.add('show');
+  if (NEW_UI) _nvmLayout();
   leafMap.setView([wp.lat, wp.lng], leafMap.getZoom(), {animate:false});   // まず今の場所を真ん中に。ここから指でずらす
 }
 function _movePinPlace(){
@@ -6697,6 +6709,7 @@ function _moveEnd(){
   if (wp && wp.marker) { try { wp.marker.setOpacity(1); } catch(_) {} try { _declutter(); } catch(_) {} }   // v241：隠す設定の印は隠したまま
   const pin = document.getElementById('movePin'); if (pin) { pin.classList.remove('show'); pin.innerHTML = ''; }
   const bar = document.getElementById('moveBar'); if (bar) bar.classList.remove('show');
+  if (NEW_UI) _nvmLayout();
   return wp;
 }
 function _moveCancel(){ _moveEnd(); }
@@ -13442,6 +13455,15 @@ function _nveBackHtml(){
     + '<button type="button" class="nvmb sec2" data-act="brevert">' + _nvI('restore', 22) + (_nveOrig ? '開いたときの状態に戻す' : '作る前に戻す') + '</button>'
     + '<p class="nvmpnote">' + (_nveOrig ? '一覧から開いたときの状態にもどして、一覧にもどります。今回直したところは消えます。' : 'このマップは残さずに、一覧にもどります。') + '</p>';
 }
+/* v317：スポットを動かす（見本 3-3）。中央の印は十字と青い点。下の帯の文と「ここに動かす」は一度だけ差し替える */
+const NVE_XHAIR = '<svg class="nvx" viewBox="0 0 60 60" width="60" height="60" aria-hidden="true"><g stroke="#163042" stroke-width="3" stroke-linecap="round"><path d="M30 3v13"/><path d="M30 44v13"/><path d="M3 30h13"/><path d="M44 30h13"/></g><circle cx="30" cy="30" r="10" fill="#2E78AE" stroke="#fff" stroke-width="3"/></svg>';
+let _nveMoveDone = false;
+function _nveMoveLook(){
+  if (_nveMoveDone) return; const bar = document.getElementById('moveBar'); if (!bar) return; _nveMoveDone = true;
+  const t = bar.querySelector('.mv-t'), go = bar.querySelector('.mv-b.go');
+  if (t) t.textContent = 'マップをタップするか、マップを動かして中央の印に合わせます';
+  if (go) go.innerHTML = _nvI('check', 22) + 'ここに動かす';
+}
 /* v316：スポットを直す（見本 3-2）。今の編集窓の入力欄を一度だけ新しい頁へ移し、種類・出発とゴール・ルートに入れるは頁の部品で選ぶ。
    直した所はもどるとき（と30秒ごと・アプリを離れるとき）に入れ、直していれば取り消しで1回分もどせる。保存の札は無い */
 const NVE_SP_MAIN = [['view', '見どころ'], ['shrine', '神社・寺'], ['shop', 'お店'], ['toilet', 'トイレ'], ['parking', '駐車場']];
@@ -13574,6 +13596,7 @@ function _nvmSync(){
 function _nvmLayout(){
   const ed = document.body.classList.contains('nvedit');   // v313：作る画面は下の道具の帯の上に高低差
   if (!ed && !document.body.classList.contains('nvmap')) return;
+  if (document.body.classList.contains('moving')) { const mb = document.getElementById('moveBar'); document.body.style.setProperty('--nvp', (mb ? mb.offsetHeight : 0) + 'px'); return; }   // v317：動かす間は下の帯の上に
   const b = document.getElementById('mobileElevBand'), nx = document.querySelector(ed ? '#nvm .nvetb' : '#nvm .nvmnx');
   const bandOn = !!b && getComputedStyle(b).display !== 'none';
   const nxOn = ed || document.body.classList.contains('nvnext');

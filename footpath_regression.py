@@ -7228,6 +7228,18 @@ def new_make_checks(index_path):
                 sp['show'] and sp['full'] and sp['h'] == 'スポットを直す' and sp['labs'] == ['種類', '出発・ゴール', '名前', '写真（12枚まで）', '説明', '電話', 'サイト'] and not sp['save']
                 and sv['name'] == 'テストの名前' and sv['type'] == 'toilet' and not sv['open'] and sv['u'] == sp['u'] + 1 and sv['dirty']
                 and ud['name'] != 'テストの名前' and ud['type'] != 'toilet' and u2 == sp['u'], str(sp)[:200] + str(sv) + str(ud) + str(u2))
+            pg.evaluate("(id) => openModal(id)", sid); pg.wait_for_timeout(300); pg.click('#mOver [data-sp=move]'); pg.wait_for_timeout(400)
+            mv = pg.evaluate("""() => { const b = document.getElementById('moveBar'), r = b.getBoundingClientRect(), tb = document.querySelector('#nvm .nvetb');
+                return {show: b.classList.contains('show'), bottom: Math.abs(r.bottom - innerHeight) < 1.5, t: b.innerText, pin: !!document.querySelector('#movePin.show .nvx'),
+                        tb: tb ? getComputedStyle(tb).display : 'none', page: document.getElementById('mOver').classList.contains('show'), u: undoStack.length,
+                        undoUp: (() => { const u = document.querySelector('#nvm .nvm-undo'); return !u || u.getBoundingClientRect().bottom <= r.top + 1; })()}; }""")
+            pg.evaluate("() => leafMap.panBy([0, -80], {animate: false})"); pg.wait_for_timeout(200)
+            pg.click('#moveBar .mv-b.go'); pg.wait_for_timeout(500)
+            mv2 = pg.evaluate("""(id) => { const w = wps.find(x => x.id === id), c = leafMap.getCenter(), tb = document.querySelector('#nvm .nvetb');
+                return {near: Math.abs(w.lat - c.lat) < 1e-6 && Math.abs(w.lng - c.lng) < 1e-6, show: document.getElementById('moveBar').classList.contains('show'), tb: tb ? getComputedStyle(tb).display : 'none', u: undoStack.length}; }""", sid)
+            chk(C, 'スポットを動かすは見本 3-3（下の帯に文と「やめる／ここに動かす」・中央は十字の印・下の道具の帯は隠れる）。ここに動かすで中央へ動き、取り消しに積まれる',
+                mv['show'] and mv['bottom'] and 'マップをタップするか' in mv['t'] and 'ここに動かす' in mv['t'] and 'やめる' in mv['t'] and mv['pin'] and mv['tb'] == 'none' and not mv['page'] and mv['undoUp']
+                and mv2['near'] and not mv2['show'] and mv2['tb'] != 'none' and mv2['u'] == mv['u'] + 1, str(mv) + str(mv2))
             pg.click('#nvm [data-m=tview]'); pg.wait_for_timeout(600)
             v = pg.evaluate("() => ({vm: viewMode, map: document.body.classList.contains('nvmap'), seg: [...document.querySelectorAll('#nvm .nvmseg .nvmt.on')].map(e => e.innerText.trim())})")
             pg.evaluate("() => _nvmClose()"); pg.click('#nvm [data-m=tedit]'); pg.wait_for_timeout(500)
