@@ -3167,6 +3167,7 @@ const LS_MAIN = Object.assign({}, LS);   // v300：今のアプリ（ルート�
 if (APP_CHANNEL === 'beta') Object.keys(LS).forEach(k => { LS[k] = 'beta.' + LS[k]; });   // v300：試し版の保存は beta. の頭（今のアプリの fp_ に書かない）
 // --- サンプルコース（初回起動時に一度だけ取り込む。削除したら復活しない）---
 const SAMPLE_URL = 'sample.json';   // index.html と同じ場所に置く
+const NVE_SAVE_MS = 30000;          // v314：新しい作る画面で、直したところを自動で保存する間（依頼者 2026-12-12「定期的に自動保存」）
 const DELETE_UNDO_MS = 10000;       // コースを削除したあと「元に戻す」を出しておく時間（v130）
 let   _dblOn = true;         // 往復ずらし表示 ON/OFF（falseで完全に従来の見た目）
 let   _labelSizeIdx = 0;     // 名称ラベルの文字サイズ段階（0=標準/1=大/2=特大）。LABEL_SIZES の添字
@@ -3810,6 +3811,7 @@ async function newCourse() {
   currentCourseId = null;
   _scDismissed = false;    // 新しいコース＝はじめかたを出す（v165）
   clearTimeout(_autoSaveT); _autoSaveT = null; _setSaveState('dirty');   // 新しいコース＝まだ保存されていない（v148）
+  if (NEW_UI) _nveOrig = null;   // v314：一覧に無かったマップ＝戻すと残さない
   if (typeof loadFinds === 'function') loadFinds();   // 発見の印を片づける（v143）
   if (typeof applyTheme === 'function') applyTheme(null, {quiet:true});   // 色を標準に戻す（v145）
 
@@ -3848,6 +3850,7 @@ async function newCourse() {
 
 async function backToS1() {
   if (_customMode_) { showToast('作成・編集モードを終了してください'); return; }
+  if (NEW_UI && _nveBack()) return;   // v314：新しい画面は「保存してもどる／開いたときの状態に戻す」
   if (!_dirty) { _doBackToS1(); return; }
   _askSaveBack();                               // v170：勝手に保存せず、ここで必ず確認する
 }
@@ -4250,7 +4253,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v313';
+const APP_VERSION = 'v314';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -9360,6 +9363,7 @@ async function autoSaveNow(){   // 呼ぶのは「保存して戻る」だけ（
   return ok;
 }
 function _setSaveState(st){
+  if (st === 'dirty') _nveTouched = true;   // v314
   _saveState = st;
   const t = st === 'saved' ? '保存済み' : st === 'saving' ? '保存中…' : st === 'error' ? '保存できず' : '保存';
   document.querySelectorAll('.hbtn-save, .mob-save').forEach(b => {
@@ -12846,6 +12850,7 @@ function loadCourseData(data) {
   currentCourseId = data.id;
   _dirty = false;             // 読み込み直後は未保存の変更なし
   clearTimeout(_autoSaveT); _autoSaveT = null; _setSaveState('saved');
+  if (NEW_UI) { const c0 = getCourses().find(x => x && x.id === data.id); _nveOrig = c0 ? JSON.stringify(c0) : null; _nveTouched = false; }   // v314：もどるときに戻す先
 
   _closeAllSheets();          // v239：前のコースで開いていた窓を持ち込まない
   _resetTools();              // v239：道具は「スポット」から始める
@@ -13225,6 +13230,7 @@ Object.assign(NV_ICON, {"check": '<path d="M5 12l5 5l10 -10"/>'});   // v310
 Object.assign(NV_ICON, {"eye": '<path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M21 12c-2.4 4-5.4 6-9 6s-6.6-2-9-6c2.4-4 5.4-6 9-6s6.6 2 9 6"/>', "share": '<path d="M8 9H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1"/><path d="M12 14V3"/><path d="M9 6l3-3l3 3"/>', "undo": '<path d="M9 14l-4-4l4-4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/>', "redo": '<path d="M15 14l4-4l-4-4"/><path d="M19 10H8a4 4 0 1 0 0 8h1"/>', "dots": '<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>', "search": '<path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0"/><path d="M21 21l-6-6"/>', "via": '<path d="M3 18c4 0 5-12 9-12s5 12 9 12"/><circle cx="12" cy="9.5" r="2.5" fill="currentColor"/>'});   // v313：作る画面
 const NVM_PTS = ['すべて', 'スポット', 'ルート'];   // v309：見本 2-14 の言葉（すべて＝お店やトイレも・スポット＝ルートのスポットだけ・ルート＝線だけ）
 let _nvOpenHow = 'make', _nvmMd = '';   // v313：見るの入口から開いたか（'view'）／いまの画面（view・edit・''）
+let _nveOrig = null, _nveTouched = false, _nveSaving = false;   // v314：一覧から開いたときのマップ（JSON。null＝一覧に無かった新しいマップ）／開いてから直したか／自動で保存している途中か
 let _nveTypeId = null, _nveHeldAt = 0, _nveT = null;   // v313：置いたばかりで種類を選んでいるスポット／長押しで置いた時刻／同期の予約
 let _nvmPage = null;          // 開いているシート（set・about・privacy・terms・cover）。null＝閉じている
 let _nvmCmp = 0;              // コンパス（1＝向きを使う）。enableCompass は1回だけ呼ぶ（iPhone は押したときだけ許可を聞ける）
@@ -13256,6 +13262,9 @@ function _nvmInit(){
   el.addEventListener('click', _nvmClick);
   _ptBindHold(el.querySelector('.nvm-pts'));   // 押すと切り替え・長押しで種類（今の版と同じ）
   _nvmDrag(el.querySelector('.nvmsh'));
+  setInterval(_nveAutoSave, NVE_SAVE_MS);   // v314
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') _nveAutoSave(); });
+  window.addEventListener('pagehide', () => _nveAutoSave());
   const hl = document.querySelector('#mobileElevBand .mob-elev-hl'); if (hl && !hl.querySelector('.nvmsum')) hl.insertAdjacentHTML('beforeend', '<b class="nvmsum"></b>');
   const ch = document.getElementById('mobileElevChev');
   if (ch && !ch.querySelector('.nvmop')) ch.insertAdjacentHTML('beforeend', '<span class="nvmop"><i class="o">' + _nvI('cu', 14) + 'ひらく</i><i class="c">' + _nvI('cd', 14) + 'とじる</i></span>');
@@ -13346,6 +13355,39 @@ function _nveRouteToggle(){
 function _nveTypeCancel(){   // 置いたばかりの1つだけを取り消す
   const id = _nveTypeId; _nvmClose();
   if (wps.length && wps[wps.length - 1].id === id) undoLast();
+}
+/* v314：自動で保存（依頼者 2026-12-12）。新しい画面で、直したところを NVE_SAVE_MS ごと・アプリを離れるときに保存する。
+   一覧へもどるときに「保存してもどる」か「開いたときの状態に戻す」（一覧から開いたときのマップ。新しいマップは残さない）を選ぶ */
+async function _nveAutoSave(){
+  if (window.__noAutoSave || !_dirty || _nveSaving || !document.body.classList.contains('nvui') || document.body.classList.contains('viewonly') || !courseInfo || !courseInfo.name) return false;
+  _nveSaving = true; let ok = false;
+  try { ok = await saveCourse({quiet: true}); } catch(_) { ok = false; }
+  _nveSaving = false; return ok;
+}
+function _nveBack(){
+  if (!document.body.classList.contains('nvui')) return false;   // 埋め込みなど、新しい画面でないときは今までどおり
+  if (!_nveTouched) { _nvmClose(); _doBackToS1(); return true; }
+  _nvmOpen('eback'); return true;
+}
+function _nveBackHtml(){
+  return _nvmHd('一覧にもどります')
+    + '<p class="nvmpnote">直したところは、自動で保存しています。</p>'
+    + '<button type="button" class="nvmb prim" data-act="bsave">' + _nvI('check', 24) + '保存してもどる</button>'
+    + '<button type="button" class="nvmb sec2" data-act="brevert">' + _nvI('restore', 22) + (_nveOrig ? '開いたときの状態に戻す' : '作る前に戻す') + '</button>'
+    + '<p class="nvmpnote">' + (_nveOrig ? '一覧から開いたときの状態にもどして、一覧にもどります。今回直したところは消えます。' : 'このマップは残さずに、一覧にもどります。') + '</p>';
+}
+async function _nveBackSave(){
+  if (_dirty && await saveCourse({quiet: true}) === false) return;   // 保存できなかったら残る（知らせは saveCourse が出す）
+  _nvmClose(); _doBackToS1();
+}
+function _nveRevert(){
+  const l = getCourses(), id = currentCourseId, i = l.findIndex(c => c && id != null && String(c.id) === String(id));
+  if (_nveOrig) { const o = JSON.parse(_nveOrig); if (i >= 0) l[i] = o; else l.push(o); }
+  else if (i >= 0) l.splice(i, 1);
+  if (!setCourses(l) && lsAvail()) { showToast('戻せませんでした（保存容量がいっぱいです）'); return; }
+  const had = !!_nveOrig;
+  _nveTouched = false; _nvmClose(); _doBackToS1();
+  showToast(had ? '開いたときの状態に戻しました' : 'マップを残さずにもどりました');
 }
 function _nvmSync(){
   const on = _nvmOn(), ed = !on && _nveOn(), md = on ? 'view' : ed ? 'edit' : '';
@@ -13754,7 +13796,7 @@ function _nvmRecHtml(){
   return _nvmHd('記録') + _nvSeg('rtab', [['st', 'スタンプ　' + vc.done + '/' + vc.total], ['fd', '見つけた　' + finds.length], ['ph', '写真　' + my.length]], t) + body;
 }
 function _nvmBody(page){
-  return page === 'etype' ? _nveTypeHtml() : page === 'goal' ? _nvmGoalHtml() : page === 'find' ? _nvmFindHtml() : page === 'spot' ? _nvmSpotHtml() : page === 'pts' ? _nvmPtsHtml() : page === 'guide' ? _nvmGuideHtml() : page === 'rec' ? _nvmRecHtml() : page === 'info' ? _nvmInfoHtml() : page === 'cover' ? _nvmCoverHtml() : page === 'about' ? _nvmAboutHtml() : (page === 'privacy' || page === 'terms') ? _nvmDocHtml(page) : _nvmSetHtml();
+  return page === 'eback' ? _nveBackHtml() : page === 'etype' ? _nveTypeHtml() : page === 'goal' ? _nvmGoalHtml() : page === 'find' ? _nvmFindHtml() : page === 'spot' ? _nvmSpotHtml() : page === 'pts' ? _nvmPtsHtml() : page === 'guide' ? _nvmGuideHtml() : page === 'rec' ? _nvmRecHtml() : page === 'info' ? _nvmInfoHtml() : page === 'cover' ? _nvmCoverHtml() : page === 'about' ? _nvmAboutHtml() : (page === 'privacy' || page === 'terms') ? _nvmDocHtml(page) : _nvmSetHtml();
 }
 function _nvmOpen(page){
   if (_nvmPage === 'guide' && page !== 'guide') _nvmGuideVp = null;   // v312：替えたときも片付ける
@@ -13766,9 +13808,9 @@ function _nvmOpen(page){
   const sh = m.querySelector('.nvmsh');
   _nvmPage = page;
   sh.querySelector('.nvmsb').innerHTML = _nvmBody(page);
-  sh.classList.toggle('full', page !== 'etype' && page !== 'cover' && page !== 'info' && page !== 'spot' && page !== 'pts' && page !== 'guide' && page !== 'find' && page !== 'goal');
+  sh.classList.toggle('full', page !== 'eback' && page !== 'etype' && page !== 'cover' && page !== 'info' && page !== 'spot' && page !== 'pts' && page !== 'guide' && page !== 'find' && page !== 'goal');
   sh.classList.toggle('spot', page === 'spot');
-  sh.classList.toggle('pts', page === 'pts' || page === 'etype'); sh.classList.toggle('find', page === 'find'); sh.classList.toggle('goal', page === 'goal'); sh.classList.toggle('guide', page === 'guide');
+  sh.classList.toggle('pts', page === 'pts' || page === 'etype' || page === 'eback'); sh.classList.toggle('find', page === 'find'); sh.classList.toggle('goal', page === 'goal'); sh.classList.toggle('guide', page === 'guide');
   sh.classList.toggle('half', page === 'info');   // 情報は半分の高さで開き、上へ引くと全部
   if (page === 'info') _nvmAllSp = false;
   sh.setAttribute('aria-label', page === 'cover' ? 'マップの表紙' : page === 'info' ? '情報' : page === 'rec' ? '記録' : page === 'spot' ? 'スポット' : page === 'pts' ? 'スポットの出し方' : page === 'find' ? '見つけたものを記録' : page === 'goal' ? '記念写真' : page === 'guide' ? '道の案内' : '設定');
@@ -13860,6 +13902,8 @@ function _nvmClick(e){
     case 'etyp': case 'enone': _nveTypeDone(d.act === 'etyp' ? v : null); return;   // v313：種類を選んで入力へ
     case 'eroute': _nveRouteToggle(); break;
     case 'ecancel': _nveTypeCancel(); return;
+    case 'bsave':  _nveBackSave(); return;   // v314
+    case 'brevert': _nveRevert(); return;
     case 'more':   _nvmOpen('info'); return;
     case 'gretake': _goalImg = null; _goalFile = null; break;
     case 'gshare': shareGoalPhoto(); return;

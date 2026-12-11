@@ -1154,8 +1154,10 @@ def static_checks(src):
         src.count('class="mob-mode-l"') == 4 and src.count('class="cc-act-l"') == 4 and 'ファイルから読み込む（コース・GPX・発見）' in src)
     chk('静的', '最初の案内に「赤い線を引っぱると道順が変わる」がある', '道順を変えたいときは「ルート調整」で赤い線を引っぱります。' in src)
     # --- v148: 手数を減らす（自動保存・道具の整理・スポット編集の畳み込み）---
-    chk('静的', '未保存フラグは _markDirty() だけが立て、勝手には保存しない（v170：自動保存なし・直接 _dirty = true は無い）',
-        src.count('_dirty = true') == 1 and "function _markDirty(){ _dirty = true; _setSaveState('dirty'); }" in src and 'AUTOSAVE_MS' not in src and 'function scheduleAutoSave' not in src and "saveCourse({quiet:true})" in src)
+    chk('静的', '未保存フラグは _markDirty() だけが立て、今の画面では勝手には保存しない（v170：自動保存なし・直接 _dirty = true は無い）'
+        + ('。試し版の新しい画面だけは 2026-12-12 の依頼者の決めで自動で保存し、もどるときに「保存してもどる／開いたときの状態に戻す」を選ぶ（v314）' if IS_BETA else ''),
+        src.count('_dirty = true') == 1 and "function _markDirty(){ _dirty = true; _setSaveState('dirty'); }" in src and 'AUTOSAVE_MS' not in src and 'function scheduleAutoSave' not in src and "saveCourse({quiet:true})" in src
+        and (not IS_BETA or ('const NVE_SAVE_MS = 30000;' in src and 'if (window.__noAutoSave || !_dirty' in src and "if (NEW_UI && _nveBack()) return;" in src and "if (!document.body.classList.contains('nvui')) return false;" in src)))
     chk('静的', '保存ボタンは状態表示（保存済み／保存中…／保存できず）。一覧に戻るときは必ず確認（v170）',
         "st === 'saved' ? '保存済み' : st === 'saving' ? '保存中…'" in src and '_askSaveBack();                               // v170' in src and '.hbtn-save.is-saved{' in src
         and 'id="sbSave"' in src and 'id="sbNoSave"' in src and 'id="sbCancel"' in src)
@@ -7220,6 +7222,22 @@ def new_make_checks(index_path):
             c2 = pg.evaluate("() => ({n: wps.length, page: _nvmPage, hint: document.querySelector('#nvm .nvehint').hidden})")
             chk(C, '長押しはルートに入れて置き、同じく種類のシートが開く。「置くのをやめる」で置いたものだけ消える',
                 c['n'] == 2 and c['route'] is True and c['page'] == 'etype' and c2['n'] == 1 and c2['page'] is None and c2['hint'] is False, str(c) + str(c2))
+            sv = pg.evaluate("async () => { const ok = await _nveAutoSave(); const c = getCourses().find(x => x.id === 'v313-empty'); return {ok: ok, n: c && c.wps.length, dirty: _dirty, touched: _nveTouched}; }")
+            pg.click('#nvm .nvm-back'); pg.wait_for_timeout(500)
+            bk = pg.evaluate("() => ({page: _nvmPage, txt: document.querySelector('#nvm .nvmsh').innerText.replace(/\\s+/g, '')})")
+            pg.click('#nvm [data-act=brevert]'); pg.wait_for_timeout(800)
+            rv = pg.evaluate("() => { const c = getCourses().find(x => x.id === 'v313-empty'); return {n: c && c.wps.length, s1: document.getElementById('s1').style.display !== 'none', s2: document.getElementById('s2').style.display}; }")
+            chk(C, '直したところは自動で保存され、もどるときに「保存してもどる／開いたときの状態に戻す」を選べる。戻すと一覧から開いたときの中身になる（2026-12-12 依頼者の決め）',
+                sv['ok'] and sv['n'] == 1 and not sv['dirty'] and sv['touched'] and bk['page'] == 'eback' and '保存してもどる' in bk['txt'] and '開いたときの状態に戻す' in bk['txt']
+                and rv['n'] == 0 and rv['s1'] and rv['s2'] == 'none', str(sv) + str(bk)[:120] + str(rv))
+            pg.evaluate("() => { _nvOpen(_nvFind('v313-empty'), 'make'); }"); pg.wait_for_timeout(1200)
+            pg.evaluate("() => { _nvePlace(leafMap.containerPointToLatLng([180, 320]), true); _nveTypeDone(null); closeModal(); }"); pg.wait_for_timeout(500)
+            pg.click('#nvm .nvm-back'); pg.wait_for_timeout(400); pg.click('#nvm [data-act=bsave]'); pg.wait_for_timeout(800)
+            sv2 = pg.evaluate("() => { const c = getCourses().find(x => x.id === 'v313-empty'); return {n: c && c.wps.length, s2: document.getElementById('s2').style.display}; }")
+            pg.evaluate("() => { _nvOpen(_nvFind('v313-empty'), 'make'); }"); pg.wait_for_timeout(1000)
+            pg.click('#nvm .nvm-back'); pg.wait_for_timeout(600)
+            nb = pg.evaluate("() => ({page: _nvmPage, s2: document.getElementById('s2').style.display})")
+            chk(C, '「保存してもどる」で今の中身を保存して一覧へ。何も直していなければ、聞かずに一覧へもどる', sv2['n'] == 1 and sv2['s2'] == 'none' and nb['page'] is None and nb['s2'] == 'none', str(sv2) + str(nb))
             pg.evaluate("() => { setCourses(getCourses().filter(x => x.id !== 'v313-empty')); }")
             chk(C, '作る画面の操作でエラーが出ない', not errs, '; '.join(errs)[:200])
             br.close()
