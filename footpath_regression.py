@@ -6986,13 +6986,29 @@ def new_view_checks(index_path):
             back = pg.evaluate("() => !!document.querySelector('#nvm .nvmsh [data-act=about]')")
             pg.click('#nvm .nvmhd [data-m=close]'); pg.wait_for_timeout(500)
             chk(C, 'アプリについて（版数・プライバシーポリシー・ご利用にあたって）を開き、もどるで設定へ、とじるで閉じる',
-                'v303' in ab and 'プライバシーポリシー' in ab and back and not pg.evaluate("() => !!document.querySelector('#nvm.shon')"), ab[:80])
+                pg.evaluate('() => APP_VERSION') in ab and 'プライバシーポリシー' in ab and back and not pg.evaluate("() => !!document.querySelector('#nvm.shon')"), ab[:80])
             pg.evaluate("() => { document.body.classList.add('offline'); _rotOn = true; _nvmRotSync(); }"); pg.wait_for_timeout(200)
             o = pg.evaluate("() => { const V = " + VIS + "; const t = [...document.querySelectorAll('#nvm .nvmt:not(.in), #nvm .nvmoff')].filter(V).map(e => e.getBoundingClientRect()); let ov = 0, small = 0;"
                             " t.forEach((a, i) => { if (a.width < 43.5 || a.height < 43.5) small++; t.forEach((b, j) => { if (j > i && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) ov++; }); });"
                             " return {off: V(document.querySelector('#nvm .nvmoff')), rot: V(document.querySelector('#nvm .nvm-rot')), ov: ov, small: small}; }")
             pg.evaluate("() => { document.body.classList.remove('offline'); _rotOn = false; _nvmRotSync(); }")
             chk(C, '圏外の札・北を上の札が出ても、札どうしは重ならず、どれも 44 以上', o['off'] and o['rot'] and o['ov'] == 0 and o['small'] == 0, str(o))
+            pg.click('#nvm .nvm-info'); pg.wait_for_timeout(700)
+            inf = pg.evaluate("""() => { const sh = document.querySelector('#nvm .nvmsh'), r = sh.getBoundingClientRect();
+              const rows = [...sh.querySelectorAll('[data-act=spot]')].map(b => [b.querySelector('b').textContent, (b.querySelector('small') || {}).textContent || '']);
+              return {half: sh.classList.contains('half'), top: Math.round(r.top), labs: [...sh.querySelectorAll('.nvmlab')].map(e => e.textContent), rows: rows,
+                      dup: rows.filter(x => x[0] === x[1] || /^([SG]|[①-⑳]|\d+)\s/.test(x[0])).length, all: !!sh.querySelector('[data-act=allsp]'), keep: !!sh.querySelector('[data-act=keep]')}; }""")
+            chk(C, '情報の札で情報のシートが半分の高さ（45%）で開き、頭の行・歩く人の心得・スポット（高低差の図・歩く順の6か所・すべて）が出る',
+                inf['half'] and abs(inf['top'] - 380) <= 2 and '歩く人の心得' in inf['labs'] and 'スポット' in inf['labs'] and len(inf['rows']) == 6 and inf['all'], str(inf)[:240])
+            chk(C, '情報のスポットの行は名前だけ（番号・S/G は丸に）、種類が名前と同じなら出さない。自分のマップには「この端末に保存」を出さない',
+                inf['dup'] == 0 and not inf['keep'], str(inf['rows'])[:200])
+            pg.click('#nvm [data-act=allsp]'); pg.wait_for_timeout(300)
+            n_all = pg.evaluate("() => document.querySelectorAll('#nvm [data-act=spot]').length")
+            pg.click('#nvm [data-act=spot] >> nth=1'); pg.wait_for_timeout(600)
+            sp = pg.evaluate("() => ({shon: !!document.querySelector('#nvm.shon'), vid: _viewInfoId})")
+            chk(C, '「すべてのスポット」で全部の行が出て、行を押すとシートを閉じてそのスポットのカードを出す',
+                n_all > 6 and not sp['shon'] and sp['vid'] is not None, str(n_all) + ' ' + str(sp))
+            pg.evaluate("() => { try { closeViewInfo(); } catch(_) {} }")
             pg.evaluate("() => toggleViewMode()"); pg.wait_for_timeout(500)
             e = pg.evaluate("() => { const V = " + VIS + "; return {nvmap: document.body.classList.contains('nvmap'), shelf: V(document.getElementById('mobileShelf'))}; }")
             chk(C, '作るに切り替えると見る画面の札は消え、作る画面は今の版のまま（下の棚が出る）', not e['nvmap'] and e['shelf'], str(e))
