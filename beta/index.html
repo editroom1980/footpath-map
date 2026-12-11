@@ -1714,6 +1714,19 @@ body.nvnext #nvm .nvmnx{display:block}
 #nvm .nvmlk .nnum{width:32px;height:32px;border-radius:16px;font-size:15px;line-height:32px;margin:0 4px}
 #nvm .nvmcv.sm .nvth{width:48px;height:48px}
 #nvm .nvmgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#nvm .nvmoffr{position:fixed;z-index:1140;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(max(var(--nvp,0px),var(--sab)) + 8px);max-width:calc(100vw - 84px);min-height:52px;padding:0 16px;border-radius:14px;background:#163042;color:#fff;display:flex;align-items:center;font:700 15px/21px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;box-shadow:0 2px 8px rgba(20,50,80,.3);pointer-events:none}#nvm .nvmoffr[hidden]{display:none}
+#nvm .nvmsh.goal{max-height:calc(100% - var(--sat0) - 128px)}
+#nvm .nvmgnote{margin:0;font:500 13px/1.6 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5C7790}
+/* v311：わたしの写真を1枚ずつ（見本 2-11）。上に進み具合・名前と時刻・「とじる」の札、下に判・カードの写真にする・保存・小さく赤い削除 */
+body.nv .ms-ttl{font:700 17px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}body.nv .ms-ttl small{font:500 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;opacity:.9}
+body.nv .ms-x{width:52px;height:52px;min-height:0;padding:0;border:0;border-radius:12px;background:#FBF6EA;color:#163042;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+body.nv .ms-x span{font:700 12px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;letter-spacing:-.02em}
+body.nv .ms-foot{left:16px;right:16px;bottom:calc(16px + var(--sab));flex-direction:column;align-items:stretch;gap:8px}
+body.nv .ms-stamp{align-self:flex-end;width:84px;height:84px}
+body.nv .ms-cap{padding:0;font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}body.nv .ms-cap:empty{display:none}
+body.nv .ms-acts{gap:8px}
+body.nv .ms-btn{height:52px;border-radius:14px;background:rgba(22,48,66,.86);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+body.nv .ms-btn.ghost{align-self:flex-end;height:44px;padding:0 16px;border-radius:22px;color:#F2A08F;font-size:14px}
 body.nvpick #nvm .nvm-here,body.nvpick #nvm .nvmstt{display:none}
 #nvm .nvmfp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #nvm .nvmfp label{height:88px;border-radius:16px;background:#DCE9F3;color:#2E78AE;display:flex;align-items:center;justify-content:center;gap:8px;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;cursor:pointer}
@@ -3021,6 +3034,7 @@ const VISIT_RADIUS_M = 10;    // これだけ近づいたら「訪れた」と�
 const STAMP_INKS   = ['#C43E28', '#A8263A', '#2C7350', '#284C88', '#6A428C'];   // v250：スタンプのインク（朱・紅・緑・藍・紫。駅スタンプの5色に倣う）
 const STAMP_FRAMES = ['circle', 'hex', 'oct', 'rings'];                       // v250：枠（丸・六角・八角・四つ丸。同じく駅スタンプの4つの枠）
 const STAMP_SEAL   = '#C2302A';                                                // v250：完歩之印の朱
+const NVM_OFF_ROUTE_M = 40;   // v311：道からこれより離れたら「道から◯m ほど離れています」（見本 2-15）。位置の誤差より離れているときだけ
 const NVM_STAMP_MS = 4000;   // v308：新しいデザインで「スタンプを押しました」の札を出しておく長さ（見本 2-6「4秒で次にもどる」）
 const STAMP_FX_MS  = 2600;                                                     // v250：押した瞬間の演出を出しておく長さ（押せばすぐ閉じる）
 const STAMP_BAD_KANJI = '落失死亡損敗苦病悪終';                                 // v250：スタンプの真ん中の一文字に使わない字
@@ -4203,7 +4217,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v310';
+const APP_VERSION = 'v311';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -10074,7 +10088,9 @@ function toggleNoEdit(){
 let _goalImg = null, _goalFile = null, _goalToastShown = false;
 function openGoalCard(){
   if (!viewMode) { showToast('ゴールの記念写真は「閲覧モード」で作れます'); return; }
-  _goalImg = null; _goalFile = null; _goalRender();
+  _goalImg = null; _goalFile = null;
+  if (NEW_UI && _nvmOn()) { _nvmOpen('goal'); return; }   // v311：見る画面では新しいシート（見本 2-9）
+  _goalRender();
   document.getElementById('goalScrim').style.display = 'block'; document.getElementById('goalSheet').style.display = 'block';
 }
 function closeGoalCard(){ document.getElementById('goalScrim').style.display = 'none'; document.getElementById('goalSheet').style.display = 'none'; }
@@ -10083,6 +10099,7 @@ function _goalStatsText(){
   return (courseInfo.name || '') + (_lastRouteDistM ? '　' + (_lastRouteDistM / 1000).toFixed(1) + ' km' : '') + (vc.total ? '　スタンプ ' + vc.done + ' / ' + vc.total : '');
 }
 function _goalRender(){
+  if (_nvmPage === 'goal') { _nvmRe(); return; }   // v311
   const st = document.getElementById('goalStats'); if (st) st.textContent = _goalStatsText();
   const box = document.getElementById('goalPhoto'); if (!box) return;
   box.innerHTML = _goalImg ? '<img src="' + _goalImg + '" alt="記念写真">'
@@ -11109,6 +11126,10 @@ function openMyStory(i){
       + '<div class="ms-zone prev" id="msPrev"></div><div class="ms-zone next" id="msNext"></div>'
       + '<div class="ms-foot"><div class="ms-stamp" id="msStamp"></div><div class="ms-cap" id="msCap"></div>'
       + '<div class="ms-acts"><button type="button" class="ms-btn tap" id="msCover">カードの写真にする</button><button type="button" class="ms-btn tap" id="msSave">写真に保存</button><button type="button" class="ms-btn ghost tap" id="msDel">消す</button></div></div>';
+    if (NEW_UI) {   // v311：見本 2-11 の字と絵
+      ov.querySelector('#msClose').innerHTML = _nvI('x', 24) + '<span>とじる</span>'; ov.querySelector('#msClose').setAttribute('aria-label', '閉じる');
+      ov.querySelector('#msSave').innerHTML = _nvI('down', 20) + '保存'; ov.querySelector('#msDel').innerHTML = _nvI('trash', 18) + '削除';
+    }
     document.body.appendChild(ov);
     ov.querySelector('#msClose').addEventListener('click', e => { e.stopPropagation(); closeMyStory(); });
     ov.querySelector('#msSave').addEventListener('click', e => { e.stopPropagation(); _myStorySave(); });
@@ -13232,6 +13253,10 @@ function _nvmPtsSync(){ const l = document.querySelector('#nvm .nvm-pts span'); 
 function _nvmNum(wp){ return _hasRole(wp) ? (_roleOf(wp) === 'goal' ? 'G' : 'S') : (_isNumbered(wp) ? String(courseNum(wp) || '') : '・'); }
 function _nvmNext(){
   const m = document.getElementById('nvm'); if (!m) return;
+  { let o = m.querySelector('.nvmoffr'); const off = _walkPos && (Date.now() - (_walkPos.at || 0)) < FIND_POS_FRESH_MS ? _walkPos.off : null;   // v311：道から離れたとき（見本 2-15）
+    const far = document.body.classList.contains('nvmap') && off != null && isFinite(off) && off > NVM_OFF_ROUTE_M && off > (_walkPos.acc || 0);
+    if (far && !o) { o = document.createElement('div'); o.className = 'nvmoffr'; o.setAttribute('role', 'status'); m.appendChild(o); }
+    if (o) { o.hidden = !far; if (far) o.textContent = '道から ' + (Math.round(off / 10) * 10) + 'm ほど離れています'; } }
   const show = document.body.classList.contains('nvmap') && _nvGuideOn() && _stampTargets().length > 0;
   const was = document.body.classList.contains('nvnext');
   document.body.classList.toggle('nvnext', show);
@@ -13492,6 +13517,18 @@ function _nvmPickStart(){
     el.remove(); document.body.classList.remove('nvpick'); if (_fEdit) _nvmOpen('find'); });
   document.body.appendChild(el); document.body.classList.add('nvpick');
 }
+/* v311：記念写真（見本 2-9）。撮るか選ぶと、マップ名・日付・距離・スタンプを焼き込んだ1枚（今の版の _goalAddPhoto）。撮り直す・写真から選ぶ・保存・送る
+   保存も送るも、iPhone では共有の画面（「画像を保存」・アプリへ送る）が開く。PC は保存（ダウンロード） */
+function _nvmGoalHtml(){
+  const pick = (ic, lab, cam) => '<label class="nvmb soft" style="cursor:pointer">' + _nvI(ic, 22) + lab + '<input type="file" accept="image/*"' + (cam ? ' capture="environment"' : '') + ' style="display:none" onchange="_goalAddPhoto(this)"></label>';
+  let h = _nvmHd('記念写真');
+  if (_goalImg) h += '<div class="nvmfimg" style="aspect-ratio:auto"><img src="' + _goalImg + '" alt="記念写真" style="height:auto"></div>'
+    + '<div class="nvm2">' + '<button type="button" class="nvmb sec2" data-act="gretake">' + _nvI('camera', 22) + '撮り直す</button>' + pick('list', '写真から選ぶ').replace('nvmb soft', 'nvmb sec2') + '</div>'
+    + '<div class="nvm2"><button type="button" class="nvmb prim" style="height:56px" data-act="gshare">' + _nvI('down', 22) + '保存</button><button type="button" class="nvmb prim" style="height:56px" data-act="gshare">' + _nvI('send', 22) + '送る</button></div>';
+  else h += '<p class="nvmgnote">' + escHtml(_goalStatsText().trim().replace(/\s*　+\s*/g, '・')) + '</p><p class="nvmgnote">写真に、マップ名・日付・距離・スタンプを焼き込んだ1枚ができます。</p>'
+    + '<div class="nvmfp">' + pick('camera', '撮る', 1).replace('class="nvmb soft" style="cursor:pointer"', '') + pick('list', '写真から選ぶ').replace('class="nvmb soft" style="cursor:pointer"', '') + '</div>';
+  return h;
+}
 let _nvmSpotGrp = null;   // v307：重なっていたスポットの番号（札で並べる）。1つだけのときは null
 function _nvmSpot(id, grp){
   const wp = wps.find(w => String(w.id) === String(id)); if (!wp) return;
@@ -13575,7 +13612,7 @@ function _nvmRecHtml(){
   return _nvmHd('記録') + _nvSeg('rtab', [['st', 'スタンプ　' + vc.done + '/' + vc.total], ['fd', '見つけた　' + finds.length], ['ph', '写真　' + my.length]], t) + body;
 }
 function _nvmBody(page){
-  return page === 'find' ? _nvmFindHtml() : page === 'spot' ? _nvmSpotHtml() : page === 'pts' ? _nvmPtsHtml() : page === 'guide' ? _nvmGuideHtml() : page === 'rec' ? _nvmRecHtml() : page === 'info' ? _nvmInfoHtml() : page === 'cover' ? _nvmCoverHtml() : page === 'about' ? _nvmAboutHtml() : (page === 'privacy' || page === 'terms') ? _nvmDocHtml(page) : _nvmSetHtml();
+  return page === 'goal' ? _nvmGoalHtml() : page === 'find' ? _nvmFindHtml() : page === 'spot' ? _nvmSpotHtml() : page === 'pts' ? _nvmPtsHtml() : page === 'guide' ? _nvmGuideHtml() : page === 'rec' ? _nvmRecHtml() : page === 'info' ? _nvmInfoHtml() : page === 'cover' ? _nvmCoverHtml() : page === 'about' ? _nvmAboutHtml() : (page === 'privacy' || page === 'terms') ? _nvmDocHtml(page) : _nvmSetHtml();
 }
 function _nvmOpen(page){
   const m = document.getElementById('nvm'); if (!m) return;
@@ -13585,12 +13622,12 @@ function _nvmOpen(page){
   const sh = m.querySelector('.nvmsh');
   _nvmPage = page;
   sh.querySelector('.nvmsb').innerHTML = _nvmBody(page);
-  sh.classList.toggle('full', page !== 'cover' && page !== 'info' && page !== 'spot' && page !== 'pts' && page !== 'guide' && page !== 'find');
+  sh.classList.toggle('full', page !== 'cover' && page !== 'info' && page !== 'spot' && page !== 'pts' && page !== 'guide' && page !== 'find' && page !== 'goal');
   sh.classList.toggle('spot', page === 'spot');
-  sh.classList.toggle('pts', page === 'pts'); sh.classList.toggle('find', page === 'find'); sh.classList.toggle('guide', page === 'guide');
+  sh.classList.toggle('pts', page === 'pts'); sh.classList.toggle('find', page === 'find'); sh.classList.toggle('goal', page === 'goal'); sh.classList.toggle('guide', page === 'guide');
   sh.classList.toggle('half', page === 'info');   // 情報は半分の高さで開き、上へ引くと全部
   if (page === 'info') _nvmAllSp = false;
-  sh.setAttribute('aria-label', page === 'cover' ? 'マップの表紙' : page === 'info' ? '情報' : page === 'rec' ? '記録' : page === 'spot' ? 'スポット' : page === 'pts' ? 'スポットの出し方' : page === 'find' ? '見つけたものを記録' : page === 'guide' ? '道の案内' : '設定');
+  sh.setAttribute('aria-label', page === 'cover' ? 'マップの表紙' : page === 'info' ? '情報' : page === 'rec' ? '記録' : page === 'spot' ? 'スポット' : page === 'pts' ? 'スポットの出し方' : page === 'find' ? '見つけたものを記録' : page === 'goal' ? '記念写真' : page === 'guide' ? '道の案内' : '設定');
   m.classList.toggle('shdim', page === 'cover');
   sh.scrollTop = 0; sh.style.transform = '';
   m.classList.add('shon');
@@ -13664,6 +13701,8 @@ function _nvmClick(e){
     case 'a2hs':   openA2hs(); return;
     case 'about': case 'privacy': case 'terms': _nvmOpen(d.act); return;
     case 'more':   _nvmOpen('info'); return;
+    case 'gretake': _goalImg = null; _goalFile = null; break;
+    case 'gshare': shareGoalPhoto(); return;
     case 'fphx':   if (_fEdit) _fEdit.photos = []; break;
     case 'fpick':  _nvmPickStart(); return;
     case 'fsave':  _nvmFindSave(); return;

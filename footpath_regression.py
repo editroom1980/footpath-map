@@ -7074,6 +7074,28 @@ def new_view_checks(index_path):
                 finds = keep; _saveFinds(); _walkPos = null; _nvmClose(); _nvmRecTab = 'st'; return r; }""")
             chk(C, '見つけたものを記録（見本 2-12）：新しいシート（欄はメモ1つ・場所は今いる所から・マップで選ぶ）。記録すると記録の「見つけた」へ。シートの下に空きを残さない',
                 fd['page'] == 'find' and not fd['old'] and not fd['by'] and fd['gap'] <= 60 and fd['where'] and fd['pick'] and fd['picked'] and fd['saved'] == 1 and fd['rec'], str(fd))
+            # v311：記念写真（2-9）・わたしの写真を1枚ずつ（2-11）
+            gl = pg.evaluate("""async () => { const keep = JSON.stringify(_visits); _stampOrder().forEach(w => _visits[w.id] = Date.now()); openGoalCard();
+                const r = {page: _nvmPage, old: getComputedStyle(document.getElementById('goalSheet')).display !== 'none', pick: document.querySelectorAll('#nvm .nvmfp input[type=file]').length};
+                const c = document.createElement('canvas'); c.width = 300; c.height = 200; c.getContext('2d').fillRect(0, 0, 300, 200);
+                const cv = await _goalCompose(c.toDataURL('image/jpeg')); _goalImg = cv.toDataURL('image/jpeg', .8); _goalRender();
+                r.after = [...document.querySelectorAll('#nvm .nvmsh button, #nvm .nvmsh label')].map(b => b.innerText.trim()).filter(Boolean);
+                document.querySelector('#nvm [data-act=gretake]').click(); r.retake = _goalImg === null && !!document.querySelector('#nvm .nvmfp');
+                _nvmClose(); _visits = JSON.parse(keep); return r; }""")
+            chk(C, '記念写真（見本 2-9）：新しいシートで撮る／写真から選ぶ。できたら 撮り直す・写真から選ぶ・保存・送る（古い板は出さない）',
+                gl['page'] == 'goal' and not gl['old'] and gl['pick'] == 2 and gl['after'][-4:] == ['撮り直す', '写真から選ぶ', '保存', '送る'] and gl['retake'], str(gl))
+            ms = pg.evaluate("""async () => { const id = 'my-test-v311', all0 = localStorage.getItem(LS.myPhotos); await _photoPut(id, 'data:image/png;base64,iVBORw0KGgo=');
+                const all = _myAll(), k = _myKey(); all[k] = (all[k] || []).concat([{id: id, wp: _stampOrder()[1].id, at: Date.now(), nm: 'テスト'}]); localStorage.setItem(LS.myPhotos, JSON.stringify(all));
+                openMyStory(_myList().length - 1); const o = document.getElementById('myStory');
+                const r = {show: o.classList.contains('show'), x: o.querySelector('#msClose').innerText.trim(), save: o.querySelector('#msSave').innerText.trim(), del: o.querySelector('#msDel').innerText.trim()};
+                closeMyStory(); if (all0 == null) localStorage.removeItem(LS.myPhotos); else localStorage.setItem(LS.myPhotos, all0); return r; }""")
+            chk(C, 'わたしの写真を1枚ずつ（見本 2-11）：「とじる」の札・保存・削除の字',
+                ms['show'] and ms['x'] == 'とじる' and ms['save'] == '保存' and ms['del'] == '削除', str(ms))
+            of = pg.evaluate("""() => { const keep = _walkPos; _walkPos = {lat: 0, lng: 0, acc: 10, along: 100, off: 53, at: Date.now()}; _nvmNext();
+                const o = document.querySelector('#nvm .nvmoffr'), r = {txt: o && !o.hidden ? o.textContent : ''};
+                _walkPos.off = 12; _nvmNext(); r.near = !o || o.hidden; _walkPos.off = 80; _walkPos.acc = 120; _nvmNext(); r.blur = !o || o.hidden; _walkPos = keep; _nvmNext(); return r; }""")
+            chk(C, '道から離れたとき（見本 2-15）：「道から 50m ほど離れています」。近いとき・位置の誤差の方が大きいときは出さない',
+                of['txt'] == '道から 50m ほど離れています' and of['near'] and of['blur'], str(of))
             dash = pg.evaluate("() => [...document.querySelectorAll('#viewInfoPanel .vip-cv, #viewInfoPanel .vip-my-add, #viewInfoPanel .vip-my')].filter(e => { const c = getComputedStyle(e); return c.borderTopStyle === 'dashed' || c.borderLeftStyle === 'dashed'; }).length")
             pg.click('#nvm .nvm-info'); pg.wait_for_timeout(500)
             both = pg.evaluate("() => ({sheet: !!document.querySelector('#nvm.shon'), card: _viewInfoId})")
