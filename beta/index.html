@@ -4612,7 +4612,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v339';
+const APP_VERSION = 'v340';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -7133,7 +7133,7 @@ function _initWpAddHold(){
 }
 function _askAddWp(ll){
   if (!ll || _wpAdd) return;
-  if (NEW_UI && _nveOn()) { _nveHeldAt = Date.now(); try { if (navigator.vibrate) navigator.vibrate(12); } catch(_) {} _nvePlace(ll, true); return; }   // v313：長押しで置く。v336：ルートに入れるかは開いた窓の「ルートに入れる」で決める（最初はオン）
+  if (NEW_UI && _nveOn()) { _nveHeldAt = Date.now(); try { if (navigator.vibrate) navigator.vibrate(12); } catch(_) {} _nvePlace(ll, false); return; }   // v340：「ルートに入れる」は最初はオフ（依頼者 2026-12-12「標準でオフにしろ」）   // v313：長押しで置く。v336：ルートに入れるかは開いた窓の「ルートに入れる」で決める（最初はオン）
   try { if (navigator.vibrate) navigator.vibrate(12); } catch(_) {}
   const sz = _wpSize()[0];
   const m = L.marker(ll, {icon: L.divIcon({className:'', html:`<div class="wp-ghost" style="width:${sz}px;height:${sz}px"></div>`, iconSize:[sz,sz], iconAnchor:[sz/2,sz/2]}), interactive:false, zIndexOffset:3000}).addTo(leafMap);
@@ -13844,6 +13844,7 @@ function _nvePlace(ll, onRoute){
   const wp = addWp(ll.lat, ll.lng, 'spot'); if (!wp) return;
   _nveSpPend = Object.assign({id: wp.id}, pre); _nvePendLook();
   if (!onRoute) { wp.onRoute = false; clearCache(); redrawStraight(); scheduleRouting(); redrawList(); refreshIcons(); if (typeof scheduleAutoLabels === 'function') scheduleAutoLabels(); }
+  _nveShowSpot(wp);   // v340
   _nveTypeId = wp.id; _nvmOpen('etype');
 }
 function _nveTypeHtml(){
@@ -13857,6 +13858,11 @@ function _nveTypeHtml(){
     + '<div class="nvetg">' + vs.map(chip).join('') + '</div>'
     + '<button type="button" class="nvmb sec2" data-act="enone">種類を選ばずに進む</button>'
     + '<button type="button" class="nvedel" data-act="ecancel">置くのをやめる</button>';
+}
+function _nveShowSpot(wp){   // v340：置いた・ルートから外した・種類を変えたスポットが見せ方（右の列の「コース」「線だけ」・種類を隠す設定）で隠れるなら、すべて表示にもどす（依頼者 2026-12-12「ルート外にスポットがおかれた時、全て表示になってなかったら、自動で全て表示にする」）
+  if (!wp || wp.type === 'node' || _ptShown(wp)) return false;
+  _ptLevel = 0; if (_ptHideTypes.size) { _ptHideTypes.clear(); _ptSave(); } _ptApply(); _nvePendLook();
+  showToast('スポットが隠れないように、ポイントをすべて表示にもどしました'); return true;
 }
 function _nvePendLook(){   // v338：仮のスポットを半分透けに
   const wp = _nveSpPend && wps.find(w => w.id === _nveSpPend.id);
@@ -13878,12 +13884,14 @@ function _nveTypeDone(v){
   _nveTypeGo = true; const wp = wps.find(w => w.id === _nveTypeId); _nvmClose(); _nveTypeGo = false;
   if (!wp) return;
   if (v && wp.type !== v) { wp.type = _normType(v); refreshIcons(); redrawList(); if (typeof scheduleAutoLabels === 'function') scheduleAutoLabels(); }
+  _nveShowSpot(wp);   // v340：種類を隠す設定に当たるときも
   openModal(wp.id);
 }
 function _nveRouteToggle(){
   const wp = wps.find(w => w.id === _nveTypeId); if (!wp) return;
   wp.onRoute = !_onRouteOf(wp);
   clearCache(); redrawStraight(); scheduleRouting(); redrawList(); refreshIcons(); if (typeof scheduleAutoLabels === 'function') scheduleAutoLabels();
+  _nveShowSpot(wp);   // v340
   _nveSoon();
 }
 function _nveTypeCancel(){   // 置いたばかりの1つだけを取り消す（v338：仮を消す。閉じるのと同じ）
@@ -13932,7 +13940,7 @@ function _nveHowHtml(){
   return _nvePgHd('使い方') + '<div class="nvhw"><h3>マップの作り方</h3><p>歩くマップを作り、写真と説明をつけて、歩く人に渡すまでを順番にご案内します。</p>'
     + '<h3>1. マップを作る</h3><p>入口の ' + B('マップを作る') + ' → ' + B('新しいマップを作る') + ' を押します。名前（例：波賀町の棚田マップ）を入れると、マップの画面になります。</p>'
     + '<h3>2. スポットを置く</h3><p>下の帯の ' + B('スポット') + ' を選んでいるときに、マップを<b>長押し</b>すると、そこに仮のスポット（半分透けた印）が出て、窓が開きます。押しただけでは出ません。</p>'
-    + '<ul><li>窓のいちばん上の ' + B('ルートに入れる') + ' で決めます。オン＝歩く順番に入る（番号が付く）、オフ＝立ち寄り先（歩く順番には入らない）</li><li>種類を選ぶと ' + B('スポットの詳細') + ' になります。右上の ' + B('置く') + ' を押すか、名前・説明・写真のどれかを入れると、スポットが置かれます。そのまま続けて入力できます</li><li>種類が決まらないときは ' + B('種類を選ばずに進む') + ' でも進めます</li><li>種類を選ばずに窓を閉じたときや、置かずにもどったときは、仮のスポットは消えます</li><li>あとからでも、スポットを押して ' + B('ルートに入れる') + ' を切り替えられます</li></ul>'
+    + '<ul><li>窓のいちばん上の ' + B('ルートに入れる') + ' で決めます（最初はオフ）。オン＝歩く順番に入る（番号が付く）、オフ＝立ち寄り先（歩く順番には入らない）</li><li>種類を選ぶと ' + B('スポットの詳細') + ' になります。右上の ' + B('置く') + ' を押すか、名前・説明・写真のどれかを入れると、スポットが置かれます。そのまま続けて入力できます</li><li>種類が決まらないときは ' + B('種類を選ばずに進む') + ' でも進めます</li><li>種類を選ばずに窓を閉じたときや、置かずにもどったときは、仮のスポットは消えます</li><li>あとからでも、スポットを押して ' + B('ルートに入れる') + ' を切り替えられます</li></ul>'
     + '<p>お店や神社は、メニューの ' + B('まわりの施設を探す') + ' でまとめて置けます。多すぎたら、メニューの ' + B('スポットの一覧') + ' の ' + B('選ぶ') + ' でまとめて消せます。</p>'
     + '<h3>3. 写真と説明を入れる</h3><p>スポットを押すと ' + B('スポットの詳細') + ' が開き、名前・種類・写真・説明を書けます。右上の ' + B('完了') + ' で閉じます。写真はスポットのカードに表示され、公開したマップにも載ります。</p>'
     + '<h3>4. ルートを整える</h3><p>ルートに入れたスポットが2つ以上になると、道なりに線が引かれます。</p>'
@@ -14561,6 +14569,7 @@ function _nveSpSave(keep){   // 頁の中身を入れる。直した所があれ
   if (editId === null) return;
   const wp = wps.find(w => w.id === editId); if (!wp) { closeModal(); return; }
   saveModal(keep);
+  _nveShowSpot(wp);   // v340：スポットの詳細でルートから外した・種類を変えたとき
   if (_nveSpSnap && _nveSpSig(wp) !== _nveSpSig0) { saveSnapshot(_nveSpSnap); _nveSpSnap = keep ? _makeSnapshot() : null; _nveSpSig0 = _nveSpSig(wp); }
 }
 /* v315：作る画面のメニュー（見本 3-7）。8行を4つのまとまりに。行の先は、作り直すまでは今の版の窓 */

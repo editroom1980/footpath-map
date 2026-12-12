@@ -7637,17 +7637,17 @@ def new_make_checks(index_path):
             pg.click('#nvm [data-act=etyp][data-v=shrine]'); pg.wait_for_timeout(500)
             b = pg.evaluate("() => ({type: wps[0].type, modal: document.getElementById('mOver').classList.contains('show'), page: _nvmPage})")
             pg.click('#mOver [data-sp=ok]'); pg.wait_for_timeout(300)
-            chk(C, 'マップを押しても置かない。長押しで置くと種類のシートが開き、いちばん上の「ルートに入れる」（最初はオン）を切ると立ち寄り先になる。種類を押すと名前・写真の入力に進む（2026-12-12 依頼者の決め・v336）',
-                a0 == 0 and a1['route'] is True and a1['sw'] == 'true' and a['n'] == 1 and a['route'] is False and a['page'] == 'etype' and a['chips'] >= 10 and b['type'] == 'shrine' and b['modal'] and b['page'] is None, str([a0, a1]) + str(a) + str(b))
+            chk(C, 'マップを押しても置かない。長押しで置くと種類のシートが開き、いちばん上の「ルートに入れる」（v340：最初はオフ＝立ち寄り先）を入れるとルートに入る。種類を押すと名前・写真の入力に進む（2026-12-12 依頼者の決め・v336・v340）',
+                a0 == 0 and a1['route'] is False and a1['sw'] == 'false' and a['n'] == 1 and a['route'] is True and a['page'] == 'etype' and a['chips'] >= 10 and b['type'] == 'shrine' and b['modal'] and b['page'] is None, str([a0, a1]) + str(a) + str(b))
             pg.evaluate("() => closeModal()"); pg.wait_for_timeout(300)
             h1 = pg.evaluate("() => document.querySelector('#nvm .nvehint').innerText.replace(/\\s+/g, '')")
-            chk(C, '1つ置いた後は札が替わり、自動で保存していることを知らせる（見本 1-8）', 'スポットを置きました' in h1 and '自動で保存' in h1, h1)
+            chk(C, '1つ置いた後は札が替わり、自動で保存していることを知らせる（見本 1-8。v340：ルートに入れて置いたら「出発点を置きました」）', ('スポットを置きました' in h1 or '出発点を置きました' in h1) and '自動で保存' in h1, h1)
             pg.evaluate("() => _askAddWp(leafMap.containerPointToLatLng([120, 300]))"); pg.wait_for_timeout(600)
             c = pg.evaluate("() => ({n: wps.length, route: _onRouteOf(wps[1]), page: _nvmPage})")
             pg.click('#nvm [data-act=ecancel]'); pg.wait_for_timeout(500)
             c2 = pg.evaluate("() => ({n: wps.length, page: _nvmPage, hint: document.querySelector('#nvm .nvehint').hidden})")
-            chk(C, '長押しはルートに入れて置き、同じく種類のシートが開く。「置くのをやめる」で置いたものだけ消える',
-                c['n'] == 2 and c['route'] is True and c['page'] == 'etype' and c2['n'] == 1 and c2['page'] is None and c2['hint'] is False, str(c) + str(c2))
+            chk(C, '長押しは（v340：最初はルート外で）置き、同じく種類のシートが開く。「置くのをやめる」で置いたものだけ消える',
+                c['n'] == 2 and c['route'] is False and c['page'] == 'etype' and c2['n'] == 1 and c2['page'] is None and c2['hint'] is False, str(c) + str(c2))
             sv = pg.evaluate("async () => { const ok = await _nveAutoSave(); const c = getCourses().find(x => x.id === 'v313-empty'); return {ok: ok, n: c && c.wps.length, dirty: _dirty, touched: _nveTouched}; }")
             pg.click('#nvm .nvm-back'); pg.wait_for_timeout(500)
             bk = pg.evaluate("() => ({page: _nvmPage, txt: document.querySelector('#nvm .nvmsh').innerText.replace(/\\s+/g, '')})")
@@ -7672,9 +7672,18 @@ def new_make_checks(index_path):
             n3 = pg.evaluate("() => wps.length")
             dmE = pg.evaluate("() => { const k = _dmStyle; _dmStyle = 'kinari'; _applyDesignMap(true); const r = {cur: _dmCur(), layer: !!_dmLayer, vm: viewMode}; _dmStyle = k; _applyDesignMap(true); return r; }")
             chk(C, 'v337：作る画面でも設定の見た目（藍の町・白の町）が地図に効く', dmE['cur'] == 'kinari' and dmE['layer'] and not dmE['vm'], str(dmE))
-            chk(C, 'v336：作る画面で地図を押しても置かない。長押しで置くと窓が開き、いちばん上の「ルートに入れる」（最初はオン）で決める',
-                n1['n'] == n0 and n1['page'] is None and n2['n'] == n0 + 1 and n2['page'] == 'etype' and n2['sw'] == 'true' and n3 == n0, str([n0, n1, n2, n3]))
+            chk(C, 'v336：作る画面で地図を押しても置かない。長押しで置くと窓が開き、いちばん上の「ルートに入れる」（v340：最初はオフ）で決める',
+                n1['n'] == n0 and n1['page'] is None and n2['n'] == n0 + 1 and n2['page'] == 'etype' and n2['sw'] == 'false' and n3 == n0, str([n0, n1, n2, n3]))
             pg.evaluate("() => { _nvePlace(leafMap.containerPointToLatLng([180, 320]), true); _nveTypeDone(null); _nveCommitPend(); closeModal(); }"); pg.wait_for_timeout(500)
+            sh = pg.evaluate("""() => { const vis = w => { const e = w.marker && w.marker.getElement(); return !!e && +getComputedStyle(e).opacity > 0 && _ptShown(w); };
+                _ptLevel = 1; _ptApply(); _nvePlace(leafMap.containerPointToLatLng([160, 300]), false); const w1 = wps[wps.length - 1];
+                const r = {lv1: _ptLevel, sh1: _ptShown(w1), pend: !!_nveSpPend}; _nveTypeDone('view'); _nveCommitPend(); closeModal();
+                _ptLevel = 1; _ptHideTypes.add('food'); _ptApply(); const w2 = wps.filter(w => w.type !== 'node' && _onRouteOf(w)).pop(); r.before = _ptShown(w1);
+                openModal(w2.id); document.getElementById('mOver').querySelector('[data-sp=onroute]').click(); _nveSpSave(false);
+                Object.assign(r, {lv2: _ptLevel, hide: _ptHideTypes.size, sh2: _ptShown(w2), off2: !_onRouteOf(w2)});
+                _ptLevel = 1; _ptApply(); _nvePlace(leafMap.containerPointToLatLng([170, 290]), true); r.lv3 = _ptLevel; _nvmClose(); _ptLevel = 0; _ptApply(); return r; }""")
+            chk(C, 'v340：右の列で「コース」（ルートのスポットだけ）や種類を隠していても、ルート外に置いた・ルートから外したスポットが隠れるなら、すべて表示にもどす（依頼者 2026-12-12）。ルートに入れて置くときは変えない',
+                sh['lv1'] == 0 and sh['sh1'] and sh['pend'] and not sh['before'] and sh['lv2'] == 0 and sh['hide'] == 0 and sh['sh2'] and sh['off2'] and sh['lv3'] == 1, str(sh))
             # ── v338：仮のスポットと、スポットの詳細の置く／完了／もどる ──
             q = {}
             q['c1'] = pg.evaluate("() => { const n = wps.length; _nvePlace(leafMap.containerPointToLatLng([200, 300]), true); const w = wps[wps.length - 1]; const r = {n1: wps.length, op: w.marker.options.opacity, pend: !!_nveSpPend}; _nvmClose(); return Object.assign(r, {n0: n, n2: wps.length, pend2: !!_nveSpPend}); }")
