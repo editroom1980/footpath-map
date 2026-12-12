@@ -6977,7 +6977,7 @@ def new_view_checks(index_path):
             st = pg.evaluate("() => { const sh = document.querySelector('#nvm .nvmsh').getBoundingClientRect(), t = document.querySelector('#nvm .nvm-set').getBoundingClientRect();"
                              " return {open: !!document.querySelector('#nvm.shon'), dim: !!document.querySelector('#nvm.shdim'), below: sh.top >= t.bottom, rows: [...document.querySelectorAll('#nvm .nvmsh .nvmlk b')].map(e => e.textContent)}; }")
             chk(C, '設定のシートは設定の札の下から開き（札は隠れない）、案内・コンパス・圏外・凡例・地名・ホーム画面に追加・アプリについての行がある',
-                st['open'] and not st['dim'] and st['below'] and all(k in st['rows'] for k in ['次のスポットを案内する', 'コンパスを表示', '圏外でも見られるようにする', '凡例を表示', '地名とスポット名を表示', 'アプリについて']), str(st)[:240])
+                st['open'] and not st['dim'] and st['below'] and all(k in st['rows'] for k in ['次のスポットを案内する', 'コンパスを表示', '圏外でも見られるようにする', 'アイコンの説明を出す', '地名とスポット名を表示', 'アプリについて']), str(st)[:240])
             pg.click('#nvm .nvmlook [data-v=kinari]'); pg.wait_for_timeout(300)
             pg.click('#nvm .nvmsh [data-act=spd][data-v="2"]'); pg.wait_for_timeout(200)
             pg.click('#nvm .nvmsh [data-act=leg]'); pg.wait_for_timeout(300)
@@ -7408,10 +7408,10 @@ def new_make_checks(index_path):
             ts = pg.evaluate("""async () => { document.querySelectorAll('#toastBox .toast').forEach(x => x.remove());
                 showToast('知らせの試し'); showToast('知らせの試し'); const box = document.getElementById('toastBox'), el = box.querySelector('.toast');
                 const r = {n: box.querySelectorAll('.toast').length, nv: box.classList.contains('nv'), bg: getComputedStyle(el).backgroundColor, fs: getComputedStyle(el).fontSize};
-                await new Promise(q => setTimeout(q, 2600)); r.still = !!box.querySelector('.toast') && box.querySelector('.toast').style.opacity !== '0';
+                await new Promise(q => setTimeout(q, 1500)); r.still = !!box.querySelector('.toast') && box.querySelector('.toast').style.opacity !== '0';
                 box.querySelectorAll('.toast').forEach(x => x.remove()); return r; }""")
-            chk(C, '操作の結果（見本 5-5）は濃紺の面・白い字。同じ知らせは重ねず、4秒出す（今までの 1.8秒より長く）',
-                ts['n'] == 1 and ts['nv'] and ts['bg'] == 'rgb(22, 48, 66)' and ts['fs'] == '15px' and ts['still'], str(ts))
+            chk(C, '操作の結果（見本 5-5）は濃紺の小さい札・白い字。同じ知らせは重ねず、2.5秒出す（v333）',
+                ts['n'] == 1 and ts['nv'] and ts['bg'] == 'rgb(22, 48, 66)' and ts['fs'] == '14px' and ts['still'], str(ts))
             ck = pg.evaluate("""async () => { const keep = runSelfCheck; runSelfCheck = async () => [{sec: 'アプリ'}, _ckRow('ok', 'バージョン', APP_VERSION), {sec: '保存'}, _ckRow('warn', '保存できる量', '4.6MB'), _ckRow('ok', '写真')];
                 await openSelfCheck(); const ov = document.getElementById('checkOver');
                 const r = {nv: ov.classList.contains('nv'), h: ov.querySelector('h2').textContent, cards: ov.querySelectorAll('#ckList .card').length, rows: ov.querySelectorAll('#ckList .row').length, warn: ov.querySelectorAll('#ckList .ic.warn').length, btns: [...ov.querySelectorAll('.ft button')].map(b => b.textContent.trim())};
@@ -7434,6 +7434,30 @@ def new_make_checks(index_path):
                 svg.remove(); return r; }""")
             chk(C, '高低差の急な所（8%〜）は目立つ赤：太い赤の線と、その下の薄い赤の面。PC の図の急も同じ赤（2026-12-12 依頼者）',
                 sp['area'] >= 1 and sp['sw'] > sp['fw'] * 1.5 and sp['last'] == '#D7261E' and sp['pc'] == '#D7261E', str(sp))
+            v3 = pg.evaluate("""() => { const r = {}, ua = (u) => Object.defineProperty(navigator, 'userAgent', {get: () => u, configurable: true});
+                ua('Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1');
+                r.i27 = _a2Screen('ios').steps.join('|');
+                ua('Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1');
+                r.i26 = _a2Screen('ios').steps.join('|');
+                ua('Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/28.0 Chrome/130.0 Mobile Safari/537.36');
+                r.sam = _a2Screen('android').steps.join('|');
+                delete navigator.userAgent;
+                const nvm = document.getElementById('nvm'), st = document.createElement('div'); st.className = 'nvmstrip'; st.style.cssText = 'display:flex;width:120px;overflow-x:auto';
+                for (let i = 0; i < 20; i++) { const b = document.createElement('i'); b.style.cssText = 'flex:none;width:40px;height:20px'; if (i === 15) b.className = 'cur'; st.appendChild(b); }
+                nvm.prepend(st); _nvmStripCur(); const a = st.getBoundingClientRect(), c = st.querySelector('.cur').getBoundingClientRect(); r.strip = c.left >= a.left - 1 && c.right <= a.right + 1; st.remove();
+                document.querySelectorAll('#undoToast').forEach(x => x.remove()); const ed = document.body.classList.contains('nvedit'), nv0 = document.body.classList.contains('nv'); document.body.classList.add('nvedit'); document.body.classList.remove('nv');
+                _showUndoToast('試し', () => {}, 1000); r.noUndoInEdit = !document.getElementById('undoToast'); if (!ed) document.body.classList.remove('nvedit'); if (nv0) document.body.classList.add('nv');
+                document.querySelectorAll('#toastBox .toast').forEach(x => x.remove()); showToast('保存しました'); r.skip = !document.querySelector('#toastBox .toast');
+                showToast('道から 60m ほど離れています'); r.keep = !!document.querySelector('#toastBox .toast'); document.querySelectorAll('#toastBox .toast').forEach(x => x.remove());
+                r.thumb = /canvas class="nvmapc"/.test(_nvRouteSvg({ll: [35.15, 134.44]}, 56, 56, 6, true));
+                const H = document.documentElement.outerHTML; r.notch = H.indexOf('padding-top:var(--sat0);height:calc(var(--sat) - var(--sat0))') > 0 && !!document.querySelector('#nv .nvtopb');
+                r.leg = H.indexOf('.sh-legend{display:flex;flex-direction:row') > 0; return r; }""")
+            chk(C, 'v333：ホーム画面に追加は版ごと（iOS 27 はアドレス欄の左の ≡→共有、26 は ⋯、Samsung は ≡→ページを追加）',
+                'アドレス欄の左' in v3['i27'] and '共有' in v3['i27'] and 'アドレス欄の左' not in v3['i26'] and 'ページを追加' in v3['sam'], str(v3)[:300])
+            chk(C, 'v333：番号の列は開いている番号へ寄る・作る画面では「元にもどす」を出さない・見れば分かる知らせは出さない',
+                v3['strip'] and v3['noUndoInEdit'] and v3['skip'] and v3['keep'], str(v3)[:300])
+            chk(C, 'v333：縮図にマップを敷く・上の端は安全域を padding にした無地の箱（一覧にも）・アイコンの説明は1行',
+                v3['thumb'] and v3['notch'] and v3['leg'], str(v3)[:300])
             ps = pg.evaluate("""async () => { _nvePgClose(true); _nvmClose(); await openPrintSheet(); await new Promise(r => setTimeout(r, 300)); const ov = document.getElementById('sheetOver');
                 const r = {nv: ov.classList.contains('nv'), shown: getComputedStyle(ov).display, h: (ov.querySelector('h2') || {}).textContent, btns: [...ov.querySelectorAll('.nvps-ft button')].map(b => b.textContent.trim()), paper: !!ov.querySelector('#printSheet .sh-title')};
                 ov.querySelector('.nvps-bk').click(); r.closed = getComputedStyle(ov).display === 'none'; return r; }""")
@@ -7452,7 +7476,7 @@ def new_make_checks(index_path):
             st = pg.evaluate("() => ({page: _nvmPage, t: document.querySelector('#nvm .nvmsh').innerText})")
             pg.evaluate("() => _nvmClose()")
             chk(C, '作る画面の設定は見本 3-18（線とスポットの色・航空写真と地形・使い方。歩くときの案内・圏外・ホーム画面に追加は出さない）',
-                st['page'] == 'set' and all(x in st['t'] for x in ['歩く速さ', 'マップの見た目', '線とスポットの色', '航空写真・地形', '凡例を表示', '使い方', 'アプリについて'])
+                st['page'] == 'set' and all(x in st['t'] for x in ['歩く速さ', 'マップの見た目', '線とスポットの色', '航空写真・地形', 'アイコンの説明を出す', '使い方', 'アプリについて'])
                 and not any(x in st['t'] for x in ['歩くとき', '圏外', 'ホーム画面に追加']), st['t'][:200])
             sid = pg.evaluate("() => { const w = wps.find(x => x && x.type !== 'node' && _isNumbered(x)); openModal(w.id); return w.id; }"); pg.wait_for_timeout(400)
             sp = pg.evaluate("""() => { const o = document.getElementById('mOver'), r = o.getBoundingClientRect();
