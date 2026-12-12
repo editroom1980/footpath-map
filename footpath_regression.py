@@ -1011,7 +1011,7 @@ def static_checks(src):
     chk('静的', 'スポットの編集：番号のスイッチ（道順に入れる）を上に出す', 'class="m-switch"' in src and src.index('id="mOnRoute"') < src.index('id="mName"'))
     # --- v154: ノッチ／ステータスバーに重ならない（致命的・オーナー指摘）---
     chk('静的', '地図はノッチの下まで広げ（viewport-fit=cover・透明ステータスバー・v261 で戻した）、押す部品は全部 --sat で下げる。印刷用シートは外側タップと Esc で閉じる',
-        'viewport-fit=cover">' in src and 'status-bar-style" content="black-translucent"' in src and ':root{--sat0:env(safe-area-inset-top,0px);--sat:max(calc(var(--sat0) + min(36px, var(--sat0) * 1000)), min(98px, var(--sat0) * 1000));--sab:max(env(safe-area-inset-bottom,0px), var(--sab-min,0px));--top-gap:4px}' in src
+        (('viewport-fit=cover' not in src.split('name="viewport"')[1].split('>')[0]) if IS_BETA else ('viewport-fit=cover">' in src)) and 'status-bar-style" content="black-translucent"' in src and ':root{--sat0:env(safe-area-inset-top,0px);--sat:max(calc(var(--sat0) + min(36px, var(--sat0) * 1000)), min(98px, var(--sat0) * 1000));--sab:max(env(safe-area-inset-bottom,0px), var(--sab-min,0px));--top-gap:4px}' in src
         and all(re.search(r'#' + i + r'\{[^}]*var\(--sat\)', src) for i in ('modeHint', 'offlineBadge', 'crFinishBar', 'sheetOver', 'nextBar', 'shareFileBar'))
         and re.search(r'#mobileTopBar\{[^}]*var\(--sat\)', src) and 'padding:var(--sat) 0 var(--sab)' in src
         and src.split("get('debug')")[0].count('env(safe-area-inset-top') == 1   # :root の定義だけ（他は var(--sat) 経由）
@@ -1019,7 +1019,7 @@ def static_checks(src):
     chk('静的', '一覧のタイトルもステータスバーのすぐ下（#s1 の上は --top-gap だけ・見出しの上の余白なし）（v258）',
         'padding:max(var(--top-gap),var(--sat)) 12px max(40px,var(--sab))}' in src and '.s1-header{padding:0 4px 16px}' in src and 'max(20px,var(--sat))' not in src)
     chk('静的', 'ノッチの部分を無地の帯にしない（viewport-fit=cover を外さない・v260 の誤りを v261 で戻した）。下の余白はホームバーぶんを最小に（--sab-min）',
-        'user-scalable=no, viewport-fit=cover">' in src and 'readdBar' not in src and 'showReaddBar' not in src
+        ((('viewport-fit=cover' not in src.split('name="viewport"')[1].split('>')[0]) if IS_BETA else ('viewport-fit=cover">' in src)) or 'user-scalable=no, viewport-fit=cover">' in src) and 'readdBar' not in src and 'showReaddBar' not in src
         and "if (/iPhone/.test(ua) && big >= 812) v = 34;" in src and "document.documentElement.style.setProperty('--sab-min', v + 'px');" in src)
     chk('静的', 'スマホの書き出し（バックアップ・コース・GPX）は共有の画面で渡す（ダウンロードだと関係ないアプリが「で開く」に出る）。開けなければ「保存する」ボタンで押し直す（v260）',
         "if (_isTouch() && file && navigator.share && navigator.canShare && navigator.canShare({files: [file]})) { _shareFile(file); return; }" in src
@@ -1111,7 +1111,7 @@ def static_checks(src):
     chk('静的', '押す部品を置き始める高さ（--sat）はノッチ＋36pt・少なくとも98pt。ノッチが無い画面では0。ページの高さの補いはノッチそのもの（--sat0）で、検査用の ?safe= も --sat0 を偽装する',
         'html,body{touch-action:manipulation;min-height:calc(100% + var(--sat0));' in src
         and "document.documentElement.style.setProperty('--sat0', v + 'px')" in src
-        and 'class="sat-band"' not in src and 'viewport-fit=cover">' in src)
+        and 'class="sat-band"' not in src and (('viewport-fit=cover' not in src.split('name="viewport"')[1].split('>')[0]) if IS_BETA else ('viewport-fit=cover">' in src)))
     # --- v247: 保存・公開を右の列のアイコンに／現在地は「追いかける」1つ（オーナー指示）---
     _tb = src[src.index('<div id="mobileTopBar">'):src.index('<div id="modeHint"')]
     chk('静的', 'スマホの上の段は「戻る」だけ。保存・公開（配る→公開）は右の列のアイコン（絵つき・名前つき）。◎（現在地へ）はスマホに無い',
@@ -7457,9 +7457,10 @@ def new_make_checks(index_path):
             chk(C, 'v333：番号の列は開いている番号へ寄る・作る画面では「元にもどす」を出さない・見れば分かる知らせは出さない',
                 v3['strip'] and v3['noUndoInEdit'] and v3['skip'] and v3['keep'], str(v3)[:300])
             cap = pg.evaluate("""() => { const c = document.getElementById('nvTopCap'); if (!c) return null; const q = getComputedStyle(c);
-                return {pe: q.pointerEvents, pos: q.position, z: +q.zIndex, top: c.getBoundingClientRect().top, op: q.backgroundColor.indexOf('rgba') < 0}; }""")
-            chk(C, 'v334：上の端にどの頁よりも上の、触れる無地の箱（iOS が数えてぼかさない）',
-                cap and cap['pe'] != 'none' and cap['pos'] == 'fixed' and cap['z'] >= 9000 and cap['top'] == 0 and cap['op'], str(cap))
+                const r = c.getBoundingClientRect(), r0 = {pos: q.position, z: +q.zIndex, top: r.top, h: r.height, w: r.width >= innerWidth, op: q.backgroundColor.indexOf('rgba') < 0, clip: q.backgroundClip, pe: q.pointerEvents, disp: q.display};
+                c.dataset.col = 'x'; _nvCapSync(); const c2 = document.getElementById('nvTopCap'); r0.swapped = c2 !== c && !!c2.dataset.col && c2.dataset.col !== 'x'; return r0; }""")
+            chk(C, 'v335：Safari がステータスバーの色を取る上の端の箱（高さ 11px 以上・幅いっぱい・最初から出す・描かない）。色を替えたら箱を差し替える',
+                cap and cap['pos'] == 'fixed' and cap['z'] >= 9000 and cap['top'] == 0 and cap['h'] >= 11 and cap['w'] and cap['op'] and cap['clip'] == 'text' and cap['pe'] == 'none' and cap['disp'] == 'block' and cap['swapped'], str(cap))
             chk(C, 'v333：縮図にマップを敷く・上の端は安全域を padding にした無地の箱（一覧にも）・アイコンの説明は1行',
                 v3['thumb'] and v3['notch'] and v3['leg'], str(v3)[:300])
             ps = pg.evaluate("""async () => { _nvePgClose(true); _nvmClose(); await openPrintSheet(); await new Promise(r => setTimeout(r, 300)); const ov = document.getElementById('sheetOver');
