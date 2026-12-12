@@ -15,13 +15,14 @@ INDEX = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.pa
 # コース・データ・道具・アイコンはルートに1つ（REPO_DIR）。HTTP で /beta/ を開く検査は、保存の頭が beta. になる（LSP）。
 APP_DIR = os.path.dirname(os.path.abspath(INDEX))
 IS_BETA = os.path.basename(APP_DIR) == 'beta'
+NEWF = IS_BETA or 'const NEW_UI = !/[?&]ui=old(&|$)/.test(location.search);' in open(INDEX, encoding='utf-8').read()   # v340：本番も試し版と同じファイル（新しい画面）
 REPO_DIR = os.path.dirname(APP_DIR) if IS_BETA else APP_DIR
 LSP = 'beta.' if IS_BETA else ''
 CPX = 'fpb-' if IS_BETA else 'fp-'      # キャッシュの頭
 APP_PATH = '/beta/index.html' if IS_BETA else '/index.html'
 # v302：試し版は新しい入口と一覧で始まる。今までの画面の検査（圏外・WebKit）は ?ui=old で古い一覧を出して確かめる。新しい画面は new_ui_checks
-UIQ = '?ui=old&' if IS_BETA else '?'
-UIQ0 = '?ui=old' if IS_BETA else ''
+UIQ = '?ui=old&' if NEWF else '?'
+UIQ0 = '?ui=old' if NEWF else ''
 
 # === 固定テスト資産：実コース「千種町千草〜岩野辺」の実OSRM形状(249点) ===
 REAL_ROUTE = [
@@ -857,7 +858,7 @@ def static_checks(src):
         and "return /\\.json$/i.test(s) ? dir + s : null;" in src and "/[:?#%<>\"|*]/.test(s)" in src)
     # --- v196: library に置いた「コースのファイル」もそのまま並ぶ（写真つきで開ける）---
     chk('静的', 'library/ の .json は共有リンクとして開ける。書き出したコースのファイルを置いただけでも一覧に並ぶ。ファイルで出すときは library の画面を開く',
-        "if (s.slice(0, 8) === 'library/')" in src and ("if (entry.file) { location.href = " + ('_appBaseUrl()' if IS_BETA else '_shareBaseUrl()') + " + '?course=' + encodeURIComponent(entry.file); return; }") in src   # v302：試し版は試し版の中で開く
+        "if (s.slice(0, 8) === 'library/')" in src and ("if (entry.file) { location.href = " + ('_appBaseUrl()' if NEWF else '_shareBaseUrl()') + " + '?course=' + encodeURIComponent(entry.file); return; }") in src   # v302：試し版は試し版の中で開く
         and 'if (Array.isArray(c.wps)) out.push({name: c.name' in src)
     # --- v195: 保存先を持たない人は「作者に送って載せてもらう」／受け取った作者はそのまま載せる ---
     # --- v194: 合言葉の作り方を、GitHub の画面の順番どおりに出す ---
@@ -1011,7 +1012,7 @@ def static_checks(src):
     chk('静的', 'スポットの編集：番号のスイッチ（道順に入れる）を上に出す', 'class="m-switch"' in src and src.index('id="mOnRoute"') < src.index('id="mName"'))
     # --- v154: ノッチ／ステータスバーに重ならない（致命的・オーナー指摘）---
     chk('静的', '地図はノッチの下まで広げ（viewport-fit=cover・透明ステータスバー・v261 で戻した）、押す部品は全部 --sat で下げる。印刷用シートは外側タップと Esc で閉じる',
-        (('viewport-fit=cover' not in src.split('name="viewport"')[1].split('>')[0]) if IS_BETA else ('viewport-fit=cover">' in src)) and 'status-bar-style" content="black-translucent"' in src and ':root{--sat0:env(safe-area-inset-top,0px);--sat:max(calc(var(--sat0) + min(36px, var(--sat0) * 1000)), min(98px, var(--sat0) * 1000));--sab:max(env(safe-area-inset-bottom,0px), var(--sab-min,0px));--top-gap:4px}' in src
+        (('viewport-fit=cover' not in src.split('name="viewport"')[1].split('>')[0]) if NEWF else ('viewport-fit=cover">' in src)) and 'status-bar-style" content="black-translucent"' in src and ':root{--sat0:env(safe-area-inset-top,0px);--sat:max(calc(var(--sat0) + min(36px, var(--sat0) * 1000)), min(98px, var(--sat0) * 1000));--sab:max(env(safe-area-inset-bottom,0px), var(--sab-min,0px));--top-gap:4px}' in src
         and all(re.search(r'#' + i + r'\{[^}]*var\(--sat\)', src) for i in ('modeHint', 'offlineBadge', 'crFinishBar', 'sheetOver', 'nextBar', 'shareFileBar'))
         and re.search(r'#mobileTopBar\{[^}]*var\(--sat\)', src) and 'padding:var(--sat) 0 var(--sab)' in src
         and src.split("get('debug')")[0].count('env(safe-area-inset-top') == 1   # :root の定義だけ（他は var(--sat) 経由）
@@ -1019,7 +1020,7 @@ def static_checks(src):
     chk('静的', '一覧のタイトルもステータスバーのすぐ下（#s1 の上は --top-gap だけ・見出しの上の余白なし）（v258）',
         'padding:max(var(--top-gap),var(--sat)) 12px max(40px,var(--sab))}' in src and '.s1-header{padding:0 4px 16px}' in src and 'max(20px,var(--sat))' not in src)
     chk('静的', 'ノッチの部分を無地の帯にしない（viewport-fit=cover を外さない・v260 の誤りを v261 で戻した）。下の余白はホームバーぶんを最小に（--sab-min）',
-        ((('viewport-fit=cover' not in src.split('name="viewport"')[1].split('>')[0]) if IS_BETA else ('viewport-fit=cover">' in src)) or 'user-scalable=no, viewport-fit=cover">' in src) and 'readdBar' not in src and 'showReaddBar' not in src
+        ((('viewport-fit=cover' not in src.split('name="viewport"')[1].split('>')[0]) if NEWF else ('viewport-fit=cover">' in src)) or 'user-scalable=no, viewport-fit=cover">' in src) and 'readdBar' not in src and 'showReaddBar' not in src
         and "if (/iPhone/.test(ua) && big >= 812) v = 34;" in src and "document.documentElement.style.setProperty('--sab-min', v + 'px');" in src)
     chk('静的', 'スマホの書き出し（バックアップ・コース・GPX）は共有の画面で渡す（ダウンロードだと関係ないアプリが「で開く」に出る）。開けなければ「保存する」ボタンで押し直す（v260）',
         "if (_isTouch() && file && navigator.share && navigator.canShare && navigator.canShare({files: [file]})) { _shareFile(file); return; }" in src
@@ -1111,7 +1112,7 @@ def static_checks(src):
     chk('静的', '押す部品を置き始める高さ（--sat）はノッチ＋36pt・少なくとも98pt。ノッチが無い画面では0。ページの高さの補いはノッチそのもの（--sat0）で、検査用の ?safe= も --sat0 を偽装する',
         'html,body{touch-action:manipulation;min-height:calc(100% + var(--sat0));' in src
         and "document.documentElement.style.setProperty('--sat0', v + 'px')" in src
-        and 'class="sat-band"' not in src and (('viewport-fit=cover' not in src.split('name="viewport"')[1].split('>')[0]) if IS_BETA else ('viewport-fit=cover">' in src)))
+        and 'class="sat-band"' not in src and (('viewport-fit=cover' not in src.split('name="viewport"')[1].split('>')[0]) if NEWF else ('viewport-fit=cover">' in src)))
     # --- v247: 保存・公開を右の列のアイコンに／現在地は「追いかける」1つ（オーナー指示）---
     _tb = src[src.index('<div id="mobileTopBar">'):src.index('<div id="modeHint"')]
     chk('静的', 'スマホの上の段は「戻る」だけ。保存・公開（配る→公開）は右の列のアイコン（絵つき・名前つき）。◎（現在地へ）はスマホに無い',
@@ -1156,9 +1157,9 @@ def static_checks(src):
     chk('静的', '最初の案内に「赤い線を引っぱると道順が変わる」がある', '道順を変えたいときは「ルート調整」で赤い線を引っぱります。' in src)
     # --- v148: 手数を減らす（自動保存・道具の整理・スポット編集の畳み込み）---
     chk('静的', '未保存フラグは _markDirty() だけが立て、今の画面では勝手には保存しない（v170：自動保存なし・直接 _dirty = true は無い）'
-        + ('。試し版の新しい画面だけは 2026-12-12 の依頼者の決めで自動で保存し、もどるときに「保存してもどる／開いたときの状態に戻す」を選ぶ（v314）' if IS_BETA else ''),
+        + ('。試し版の新しい画面だけは 2026-12-12 の依頼者の決めで自動で保存し、もどるときに「保存してもどる／開いたときの状態に戻す」を選ぶ（v314）' if NEWF else ''),
         src.count('_dirty = true') == 1 and "function _markDirty(){ _dirty = true; _setSaveState('dirty'); }" in src and 'AUTOSAVE_MS' not in src and 'function scheduleAutoSave' not in src and "saveCourse({quiet:true})" in src
-        and (not IS_BETA or ('const NVE_SAVE_MS = 30000;' in src and 'if (window.__noAutoSave || !_dirty' in src and "if (NEW_UI && _nveBack()) return;" in src and "if (!document.body.classList.contains('nvui')) return false;" in src)))
+        and (not NEWF or ('const NVE_SAVE_MS = 30000;' in src and 'if (window.__noAutoSave || !_dirty' in src and "if (NEW_UI && _nveBack()) return;" in src and "if (!document.body.classList.contains('nvui')) return false;" in src)))
     chk('静的', '保存ボタンは状態表示（保存済み／保存中…／保存できず）。一覧に戻るときは必ず確認（v170）',
         "st === 'saved' ? '保存済み' : st === 'saving' ? '保存中…'" in src and '_askSaveBack();                               // v170' in src and '.hbtn-save.is-saved{' in src
         and 'id="sbSave"' in src and 'id="sbNoSave"' in src and 'id="sbCancel"' in src)
@@ -1576,7 +1577,7 @@ def functional_checks(index_path):
         errs = []
         page.on('pageerror', lambda e: errs.append(str(e)))
         page.on('dialog', lambda d: d.accept())
-        page.goto('file://' + tpath, wait_until='domcontentloaded'); page.wait_for_timeout(400)
+        page.goto('file://' + tpath + UIQ0, wait_until='domcontentloaded'); page.wait_for_timeout(400)   # v339：本番も新しい画面なので、古い画面の検査は ?ui=old
         page.evaluate("() => { window.__noAutoSave = true; }")   # v148: 検査中は自動保存を止める（状態が勝手に保存されないように）
         page.evaluate("() => { _boxCfgCache = null; }")          # v199: 検査中は「みんなの箱」につながない（本物の箱に書き込まないため）
         page.click('.s1-fab'); page.wait_for_timeout(120)
@@ -6408,7 +6409,7 @@ def visual_checks(index_path):
         chk('見た目', '画像比較の準備', False, 'Pillow が未導入 → pip install pillow'); return
 
     here = REPO_DIR
-    base_dir = os.path.join(here, 'tests', 'baseline_beta' if IS_BETA else 'baseline')   # v300：試し版は画面が変わるので基準画像を分ける
+    base_dir = os.path.join(here, 'tests', 'baseline_beta' if NEWF else 'baseline')   # v300：試し版は画面が変わるので基準画像を分ける
     os.makedirs(base_dir, exist_ok=True)
     mark = os.path.join(base_dir, 'PLATFORM.txt')
     plat = _visual_platform()
@@ -6448,7 +6449,7 @@ def visual_checks(index_path):
         ctx = b.new_context(viewport={'width': 1100, 'height': 800}, device_scale_factor=1)
         ctx.add_init_script("try { localStorage.setItem('fp_dm_style', 'off'); } catch(_) {}")   # v263：前の印の検査は「いつもの地図」で
         page = ctx.new_page()
-        page.goto('file://' + tpath, wait_until='domcontentloaded'); page.wait_for_timeout(400)
+        page.goto('file://' + tpath + UIQ0, wait_until='domcontentloaded'); page.wait_for_timeout(400)   # v339：本番も新しい画面なので、古い画面の検査は ?ui=old
         page.evaluate("() => { window.__noAutoSave = true; }")   # v148: 検査中は自動保存を止める（状態が勝手に保存されないように）
         page.evaluate("() => { _boxCfgCache = null; }")          # v199: 検査中は「みんなの箱」につながない（本物の箱に書き込まないため）
         page.click('.s1-fab'); page.wait_for_timeout(120)
@@ -6558,6 +6559,61 @@ def visual_checks(index_path):
 #   ・試し版の ?nosw=1 は試し版の受け持ちだけ消す
 # を、ルートから HTTP で配って確かめる（SW は file:// では動かないため）。
 # ============================================================
+def root_switch_checks(index_path):
+    """v339：本番（/index.html）も新しい画面になった（依頼者 2026-12-12「本番をこれに入れ替えろ」）。本番の保存は今までの fp_ のまま。
+    同じ端末に試し版のマップがあれば「試し版のマップを写す」で本番へ写せる（本番で後から直したマップは上書きしない）。"""
+    if IS_BETA or not NEWF:
+        return
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver
+    class _Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    try:
+        httpd = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(_Q, directory=REPO_DIR)); httpd.daemon_threads = True
+    except Exception as e:
+        chk('本番', 'ローカル配信を起動できる', False, str(e)); return
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    root = f'http://127.0.0.1:{httpd.server_address[1]}/index.html'
+    try:
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(); pg = b.new_context(viewport={'width': 390, 'height': 844}).new_page(); errs = []
+            pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('dialog', lambda d: d.accept())
+            pg.goto(root + '?nosw=1&offauto=0', wait_until='domcontentloaded')
+            pg.wait_for_function("() => document.querySelector('#nvEntry.on')", timeout=15000)
+            r0 = pg.evaluate("() => ({ch: APP_CHANNEL, nv: NEW_UI, key: LS.courses, title: document.title, ent: !!document.querySelector('#nvEntry.on')})")
+            pg.wait_for_function("() => localStorage.getItem(LS.sampleDone) === '1' && getCourses().some(c => String(c.id) === localStorage.getItem(LS.sampleId))", timeout=15000)   # 見本の取り込み（非同期）が終わってから書く
+            chk('本番', '本番も起動は新しい入口（マップを見る・作る）。保存は今までと同じ fp_ のキー（試し版の beta. に書かない）',
+                r0['ch'] == 'main' and r0['nv'] and r0['ent'] and r0['key'] == 'fp_courses' and '試し版' not in r0['title'], str(r0))
+            pg.evaluate("""() => { const now = new Date().toISOString(), old = '2026-01-01T00:00:00.000Z';
+                const mk = (id, nm, at) => ({id: id, name: nm, area: '', savedAt: at, wps: [{id: 1, type: 'view', name: 'A', lat: 35.1, lng: 134.5, onRoute: true}], vps: []});
+                localStorage.setItem('beta.fp_courses', JSON.stringify([mk('cp-new', '試し版で作った', now), mk('cp-both', '試し版の古い写し', old)]));
+                const l = getCourses().filter(c => c.id !== 'cp-new' && c.id !== 'cp-both'); l.push(mk('cp-both', '本番で後から直した', now)); setCourses(l); }""")
+            pg.evaluate("() => _nvGo('make')"); pg.wait_for_timeout(500)
+            row = pg.evaluate("() => { const r = document.querySelector('#nvMake [data-act=copy]'); return r ? r.innerText.replace(/\\s+/g, ' ') : ''; }")
+            pg.evaluate("async () => { await _nvCopy(); }"); pg.wait_for_timeout(800)
+            r1 = pg.evaluate("() => { const l = getCourses(); const f = id => (l.find(c => c.id === id) || {}).name || ''; return {nw: f('cp-new'), both: f('cp-both'), beta: JSON.parse(localStorage.getItem('beta.fp_courses')).length}; }")
+            chk('本番', '同じ端末の試し版のマップは「試し版のマップを写す」で本番へ写せる。本番で後から直したマップは上書きしない・試し版の方は消さない',
+                '試し版のマップを写す' in row and r1['nw'] == '試し版で作った' and r1['both'] == '本番で後から直した' and r1['beta'] == 2, row + ' ' + str(r1))
+            pg.goto(root + '?nosw=1&offauto=0&ui=old', wait_until='domcontentloaded'); pg.wait_for_timeout(1500)
+            r2 = pg.evaluate("() => ({nv: NEW_UI, ent: !!document.querySelector('#nvEntry.on')})")
+            chk('本番', '?ui=old では今までの画面（回帰テストの道）', not r2['nv'] and not r2['ent'], str(r2))
+            pg.goto(root + '?nosw=1&offauto=0', wait_until='domcontentloaded'); pg.wait_for_function("() => document.querySelector('#nvEntry.on')", timeout=15000)
+            us = pg.evaluate("""async () => { _nvOpen(_nvFind(localStorage.getItem(LS.sampleId)), 'make'); await new Promise(r => setTimeout(r, 1500)); openModal(wps.find(x => x.type !== 'node').id); await new Promise(r => setTimeout(r, 400));
+                const u = e => { const s = getComputedStyle(e); return (s.webkitUserSelect || s.userSelect) + '/' + (s.webkitTouchCallout || ''); };
+                return {body: u(document.body), h2: u(document.querySelector('#mOver .nvsp-hd h2')), lab: u(document.querySelector('#mOver .nvsp-lab')), name: u(document.getElementById('mName')), desc: u(document.getElementById('mDesc2')), tel: u(document.getElementById('mTel'))}; }""")
+            chk('本番', 'v339：文字入力の欄の外では文字が選ばれない（長押しのメニューも出ない）。名前・説明・電話の欄の中は選んで切り取り・コピーできる',
+                all(us[k].startswith('none') for k in ('body', 'h2', 'lab')) and all(us[k].startswith('text') for k in ('name', 'desc', 'tel')), str(us))
+            chk('本番', '本番の新しい画面で JS のエラーが出ない', not errs, ' / '.join(errs[:3]))
+            b.close()
+    except Exception as e:
+        chk('本番', '本番の新しい画面の検査を最後まで動かせる', False, str(e)[:300])
+    finally:
+        httpd.shutdown()
+
+
 def beta_channel_checks(index_path):
     if not IS_BETA:
         return
@@ -7008,7 +7064,7 @@ def new_view_checks(index_path):
             chk(C, '「やめる」で次の行が消え、案内の設定も切れる', not off['on'] and off['ls'] is None, str(off))
             pg.click('#nvm .nvm-set'); pg.wait_for_timeout(600)
             st = pg.evaluate("() => { const sh = document.querySelector('#nvm .nvmsh').getBoundingClientRect(), t = document.querySelector('#nvm .nvm-set').getBoundingClientRect();"
-                             " return {open: !!document.querySelector('#nvm.shon'), dim: !!document.querySelector('#nvm.shdim'), below: sh.top >= t.bottom, rows: [...document.querySelectorAll('#nvm .nvmsh .nvmlk b')].map(e => e.textContent)}; }")
+                             " return {open: !!document.querySelector('#nvm.shon'), dim: !!document.querySelector('#nvm.shdim'), below: sh.top >= t.bottom, rows: [...document.querySelectorAll('#nvm .nvmsh .nvmlk b, #nvm .nvmsh .nvmtw button')].map(e => e.textContent.trim())}; }")   # v339：使い方・アプリについては2つ並びの札
             chk(C, '設定のシートは設定の札の下から開き（札は隠れない）、案内・コンパス・圏外・凡例・地名・ホーム画面に追加・アプリについての行がある',
                 st['open'] and not st['dim'] and st['below'] and all(k in st['rows'] for k in ['次のスポットを案内する', 'コンパスを表示', '圏外でも見られるようにする', 'アイコンの説明を出す', '地名とスポット名を表示', 'アプリについて']), str(st)[:240])
             pg.click('#nvm .nvmlook [data-v=kinari]'); pg.wait_for_timeout(300)
@@ -7238,14 +7294,14 @@ def new_make_checks(index_path):
             mn = pg.evaluate("() => ({page: _nvmPage, labs: [...document.querySelectorAll('#nvm .nvmsh .nvmlab')].map(e => e.innerText.trim()), rows: [...document.querySelectorAll('#nvm .nvmsh .nvmlk .t b')].map(e => e.innerText.trim())})")
             pg.click('#nvm [data-act=einfo]'); pg.wait_for_timeout(400)
             pi = pg.evaluate("() => { const p = document.getElementById('nvePg'); return {show: !!p && p.classList.contains('show'), h: (p.querySelector('h2') || {}).textContent, n: p.querySelectorAll('[data-k]').length}; }")
-            pg.fill('#nvePg [data-k=access]', 'テストの行き方'); pg.click('#nvePg [data-act=pdiff][data-v="2"]'); pg.click('#nvePg .nvsp-done'); pg.wait_for_timeout(400)
+            pg.fill('#nvePg [data-k=access]', 'テストの行き方'); pg.click('#nvePg [data-act=pdiff][data-v="2"]'); pg.click('#nvePg .nvsp-ok'); pg.wait_for_timeout(400)
             pi2 = pg.evaluate("() => ({acc: (courseInfo.info || {}).access, diff: (courseInfo.info || {}).diff, closed: !document.getElementById('nvePg').classList.contains('show'), menu: _nvmPage})")
             pg.click('#nvm [data-act=ekoko]'); pg.wait_for_timeout(300); pg.fill('#nvePgKk', 'テストのお願い'); pg.click('#nvePg [data-pg=done]'); pg.wait_for_timeout(300)
             pg.click('#nvm [data-act=ename]'); pg.wait_for_timeout(300)
             nm0 = pg.evaluate("() => courseInfo.name")
-            pg.fill('#nvePgName', ''); pg.click('#nvePg .nvsp-done'); pg.wait_for_timeout(300)
+            pg.fill('#nvePgName', ''); pg.click('#nvePg .nvsp-ok'); pg.wait_for_timeout(300)
             still = pg.evaluate("() => document.getElementById('nvePg').classList.contains('show') && courseInfo.name")
-            pg.fill('#nvePgName', nm0 + 'テスト'); pg.fill('#nvePgDesc', 'テストの説明'); pg.click('#nvePg .nvsp-done'); pg.wait_for_timeout(300)
+            pg.fill('#nvePgName', nm0 + 'テスト'); pg.fill('#nvePgDesc', 'テストの説明'); pg.click('#nvePg .nvsp-ok'); pg.wait_for_timeout(300)
             pn = pg.evaluate("() => ({name: courseInfo.name, desc: document.getElementById('iDesc').value, koko: courseInfo.kokoroe, dirty: _dirty, row: [...document.querySelectorAll('#nvm .nvmsh .nvmlk .t small')].map(e => e.textContent)[0]})")
             chk(C, 'メニューのマップの情報・歩く人の心得・名前と説明は見本 3-8〜3-10 の全面の頁。完了で入りメニューへもどる。名前が空のときは閉じない',
                 pi['show'] and pi['h'] == 'マップの情報' and pi['n'] == 7 and pi2['acc'] == 'テストの行き方' and pi2['diff'] == '2' and pi2['closed'] and pi2['menu'] == 'emenu'
@@ -7523,7 +7579,7 @@ def new_make_checks(index_path):
             sid = pg.evaluate("() => { const w = wps.find(x => x && x.type !== 'node' && _isNumbered(x)); openModal(w.id); return w.id; }"); pg.wait_for_timeout(400)
             sp = pg.evaluate("""() => { const o = document.getElementById('mOver'), r = o.getBoundingClientRect();
                 return {show: o.classList.contains('show') && o.classList.contains('nvsp'), full: r.top <= 0 && r.height >= innerHeight - 1 && r.width >= innerWidth - 1,
-                        labs: [...o.querySelectorAll('.nvsp-lab')].map(e => e.textContent), save: [...o.querySelectorAll('button')].some(b => b.offsetParent && b.textContent.trim() === '保存'),
+                        labs: [...o.querySelectorAll('.nvsp-lab')].map(e => e.textContent), telIn: !!document.getElementById('mTel').closest('#mMore') && !!document.getElementById('mUrl').closest('#mMore'), save: [...o.querySelectorAll('button')].some(b => b.offsetParent && b.textContent.trim() === '保存'),
                         h: (o.querySelector('.nvsp-hd h2') || {}).textContent, u: undoStack.length}; }""")
             ex00 = pg.evaluate("() => document.querySelector('#mOver .nvetall').getAttribute('aria-expanded')")
             pg.click('#mOver .nvetall'); pg.wait_for_timeout(100)
@@ -7534,10 +7590,10 @@ def new_make_checks(index_path):
                 const r = {main: q('#mOver #nveSpType > .nvetc:not(.nvetall)'), all: (document.querySelector('#mOver .nvetall') || {}).textContent, ex0: (document.querySelector('#mOver .nvetall') || {getAttribute: () => null}).getAttribute('aria-expanded'), sh: sh};
                 r.open = q('#mOver #nveSpType .nvetc:not(.nvetall)'); r.on = (document.querySelector('#mOver #nveSpType .nvetc.on') || {dataset: {}}).dataset.v; r.below = document.querySelector('#mOver .nvetrest').getBoundingClientRect().top >= document.querySelector('#mOver .nvetall').getBoundingClientRect().bottom - 1;
                 r.rot = getComputedStyle(document.querySelector('#mOver .nvetall .cv')).transform;
-                document.querySelector('#mOver .nvetall').click(); r.ex1 = document.querySelector('#mOver .nvetall').getAttribute('aria-expanded');
+                document.querySelector('#mOver .nvetall').click(); r.ex1 = document.querySelector('#mOver .nvetall').getAttribute('aria-expanded'); r.closed = [...document.querySelectorAll('#mOver #nveSpType .nvetc:not(.nvetall)')].map(b => b.dataset.v); r.ct = document.querySelector('#mOver .nvetall').textContent.trim();
                 document.querySelector('#mOver .nvetall').click(); r.ex2 = document.querySelector('#mOver .nvetall').getAttribute('aria-expanded'); return r; }""")
-            chk(C, 'v337：スポットを直す画面の種類は、長押しで開く窓と同じ見た目（アイコンの丸＋ビュースポット・史跡・記念碑…）。よく使う4つと「すべて見る」（下向きの＞）、押すと下に全部開く',
-                len(ch['main']) == 4 and ch['main'] == ch['sh'][:4] and all(x.endswith('◎') for x in ch['open']) and ch['open'] == ch['sh'] and ch['all'] == 'すべて見る'
+            chk(C, 'v337：スポットを直す画面の種類は、長押しで開く窓と同じ見た目（アイコンの丸＋ビュースポット・史跡・記念碑…）。v339：閉じている間は選んだ1つと「種類を変える」、開くとよく使う4つと残り全部（「とじる」で閉じる）',
+                len(ch['main']) == 4 and ch['main'] == ch['sh'][:4] and all(x.endswith('◎') for x in ch['open']) and ch['open'] == ch['sh'] and ch['all'] == 'とじる' and ch['closed'] == ['toilet'] and ch['ct'] == '種類を変える'
                 and ex00 == 'false' and ch['ex0'] == 'true' and ch['on'] == 'toilet' and ch['ex1'] == 'false' and ch['ex2'] == 'true' and ch['below'], str(ch)[:500])
             pg.click('#mOver [data-sp=back]'); pg.wait_for_timeout(400)
             askS = pg.evaluate("() => !!document.getElementById('nvask') && document.getElementById('nvask').classList.contains('show')")
@@ -7548,8 +7604,8 @@ def new_make_checks(index_path):
             pg.evaluate("(id) => openModal(id)", sid); pg.wait_for_timeout(300); pg.click('#mOver [data-sp=back]'); pg.wait_for_timeout(300)
             u2 = pg.evaluate("() => undoStack.length")
             chk(C, 'v338：直してからもどると「保存してもどる」を確かめる', askS, str(askS))
-            chk(C, 'スポットの詳細は見本 3-2 の全面の頁（種類・出発ゴール・名前・写真・説明・電話・サイト。保存の札は無い）。もどる→保存してもどるで入り、取り消しで1回分もどる。直さなければ控えを積まない',
-                sp['show'] and sp['full'] and sp['h'] == 'スポットの詳細' and sp['labs'] == ['種類', '出発・ゴール', '名前', '写真（12枚まで）', '説明', '電話', 'サイト'] and not sp['save']
+            chk(C, 'スポットの詳細は見本 3-2 の全面の頁（種類・出発ゴール・名前・写真・説明。v339：電話・サイトは詳細設定の中。保存の札は無い）。もどる→保存してもどるで入り、取り消しで1回分もどる。直さなければ控えを積まない',
+                sp['show'] and sp['full'] and sp['h'] == 'スポットの詳細' and sp['labs'] == ['種類', '出発・ゴール', '名前', '写真（12枚まで）', '説明'] and sp['telIn'] and not sp['save']
                 and sv['name'] == 'テストの名前' and sv['type'] == 'toilet' and not sv['open'] and sv['u'] == sp['u'] + 1 and sv['dirty']
                 and ud['name'] != 'テストの名前' and ud['type'] != 'toilet' and u2 == sp['u'], str(sp)[:200] + str(sv) + str(ud) + str(u2))
             pg.evaluate("(id) => openModal(id)", sid); pg.wait_for_timeout(300); pg.click('#mOver [data-sp=move]'); pg.wait_for_timeout(400)
@@ -7689,6 +7745,28 @@ def new_make_checks(index_path):
                 k0['del'] == '置くのをやめる' and k1['pend'] and not k2['pend'] and k2['del'] == '削除' and k2['nm'] == '川の家' and k3['ask'] and k4['nm'] == '' and k4['type'] == 'view', str(k0) + str(k1) + str(k2) + str(k3) + str(k4))
             ct = pg.evaluate("() => { _nvmOpen('emenu'); const s = document.querySelector('#nvm .nvmsh').innerText; _nvmClose(); return s; }")
             chk(C, 'v338：作る画面のメニューの削除の説明は、出てくるボタンと同じ「元にもどす」', '「元にもどす」でもどせます' in ct and '「元に戻す」' not in ct, ct[-120:])
+            # ── v339：写真や説明を入れても置く・仮の間も仮より前の分は保存する（依頼者 2026-12-12）──
+            pg.evaluate("() => _nvePlace(leafMap.containerPointToLatLng([240, 330]), true)"); pg.wait_for_timeout(300)
+            pg.click('#nvm [data-act=etyp][data-v=view]'); pg.wait_for_timeout(500)
+            pg.fill('#mDesc2', '眺めのよい所'); pg.wait_for_timeout(200)
+            q1 = pg.evaluate("() => ({pend: !!_nveSpPend, ok: document.getElementById('nveSpOk').innerText.trim(), desc: wps[wps.length - 1].desc || ''})")
+            pg.click('#mOver [data-sp=ok]'); pg.wait_for_timeout(300)
+            pg.evaluate("() => _nvePlace(leafMap.containerPointToLatLng([230, 320]), true)"); pg.wait_for_timeout(300)
+            pg.click('#nvm [data-act=etyp][data-v=food]'); pg.wait_for_timeout(500)
+            import tempfile, base64 as _b64
+            _tp = os.path.join(tempfile.mkdtemp(), 't.png'); open(_tp, 'wb').write(_b64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=='))
+            pg.set_input_files('#mPhotoFile', _tp); pg.wait_for_timeout(1500)
+            q2 = pg.evaluate("() => ({pend: !!_nveSpPend, ok: document.getElementById('nveSpOk').innerText.trim(), ph: (wps[wps.length - 1].photos || []).length})")
+            pg.click('#mOver [data-sp=ok]'); pg.wait_for_timeout(300)
+            chk(C, 'v339：仮のスポットは、名前だけでなく説明を書いても・写真を足しても置く（右端は「完了」に変わる）',
+                not q1['pend'] and q1['ok'] == '完了' and q1['desc'] == '眺めのよい所' and not q2['pend'] and q2['ok'] == '完了' and q2['ph'] == 1, str(q1) + str(q2))
+            q3 = pg.evaluate("""async () => { _markDirty(); const n0 = wps.filter(w => w.type !== 'node').length;
+                _nvePlace(leafMap.containerPointToLatLng([220, 310]), true); await new Promise(r => setTimeout(r, 300));
+                const ok = await _nveAutoSave(); const c = getCourses().find(x => x.id === currentCourseId);
+                const r = {ok: ok, n0: n0, saved: c.wps.filter(w => w.type !== 'node').length, pend: !!_nveSpPend, hasPend: c.wps.some(w => w.id === _nveSpPend.id)};
+                _nvmClose(); await new Promise(r => setTimeout(r, 300)); r.n1 = wps.filter(w => w.type !== 'node').length; r.dirty = _dirty; r.st = _saveState; return r; }""")
+            chk(C, 'v339：仮のスポットがある間の自動保存は、仮の1つを除いて保存する（仮を消せば「保存済み」）',
+                q3['ok'] and q3['saved'] == q3['n0'] and q3['pend'] and not q3['hasPend'] and q3['n1'] == q3['n0'] and not q3['dirty'] and q3['st'] == 'saved', str(q3))
             nW = pg.evaluate("() => wps.filter(w => w && w.type !== 'node').length")
             pg.click('#nvm .nvm-back'); pg.wait_for_timeout(400); pg.click('#nvm [data-act=bsave]'); pg.wait_for_timeout(800)
             sv2 = pg.evaluate("() => { const c = getCourses().find(x => x.id === 'v313-empty'); return {n: c && c.wps.filter(w => w && w.type !== 'node').length, s2: document.getElementById('s2').style.display}; }")
@@ -7717,6 +7795,7 @@ def main():
     offline_checks(INDEX)
     webkit_checks(INDEX)
     visual_checks(INDEX)
+    root_switch_checks(INDEX)    # v339：本番も新しい画面（index.html のときだけ）
     beta_channel_checks(INDEX)   # v300：試し版の保存場所の分離（beta/index.html のときだけ）
     new_ui_checks(INDEX)         # v302：新しい入口と一覧（beta/index.html のときだけ）
     new_view_checks(INDEX)       # v303：新しい見る画面（beta/index.html のときだけ）
