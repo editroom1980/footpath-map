@@ -7445,8 +7445,8 @@ def new_make_checks(index_path):
                 const nvm = document.getElementById('nvm'), st = document.createElement('div'); st.className = 'nvmstrip'; st.style.cssText = 'display:flex;width:120px;overflow-x:auto';
                 for (let i = 0; i < 20; i++) { const b = document.createElement('i'); b.style.cssText = 'flex:none;width:40px;height:20px'; if (i === 15) b.className = 'cur'; st.appendChild(b); }
                 nvm.prepend(st); _nvmStripCur(); const a = st.getBoundingClientRect(), c = st.querySelector('.cur').getBoundingClientRect(); r.strip = c.left >= a.left - 1 && c.right <= a.right + 1; st.remove();
-                document.querySelectorAll('#undoToast').forEach(x => x.remove()); const ed = document.body.classList.contains('nvedit'), nv0 = document.body.classList.contains('nv'); document.body.classList.add('nvedit'); document.body.classList.remove('nv');
-                _showUndoToast('試し', () => {}, 1000); r.noUndoInEdit = !document.getElementById('undoToast'); if (!ed) document.body.classList.remove('nvedit'); if (nv0) document.body.classList.add('nv');
+                document.querySelectorAll('#undoToast').forEach(x => x.remove()); const ed = document.body.classList.contains('nvedit'), s1 = document.getElementById('s1'), d0 = s1.style.display; document.body.classList.add('nvedit'); s1.style.display = 'none';
+                const wk = wps.slice(), w9 = addWp(35.1523, 134.4453, 'spot'); openModal(w9.id); deleteEditing(); r.noUndoInEdit = !document.getElementById('undoToast'); wps.length = 0; wk.forEach(x => wps.push(x)); if (!ed) document.body.classList.remove('nvedit'); s1.style.display = d0;
                 document.querySelectorAll('#toastBox .toast').forEach(x => x.remove()); showToast('保存しました'); r.skip = !document.querySelector('#toastBox .toast');
                 showToast('道から 60m ほど離れています'); r.keep = !!document.querySelector('#toastBox .toast'); document.querySelectorAll('#toastBox .toast').forEach(x => x.remove());
                 r.thumb = /canvas class="nvmapc"/.test(_nvRouteSvg({ll: [35.15, 134.44]}, 56, 56, 6, true));
@@ -7456,6 +7456,10 @@ def new_make_checks(index_path):
                 'アドレス欄の左' in v3['i27'] and '共有' in v3['i27'] and 'アドレス欄の左' not in v3['i26'] and 'ページを追加' in v3['sam'], str(v3)[:300])
             chk(C, 'v333：番号の列は開いている番号へ寄る・作る画面では「元にもどす」を出さない・見れば分かる知らせは出さない',
                 v3['strip'] and v3['noUndoInEdit'] and v3['skip'] and v3['keep'], str(v3)[:300])
+            cap = pg.evaluate("""() => { const c = document.getElementById('nvTopCap'); if (!c) return null; const q = getComputedStyle(c);
+                return {pe: q.pointerEvents, pos: q.position, z: +q.zIndex, top: c.getBoundingClientRect().top, op: q.backgroundColor.indexOf('rgba') < 0}; }""")
+            chk(C, 'v334：上の端にどの頁よりも上の、触れる無地の箱（iOS が数えてぼかさない）',
+                cap and cap['pe'] != 'none' and cap['pos'] == 'fixed' and cap['z'] >= 9000 and cap['top'] == 0 and cap['op'], str(cap))
             chk(C, 'v333：縮図にマップを敷く・上の端は安全域を padding にした無地の箱（一覧にも）・アイコンの説明は1行',
                 v3['thumb'] and v3['notch'] and v3['leg'], str(v3)[:300])
             ps = pg.evaluate("""async () => { _nvePgClose(true); _nvmClose(); await openPrintSheet(); await new Promise(r => setTimeout(r, 300)); const ov = document.getElementById('sheetOver');

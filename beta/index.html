@@ -2199,6 +2199,8 @@ body.nv #photoView .pv-nav[hidden]{display:none}body.nv #photoView .pv-hint{disp
 #nv{display:none}
 body.nv #nv{display:block;position:absolute;inset:0;z-index:5;background:#F7EEDC;color:#163042;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;-webkit-text-size-adjust:100%}
 body.nv #s1>.s1-inner{visibility:hidden}
+#nvTopCap{display:none}
+body.nv #nvTopCap,body.nvui #nvTopCap{display:block;position:fixed;left:0;right:0;top:0;height:var(--sat0);z-index:9500;background:#F7EEDC}   /* v334：上の端の触れる無地の箱（pointer-events は消さない。iOS が数えるのは触れる箱） */
 #nv .nvtopb{position:fixed;left:0;right:0;top:0;z-index:20;box-sizing:content-box;padding-top:var(--sat0);height:0;background:#F7EEDC;pointer-events:none}   /* v333：一覧も上の端は無地の箱 */
 body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
 :is(#nv,#nvm) .nvs{display:none;position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -2325,6 +2327,7 @@ body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
 </head>
 <body>
 
+<i id="nvTopCap" aria-hidden="true"></i>
 <!-- SCREEN 1 -->
 <div id="s1">
 <!-- v302：新しい入口と一覧（試し版）。中身は _nvRender() が描く。古い一覧（.s1-inner）は ?ui=old のときだけ見える -->
@@ -4569,7 +4572,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v333';
+const APP_VERSION = 'v334';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -8642,7 +8645,7 @@ function deleteEditing() {
   closeModal();
   deleteWp(id);
   _delWpUndo = {seq: _opSeq, name};   // v251：長さではなく通し番号（30回を超えて編集したあとでも、別の操作を見分ける）
-  _showUndoToast('「' + name + '」を削除しました', undoDeleteWp, DELETE_UNDO_MS);
+  if (!(NEW_UI && document.body.classList.contains('nvedit'))) _showUndoToast('「' + name + '」を削除しました', undoDeleteWp, DELETE_UNDO_MS);   // v333：作る画面は右の「取り消し」で戻せるので出さない
 }
 function undoDeleteWp() {
   if (!_delWpUndo) return;
@@ -13215,7 +13218,6 @@ function undoDeleteCourse() {
 }
 function _finalizeDelete() { _delPending = null; const t = document.getElementById('undoToast'); if (t) { clearTimeout(t._timer); t.remove(); } }
 function _showUndoToast(msg, onUndo, ms) {
-  if (NEW_UI && document.body.classList.contains('nvedit') && !document.body.classList.contains('nv')) return;   // v333：作る画面は右の「取り消し」で戻せるので出さない（依頼者「戻るボタンがあるんだから意味ない」）
   const old = document.getElementById('undoToast'); if (old) { clearTimeout(old._timer); old.remove(); }   // 前のタイマーが新しい方を消さないように（v136）
   const t = document.createElement('div'); t.id = 'undoToast'; t.setAttribute('role', 'status');
   const sp = document.createElement('span'); sp.textContent = msg;
@@ -14202,7 +14204,7 @@ function _nveLsDelete(){
   wps = wps.filter(w => ids.indexOf(w.id) < 0);
   clearCache(); redrawStraight(); scheduleRouting(); refreshIcons(); redrawList(); updateDistanceAndTime();
   _nveLs = null; _nveLsMore = false; _nvePgList();
-  _showUndoToast(ids.length + '件を削除しました', () => { if (_opSeq !== seq) { showToast('そのあとに別の操作をしたので、「取り消し」ボタンで戻してください'); return; } undoLast(); _nvePgList(); }, DELETE_UNDO_MS);
+  if (!(NEW_UI && document.body.classList.contains('nvedit'))) _showUndoToast(ids.length + '件を削除しました', () => { if (_opSeq !== seq) { showToast('そのあとに別の操作をしたので、「取り消し」ボタンで戻してください'); return; } undoLast(); _nvePgList(); }, DELETE_UNDO_MS);
 }
 /* v318：作る画面の全面の頁（見本 3-8 マップの情報・3-9 歩く人の心得・3-10 名前・表紙・説明）。メニューから開き、完了／もどるで入れてメニューへもどる。
    読み書きする値は今の版の窓と同じ。空の欄は歩く人の画面に出ない（_courseInfoClean） */
@@ -14258,7 +14260,7 @@ function _nvePgOpen(k){
   }
   _nvePgKind = k; _nvePgIcon = null; _nveLs = null; _nveLsMore = false;
   pg.innerHTML = '<div class="nvsp-in">' + _nvePgHtml(k) + '</div>';
-  _fillPhotoImgs(pg); pg.classList.add('show'); pg.scrollTop = 0;
+  _fillPhotoImgs(pg); pg.classList.add('show'); pg.scrollTop = 0; _nvCapSync();
   if (k === 'list') _nvePgList();   // v319：≡ に並べ替えの動きを付ける
 }
 function _nvePgSetCover(v){
@@ -14354,6 +14356,7 @@ function _nvePgSave(auto){   // 頁の中身を入れる（auto＝自動保存�
   return true;
 }
 function _nvePgClose(noMenu){
+  setTimeout(_nvCapSync, 0);   // v334
   const pg = document.getElementById('nvePg'); if (pg) { pg.classList.remove('show'); pg.innerHTML = ''; }
   if (_nvePgKind === 'near') _nbClearLayer();   // v322
   if (_nvePgBack) { const b = _nvePgBack; _nvePgBack = null; _nvePgKind = null; _nvePgIcon = null; _nveLs = null; _nvePgOpen(b); return; }   // v324
@@ -14489,6 +14492,13 @@ function _nveRevert(){
   _nveTouched = false; _nvmClose(); _doBackToS1();
   showToast(had ? '開いたときの状態に戻しました' : 'マップを残さずにもどりました');
 }
+function _nvCapSync(){   // v334：上の端の箱を、出ている画面の地の色で塗る（一覧・全面の頁は生成り。藍の町の地図は藍）
+  const c = document.getElementById('nvTopCap'); if (!c) return;
+  const s1 = document.getElementById('s1'), pg = document.getElementById('nvePg'), m = document.getElementById('nvm');
+  const list = s1 && s1.style.display !== 'none', page = pg && pg.classList.contains('show');
+  c.style.background = (!list && !page && m && (m.dataset.dm || 'aizome') === 'aizome') ? '#2E78AE' : '#F7EEDC';
+}
+try { new MutationObserver(_nvCapSync).observe(document.getElementById('s1'), {attributes: true, attributeFilter: ['style']}); new MutationObserver(_nvCapSync).observe(document.body, {attributes: true, attributeFilter: ['class']}); } catch(_) {}
 function _nvmSync(){
   const on = _nvmOn(), ed = !on && _nveOn(), md = on ? 'view' : ed ? 'edit' : '';
   if (ed) _nvOpenHow = 'make';
@@ -15003,7 +15013,7 @@ function _nvmClick(e){
     case 'cmp':    _nvmCompass(!_nvmCmp); break;
     case 'off':    _nvmOffline(); return;
     case 'spd':    setWalkSpeed(Number(v)); break;
-    case 'dm':     _dmStyle = v; try { localStorage.setItem(LS.dmStyle, v); } catch(_) {} _applyDesignMap(true); _syncDmBtn(); const m = document.getElementById('nvm'); if (m) m.dataset.dm = _dmCur(); break;
+    case 'dm':     _dmStyle = v; try { localStorage.setItem(LS.dmStyle, v); } catch(_) {} _applyDesignMap(true); _syncDmBtn(); setTimeout(_nvCapSync, 0); const m = document.getElementById('nvm'); if (m) m.dataset.dm = _dmCur(); break;
     case 'leg':    try { if (_nvmLegOn()) localStorage.removeItem(LS.legendOn); else localStorage.setItem(LS.legendOn, '1'); } catch(_) {} _nvmLegend(); break;
     case 'lbl':    toggleMapLabels(); break;
     case 'sz':     _nvmSize(Number(v)); break;
