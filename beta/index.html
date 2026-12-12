@@ -1111,6 +1111,7 @@ body.embed #nextBar{display:none!important}
 #nvask button{height:56px;border:0;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font:700 17px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #nvask .ok{background:#2E78AE;color:#fff;box-shadow:0 2px 8px rgba(20,50,80,.22)}
 #nvask .ok.red{background:#F6DED8;color:#C0392B;box-shadow:0 2px 8px rgba(120,40,30,.14)}
+#nvask .alt{background:#FBF6EA;color:#2E78AE;box-shadow:0 2px 8px rgba(20,50,80,.16)}
 #nvask .no{background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.16)}
 #undoToast button{border:none;border-radius:18px;background:#F5EDD8;color:#3E2A0E;font-weight:800;font-family:inherit;font-size:13px;padding:0 14px;min-height:36px;cursor:pointer;flex:none}
 #shareScrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:3400;display:none}
@@ -1723,9 +1724,10 @@ body.nvui #mobileElevBand.hidden-empty{display:none!important}
 body.nvui #mobileElevBand #mobileElevGrip{position:relative!important;top:auto!important;right:auto!important;display:flex!important;align-items:center;gap:8px;height:18px;margin:0!important;padding:0 4px}
 body.nvui #mobileElevBand #mobileElevGrip::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-18px}
 body.nvui #mobileElevBand .mob-elev-hl{display:flex!important;align-items:center;gap:8px;flex:1;min-width:0}
-body.nvui #mobileElevBand .mob-elev-hl span{font:700 12px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif!important;color:#163042!important}
+body.nvui #mobileElevBand .mob-elev-hl span{font:700 12px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif!important;color:#163042!important;white-space:nowrap;flex:none}
 body.nvui #mobileElevBand .mob-elev-hl strong{display:none!important}
 body.nvui #mobileElevBand .nvmsum{font:700 12px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (max-width:359px){body.nvui #mobileElevBand .nvmsum{font-size:11px;letter-spacing:-.01em}}   /* v338：幅320で「…」に切れないように */
 body.nvui #mobileElevBand #mobileElevChev{width:auto!important;height:18px!important;margin:0!important;padding:0!important;color:#2E78AE!important;transform:none!important;flex:none}
 body.nvui #mobileElevBand #mobileElevChev>svg{display:none}
 body.nvui #mobileElevBand:not(.expanded) #mobileElevSvg{height:42px!important;margin-top:0}
@@ -1954,7 +1956,11 @@ body.nvedit #nvm .nvm-pts{top:calc(var(--sat0) + 136px)}
 :is(#mOver,#nvePg) .nvsp-in{max-width:560px;margin:0 auto;padding:calc(var(--sat0,0px) + 8px) 16px calc(var(--sab,0px) + 16px);display:flex;flex-direction:column;gap:8px;color:#163042;font:500 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 :is(#mOver,#nvePg) .nvsp-in button{border:0;margin:0;font:inherit;color:inherit;-webkit-user-select:none;user-select:none;touch-action:manipulation;cursor:pointer}
 :is(#mOver,#nvePg) .nvsp-hd{display:flex;align-items:center;gap:12px;min-height:52px}
+#mOver .nvsp-ok{flex:none;height:48px;padding:0 18px 0 14px;border:0;border-radius:24px;background:#2E78AE;color:#fff;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;align-items:center;gap:6px;font:700 17px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}   /* v338：頭の行の右端（置く／完了） */
+#mOver .nvsp-ok:active{transform:scale(.96)}
+#mOver .nvsp-hd{container-type:inline-size}
 :is(#mOver,#nvePg) .nvsp-hd h2{flex:1;min-width:0;margin:0;font:700 24px/32px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+#mOver .nvsp-hd h2{white-space:nowrap;font-size:clamp(17px,calc((100cqw - 168px) / 7.2),24px)}   /* v338：題「スポットの詳細」は1行。狭い幅では、もどる52・置く／完了90・間24 を引いた幅に合わせて縮める */
 :is(#mOver,#nvePg) .nvsp-bk{flex:none;width:52px;height:52px;border-radius:12px;background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .12s ease-out}
 :is(#mOver,#nvePg) .nvsp-bk span{font:700 12px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
 :is(#mOver,#nvePg) .nvsp-lab{margin:4px 0 0;font:700 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3A4D6B}
@@ -2029,6 +2035,7 @@ body.nvnext #nvm .nvmnx{display:block}
 #nvm .nvmnr .stop{flex:none;height:44px;margin-right:-6px;padding:0 12px;border-radius:10px;background:#E1ECF4;color:#2E78AE;font:700 14px/44px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;white-space:nowrap;text-align:center}
 #nvm .nvmsc{position:fixed;inset:0;z-index:1190;background:rgba(22,48,66,.45);opacity:0;pointer-events:none;transition:opacity .25s ease-out}
 #nvm.shon.shdim .nvmsc{opacity:1;pointer-events:auto}
+#nvm.shon.shlt .nvmsc{background:rgba(22,48,66,.18)}
 #nvm .nvmsh{position:fixed;left:0;right:0;bottom:0;z-index:1200;max-height:calc(100% - var(--sat0) - 68px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#F7EEDC;border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(20,50,80,.22);padding:14px calc(16px + env(safe-area-inset-right,0px)) calc(16px + var(--sab)) calc(16px + env(safe-area-inset-left,0px));transform:translateY(105%);visibility:hidden;transition:transform .34s cubic-bezier(.32,.72,0,1),visibility 0s linear .34s}
 #nvm.shon .nvmsh{transform:none;visibility:visible;transition:transform .34s cubic-bezier(.32,.72,0,1),visibility 0s}
 #nvm .nvmsh.full{top:calc(var(--sat0) + 68px)}
@@ -2243,6 +2250,10 @@ body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
 #nv .nvlibbig{flex:none;min-height:112px;margin:16px 0 4px;cursor:pointer;gap:12px;padding:0 10px 0 16px}   /* v337：マップを見るの「近くのマップを探す」 */
 #nv .nvlibbig b{font-size:clamp(16px,5.4vw,22px);line-height:30px;white-space:nowrap}
 #nv .nvlibbig .nvbi{width:56px;height:56px;border-radius:28px}
+:is(#nv,#nvm) .nvbi{--ko:#2E78AE}:is(#nv,#nvm) .nvbig.on .nvbi{--ko:#fff}.nvbi .kf{fill:var(--ko,#fff)}.nvbi .ks{stroke:var(--ko,#fff)}   /* v338：絵の白抜きは丸の地の色 */
+#nv .nvlibbig small{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:19px}   /* v338：長い説明は語の切れ目で2行に（切らない） */
+#nv #nvEntry .nvbig .nvbi{width:96px;height:96px;border-radius:48px}#nv #nvEntry .nvbi svg{width:72%;height:72%}   /* v338：入口の絵は大きく（下の小さい字は無し） */
+@media (max-width:374px){#nv #nvEntry .nvbig .nvbi{width:80px;height:80px;border-radius:40px}}@media (max-width:359px){#nv .nvlibbig .nvbi{width:48px;height:48px;border-radius:24px}#nv .nvlibbig .nvbi svg{width:38px;height:38px}}@media (max-width:339px){#nv #nvEntry .nvbig .nvbi{width:72px;height:72px;border-radius:36px}}
 :is(#nv,#nvm) .nvres{flex:1 1 228px;min-height:160px;margin-top:8px;position:relative;border-radius:16px;overflow:hidden;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22)}
 :is(#nv,#nvm) .nvpic{position:absolute;left:0;right:0;top:0;bottom:72px}
 :is(#nv,#nvm) .nvpic svg{width:100%;height:100%}
@@ -4122,6 +4133,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape' && _moveWp) { _moveCancel(); return; }   // v164
     if (e.key === 'Escape') { hideCtxMenu(); hideWpPicker(); return; }
     if ((e.metaKey || e.ctrlKey) && e.key === 'z') {
+      if (e.target && e.target.closest && e.target.closest('input,textarea,[contenteditable]')) return;   // v338：文字の欄は文字の取り消し
       e.preventDefault();
       if (e.shiftKey) redoAction(); else undoLast();
     }
@@ -4177,7 +4189,7 @@ async function newCourse() {
 }
 
 async function backToS1() {
-  if (_customMode_) { showToast('作成・編集モードを終了してください'); return; }
+  if (_customMode_) { showToast(NEW_UI ? '道を書き足すのを「終わる」で終えてから、もどってください' : '作成・編集モードを終了してください'); return; }
   if (NEW_UI && _nveBack()) return;   // v314：新しい画面は「保存してもどる／開いたときの状態に戻す」
   if (!_dirty) { _doBackToS1(); return; }
   _askSaveBack();                               // v170：勝手に保存せず、ここで必ず確認する
@@ -4581,7 +4593,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v337';
+const APP_VERSION = 'v338';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -9792,7 +9804,8 @@ function restoreSnapshot(snapshot) {
 }
 
 function undoLast() {
-  if (viewMode) return;              // 閲覧中は編集しない（⌘Z も含む）
+  if (viewMode) return;
+  if (NEW_UI && _nveSpPend) return;   // v338：置きかけのスポットがある間は取り消さない（置くかやめるで決める）              // 閲覧中は編集しない（⌘Z も含む）
   if (undoStack.length === 0) return;
   redoStack.push(_makeSnapshot());
   restoreSnapshot(undoStack.pop());
@@ -13381,14 +13394,15 @@ function _courseThumbSvg(){ return `<svg viewBox="0 0 56 56" width="56" height="
 /* ============================================================
    v302：新しい入口と一覧（作り直しの計画 M2・試し版だけ。NEW_UI のとき）
    入口（マップを見る／マップを作る・続きから・設定）→ 見る一覧／作る一覧 → マップの画面（M3 までは v279 の画面）。
-   起動は前に選んだ側の一覧から（LS.entryChoice・12-06 オーナー決定）。一覧の「もどる」で入口へ。
+   起動はいつも入口から（v338 依頼者 2026-12-12。12-06 の「前に選んだ側の一覧から」はやめた）。一覧の「もどる」で入口へ。
    古い一覧（.s1-inner）は消さずに下に残す（?ui=old で出る＝回帰テストが使う。M7 で片づける）。
    一覧の距離・時間は、保存データの道順（routes）と標高（elevs）から、地図の画面と同じ式で出す（_nvSum）。
    ============================================================ */
-const NV_ILL = {search: '<path d="M17 9l14 4v29l-14-4z" fill="currentColor" stroke="none"/><path d="M6 13l11-4 14 4 11-4v29l-11 4-14-4-11 4z" stroke-width="2.6"/><circle cx="9.5" cy="36.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12.5" cy="33" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.3" cy="30.6" r="1.4" fill="currentColor" stroke="none"/><circle cx="19.2" cy="28.4" r="1.4" fill="#fff" stroke="none"/><circle cx="21.8" cy="25.4" r="1.4" fill="#fff" stroke="none"/><circle cx="24.6" cy="23" r="1.4" fill="#fff" stroke="none"/><path d="M13 13.2a4 4 0 0 1 4 4c0 3.1-4 7-4 7s-4-3.9-4-7a4 4 0 0 1 4-4zm0 2.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z" fill="currentColor" fill-rule="evenodd" stroke="none"/><circle cx="33" cy="30" r="8.6" fill="#fff" stroke="#fff" stroke-width="5"/><circle cx="33" cy="30" r="8.6" fill="#fff" stroke-width="3"/><path d="M28.6 27.4a5 5 0 0 1 3.4-2.6" stroke-width="2.2"/><path d="M39.4 36.4l5 5" stroke-width="5"/>', newmap: '<path d="M17 9l14 4v29l-14-4z" fill="currentColor" stroke="none"/><path d="M6 13l11-4 14 4 11-4v29l-11 4-14-4-11 4z" stroke-width="2.6"/><circle cx="9.5" cy="36.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12.5" cy="33" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.3" cy="30.6" r="1.4" fill="currentColor" stroke="none"/><circle cx="19.2" cy="28.4" r="1.4" fill="#fff" stroke="none"/><circle cx="21.8" cy="25.4" r="1.4" fill="#fff" stroke="none"/><circle cx="24.6" cy="23" r="1.4" fill="#fff" stroke="none"/><path d="M13 13.2a4 4 0 0 1 4 4c0 3.1-4 7-4 7s-4-3.9-4-7a4 4 0 0 1 4-4zm0 2.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z" fill="currentColor" fill-rule="evenodd" stroke="none"/><circle cx="35" cy="34" r="9" fill="currentColor" stroke="#fff" stroke-width="3"/><path d="M35 29.6v8.8M30.6 34h8.8" stroke="#fff" stroke-width="3"/>'};   // v337：大きな札の絵（48 の格子・藍と白の2色だけ）
+const NV_ILL = {foot: '<g transform="translate(15.5 28.5) rotate(-14) scale(-1.15 1.15)"><path d="M0-11c4.8 0 6.2 4.2 5.7 8.6-.4 3.2-1.9 4.8-2 6.9h-7.4c0-2.5-2-4.6-2-8.2 0-4.6 1.9-7.3 5.7-7.3z" fill="currentColor" stroke="none"/><path d="M-3.6 7.4h7.2c.3 3.8-1.3 6.1-3.6 6.1s-3.9-2.3-3.6-6.1z" fill="currentColor" stroke="none"/><path d="M-2.6-6.4l2.6 1.5 2.6-1.5M-3.1-2.2l3.1 1.6 3.1-1.6M-2.4 1.6l2.4 1.3 2.4-1.3M-1.8 9.6l1.8 1.1 1.8-1.1" class="ks" stroke-width="1.25"/></g><g transform="translate(32.5 16) rotate(-14) scale(1.15 1.15)"><path d="M0-11c4.8 0 6.2 4.2 5.7 8.6-.4 3.2-1.9 4.8-2 6.9h-7.4c0-2.5-2-4.6-2-8.2 0-4.6 1.9-7.3 5.7-7.3z" fill="currentColor" stroke="none"/><path d="M-3.6 7.4h7.2c.3 3.8-1.3 6.1-3.6 6.1s-3.9-2.3-3.6-6.1z" fill="currentColor" stroke="none"/><path d="M-2.6-6.4l2.6 1.5 2.6-1.5M-3.1-2.2l3.1 1.6 3.1-1.6M-2.4 1.6l2.4 1.3 2.4-1.3M-1.8 9.6l1.8 1.1 1.8-1.1" class="ks" stroke-width="1.25"/></g><circle cx="35" cy="41" r="1.4" fill="currentColor" stroke="none"/><circle cx="40" cy="38.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="7" cy="9" r="1.2" fill="currentColor" stroke="none"/>', route: '<path d="M3 23l8.5-12 5 6.6 3.8-4.8 7.2 10.2z" fill="currentColor" stroke="none"/><path d="M7.4 16.6l4.1-5.6 4 5.3-1.9 1.5-2.1-1.5-2.1 1.6z" class="kf" stroke="none"/><path d="M9 44V29" stroke-width="2.4"/><path d="M10 29h8.5l-2.4 3.1 2.4 3.1H10z" fill="currentColor" stroke="none"/><path d="M13.5 42.5c3.6.5 6.2-.9 8.1-3.4" stroke-width="3" stroke-dasharray="0.1 4.3"/><circle cx="26" cy="34.5" r="3.4" fill="currentColor" stroke="none"/><circle cx="26" cy="34.5" r="1.3" class="kf" stroke="none"/><path d="M31 31.6c2.3-1 3.9-2.3 4.8-4.4" stroke-width="3" stroke-dasharray="0.1 4.3"/><path d="M36 3a8 8 0 0 1 8 8c0 5.8-8 13.8-8 13.8S28 16.8 28 11a8 8 0 0 1 8-8zm0 4.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z" fill="currentColor" fill-rule="evenodd" stroke="none"/>', look: '<path d="M17 9l14 4v29l-14-4z" fill="currentColor" stroke="none"/><path d="M6 13l11-4 14 4 11-4v29l-11 4-14-4-11 4z" stroke-width="2.6"/><circle cx="9.5" cy="36.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12.5" cy="33" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.3" cy="30.6" r="1.4" fill="currentColor" stroke="none"/><circle cx="19.2" cy="28.4" r="1.4" class="kf" stroke="none"/><circle cx="21.8" cy="25.4" r="1.4" class="kf" stroke="none"/><circle cx="24.6" cy="23" r="1.4" class="kf" stroke="none"/><path d="M13 13.2a4 4 0 0 1 4 4c0 3.1-4 7-4 7s-4-3.9-4-7a4 4 0 0 1 4-4zm0 2.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z" fill="currentColor" fill-rule="evenodd" stroke="none"/><circle cx="35" cy="34" r="9" fill="currentColor" class="ks" stroke-width="3"/><path d="M29 34s2.6-3.9 6-3.9 6 3.9 6 3.9-2.6 3.9-6 3.9-6-3.9-6-3.9z" class="ks" stroke-width="2"/><circle cx="35" cy="34" r="1.7" class="kf" stroke="none"/>', newmap: '<path d="M17 9l14 4v29l-14-4z" fill="currentColor" stroke="none"/><path d="M6 13l11-4 14 4 11-4v29l-11 4-14-4-11 4z" stroke-width="2.6"/><circle cx="9.5" cy="36.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12.5" cy="33" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.3" cy="30.6" r="1.4" fill="currentColor" stroke="none"/><circle cx="19.2" cy="28.4" r="1.4" class="kf" stroke="none"/><circle cx="21.8" cy="25.4" r="1.4" class="kf" stroke="none"/><circle cx="24.6" cy="23" r="1.4" class="kf" stroke="none"/><path d="M13 13.2a4 4 0 0 1 4 4c0 3.1-4 7-4 7s-4-3.9-4-7a4 4 0 0 1 4-4zm0 2.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z" fill="currentColor" fill-rule="evenodd" stroke="none"/><circle cx="35" cy="34" r="9" fill="currentColor" class="ks" stroke-width="3"/><path d="M35 29.6v8.8M30.6 34h8.8" class="ks" stroke-width="3"/>'};   // v338：大きな札の絵（48 の格子・藍と白の2色だけ。依頼者が選んだ 見る＝A 足あと・作る＝B 旗と道と印・みんなのマップを見る／新しいマップを作る＝C 地図）。白抜きは kf・ks（丸の地の色 --ko）
 function _nvIll(k, px){ return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (NV_ILL[k] || '') + '</svg>'; }
 const NV_ICON = {"minna": "<path d=\"M12 15.5c-2.3-2.4-4-4.6-4-6.8a4 4 0 0 1 8 0c0 2.2-1.7 4.4-4 6.8z\"/><circle cx=\"12\" cy=\"8.7\" r=\"1.3\"/><circle cx=\"4.8\" cy=\"15\" r=\"1.7\"/><path d=\"M1.8 21.5a3 3 0 0 1 6 0\"/><circle cx=\"19.2\" cy=\"15\" r=\"1.7\"/><path d=\"M16.2 21.5a3 3 0 0 1 6 0\"/>", "back": "<path d=\"M5 12l14 0\"/><path d=\"M5 12l6 6\"/><path d=\"M5 12l6 -6\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/>", "map": "<path d=\"M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z\"/><path d=\"M9 4v13\"/><path d=\"M15 7v13\"/>", "pen": "<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\"/><path d=\"M13.5 6.5l4 4\"/>", "chev": "<path d=\"M9 6l6 6-6 6\"/>", "plus": "<path d=\"M12 5v14\"/><path d=\"M5 12h14\"/>", "up": "<path d=\"M12 15V4\"/><path d=\"M8 8l4-4 4 4\"/><path d=\"M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3\"/>", "down": "<path d=\"M12 4v11\"/><path d=\"M8 11l4 4 4-4\"/><path d=\"M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3\"/>", "people": "<circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M15.5 14.2c3 .2 5.5 2.6 5.5 5.8\"/>", "bookmark": "<path d=\"M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z\"/>", "trash": "<path d=\"M4 7h16\"/><path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12\"/><path d=\"M9 7V4h6v3\"/>", "x": "<path d=\"M6 6l12 12\"/><path d=\"M18 6L6 18\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "restore": "<path d=\"M3 12a9 9 0 1 0 3-6.7\"/><path d=\"M3 4v5h5\"/><path d=\"M12 8v4l3 2\"/>"};
 const NV_LOGO = '<svg class="nvlogo" viewBox="61 79 9221 866" role="img" aria-label="Footpath Map Maker"><path fill="#163042" d="M491 157Q498 168 503.5 186.5Q509 205 509 225Q509 264 492.5 280.5Q476 297 448 297H238V410H457Q465 421 470.5 439.0Q476 457 476 477Q476 515 459.5 531.5Q443 548 415 548H240V759Q229 762 205.5 765.0Q182 768 159 768Q136 768 118.5 764.5Q101 761 89.0 752.0Q77 743 71.0 727.0Q65 711 65 685V250Q65 207 90.0 182.0Q115 157 158 157Z"/><g fill="#2E78AE" transform="translate(531.0 83.0) scale(1.0000)"><path d="M502.59999999999997 437.16607999999997Q502.59999999999997 499.16607999999997 487.4 547.66608Q472.2 596.16608 444.6 629.16608Q417.0 662.16608 378.6 679.16608Q340.2 696.16608 293.0 696.16608Q245.8 696.16608 207.4 678.16608Q169.0 660.16608 141.39999999999998 626.66608Q113.79999999999998 593.16608 98.6 545.16608Q83.39999999999999 497.16607999999997 83.39999999999999 437.16607999999997Q83.39999999999999 378.16607999999997 98.6 330.16607999999997Q113.79999999999998 282.16607999999997 141.39999999999998 248.66607999999997Q169.0 215.16607999999997 207.4 197.16607999999997Q245.8 179.16607999999997 293.0 179.16607999999997Q340.2 179.16607999999997 378.6 197.66607999999997Q417.0 216.16607999999997 444.6 249.66607999999997Q472.2 283.16607999999997 487.4 331.16607999999997Q502.59999999999997 379.16607999999997 502.59999999999997 437.16607999999997Z"/><circle cx="408.5" cy="147.8" r="54.0"/><circle cx="308.2" cy="109.8" r="40.9"/><circle cx="214.9" cy="133.8" r="37.6"/><circle cx="144.3" cy="202.0" r="34.3"/><circle cx="98.8" cy="292.9" r="31.1"/><path d="M1005.2 437.16607999999997Q1005.2 499.16607999999997 990.0 547.66608Q974.8000000000001 596.16608 947.2 629.16608Q919.6000000000001 662.16608 881.2 679.16608Q842.8000000000001 696.16608 795.6 696.16608Q748.4000000000001 696.16608 710.0 678.16608Q671.6 660.16608 644.0 626.66608Q616.4000000000001 593.16608 601.2 545.16608Q586.0 497.16607999999997 586.0 437.16607999999997Q586.0 378.16607999999997 601.2 330.16607999999997Q616.4000000000001 282.16607999999997 644.0 248.66607999999997Q671.6 215.16607999999997 710.0 197.16607999999997Q748.4000000000001 179.16607999999997 795.6 179.16607999999997Q842.8000000000001 179.16607999999997 881.2 197.66607999999997Q919.6000000000001 216.16607999999997 947.2 249.66607999999997Q974.8000000000001 283.16607999999997 990.0 331.16607999999997Q1005.2 379.16607999999997 1005.2 437.16607999999997Z"/><circle cx="680.1" cy="147.8" r="54.0"/><circle cx="780.4" cy="109.8" r="40.9"/><circle cx="873.7" cy="133.8" r="37.6"/><circle cx="944.3" cy="202.0" r="34.3"/><circle cx="989.8" cy="292.9" r="31.1"/></g><path fill="#163042" d="M1842 596Q1842 622 1858.5 633.0Q1875 644 1905 644Q1920 644 1936.0 641.5Q1952 639 1964 635Q1973 646 1979.5 659.5Q1986 673 1986 692Q1986 730 1957.5 754.0Q1929 778 1857 778Q1769 778 1721.5 738.0Q1674 698 1674 608V180Q1685 177 1705.5 173.5Q1726 170 1749 170Q1793 170 1817.5 185.5Q1842 201 1842 251V315H1973Q1979 326 1984.5 342.5Q1990 359 1990 379Q1990 414 1974.5 429.5Q1959 445 1933 445H1842Z"/><path fill="#163042" d="M2295 262Q2355 262 2406.5 277.5Q2458 293 2495.0 325.0Q2532 357 2553.0 405.5Q2574 454 2574 521Q2574 585 2556.0 633.0Q2538 681 2505.0 713.5Q2472 746 2425.5 762.0Q2379 778 2322 778Q2279 778 2242 765V931Q2232 934 2210.0 937.5Q2188 941 2165 941Q2143 941 2125.5 938.0Q2108 935 2096.0 926.0Q2084 917 2078.0 901.5Q2072 886 2072 861V381Q2072 354 2083.5 337.0Q2095 320 2115 306Q2146 286 2192.0 274.0Q2238 262 2295 262ZM2297 644Q2400 644 2400 521Q2400 457 2374.5 426.0Q2349 395 2301 395Q2282 395 2267.0 399.5Q2252 404 2241 410V630Q2253 636 2267.0 640.0Q2281 644 2297 644Z"/><path fill="#163042" d="M2867 655Q2884 655 2904.5 651.5Q2925 648 2935 642V562L2863 568Q2835 570 2817.0 580.0Q2799 590 2799 610Q2799 630 2814.5 642.5Q2830 655 2867 655ZM2859 262Q2913 262 2957.5 273.0Q3002 284 3033.5 306.5Q3065 329 3082.0 363.5Q3099 398 3099 445V669Q3099 695 3084.5 711.5Q3070 728 3050 740Q2985 779 2867 779Q2814 779 2771.5 769.0Q2729 759 2698.5 739.0Q2668 719 2651.5 688.0Q2635 657 2635 616Q2635 547 2676.0 510.0Q2717 473 2803 464L2934 450V443Q2934 414 2908.5 401.5Q2883 389 2835 389Q2797 389 2761.0 397.0Q2725 405 2696 417Q2683 408 2674.0 389.5Q2665 371 2665 351Q2665 325 2677.5 309.5Q2690 294 2716 283Q2745 272 2784.5 267.0Q2824 262 2859 262Z"/><path fill="#163042" d="M3373 596Q3373 622 3389.5 633.0Q3406 644 3436 644Q3451 644 3467.0 641.5Q3483 639 3495 635Q3504 646 3510.5 659.5Q3517 673 3517 692Q3517 730 3488.5 754.0Q3460 778 3388 778Q3300 778 3252.5 738.0Q3205 698 3205 608V180Q3216 177 3236.5 173.5Q3257 170 3280 170Q3324 170 3348.5 185.5Q3373 201 3373 251V315H3504Q3510 326 3515.5 342.5Q3521 359 3521 379Q3521 414 3505.5 429.5Q3490 445 3464 445H3373Z"/><path fill="#163042" d="M4083 762Q4073 765 4051.5 768.0Q4030 771 4007 771Q3985 771 3967.5 768.0Q3950 765 3938.0 756.0Q3926 747 3919.5 731.5Q3913 716 3913 691V469Q3913 428 3892.5 411.5Q3872 395 3842 395Q3822 395 3804.0 400.0Q3786 405 3775 412V762Q3765 765 3743.5 768.0Q3722 771 3699 771Q3677 771 3659.5 768.0Q3642 765 3630.0 756.0Q3618 747 3611.5 731.5Q3605 716 3605 691V111Q3616 109 3637.5 105.5Q3659 102 3681 102Q3703 102 3720.5 105.0Q3738 108 3750.0 117.0Q3762 126 3768.5 141.5Q3775 157 3775 182V280Q3788 275 3814.5 268.5Q3841 262 3873 262Q3972 262 4027.5 311.5Q4083 361 4083 459Z"/><path fill="#163042" d="M4820 614Q4807 625 4786.5 631.5Q4766 638 4739 638Q4703 638 4679.5 629.0Q4656 620 4649 598Q4621 510 4603.0 455.5Q4585 401 4575 360H4570Q4567 419 4565.5 467.5Q4564 516 4563.5 562.0Q4563 608 4561.5 655.0Q4560 702 4557 759Q4544 764 4523.0 767.5Q4502 771 4481 771Q4437 771 4412.5 757.0Q4388 743 4388 706L4417 196Q4425 183 4452.0 168.0Q4479 153 4528 153Q4581 153 4611.0 169.5Q4641 186 4655 223Q4664 247 4674.5 278.0Q4685 309 4695.5 342.0Q4706 375 4716.0 407.5Q4726 440 4734 466H4739Q4763 382 4787.0 303.5Q4811 225 4831 172Q4846 164 4869.5 158.5Q4893 153 4922 153Q4971 153 5002.0 167.5Q5033 182 5038 209Q5042 229 5046.5 270.5Q5051 312 5056.0 364.0Q5061 416 5066.0 474.0Q5071 532 5075.5 585.5Q5080 639 5083.0 683.5Q5086 728 5087 752Q5070 762 5051.5 766.5Q5033 771 5004 771Q4966 771 4940.0 758.0Q4914 745 4912 707Q4906 598 4904.5 511.0Q4903 424 4900 365H4895Q4885 404 4866.0 463.0Q4847 522 4820 614Z"/><path fill="#163042" d="M5393 655Q5410 655 5430.5 651.5Q5451 648 5461 642V562L5389 568Q5361 570 5343.0 580.0Q5325 590 5325 610Q5325 630 5340.5 642.5Q5356 655 5393 655ZM5385 262Q5439 262 5483.5 273.0Q5528 284 5559.5 306.5Q5591 329 5608.0 363.5Q5625 398 5625 445V669Q5625 695 5610.5 711.5Q5596 728 5576 740Q5511 779 5393 779Q5340 779 5297.5 769.0Q5255 759 5224.5 739.0Q5194 719 5177.5 688.0Q5161 657 5161 616Q5161 547 5202.0 510.0Q5243 473 5329 464L5460 450V443Q5460 414 5434.5 401.5Q5409 389 5361 389Q5323 389 5287.0 397.0Q5251 405 5222 417Q5209 408 5200.0 389.5Q5191 371 5191 351Q5191 325 5203.5 309.5Q5216 294 5242 283Q5271 272 5310.5 267.0Q5350 262 5385 262Z"/><path fill="#163042" d="M5952 262Q6012 262 6063.5 277.5Q6115 293 6152.0 325.0Q6189 357 6210.0 405.5Q6231 454 6231 521Q6231 585 6213.0 633.0Q6195 681 6162.0 713.5Q6129 746 6082.5 762.0Q6036 778 5979 778Q5936 778 5899 765V931Q5889 934 5867.0 937.5Q5845 941 5822 941Q5800 941 5782.5 938.0Q5765 935 5753.0 926.0Q5741 917 5735.0 901.5Q5729 886 5729 861V381Q5729 354 5740.5 337.0Q5752 320 5772 306Q5803 286 5849.0 274.0Q5895 262 5952 262ZM5954 644Q6057 644 6057 521Q6057 457 6031.5 426.0Q6006 395 5958 395Q5939 395 5924.0 399.5Q5909 404 5898 410V630Q5910 636 5924.0 640.0Q5938 644 5954 644Z"/><path fill="#163042" d="M6946 614Q6933 625 6912.5 631.5Q6892 638 6865 638Q6829 638 6805.5 629.0Q6782 620 6775 598Q6747 510 6729.0 455.5Q6711 401 6701 360H6696Q6693 419 6691.5 467.5Q6690 516 6689.5 562.0Q6689 608 6687.5 655.0Q6686 702 6683 759Q6670 764 6649.0 767.5Q6628 771 6607 771Q6563 771 6538.5 757.0Q6514 743 6514 706L6543 196Q6551 183 6578.0 168.0Q6605 153 6654 153Q6707 153 6737.0 169.5Q6767 186 6781 223Q6790 247 6800.5 278.0Q6811 309 6821.5 342.0Q6832 375 6842.0 407.5Q6852 440 6860 466H6865Q6889 382 6913.0 303.5Q6937 225 6957 172Q6972 164 6995.5 158.5Q7019 153 7048 153Q7097 153 7128.0 167.5Q7159 182 7164 209Q7168 229 7172.5 270.5Q7177 312 7182.0 364.0Q7187 416 7192.0 474.0Q7197 532 7201.5 585.5Q7206 639 7209.0 683.5Q7212 728 7213 752Q7196 762 7177.5 766.5Q7159 771 7130 771Q7092 771 7066.0 758.0Q7040 745 7038 707Q7032 598 7030.5 511.0Q7029 424 7026 365H7021Q7011 404 6992.0 463.0Q6973 522 6946 614Z"/><path fill="#163042" d="M7519 655Q7536 655 7556.5 651.5Q7577 648 7587 642V562L7515 568Q7487 570 7469.0 580.0Q7451 590 7451 610Q7451 630 7466.5 642.5Q7482 655 7519 655ZM7511 262Q7565 262 7609.5 273.0Q7654 284 7685.5 306.5Q7717 329 7734.0 363.5Q7751 398 7751 445V669Q7751 695 7736.5 711.5Q7722 728 7702 740Q7637 779 7519 779Q7466 779 7423.5 769.0Q7381 759 7350.5 739.0Q7320 719 7303.5 688.0Q7287 657 7287 616Q7287 547 7328.0 510.0Q7369 473 7455 464L7586 450V443Q7586 414 7560.5 401.5Q7535 389 7487 389Q7449 389 7413.0 397.0Q7377 405 7348 417Q7335 408 7326.0 389.5Q7317 371 7317 351Q7317 325 7329.5 309.5Q7342 294 7368 283Q7397 272 7436.5 267.0Q7476 262 7511 262Z"/><path fill="#163042" d="M8330 675Q8325 722 8302.5 747.0Q8280 772 8237 772Q8205 772 8180.0 756.5Q8155 741 8126 704L8027 580V762Q8016 764 7994.5 767.5Q7973 771 7951 771Q7929 771 7911.5 768.0Q7894 765 7882.0 756.0Q7870 747 7863.5 731.5Q7857 716 7857 691V112Q7868 109 7889.5 105.5Q7911 102 7933 102Q7955 102 7972.5 105.0Q7990 108 8002.0 117.0Q8014 126 8020.5 141.5Q8027 157 8027 182V446L8199 270Q8251 270 8282.5 293.0Q8314 316 8314 351Q8314 366 8309.0 378.5Q8304 391 8293.5 404.0Q8283 417 8266.5 431.5Q8250 446 8228 465L8170 515Z"/><path fill="#163042" d="M8645 779Q8586 779 8535.5 762.5Q8485 746 8447.5 713.0Q8410 680 8388.5 630.0Q8367 580 8367 513Q8367 447 8388.5 399.5Q8410 352 8445.0 321.5Q8480 291 8525.0 276.5Q8570 262 8617 262Q8670 262 8713.5 278.0Q8757 294 8788.5 322.0Q8820 350 8837.5 389.0Q8855 428 8855 474Q8855 508 8836.0 526.0Q8817 544 8783 549L8536 586Q8547 619 8581.0 635.5Q8615 652 8659 652Q8700 652 8736.5 641.5Q8773 631 8796 617Q8812 627 8823.0 645.0Q8834 663 8834 683Q8834 728 8792 750Q8760 767 8720.0 773.0Q8680 779 8645 779ZM8617 386Q8593 386 8575.5 394.0Q8558 402 8547.0 414.5Q8536 427 8530.5 442.5Q8525 458 8524 474L8695 446Q8692 426 8673.0 406.0Q8654 386 8617 386Z"/><path fill="#163042" d="M9107 762Q9097 765 9075.5 768.0Q9054 771 9031 771Q9009 771 8991.5 768.0Q8974 765 8962.0 756.0Q8950 747 8943.5 731.5Q8937 716 8937 691V391Q8937 368 8945.5 351.5Q8954 335 8970 322Q8986 309 9009.5 298.5Q9033 288 9060.0 280.0Q9087 272 9116.0 267.5Q9145 263 9174 263Q9222 263 9250.0 281.5Q9278 300 9278 342Q9278 356 9274.0 369.5Q9270 383 9264 394Q9243 394 9221.0 396.0Q9199 398 9178.0 402.0Q9157 406 9138.5 410.5Q9120 415 9107 421Z"/></svg>';
+const NV_LIB_FILL_STEP = 3;   // v338：みんなのマップの縮図を、この数だけ読めるごとに描き直す
 const NV_SAVED_ROWS = 2, NV_OWN_ROWS = 6, NV_LIB_ROWS = 2, NV_LIB_ROWS_EMPTY = 4;   // 一覧に出す行の数（見本のとおり）
 const _NV_SCR = {entry: 'nvEntry', set: 'nvSet', view: 'nvView', saved: 'nvSaved', make: 'nvMake', own: 'nvOwn', doc: 'nvDoc', lib: 'nvLib'};
 const _NV_UP  = {set: 'entry', doc: 'set', saved: 'view', own: 'make', view: 'entry', make: 'entry', lib: 'view'};   // もどる先（設定は開いた画面へ）
@@ -13405,8 +13419,7 @@ function _nvInit(){
   nv.addEventListener('click', _nvClick);
   nv.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button') { e.preventDefault(); e.target.click(); } });
   const fi = document.getElementById('nvFile'); if (fi) fi.addEventListener('change', () => _nvImport(fi));
-  let ch = ''; try { ch = localStorage.getItem(LS.entryChoice) || ''; } catch(_) {}
-  _nvGo(ch === 'view' || ch === 'make' ? ch : 'entry');
+  _nvGo('entry');   // v338：起動はいつも入口から
 }
 function _nvGo(k){
   if (!_NV_SCR[k]) k = 'entry';
@@ -13653,8 +13666,8 @@ function _nvEntryHtml(){
   let h = '<div class="nvh nvhe"><div class="nvlg"><span class="lgb">' + NV_LOGO + '<small>フットパスマップメーカー' + (APP_CHANNEL === 'beta' ? '<em>試し版</em>' : '') + '</small></span>'
     + '<span class="nvver">' + APP_VERSION + '</span></div><button type="button" class="nvt" data-go="set">' + _nvI('gear', 24) + '<span>設定</span></button></div>';
   h += '<div class="nvb' + (last ? '' : ' nores') + (fab ? ' fab' : '') + '">' + _nvNotices()   // v329
-    + '<button type="button" class="nvbig on" data-go="view"><i class="nvbi">' + _nvI('map', 30) + '</i><span class="nvbt"><b>マップを見る</b><small>みんなのマップを探して歩く</small></span>' + _nvChev() + '</button>'
-    + '<button type="button" class="nvbig" data-go="make"><i class="nvbi">' + _nvI('pen', 30) + '</i><span class="nvbt"><b>マップを作る</b><small>スポットと道を置いて作る</small></span>' + _nvChev() + '</button>';
+    + '<button type="button" class="nvbig on" data-go="view"><i class="nvbi">' + _nvIll('foot', 68) + '</i><span class="nvbt"><b>マップを見る</b></span>' + _nvChev() + '</button>'
+    + '<button type="button" class="nvbig" data-go="make"><i class="nvbi">' + _nvIll('route', 68) + '</i><span class="nvbt"><b>マップを作る</b></span>' + _nvChev() + '</button>';
   if (last) {
     const s = _nvSum(last.c), st = _nvStamps(last.c);
     const sub = (s.ok ? _nvKm(s) + '・約' + _nvFmtMin(_nvMin(s)) + '・' : '') + (last.how === 'view' && st.total ? 'スタンプ ' + st.done + '/' + st.total : s.spots + 'か所');
@@ -13711,6 +13724,9 @@ Object.assign(NV_ICON, {"eye": '<path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><
 const NVM_PTS = ['すべて', 'スポット', 'ルート'];   // v309：見本 2-14 の言葉（すべて＝お店やトイレも・スポット＝ルートのスポットだけ・ルート＝線だけ）
 let _nvOpenHow = 'make', _nvmMd = '';   // v313：見るの入口から開いたか（'view'）／いまの画面（view・edit・''）
 let _nveOrig = null, _nveTouched = false, _nveSaving = false;   // v314：一覧から開いたときのマップ（JSON。null＝一覧に無かった新しいマップ）／開いてから直したか／自動で保存している途中か
+let _nveSpPend = null;   // v338：長押しで置いた仮のスポット {id, snap: 置く前の控え, n: その時の取り消しの数}。置く・名前を入れると本物、閉じると消える
+let _nveTypeGo = false;  // v338：種類の窓から詳細へ進むところ（閉じても仮を消さない）
+const NVE_PEND_OP = 0.5; // v338：仮のスポットの濃さ
 let _nveTypeId = null, _nveHeldAt = 0, _nveT = null;   // v313：置いたばかりで種類を選んでいるスポット／長押しで置いた時刻／同期の予約
 let _nvmPage = null;          // 開いているシート（set・about・privacy・terms・cover）。null＝閉じている
 let _nvmCmp = 0;              // コンパス（1＝向きを使う）。enableCompass は1回だけ呼ぶ（iPhone は押したときだけ許可を聞ける）
@@ -13804,7 +13820,9 @@ function _nveTap(e){
 }
 function _nvePlace(ll, onRoute){
   if (!ll || _nvmPage) return;
+  const pre = {snap: _makeSnapshot(), n: undoStack.length, u: undoStack.slice(), d: _dirty, st: _saveState, t: _nveTouched};
   const wp = addWp(ll.lat, ll.lng, 'spot'); if (!wp) return;
+  _nveSpPend = Object.assign({id: wp.id}, pre); _nvePendLook();
   if (!onRoute) { wp.onRoute = false; clearCache(); redrawStraight(); scheduleRouting(); redrawList(); refreshIcons(); if (typeof scheduleAutoLabels === 'function') scheduleAutoLabels(); }
   _nveTypeId = wp.id; _nvmOpen('etype');
 }
@@ -13814,14 +13832,30 @@ function _nveTypeHtml(){
   const vs = TYPE_BIG.concat(WT.map(t => t.v).filter(x => TYPE_BIG.indexOf(x) < 0 && skip.indexOf(x) < 0));
   const chip = x => { const t = WT.find(y => y.v === x); return t ? '<button type="button" class="nvetc' + (wp.type === x ? ' on' : '') + '" data-act="etyp" data-v="' + x + '"><span class="d" style="background:' + t.c + '">' + _typeMarkHtml(x, 14) + '</span>' + escHtml(t.l) + '</button>' : ''; };
   return _nvmHd('スポットの種類')
-    + '<div class="nvsec"><button type="button" class="nvmptr" role="switch" aria-checked="' + on + '" data-act="eroute"><span class="t"><b>ルートに入れる</b><small>' + (on ? '番号が付き、ルートがつながります' : 'ルートには入れず、目印だけ置きます。あとからでも入れられます') + '</small></span><i class="nvsw' + (on ? ' on' : '') + '"></i></button></div>'
-    + '<p class="nvmlab">種類を選ぶと、名前と写真の入力に進みます</p>'
+    + '<div class="nvsec"><button type="button" class="nvmptr" role="switch" aria-checked="' + on + '" data-act="eroute"><span class="t"><b>ルートに入れる</b><small>' + (on ? '番号が付き、ルートがつながります' : 'ルートには入れず、立ち寄り先として置きます。あとからでも入れられます') + '</small></span><i class="nvsw' + (on ? ' on' : '') + '"></i></button></div>'
+    + '<p class="nvmlab">種類を選ぶと、「スポットの詳細」に進みます</p>'
     + '<div class="nvetg">' + vs.map(chip).join('') + '</div>'
     + '<button type="button" class="nvmb sec2" data-act="enone">種類を選ばずに進む</button>'
     + '<button type="button" class="nvedel" data-act="ecancel">置くのをやめる</button>';
 }
+function _nvePendLook(){   // v338：仮のスポットを半分透けに
+  const wp = _nveSpPend && wps.find(w => w.id === _nveSpPend.id);
+  if (wp && wp.marker && wp.marker.setOpacity) wp.marker.setOpacity(NVE_PEND_OP);
+}
+function _nveDropPend(){   // v338：仮のスポットを消す（置く前の控えに戻し、その後の取り消しも捨てる）
+  const p = _nveSpPend; if (!p) return; _nveSpPend = null;
+  restoreSnapshot(p.snap); undoStack.length = 0; undoStack.push(...p.u); redoStack = []; updateUndoRedoBtns();
+  _dirty = p.d; _setSaveState(p.st); _nveTouched = p.t;   // 置く前の「直した」の印に戻す（閉じただけで「保存してもどる」を出さない）
+  if (typeof scheduleAutoLabels === 'function') scheduleAutoLabels(); _nveSoon();
+}
+function _nveCommitPend(){   // v338：仮のスポットを本物に（頁は閉じない）。ここからの「開いたときの状態」はこの時点
+  const p = _nveSpPend; if (!p) return; _nveSpPend = null;
+  const wp = wps.find(w => w.id === p.id); if (wp && wp.marker && wp.marker.setOpacity) wp.marker.setOpacity(1);
+  if (editId === p.id && wp) { _nveSpBaseSet(wp); _nveSpSave(true); }   // 「開いたときの状態」は置いた時点（入れかけの名前・写真の前）
+  _nveSpOkBtn(); showToast('スポットを置きました'); _nveSoon();
+}
 function _nveTypeDone(v){
-  const wp = wps.find(w => w.id === _nveTypeId); _nvmClose();
+  _nveTypeGo = true; const wp = wps.find(w => w.id === _nveTypeId); _nvmClose(); _nveTypeGo = false;
   if (!wp) return;
   if (v && wp.type !== v) { wp.type = _normType(v); refreshIcons(); redrawList(); if (typeof scheduleAutoLabels === 'function') scheduleAutoLabels(); }
   openModal(wp.id);
@@ -13832,13 +13866,13 @@ function _nveRouteToggle(){
   clearCache(); redrawStraight(); scheduleRouting(); redrawList(); refreshIcons(); if (typeof scheduleAutoLabels === 'function') scheduleAutoLabels();
   _nveSoon();
 }
-function _nveTypeCancel(){   // 置いたばかりの1つだけを取り消す
-  const id = _nveTypeId; _nvmClose();
-  if (wps.length && wps[wps.length - 1].id === id) undoLast();
+function _nveTypeCancel(){   // 置いたばかりの1つだけを取り消す（v338：仮を消す。閉じるのと同じ）
+  _nvmClose();
 }
 /* v314：自動で保存（依頼者 2026-12-12）。新しい画面で、直したところを NVE_SAVE_MS ごと・アプリを離れるときに保存する。
    一覧へもどるときに「保存してもどる」か「開いたときの状態に戻す」（一覧から開いたときのマップ。新しいマップは残さない）を選ぶ */
 async function _nveAutoSave(){
+  if (_nveSpPend) return false;   // v338：仮のスポットがある間は保存しない（置くか消すまで待つ）
   if (_nveSpIsOpen()) _nveSpSave(true);
   if (_nvePgKind) _nvePgSave(true);   // v318：情報・心得・名前の頁を開いている間も   // v316：スポットの頁を開いている間も、直した所をその場で入れる
   if (window.__noAutoSave || !_dirty || _nveSaving || !document.body.classList.contains('nvui') || document.body.classList.contains('viewonly') || !courseInfo || !courseInfo.name) return false;
@@ -13856,22 +13890,22 @@ function _nveBackHtml(){
     + '<p class="nvmpnote">直したところは、自動で保存しています。</p>'
     + '<button type="button" class="nvmb prim" data-act="bsave">' + _nvI('check', 24) + '保存してもどる</button>'
     + '<button type="button" class="nvmb sec2" data-act="brevert">' + _nvI('restore', 22) + (_nveOrig ? '開いたときの状態に戻す' : '作る前に戻す') + '</button>'
-    + '<p class="nvmpnote">' + (_nveOrig ? '一覧から開いたときの状態にもどして、一覧にもどります。今回直したところは消えます。' : 'このマップは残さずに、一覧にもどります。') + '</p>';
+    + '<p class="nvmpnote">' + (_nveOrig ? '一覧から開いたときの状態に戻して、一覧にもどります。今回直したところは消えます。' : 'このマップは残さずに、一覧にもどります。') + '</p>';
 }
 /* v325：使い方。作る人（見本 1-1）は作る画面の設定から、歩く人（1-9）は見る画面の設定から。文は今の画面の名前と動きに合わせた（地図を覆う案内や吹き出しは出さない） */
 function _nveHowHtml(){
   const B = t => '<b>「' + t + '」</b>';
   return _nvePgHd('使い方') + '<div class="nvhw"><h3>マップの作り方</h3><p>歩くマップを作り、写真と説明をつけて、歩く人に渡すまでを順番にご案内します。</p>'
-    + '<h3>1. マップを作る</h3><p>入口の ' + B('マップを作る') + ' → ' + B('＋ 新しいマップを作る') + ' を押します。名前（例：波賀町の棚田マップ）を入れると、マップの画面になります。</p>'
-    + '<h3>2. スポットを置く</h3><p>下の帯の ' + B('スポット') + ' を選んでいるときに、マップを<b>長押し</b>するとそこにスポットが置かれ、窓が開きます。押しただけでは置きません。</p>'
-    + '<ul><li>窓のいちばん上の ' + B('ルートに入れる') + ' で決めます。オン＝歩く順番に入る（番号が付く）、オフ＝立ち寄り先（歩く順番には入らない）</li><li>続けて種類を選ぶと、名前や写真を入れられます</li><li>あとからでも、スポットを押して ' + B('ルートに入れる') + ' を切り替えられます</li></ul>'
+    + '<h3>1. マップを作る</h3><p>入口の ' + B('マップを作る') + ' → ' + B('新しいマップを作る') + ' を押します。名前（例：波賀町の棚田マップ）を入れると、マップの画面になります。</p>'
+    + '<h3>2. スポットを置く</h3><p>下の帯の ' + B('スポット') + ' を選んでいるときに、マップを<b>長押し</b>すると、そこに仮のスポット（半分透けた印）が出て、窓が開きます。押しただけでは出ません。</p>'
+    + '<ul><li>窓のいちばん上の ' + B('ルートに入れる') + ' で決めます。オン＝歩く順番に入る（番号が付く）、オフ＝立ち寄り先（歩く順番には入らない）</li><li>種類を選ぶと ' + B('スポットの詳細') + ' になります。右上の ' + B('置く') + ' を押すか、名前を入れると、スポットが置かれます。そのまま名前や写真を続けて入れられます</li><li>種類が決まらないときは ' + B('種類を選ばずに進む') + ' でも進めます</li><li>種類を選ばずに窓を閉じたときや、置かずにもどったときは、仮のスポットは消えます</li><li>あとからでも、スポットを押して ' + B('ルートに入れる') + ' を切り替えられます</li></ul>'
     + '<p>お店や神社は、メニューの ' + B('まわりの施設を探す') + ' でまとめて置けます。多すぎたら、メニューの ' + B('スポットの一覧') + ' の ' + B('選ぶ') + ' でまとめて消せます。</p>'
-    + '<h3>3. 写真と説明を入れる</h3><p>スポットを押すと、名前・種類・写真・説明を書けます。写真はスポットのカードに表示され、公開したマップにも載ります。</p>'
+    + '<h3>3. 写真と説明を入れる</h3><p>スポットを押すと ' + B('スポットの詳細') + ' が開き、名前・種類・写真・説明を書けます。右上の ' + B('完了') + ' で閉じます。写真はスポットのカードに表示され、公開したマップにも載ります。</p>'
     + '<h3>4. ルートを整える</h3><p>ルートに入れたスポットが2つ以上になると、道なりに線が引かれます。</p>'
     + '<ul><li><b>ルート調整</b>…線をつまんで通したい道へ動かす</li><li><b>線を描く</b>…指でなぞってそのとおりに引く</li><li><b>道を書き足す</b>…マップに無いあぜ道などを描き足す</li></ul>'
     + '<p>線の上の道の点を押すと、分かれ道・注意の案内を付けられます。</p>'
     + '<h3>5. マップの情報を書く</h3><p>メニューの ' + B('マップの情報') + B('歩く人の心得') + ' から、アクセス・トイレ・駐車場・見どころを書けます。' + B('まわりの施設を探す') + ' で探して置くと、トイレや駐車場は自動で書き込まれます。</p>'
-    + '<h3>6. 保存</h3><p>直したところは、その場でこの端末に自動で保存されます。一覧にもどるときに ' + B('保存してもどる') + ' か ' + B('開いたときの状態に戻す') + ' を選べます。まちがえたときは、右の列の ' + B('取り消し') + ' でもどせます。</p>'
+    + '<h3>6. 保存</h3><p>直したところは、この端末に自動で保存されます。一覧にもどるときに ' + B('保存してもどる') + ' か ' + B('開いたときの状態に戻す') + '（新しく作ったマップでは ' + B('作る前に戻す') + '）を選べます。まちがえたときは、右の列の ' + B('取り消し') + ' でもどせます。</p>'
     + '<h3>7. 歩く人に渡す</h3><p>右上の ' + B('公開') + ' で、まず渡し方を選びます。</p>'
     + '<ul><li><b>みんなのマップに公開</b>…アプリの一覧に並び、だれでも見られます。出す前に、載る内容と確かめの6行を見ます。登録はいりません</li><li><b>リンクで渡す</b>…LINE やメールで送る・QRコード</li><li><b>画像・印刷・GPX</b>…チラシの画像、A4 の印刷用シート、ほかの地図アプリ</li></ul></div>'
     + '<button type="button" class="nvsp-done" data-pg="hwgo">' + _nvI('map', 22) + 'マップにもどって作る</button>';
@@ -13983,6 +14017,7 @@ function _nvePubHtml(){
 }
 const NVE_PUB_CK = {walked: '実際に歩いて確かめた', private: '私有地・立ち入り禁止を通らない', guide: '分かれ道に案内を付けた', caution: '危ない所に注意を付けた', info: 'トイレの場所を書いた', contact: '問い合わせ先を書いた'};
 async function _nvePubSave(){   // リンクと公開は保存したマップから作る（今の版と同じ）
+  if (_nveSpPend) { showToast('置きかけのスポットを、置くかやめてからにしてください'); return false; }   // v338
   if (!courseInfo.name) { showToast('先にマップの名前を入れてください'); return false; }
   if (_dirty || currentCourseId == null) { const ok = await saveCourse(); if (!ok) return false; }
   return true;
@@ -14404,7 +14439,7 @@ function _nveSpBuild(){
   if (_nveSpBuilt) return; _nveSpBuilt = true;
   const o = document.getElementById('mOver'), $ = id => document.getElementById(id);
   const pg = document.createElement('div'); pg.className = 'nvsp-in';
-  pg.innerHTML = '<div class="nvsp-hd"><button type="button" class="nvsp-bk" data-sp="back">' + _nvI('back', 24) + '<span>もどる</span></button><h2>スポットを直す</h2></div>'
+  pg.innerHTML = '<div class="nvsp-hd"><button type="button" class="nvsp-bk" data-sp="back">' + _nvI('back', 24) + '<span>もどる</span></button><h2>スポットの詳細</h2><button type="button" class="nvsp-ok" id="nveSpOk" data-sp="ok">完了</button></div>'   // v338：右端に「置く」（仮のとき）／「完了」
     + '<p class="nvsp-lab">種類</p><div class="nvetg" id="nveSpType"></div>'
     + '<p class="nvsp-lab">出発・ゴール</p><div id="nveSpRole"></div>'
     + '<div class="nvsec nvsp-card" id="nveSpSw"></div>'
@@ -14421,14 +14456,17 @@ function _nveSpBuild(){
   const sm = o.querySelector('#mMore summary'); if (sm) sm.innerHTML = '<span class="t"><b>詳細設定</b><small>名前の2行目・滞在時間・名札の位置</small></span>' + _nvChev();
   $('mDesc2').placeholder = 'まだ書いていません';
   $('mDesc2').addEventListener('input', _nveSpDescBtn);
+  const nmGo = e => { if (e && e.isComposing) return; if (_nveSpPend && editId === _nveSpPend.id && $('mName').value.trim()) _nveCommitPend(); };   // v338：名前を入れた時点で置く（変換中は待つ）
+  $('mName').addEventListener('input', nmGo); $('mName').addEventListener('compositionend', () => setTimeout(nmGo, 0));
   pg.addEventListener('click', e => {
     const b = e.target.closest('[data-sp],[data-act]'); if (!b || !pg.contains(b)) return;
     const a = b.dataset.sp, act = b.dataset.act, v = b.dataset.v;
-    if (a === 'back') _nveSpSave(false);
+    if (a === 'back') _nveSpBack();
+    else if (a === 'ok') { if (_nveSpPend && editId === _nveSpPend.id) _nveCommitPend(); else _nveSpSave(false); }   // v338：置く／完了
     else if (a === 'photo') $('mPhotoFile').click();
     else if (a === 'find') mDescFind(true);
-    else if (a === 'move') { _nveSpSave(true); startMoveSpot(); }
-    else if (a === 'del') { _nveSpSnap = null; deleteEditing(); }
+    else if (a === 'move') { if (_nveSpPend && editId === _nveSpPend.id) _nveCommitPend(); _nveSpSave(true); startMoveSpot(); }
+    else if (a === 'del') { if (_nveSpPend && editId === _nveSpPend.id) { _nveSpSnap = null; closeModal(); _nveDropPend(); } else { _nveSpSnap = null; deleteEditing(); } }
     else if (a === 'type') { const sel = $('mType'); _pickType(sel.value === v ? 'spot' : v); _nveSpChips(); }
     else if (a === 'more') { _nveSpMore = !_nveSpMore; _nveSpChips(); }
     else if (act === 'role') { _mRoleSet(v); _nveSpRole(); }
@@ -14455,12 +14493,33 @@ function _nveSpChips(){   // v337：窓と同じ見た目（アイコンの丸�
 function _nveSpRole(){ const el = document.getElementById('nveSpRole'); if (el) el.innerHTML = _nvSeg('role', [['', 'どちらでもない'], ['start', '出発点'], ['goal', 'ゴール'], ['both', '出発とゴール']], _mRole); }
 function _nveSpSw(){
   const el = document.getElementById('nveSpSw'); if (!el) return; const on = document.getElementById('mOnRoute').checked;
-  el.innerHTML = '<button type="button" class="nvsp-row" role="switch" aria-checked="' + on + '" data-sp="onroute"><span class="t"><b>ルートに入れる</b><small>番号が付き、ルートがつながります</small></span><i class="nvsw' + (on ? ' on' : '') + '"></i></button>';
+  el.innerHTML = '<button type="button" class="nvsp-row" role="switch" aria-checked="' + on + '" data-sp="onroute"><span class="t"><b>ルートに入れる</b><small>' + (on ? '番号が付き、ルートがつながります' : 'ルートには入れず、立ち寄り先として置きます') + '</small></span><i class="nvsw' + (on ? ' on' : '') + '"></i></button>';
 }
 function _nveSpDescBtn(){ const b = document.querySelector(':is(#mOver,#nvePg) .nvsp-find'), t = document.getElementById('mDesc2'); if (b && t) b.hidden = !!t.value.trim(); }
 function _nveSpSig(wp){ return JSON.stringify([wp.type, wp.name || '', wp.desc || '', wp.tel || '', wp.url || '', wp.dwell || 0, wp.fitBefore !== false, wp.fitAfter !== false, wp.labelDir || 'auto', _onRouteOf(wp), _roleOf(wp) || '', wp.photos || [], wp.lat, wp.lng]); }   // 保存で埋まる既定値はそろえて比べる
+let _nveSpBase = null;   // v338：詳細を開いたとき（置いたとき）の状態 {id, snap, n, photos, sig}。「開いたときの状態に戻す」で使う
+function _nveSpBaseSet(wp){ _nveSpBase = wp ? {id: wp.id, snap: _makeSnapshot(), n: undoStack.length, photos: [...(wp.photos || [])], sig: _nveSpSig(wp)} : null; }
+function _nveSpOkBtn(){ const b = document.getElementById('nveSpOk'); if (b) { const pend = !!(_nveSpPend && editId === _nveSpPend.id); b.innerHTML = (pend ? _nvI('pin', 20) + '置く' : _nvI('check', 20) + '完了'); b.classList.toggle('pend', pend); const d = document.querySelector('#mOver .nvsp-acts .del'); if (d) d.innerHTML = _nvI('trash', 22) + (pend ? '置くのをやめる' : '削除'); } }
+async function _nveSpBack(){   // v338：もどる。仮なら消して閉じる。直した所があれば確かめる
+  if (editId === null) return;
+  const id = editId;
+  if (_nveSpPend && _nveSpPend.id === id) { _nveSpSnap = null; closeModal(); _nveDropPend(); return; }
+  const wp = wps.find(w => w.id === id); if (!wp) { closeModal(); return; }
+  _nveSpSave(true);
+  const ph = JSON.stringify(wp.photos || []), B = _nveSpBase;
+  if (!B || B.id !== id || (_nveSpSig(wp) === B.sig && ph === JSON.stringify(B.photos))) { _nveSpSave(false); return; }
+  const r = await _nvAsk({t: 'マップにもどります', d: '直したところを保存しますか？', ok: '保存してもどる', ic: 'check', alt: '開いたときの状態に戻す', altIc: 'restore'});
+  if (editId !== id) return;
+  if (r === true) _nveSpSave(false);
+  else if (r === 'alt') {
+    _nveSpSnap = null; closeModal();
+    restoreSnapshot(B.snap); undoStack.length = Math.min(undoStack.length, B.n); redoStack = []; updateUndoRedoBtns();
+    const w2 = wps.find(w => w.id === id); if (w2) { w2.photos = [...B.photos]; if (w2.marker) w2.marker.setIcon(wpIcon(w2)); updateTooltip(w2); }
+    _markDirty(); refreshIcons(); redrawList(); if (typeof scheduleAutoLabels === 'function') scheduleAutoLabels(); _nveSoon();
+  }
+}
 function _nveSpOpen(wp){
-  _nveSpBuild();
+  _nveSpBuild(); _nveSpBaseSet(wp); _nveSpOkBtn();
   _nveSpSnap = _makeSnapshot(); _nveSpSig0 = _nveSpSig(wp); _nveSpMore = _nveSpAll().indexOf(wp.type) >= 0 && TYPE_BIG.indexOf(wp.type) < 0;   // 4つ以外を選んでいれば開いておく
   _nveSpChips(); _nveSpRole(); _nveSpSw(); _nveSpDescBtn();
   const o = document.getElementById('mOver'); o.classList.add('show'); o.scrollTop = 0;
@@ -14489,15 +14548,14 @@ function _nveMenuHtml(){
     + '</div><p class="nvmlab">バックアップ</p><div class="nvsec">'
     + _nvmLk('ebak', 'doc', 'バックアップを作る', 'ファイルにして、ほかの端末へ移す')
     + '</div><p class="nvmlab">削除</p><div class="nvsec">'
-    + _nvmLk('edel', 'trash', 'このマップを削除', '削除後' + Math.round(DELETE_UNDO_MS / 1000) + '秒は「元に戻す」でもどせます', '<span></span>').replace('class="nvmlk"', 'class="nvmlk red"')
+    + _nvmLk('edel', 'trash', 'このマップを削除', '削除後' + Math.round(DELETE_UNDO_MS / 1000) + '秒は「元にもどす」でもどせます', '<span></span>').replace('class="nvmlk"', 'class="nvmlk red"')
     + '</div>';
 }
 function _nveBaseName(){ return ({osm: '使わない', gsi_photo: '航空写真', gsi_photo_label: '航空写真＋道', opentopo: '地形', carto: 'うすい色'})[_baseMapId] || '使う'; }
-function _nveDelete(){
-  const id = currentCourseId, nm = courseInfo.name || 'このマップ';
-  if (!confirm('「' + nm + '」を削除しますか？\n削除したあと ' + Math.round(DELETE_UNDO_MS / 1000) + '秒は「元に戻す」でもどせます。')) return;
-  _nvmClose(); _nveTouched = false; _doBackToS1();
-  if (id != null && getCourses().some(c => c && c.id === id)) deleteCourse(id);
+function _nveDelete(){   // v338：一覧と同じく2回確かめる（_nvDel）。消すと一覧にもどる
+  const id = currentCourseId;
+  if (id == null || !getCourses().some(c => c && c.id === id)) { _nvmClose(); _nveTouched = false; _doBackToS1(); return; }
+  _nvmClose(); _nvDel(id, () => { _nveTouched = false; _doBackToS1(); });
 }
 async function _nveBackSave(){
   if (_dirty && await saveCourse({quiet: true}) === false) return;   // 保存できなかったら残る（知らせは saveCourse が出す）
@@ -14536,7 +14594,7 @@ function _nvmSync(){
   document.body.classList.toggle('nvui', on || ed);
   document.body.classList.toggle('nvmk', _nvOpenHow === 'make');
   const m = document.getElementById('nvm'); if (!m) return;
-  if (md !== _nvmMd) { _nvmMd = md; _nvmClose(); _nveTypeId = null; }   // v313：見る⇔作るを替えたら、開いていたシートは閉じる
+  if (md !== _nvmMd) { _nvmMd = md; _nvmClose(); _nveTypeId = null; if (_nveSpPend && editId !== _nveSpPend.id) _nveDropPend(); }   // v313：見る⇔作るを替えたら、開いていたシートは閉じる
   _nvmSegSync();
   if (ed) { _nveSync(); return; }
   if (!on) { _nvmClose(); document.body.classList.remove('nvnext'); _nvmCone(); { const pk = document.getElementById('nvmPick'); if (pk) pk.remove(); document.body.classList.remove('nvpick'); } return; }   // v312：マップで選ぶの途中も片付ける
@@ -14940,6 +14998,7 @@ function _nvmBody(page){
 }
 function _nvmOpen(page){
   if (_nvmPage === 'guide' && page !== 'guide') _nvmGuideVp = null;   // v312：替えたときも片付ける
+  if (_nvmPage === 'etype' && page !== 'etype' && !_nveTypeGo) { _nveTypeId = null; _nveDropPend(); }   // v338：種類を選ばずにほかの窓へ替えたときも
   if (_nvmPage === 'find' && page !== 'find' && !_nvmPicking) _fEdit = null;
   const m = document.getElementById('nvm'); if (!m) return;
   { const vp = document.getElementById('viewInfoPanel'), vid = _viewInfoId;   // v305：古いスポットのカードと重ねない（出ているときだけ閉じる。v307：新しいカードの番号は残す）
@@ -14956,7 +15015,7 @@ function _nvmOpen(page){
   sh.classList.toggle('half', page === 'info');   // 情報は半分の高さで開き、上へ引くと全部
   if (page === 'info') _nvmAllSp = false;
   sh.setAttribute('aria-label', page === 'cover' ? 'マップの表紙' : page === 'info' ? '情報' : page === 'rec' ? '記録' : page === 'spot' ? 'スポット' : page === 'pts' ? 'スポットの出し方' : page === 'find' ? '見つけたものを記録' : page === 'goal' ? '記念写真' : page === 'guide' ? '道の案内' : '設定');
-  m.classList.toggle('shdim', page === 'cover');
+  m.classList.toggle('shdim', page === 'cover' || page === 'etype'); m.classList.toggle('shlt', page === 'etype');   // v338：種類の窓の間は地図・公開を押させない（仮のスポットが保存されないように）
   sh.scrollTop = 0; sh.style.transform = '';
   m.classList.add('shon');
   if (page === 'vguide') _fillPhotoImgs(sh);   // v323
@@ -14976,8 +15035,8 @@ function _nvmClose(){
   if (_nvmPage === 'spot') { _viewInfoId = null; _nvmSpotGrp = null; }
   if (_nvmPage === 'guide') _nvmGuideVp = null;
   if (_nvmPage === 'find' && !_nvmPicking) _fEdit = null;
-  if (_nvmPage === 'etype') _nveTypeId = null;   // v313：選ばずに閉じたら「地点」のまま
-  _nvmPage = null; m.classList.remove('shon', 'shdim');
+  if (_nvmPage === 'etype') { _nveTypeId = null; if (!_nveTypeGo) _nveDropPend(); }   // v338：種類を選ばずに閉じたら、仮のスポットは消す
+  _nvmPage = null; m.classList.remove('shon', 'shdim', 'shlt');
   const sh = m.querySelector('.nvmsh'); if (sh) sh.style.transform = '';
 }
 /* 下へ引くと閉じる。指に 1:1 でついていき、離したときの速さで行き先を決める（Apple の投げ出しの式）。上へは少しだけ動く */
@@ -15139,7 +15198,7 @@ function _nvViewHtml(){
     setTimeout(() => _nvLibFill(L.slice(0, saved.length ? NV_LIB_ROWS : NV_LIB_ROWS_EMPTY)), 0);
   } else h += '<p class="nvnote">' + (L === 'err' ? 'みんなのマップを読めませんでした<br>電波の良い所で開き直してください' : Array.isArray(L) ? 'まだ1つも出ていません' : '読み込んでいます…') + '</p>';
   const n = Array.isArray(L) ? L.length : 0;
-  h += '<div class="nvbig on nvlibbig" role="button" tabindex="0" data-act="lib"><i class="nvbi">' + _nvIll('search', 42) + '</i><span class="nvbt"><b>近くのマップを探す</b><small>みんなのマップ' + (n ? '・' + n + '件' : '') + '</small></span>' + _nvChev() + '</div>';   // v337：他より大きく、みんなのマップの印
+  h += '<div class="nvbig on nvlibbig" role="button" tabindex="0" data-act="lib"><i class="nvbi">' + _nvIll('look', 42) + '</i><span class="nvbt"><b>みんなのマップを見る</b><small>みんなのマップから<wbr>探して歩く</small></span>' + _nvChev() + '</div>';   // v337：他より大きく、みんなのマップの印
   return h + '</div>';
 }
 function _nvSortRow(segItems, cur){
@@ -15160,10 +15219,11 @@ function _nvLibTh(e){   // v337：みんなのマップの1行の絵（中身を
   if (e && Array.isArray(e.ll)) return '<span class="nvth">' + _nvRouteSvg({ll: e.ll}, 56, 56, 6, true) + '</span>';
   return '<span class="nvth nvthi">' + _nvI('map', 26) + '</span>';
 }
-async function _nvLibFill(list){   // v337：新着の行の絵のために、場所を持たない行の中身を1回だけ読む
-  let n = 0;
+async function _nvLibFill(list){   // v337：行の絵のために、中身を1回だけ読む（v338：場所だけ分かる行も読んで道順を描く）
+  let n = 0, k = 0;
+  const re = () => { if (n > k && (_nvCur === 'view' || _nvCur === 'lib')) { k = n; _nvRender(); } };
   for (const e of list) {
-    if (!e || e._co || e._coTry || Array.isArray(e.ll)) continue; e._coTry = true;
+    if (!e || e._co || e._coTry) continue; e._coTry = true;
     try {
       let co = null;
       if (e.box) { const got = await _boxOpen(e); if (got) co = await _courseFromHash('#' + got.k + '=' + got.d); }
@@ -15171,8 +15231,9 @@ async function _nvLibFill(list){   // v337：新着の行の絵のために、�
       else if (e.file) { const j = await (await fetch(_dataUrl(e.file))).json(); if (j && Array.isArray(j.wps)) co = j; }
       if (co && Array.isArray(co.wps)) { e._co = Object.assign({}, co, {id: 'lib:' + (e.id || e.file || e.name), savedAt: e.at || '', icon: ''}); n++; }
     } catch(_) {}
+    if (n - k >= NV_LIB_FILL_STEP) re();   // 読めた分から描き直す
   }
-  if (n && _nvCur === 'view') _nvRender();
+  re();
 }
 function _nvLibGeo(c){
   const co = _nvCoords(c); if (co.length < 2) return {};
@@ -15225,6 +15286,7 @@ function _nvLibHtml(){
     const sub = [typeof e.km === 'number' ? '全長 ' + e.km.toFixed(1) + 'km' : '', mine ? '自分が出した' : e.area, mine ? '' : _nvDate(e.at)].filter(Boolean).join('・');
     h += '<div class="nvr" role="button" tabindex="0" data-act="lrow" data-i="' + i + '">' + _nvLibTh(e) + '<span class="nvtx"><b>' + escHtml(e.name || '（名前なし）') + '</b><small>' + tag + '<span>' + escHtml(sub) + '</span></small></span>' + _nvChev() + '</div>';
   });
+  if (Array.isArray(L) && L.length) setTimeout(() => _nvLibFill(list), 0);   // v338：全部の一覧でも道順の縮図を描く
   if (_nvLibSortK === 'near' && _nvLibRef && !_nvLibRef.here && Array.isArray(L) && L.length) h += '<p class="nvnote sm">いまの地図の真ん中から近い順です（位置情報を許すと、今いる所から）</p>';
   return h + '<button type="button" class="nvsub2" data-act="lpub">' + _nvI('plus', 22) + '<b>自分のマップを公開</b></button></div>';
 }
@@ -15260,7 +15322,7 @@ function _nvMakeHtml(){
   h += _nvHd('自分のマップ', own.length, 'pen', own.length ? 'own' : null);   // 削除と絞り込みはすべて見るの先なので、1つでもあれば出す
   own.slice(0, NV_OWN_ROWS).forEach(c => { const t = _nvOwnTag(c); h += _nvRow(c, 'make', t[0], t[1], _nvOwnSub(c), '<button type="button" class="nvdel" data-act="del" data-id="' + escHtml(String(c.id)) + '">' + _nvI('trash', 20) + '削除</button>'); });   // v337：ここからも消せる
   if (!own.length) h += '<p class="nvnote">まだありません。下のボタンから作れます</p>';
-  h += '<div class="nvbig on nvlibbig" role="button" tabindex="0" data-act="new"><i class="nvbi">' + _nvIll('newmap', 42) + '</i><span class="nvbt"><b>新しいマップを作る</b><small>白紙から作る</small></span>' + _nvChev() + '</div>'   // v337：近くのマップを探すと同じ大きさの札
+  h += '<div class="nvbig on nvlibbig" role="button" tabindex="0" data-act="new"><i class="nvbi">' + _nvIll('newmap', 42) + '</i><span class="nvbt"><b>新しいマップを作る</b><small>スポットとコースを<wbr>設定して<wbr>マップを作る</small></span>' + _nvChev() + '</div>'   // v337：近くのマップを探すと同じ大きさの札
     + '<div class="nvft2"><button type="button" class="nvft" data-act="import">' + _nvI('up', 20) + '<b>読み込む</b></button>'
     + '<button type="button" class="nvft" data-act="backup">' + _nvI('down', 20) + '<b>バックアップを作る</b></button></div>';
   return h + '</div>';
@@ -15282,35 +15344,35 @@ function _nvOpen(c, how){
   if ((how === 'view') !== !!viewMode) { try { toggleViewMode(); } catch(_) {} }
   try { if (typeof _syncMobileMenu === 'function') _syncMobileMenu(); } catch(_) {}
 }
-function _nvDel(id){   // v337：2回確かめてから削除（依頼者 2026-12-12「作った自分のマップは消せるようしろ　二段階で確認して」）。公開中なら公開もやめる（5-9）
+function _nvDel(id, pre){   // v338：pre＝消す直前にすること（作る画面からは一覧へもどる）   // v337：2回確かめてから削除（依頼者 2026-12-12「作った自分のマップは消せるようしろ　二段階で確認して」）。公開中なら公開もやめる（5-9）
   const c = _nvFind(id); if (!c) return;
   const pub = _boxOwnList().filter(e => e && String(e.cid) === String(c.id));
   _nvAsk({t: '「' + (c.name || '名前なし') + '」を削除しますか？', d: pub.length ? 'このマップは公開中です。削除すると、みんなのマップの公開もやめます。' : 'この端末からマップが消えます。', ok: '削除する', ic: 'trash', red: true}).then(yes => {
     if (!yes) return;
     setTimeout(() => _nvAsk({t: '本当に削除しますか？', d: pub.length ? '公開もやめます。送ったリンクも使えなくなります。' : '削除したあと少しの間だけ、下の「元にもどす」でもどせます。', ok: pub.length ? '削除して公開もやめる' : '削除する', ic: 'trash', red: true}).then(async yes2 => {
       if (!yes2) return;
-      if (!pub.length) { deleteCourse(c.id); return; }
+      if (!pub.length) { if (pre) pre(); deleteCourse(c.id); return; }
       showToast('公開をやめています…');
       let ok = true;
       for (const e of pub) { if (!(await _boxDelete(e.id, _phCount(e.phn || e.ph)))) ok = false; }
       if (!ok) { showToast('公開をやめられませんでした。電波の良いところでもう一度お試しください', 4000); return; }   // やめられないときは削除もしない
-      _libCache = null; deleteCourse(c.id);
+      _libCache = null; if (pre) pre(); deleteCourse(c.id);
     }), NV_ASK_GAP_MS);
   });
 }
 /* v327：確かめの窓（見本 5-3・5-9）。下からのシート。はい＝true／やめる・外側＝false */
 let _nvAskDone = null;
-const NV_FIT_MIN = {b: 14, s: 11, bigB: 18, bigS: 12};   // v337：行の名前・距離／大きな札の題・小さい文が入りきらないとき縮める下限（px）
+const NV_FIT_MIN = {b: 14, s: 11, bigB: 16, bigS: 12};   // v338：bigB 18→16（幅320の「みんなのマップを見る」）。v337：行の名前・距離／大きな札の題・小さい文が入りきらないとき縮める下限（px）
 const NV_ASK_GAP_MS = 260;   // v337：1回目の確かめを閉じてから2回目を出すまで
 function _nvAsk(o){
   let sh = document.getElementById('nvask');
   if (!sh) {
     sh = document.createElement('div'); sh.id = 'nvask'; sh.innerHTML = '<div class="sc"></div><div class="sh" role="dialog" aria-modal="true"></div>'; document.body.appendChild(sh);
-    sh.addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if (!b && !e.target.classList.contains('sc')) return; _nvAskEnd(!!b && b.dataset.ask === 'ok'); });
+    sh.addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if (!b && !e.target.classList.contains('sc')) return; _nvAskEnd(!!b && (b.dataset.ask === 'alt' ? 'alt' : b.dataset.ask === 'ok')); });
   }
   if (_nvAskDone) _nvAskEnd(false);
   sh.querySelector('.sh').innerHTML = '<h2>' + escHtml(o.t) + '</h2><p>' + escHtml(o.d) + '</p>'
-    + '<button type="button" class="ok' + (o.red ? ' red' : '') + '" data-ask="ok">' + (o.ic ? _nvI(o.ic, 22) : '') + escHtml(o.ok) + '</button><button type="button" class="no" data-ask="no">やめる</button>';
+    + '<button type="button" class="ok' + (o.red ? ' red' : '') + '" data-ask="ok">' + (o.ic ? _nvI(o.ic, 22) : '') + escHtml(o.ok) + '</button>' + (o.alt ? '<button type="button" class="alt" data-ask="alt">' + (o.altIc ? _nvI(o.altIc, 22) : '') + escHtml(o.alt) + '</button>' : '') + '<button type="button" class="no" data-ask="no">やめる</button>';   // v338：2つ目の答え（alt）
   sh.classList.add('show');
   return new Promise(r => { _nvAskDone = r; });
 }

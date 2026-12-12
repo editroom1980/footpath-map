@@ -6750,16 +6750,15 @@ def new_ui_checks(index_path):
             page.reload(wait_until='domcontentloaded')
             page.wait_for_function("() => !!document.querySelector('#nv .nvs.on')", timeout=15000); page.evaluate(STUB)
             r1 = page.evaluate(ON)
-            page.click('#nvMake [data-go=back]'); page.wait_for_timeout(150)
-            r2 = page.evaluate(ON)
-            chk(C, '次の起動は前に選んだ側の一覧から（作る）・もどるで入口', r1 == 'nvMake' and r2 == 'nvEntry', r1 + ' ' + r2)
+            r2 = r1
+            chk(C, '前に作る一覧を選んでいても、次の起動は入口から（2026-12-12 依頼者。v338）', r1 == 'nvEntry', r1 + ' ' + r2)
             # ── 3. 見る一覧（保存なし）──
             page.click('#nvEntry [data-go=view]')
             page.wait_for_function("() => Array.isArray(_nvLibState)", timeout=10000); page.wait_for_timeout(200)
             vw = page.evaluate("""() => ({on: document.querySelector('#nv .nvs.on').id, choice: localStorage.getItem(LS.entryChoice), text: document.getElementById('nvView').innerText,
                 lib: document.querySelectorAll('#nvView [data-act=libopen]').length, sample: !!document.querySelector('#nvView .nvr[data-open] .nvxb')})""")
             v7 = page.evaluate("""() => { const b = document.querySelector('#nvView .nvlibbig'), r = document.querySelector('#nvView [data-act=libopen]');
-                return {big: !!b && b.getBoundingClientRect().height >= 100 && b.dataset.act === 'lib' && b.querySelector('b').textContent === '近くのマップを探す', ic: !!b && !!b.querySelector('.nvbi svg'),
+                return {big: !!b && b.getBoundingClientRect().height >= 100 && b.dataset.act === 'lib' && b.querySelector('b').textContent === 'みんなのマップを見る', ic: !!b && !!b.querySelector('.nvbi svg'),
                         th: !!r && !!r.querySelector('.nvth') && !r.querySelector('.nvic')}; }""")
             one = []
             for vw0 in (320, 360, 375, 390, 430):
@@ -6772,11 +6771,19 @@ def new_ui_checks(index_path):
                 fit.append(page.evaluate("(w) => [w, ...[...document.querySelectorAll('#nvView .nvr .nvtx b, #nvView .nvr .nvtx small span')].map(e => e.scrollWidth <= e.clientWidth + 1 && parseFloat(getComputedStyle(e).fontSize) >= NV_FIT_MIN.s)]", vw0))
             page.set_viewport_size({'width': 390, 'height': 844}); page.wait_for_timeout(150)
             chk(C, 'v337：マップを見るの行の名前・距離は幅 360〜390 で「…」に切れない（入りきらないときだけ字を縮める）', all(all(x[1:]) and len(x) > 1 for x in fit), str(fit))
-            chk(C, 'v337：「近くのマップを探す」はどの幅（320〜430）でも1行で、切れず、＞に重ならない', all(x[1] and x[2] and x[3] for x in one), str(one))
-            chk(C, 'v337：マップを見るの「近くのマップを探す」は入口と同じ大きな札（高さ 100 以上・みんなのマップの印）。新着の行も左に小さな地図の絵', v7['big'] and v7['ic'] and v7['th'], str(v7))
-            chk(C, '見る一覧：保存が無ければ見本のマップと「見本を削除」・みんなのマップの新着・近くのマップを探す',
-                vw['on'] == 'nvView' and vw['choice'] == 'view' and vw['sample'] and vw['lib'] == 2 and '近くのマップを探す' in vw['text'], str(vw)[:160])
+            chk(C, 'v337：「みんなのマップを見る」はどの幅（320〜430）でも1行で、切れず、＞に重ならない', all(x[1] and x[2] and x[3] for x in one), str(one))
+            chk(C, 'v337：マップを見るの「みんなのマップを見る」は入口と同じ大きな札（高さ 100 以上・みんなのマップの印）。新着の行も左に小さな地図の絵', v7['big'] and v7['ic'] and v7['th'], str(v7))
+            chk(C, '見る一覧：保存が無ければ見本のマップと「見本を削除」・みんなのマップの新着・みんなのマップを見る',
+                vw['on'] == 'nvView' and vw['choice'] == 'view' and vw['sample'] and vw['lib'] == 2 and 'みんなのマップを見る' in vw['text'], str(vw)[:160])
             lay['見る（見本だけ）'] = page.evaluate(LAYOUT)
+            page.click('#nvView .nvlibbig[data-act=lib]')
+            try:
+                page.wait_for_function("() => { const r = [...document.querySelectorAll('#nv .nvs.on .nvr[data-act=lrow]')]; return r.length && r.every(x => x.querySelector('.nvth svg') && !x.querySelector('.nvthi')); }", timeout=10000)
+            except Exception:
+                pass
+            lt = page.evaluate("() => { const r = [...document.querySelectorAll('#nv .nvs.on .nvr[data-act=lrow]')]; return {n: r.length, svg: r.filter(x => x.querySelector('.nvth svg') && !x.querySelector('.nvthi')).length, co: (_nvLibAllSt || []).filter(e => e && e._co).length}; }")
+            chk(C, 'v338：みんなのマップの全部の一覧でも、行の左の小さな画面にコースを描く（中身を読んでから）', lt['n'] >= 1 and lt['svg'] == lt['n'] and lt['co'] >= 1, str(lt))
+            page.evaluate("() => _nvGo('view')"); page.wait_for_timeout(300)
             # ── 4. 見本を開く：見る側の地図の画面・続きからを覚える・距離と時間が地図の画面と同じ ──
             page.click('#nvView .nvr[data-open]')
             page.wait_for_function("() => document.getElementById('s2').style.display === 'flex' && _lastRouteDistM > 0", timeout=20000)
@@ -6838,7 +6845,7 @@ def new_ui_checks(index_path):
             r4 = page.evaluate(ON)
             chk(C, '作る一覧から開くと作る側の地図の画面・もどると作る一覧',
                 not om['vm'] and isinstance(om['last'], dict) and om['last'].get('how') == 'make' and r4 == 'nvMake', str(om) + ' ' + r4)
-            chk(C, 'v337：「新しいマップを作る」は「近くのマップを探す」と同じ大きさの札・同じ形の絵', page.evaluate("() => { const b = document.querySelector('#nvMake .nvlibbig[data-act=new]'); return !!b && b.getBoundingClientRect().height >= 100 && b.querySelector('.nvbi svg').getAttribute('viewBox') === '0 0 48 48' && b.querySelector('b').textContent === '新しいマップを作る'; }") is True, '')
+            chk(C, 'v337：「新しいマップを作る」は「みんなのマップを見る」と同じ大きさの札・同じ形の絵', page.evaluate("() => { const b = document.querySelector('#nvMake .nvlibbig[data-act=new]'); return !!b && b.getBoundingClientRect().height >= 100 && b.querySelector('.nvbi svg').getAttribute('viewBox') === '0 0 48 48' && b.querySelector('b').textContent === '新しいマップを作る'; }") is True, '')
             page.click('#nvMake [data-go=own]'); page.wait_for_timeout(150)
             o1 = page.evaluate("() => document.querySelectorAll('#nvOwn .nvr .nvdel').length")
             chk(C, 'v337：作る一覧（マップを作る）の自分のマップの行にも「削除」', page.evaluate("() => { const n = document.querySelectorAll('#nvMake .nvr[data-open]').length; return n > 0 && document.querySelectorAll('#nvMake .nvr[data-open] .nvdel').length === n; }") is True, '')
@@ -6899,7 +6906,9 @@ def new_ui_checks(index_path):
             page.evaluate("() => { localStorage.setItem(LS.entryChoice, 'make'); }")
             page.goto(beta + '?nosw=1&offauto=0', wait_until='domcontentloaded')
             page.wait_for_function("() => !!document.querySelector('#nv .nvs.on')", timeout=15000); page.evaluate(STUB)
-            page.click('#nvMake [data-go=back]'); page.click('#nvEntry [data-go=view]')
+            st0 = page.evaluate("() => document.querySelector('#nv .nvs.on').id")
+            chk(C, 'v338：前に「マップを作る」を選んでいても、起動はいつも入口（マップを見る・作るが並んだ画面）から', st0 == 'nvEntry', st0)
+            page.click('#nvEntry [data-go=view]')
             page.wait_for_function("() => Array.isArray(_nvLibState) && !!document.querySelector('#nvView [data-act=libopen]')", timeout=10000)
             page.click('#nvView [data-act=libopen]')
             try:
@@ -7447,12 +7456,13 @@ def new_make_checks(index_path):
                 ck['nv'] and ck['h'] == '動作確認' and ck['cards'] == 2 and ck['rows'] == 3 and ck['warn'] == 1 and ck['btns'] == ['もう一度調べる', '結果をコピー'] and ck['closed'], str(ck))
             tp = pg.evaluate("""async () => { _nvePgClose(true); _nvmClose(); const m0 = mode; setMode('wp'); const w = ms => new Promise(q => setTimeout(q, ms));
                 _nvePlace(leafMap.getCenter(), false); const id = _nveTypeId; const r = {sheet: _nvmPage === 'etype', hint: /あとからでも入れられます/.test(document.querySelector('#nvm .nvmsh').textContent)};
-                _nveTypeDone(null); await w(300); r.on0 = _onRouteOf(wps.find(x => x.id === id)); document.querySelector('#mOver [data-sp=back]').click(); await w(300);
+                _nveTypeDone(null); await w(300); r.on0 = _onRouteOf(wps.find(x => x.id === id)); document.querySelector('#mOver [data-sp=ok]').click(); await w(100); document.querySelector('#mOver [data-sp=back]').click(); await w(300);
                 openModal(id); await w(300); r.open = _nveSpIsOpen(); document.querySelector('#mOver [data-sp=onroute]').click(); document.querySelector('#mOver [data-sp=back]').click(); await w(300);
+                r.ask = document.getElementById('nvask').classList.contains('show'); document.querySelector('#nvask [data-ask=ok]').click(); await w(300);
                 r.on1 = _onRouteOf(wps.find(x => x.id === id)); r.closed = !_nveSpIsOpen();
                 const k = wps.findIndex(x => x.id === id); if (k >= 0) { wps.splice(k, 1); clearCache(); redrawStraight(); scheduleRouting(); redrawList(); refreshIcons(); } setMode(m0); return r; }""")
             chk(C, '押して置いたスポット（立ち寄り先）も、あとから押すとスポットの頁が開き、「ルートに入れる」でルートに入る（2026-12-12 依頼者）',
-                tp['sheet'] and tp['hint'] and tp['on0'] is False and tp['open'] and tp['on1'] is True and tp['closed'], str(tp))
+                tp['sheet'] and tp['hint'] and tp['on0'] is False and tp['open'] and tp['ask'] and tp['on1'] is True and tp['closed'], str(tp))
             sp = pg.evaluate("""() => { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); document.body.appendChild(svg); _elevData = _elevData || null;
                 const d = [0, 100, 200, 300, 400, 500, 600], e = [100, 101, 102, 120, 140, 141, 142];
                 _nvmBand(svg, 360, 168, true, d, e, 600, 100, 142);
@@ -7530,13 +7540,16 @@ def new_make_checks(index_path):
                 len(ch['main']) == 4 and ch['main'] == ch['sh'][:4] and all(x.endswith('◎') for x in ch['open']) and ch['open'] == ch['sh'] and ch['all'] == 'すべて見る'
                 and ex00 == 'false' and ch['ex0'] == 'true' and ch['on'] == 'toilet' and ch['ex1'] == 'false' and ch['ex2'] == 'true' and ch['below'], str(ch)[:500])
             pg.click('#mOver [data-sp=back]'); pg.wait_for_timeout(400)
+            askS = pg.evaluate("() => !!document.getElementById('nvask') && document.getElementById('nvask').classList.contains('show')")
+            pg.click('#nvask [data-ask=ok]'); pg.wait_for_timeout(400)
             sv = pg.evaluate("(id) => { const w = wps.find(x => x.id === id); return {name: w.name.split('\\n')[0], type: w.type, open: document.getElementById('mOver').classList.contains('show'), u: undoStack.length, dirty: _dirty}; }", sid)
             pg.evaluate("() => undoLast()"); pg.wait_for_timeout(300)
             ud = pg.evaluate("(id) => { const w = wps.find(x => x.id === id); return {name: w.name, type: w.type}; }", sid)
             pg.evaluate("(id) => openModal(id)", sid); pg.wait_for_timeout(300); pg.click('#mOver [data-sp=back]'); pg.wait_for_timeout(300)
             u2 = pg.evaluate("() => undoStack.length")
-            chk(C, 'スポットを直すは見本 3-2 の全面の頁（種類・出発ゴール・名前・写真・説明・電話・サイト。保存の札は無い）。もどると入り、取り消しで1回分もどる。直さなければ控えを積まない',
-                sp['show'] and sp['full'] and sp['h'] == 'スポットを直す' and sp['labs'] == ['種類', '出発・ゴール', '名前', '写真（12枚まで）', '説明', '電話', 'サイト'] and not sp['save']
+            chk(C, 'v338：直してからもどると「保存してもどる」を確かめる', askS, str(askS))
+            chk(C, 'スポットの詳細は見本 3-2 の全面の頁（種類・出発ゴール・名前・写真・説明・電話・サイト。保存の札は無い）。もどる→保存してもどるで入り、取り消しで1回分もどる。直さなければ控えを積まない',
+                sp['show'] and sp['full'] and sp['h'] == 'スポットの詳細' and sp['labs'] == ['種類', '出発・ゴール', '名前', '写真（12枚まで）', '説明', '電話', 'サイト'] and not sp['save']
                 and sv['name'] == 'テストの名前' and sv['type'] == 'toilet' and not sv['open'] and sv['u'] == sp['u'] + 1 and sv['dirty']
                 and ud['name'] != 'テストの名前' and ud['type'] != 'toilet' and u2 == sp['u'], str(sp)[:200] + str(sv) + str(ud) + str(u2))
             pg.evaluate("(id) => openModal(id)", sid); pg.wait_for_timeout(300); pg.click('#mOver [data-sp=move]'); pg.wait_for_timeout(400)
@@ -7567,6 +7580,7 @@ def new_make_checks(index_path):
             a = pg.evaluate("() => ({n: wps.length, route: wps[0] && _onRouteOf(wps[0]), page: _nvmPage, chips: document.querySelectorAll('#nvm [data-act=etyp]').length})")
             pg.click('#nvm [data-act=etyp][data-v=shrine]'); pg.wait_for_timeout(500)
             b = pg.evaluate("() => ({type: wps[0].type, modal: document.getElementById('mOver').classList.contains('show'), page: _nvmPage})")
+            pg.click('#mOver [data-sp=ok]'); pg.wait_for_timeout(300)
             chk(C, 'マップを押しても置かない。長押しで置くと種類のシートが開き、いちばん上の「ルートに入れる」（最初はオン）を切ると立ち寄り先になる。種類を押すと名前・写真の入力に進む（2026-12-12 依頼者の決め・v336）',
                 a0 == 0 and a1['route'] is True and a1['sw'] == 'true' and a['n'] == 1 and a['route'] is False and a['page'] == 'etype' and a['chips'] >= 10 and b['type'] == 'shrine' and b['modal'] and b['page'] is None, str([a0, a1]) + str(a) + str(b))
             pg.evaluate("() => closeModal()"); pg.wait_for_timeout(300)
@@ -7604,13 +7618,85 @@ def new_make_checks(index_path):
             chk(C, 'v337：作る画面でも設定の見た目（藍の町・白の町）が地図に効く', dmE['cur'] == 'kinari' and dmE['layer'] and not dmE['vm'], str(dmE))
             chk(C, 'v336：作る画面で地図を押しても置かない。長押しで置くと窓が開き、いちばん上の「ルートに入れる」（最初はオン）で決める',
                 n1['n'] == n0 and n1['page'] is None and n2['n'] == n0 + 1 and n2['page'] == 'etype' and n2['sw'] == 'true' and n3 == n0, str([n0, n1, n2, n3]))
-            pg.evaluate("() => { _nvePlace(leafMap.containerPointToLatLng([180, 320]), true); _nveTypeDone(null); closeModal(); }"); pg.wait_for_timeout(500)
+            pg.evaluate("() => { _nvePlace(leafMap.containerPointToLatLng([180, 320]), true); _nveTypeDone(null); _nveCommitPend(); closeModal(); }"); pg.wait_for_timeout(500)
+            # ── v338：仮のスポットと、スポットの詳細の置く／完了／もどる ──
+            q = {}
+            q['c1'] = pg.evaluate("() => { const n = wps.length; _nvePlace(leafMap.containerPointToLatLng([200, 300]), true); const w = wps[wps.length - 1]; const r = {n1: wps.length, op: w.marker.options.opacity, pend: !!_nveSpPend}; _nvmClose(); return Object.assign(r, {n0: n, n2: wps.length, pend2: !!_nveSpPend}); }")
+            q['c2'] = pg.evaluate("() => { const n = wps.length; _nvePlace(leafMap.containerPointToLatLng([210, 310]), false); const r = {n1: wps.length}; _nvmClose(); return Object.assign(r, {n0: n, n2: wps.length}); }")
+            chk(C, 'v338：長押しのスポットは仮（半分透け）。種類を選ばずに窓を閉じると、ルートのオン・オフに関わらず消える',
+                q['c1']['n1'] == q['c1']['n0'] + 1 and q['c1']['op'] == 0.5 and q['c1']['pend'] and q['c1']['n2'] == q['c1']['n0'] and not q['c1']['pend2']
+                and q['c2']['n1'] == q['c2']['n0'] + 1 and q['c2']['n2'] == q['c2']['n0'], str(q))
+            n0 = pg.evaluate("() => wps.length")
+            pg.evaluate("() => _nvePlace(leafMap.containerPointToLatLng([220, 320]), true)"); pg.wait_for_timeout(300)
+            pg.click('#nvm [data-act=etyp][data-v=view]'); pg.wait_for_timeout(500)
+            d1 = pg.evaluate("() => ({h: document.querySelector('#mOver .nvsp-hd h2').textContent, ok: document.getElementById('nveSpOk').innerText.trim(), r: (() => { const a = document.getElementById('nveSpOk').getBoundingClientRect(), h = document.querySelector('#mOver .nvsp-hd').getBoundingClientRect(); return Math.round(h.right - a.right); })(), n: wps.length})")
+            pg.click('#mOver [data-sp=back]'); pg.wait_for_timeout(400)
+            d2 = pg.evaluate("() => ({open: document.getElementById('mOver').classList.contains('show'), n: wps.length, ask: document.getElementById('nvask') ? document.getElementById('nvask').classList.contains('show') : false})")
+            chk(C, 'v338：種類を選ぶと「スポットの詳細」。頭の行の右端に「置く」。置かずにもどると仮のスポットは消える（確かめは出さない）',
+                d1['h'] == 'スポットの詳細' and d1['ok'] == '置く' and d1['r'] <= 1 and d1['n'] == n0 + 1 and not d2['open'] and d2['n'] == n0 and not d2['ask'], str(d1) + str(d2))
+            pg.evaluate("() => _nvePlace(leafMap.containerPointToLatLng([230, 330]), true)"); pg.wait_for_timeout(300)
+            pg.click('#nvm [data-act=etyp][data-v=food]'); pg.wait_for_timeout(500)
+            pg.click('#mOver [data-sp=ok]'); pg.wait_for_timeout(300)
+            e1 = pg.evaluate("() => { const w = wps[wps.length - 1]; return {open: document.getElementById('mOver').classList.contains('show'), pend: !!_nveSpPend, ok: document.getElementById('nveSpOk').innerText.trim(), op: w.marker.options.opacity, type: w.type, n: wps.length}; }")
+            pg.fill('#mName', 'テストの店'); pg.click('#mOver [data-sp=ok]'); pg.wait_for_timeout(400)
+            e2 = pg.evaluate("() => { const w = wps[wps.length - 1]; return {open: document.getElementById('mOver').classList.contains('show'), name: w.name, n: wps.length}; }")
+            chk(C, 'v338：「置く」でスポットが本物になり、頁は閉じずに入力を続けられる（右端は「完了」に変わる）。「完了」で保存して閉じる',
+                e1['open'] and not e1['pend'] and e1['ok'] == '完了' and e1['op'] == 1 and e1['type'] == 'food' and e1['n'] == n0 + 1
+                and not e2['open'] and e2['name'] == 'テストの店' and e2['n'] == n0 + 1, str(e1) + str(e2))
+            pg.evaluate("() => _nvePlace(leafMap.containerPointToLatLng([240, 340]), true)"); pg.wait_for_timeout(300)
+            pg.click('#nvm [data-act=etyp][data-v=shrine]'); pg.wait_for_timeout(500)
+            pg.fill('#mName', '名前で置く'); pg.wait_for_timeout(200)
+            f1 = pg.evaluate("() => ({pend: !!_nveSpPend, open: document.getElementById('mOver').classList.contains('show'), ok: document.getElementById('nveSpOk').innerText.trim(), n: wps.length})")
+            pg.click('#mOver [data-sp=back]'); pg.wait_for_timeout(400)
+            f2 = pg.evaluate("() => ({n: wps.length, ask: document.getElementById('nvask').classList.contains('show')})")
+            pg.click('#nvask [data-ask=ok]'); pg.wait_for_timeout(400)
+            f3 = pg.evaluate("() => ({open: document.getElementById('mOver').classList.contains('show'), nm: wps[wps.length - 1].name})")
+            chk(C, 'v338：名前を入れた時点でも置く（頁はそのまま）。名前は置いた後の直しなので、もどると「保存してもどる」を確かめる',
+                not f1['pend'] and f1['open'] and f1['ok'] == '完了' and f1['n'] == n0 + 2 and f2['n'] == n0 + 2 and f2['ask'] and not f3['open'] and f3['nm'] == '名前で置く', str(f1) + str(f2) + str(f3))
+            sid2 = pg.evaluate("() => wps[wps.length - 1].id")
+            pg.evaluate("(id) => openModal(id)", sid2); pg.wait_for_timeout(300)
+            g0 = pg.evaluate("() => ({h: document.querySelector('#mOver .nvsp-hd h2').textContent, ok: document.getElementById('nveSpOk').innerText.trim()})")
+            pg.fill('#mName', '直した名前'); pg.click('#mOver [data-sp=back]'); pg.wait_for_timeout(400)
+            g1 = pg.evaluate("() => ({ask: document.getElementById('nvask').classList.contains('show'), t: document.querySelector('#nvask h2').textContent, b: [...document.querySelectorAll('#nvask button')].map(x => x.innerText.trim())})")
+            pg.click('#nvask [data-ask=alt]'); pg.wait_for_timeout(500)
+            g2 = pg.evaluate("(id) => ({open: document.getElementById('mOver').classList.contains('show'), nm: (wps.find(w => w.id === id) || {}).name})", sid2)
+            pg.evaluate("(id) => openModal(id)", sid2); pg.wait_for_timeout(300)
+            pg.fill('#mName', '保存する名前'); pg.click('#mOver [data-sp=back]'); pg.wait_for_timeout(400); pg.click('#nvask [data-ask=ok]'); pg.wait_for_timeout(500)
+            g3 = pg.evaluate("(id) => ({open: document.getElementById('mOver').classList.contains('show'), nm: (wps.find(w => w.id === id) || {}).name})", sid2)
+            chk(C, 'v338：地図のスポットを開いても「スポットの詳細」で右端は「完了」。直してからもどると「保存してもどる／開いたときの状態に戻す」を確かめる（一覧へもどるときと同じ言葉）',
+                g0['h'] == 'スポットの詳細' and g0['ok'] == '完了' and g1['ask'] and g1['t'] == 'マップにもどります' and g1['b'] == ['保存してもどる', '開いたときの状態に戻す', 'やめる']
+                and not g2['open'] and g2['nm'] == '名前で置く' and not g3['open'] and g3['nm'] == '保存する名前', str(g0) + str(g1) + str(g2) + str(g3))
+            # ── v338 の点検からの直し ──
+            pg.evaluate("() => { _nveTouched = false; _dirty = false; _setSaveState('saved'); }")
+            h = pg.evaluate("() => { const n = wps.length, u = undoStack.length; _nvePlace(leafMap.containerPointToLatLng([250, 350]), true); const m = document.getElementById('nvm'); const r = {dim: m.classList.contains('shdim'), lt: m.classList.contains('shlt'), pe: getComputedStyle(m.querySelector('.nvmsc')).pointerEvents}; undoLast(); r.afterUndo = wps.length; r.pend = !!_nveSpPend; return Object.assign(r, {n: n, u: u}); }")
+            pg.click('#nvm .nvmsc', position={'x': 30, 'y': 200}); pg.wait_for_timeout(400)
+            h2 = pg.evaluate("() => ({n: wps.length, u: undoStack.length, pend: !!_nveSpPend, page: _nvmPage, touched: _nveTouched, dirty: _dirty, st: _saveState})")
+            chk(C, 'v338：種類の窓の間は地図と上の札を薄い幕で押せなくし、幕を押すと閉じて仮は消える。取り消し（⌘Z）は仮の間は効かない。閉じただけなら「直した」の印も取り消しの数も置く前に戻る',
+                h['dim'] and h['lt'] and h['pe'] == 'auto' and h['afterUndo'] == h['n'] + 1 and h['pend']
+                and h2['n'] == h['n'] and h2['u'] == h['u'] and not h2['pend'] and h2['page'] is None and not h2['touched'] and not h2['dirty'] and h2['st'] == 'saved', str(h) + str(h2))
+            pg.evaluate("() => _nvePlace(leafMap.containerPointToLatLng([260, 360]), true)"); pg.wait_for_timeout(300)
+            pg.click('#nvm [data-act=etyp][data-v=view]'); pg.wait_for_timeout(500)
+            k0 = pg.evaluate("() => ({del: document.querySelector('#mOver .nvsp-acts .del').innerText.trim()})")
+            pg.evaluate("() => { const i = document.getElementById('mName'); i.value = 'か'; i.dispatchEvent(new InputEvent('input', {isComposing: true, bubbles: true})); }"); pg.wait_for_timeout(100)
+            k1 = pg.evaluate("() => ({pend: !!_nveSpPend})")
+            pg.evaluate("() => { const i = document.getElementById('mName'); i.value = '川の家'; i.dispatchEvent(new CompositionEvent('compositionend', {data: '川の家', bubbles: true})); }"); pg.wait_for_timeout(200)
+            k2 = pg.evaluate("() => ({pend: !!_nveSpPend, del: document.querySelector('#mOver .nvsp-acts .del').innerText.trim(), nm: wps[wps.length - 1].name})")
+            pg.click('#mOver [data-sp=back]'); pg.wait_for_timeout(400)
+            k3 = pg.evaluate("() => ({ask: document.getElementById('nvask').classList.contains('show')})")
+            pg.click('#nvask [data-ask=alt]'); pg.wait_for_timeout(400)
+            k4 = pg.evaluate("() => { const w = wps[wps.length - 1]; return {nm: w.name || '', type: w.type}; }")
+            chk(C, 'v338：名前は日本語の変換を確定してから置く。仮の間は詳細の頁の削除が「置くのをやめる」。戻すと置いた時点（名前の前）にもどる',
+                k0['del'] == '置くのをやめる' and k1['pend'] and not k2['pend'] and k2['del'] == '削除' and k2['nm'] == '川の家' and k3['ask'] and k4['nm'] == '' and k4['type'] == 'view', str(k0) + str(k1) + str(k2) + str(k3) + str(k4))
+            ct = pg.evaluate("() => { _nvmOpen('emenu'); const s = document.querySelector('#nvm .nvmsh').innerText; _nvmClose(); return s; }")
+            chk(C, 'v338：作る画面のメニューの削除の説明は、出てくるボタンと同じ「元にもどす」', '「元にもどす」でもどせます' in ct and '「元に戻す」' not in ct, ct[-120:])
+            nW = pg.evaluate("() => wps.filter(w => w && w.type !== 'node').length")
             pg.click('#nvm .nvm-back'); pg.wait_for_timeout(400); pg.click('#nvm [data-act=bsave]'); pg.wait_for_timeout(800)
-            sv2 = pg.evaluate("() => { const c = getCourses().find(x => x.id === 'v313-empty'); return {n: c && c.wps.length, s2: document.getElementById('s2').style.display}; }")
+            sv2 = pg.evaluate("() => { const c = getCourses().find(x => x.id === 'v313-empty'); return {n: c && c.wps.filter(w => w && w.type !== 'node').length, s2: document.getElementById('s2').style.display}; }")
+            sv2['exp'] = nW
             pg.evaluate("() => { _nvOpen(_nvFind('v313-empty'), 'make'); }"); pg.wait_for_timeout(1000)
             pg.click('#nvm .nvm-back'); pg.wait_for_timeout(600)
             nb = pg.evaluate("() => ({page: _nvmPage, s2: document.getElementById('s2').style.display})")
-            chk(C, '「保存してもどる」で今の中身を保存して一覧へ。何も直していなければ、聞かずに一覧へもどる', sv2['n'] == 1 and sv2['s2'] == 'none' and nb['page'] is None and nb['s2'] == 'none', str(sv2) + str(nb))
+            chk(C, '「保存してもどる」で今の中身を保存して一覧へ。何も直していなければ、聞かずに一覧へもどる', sv2['n'] == sv2['exp'] and sv2['n'] >= 1 and sv2['s2'] == 'none' and nb['page'] is None and nb['s2'] == 'none', str(sv2) + str(nb))
             pg.evaluate("() => { setCourses(getCourses().filter(x => x.id !== 'v313-empty')); }")
             chk(C, '作る画面の操作でエラーが出ない', not errs, '; '.join(errs)[:200])
             br.close()
