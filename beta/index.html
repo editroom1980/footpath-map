@@ -1720,7 +1720,8 @@ body.drawing-active .leaflet-marker-icon *{pointer-events:none!important}
 body.nvmap #mobileTopBar,body.nvmap #mobileRbtns,body.nvmap #mobileShelf,body.nvmap #nextBar,body.nvmap #walkTip,body.nvmap #offlineBadge,body.nvmap #modeHint{display:none!important}
 body.nvmap #nvm,body.nvedit #nvm{display:block}
 body.nvui #toastBox{bottom:calc(max(var(--nvp,0px),var(--sab)) + 68px)}
-body.nvui:has(#nvm .nvehint:not([hidden]) p.w) #toastBox{bottom:calc(max(var(--nvp,0px),var(--sab)) + 106px)}   /* v341：道を書き足す札（2行）に重ねない */
+body.nvui:has(#nvm .nvehint:not([hidden]) p.w) #toastBox{bottom:calc(max(var(--nvp,0px),var(--sab)) + 106px)}
+body.nvui:has(#nvm .nvehint:not([hidden]) p.w) #toastBox.nv{left:calc(50% - 26px);max-width:min(420px,calc(100vw - 84px))}   /* v341：道を書き足す札（2行）に重ねない */
 #toastBox.nv{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(420px,calc(100vw - 48px));align-items:center;gap:6px}
 #toastBox.nv .toast{word-break:keep-all;overflow-wrap:anywhere;max-width:none;padding:7px 14px;border-radius:18px;background:#163042;color:#fff;text-align:center;box-shadow:0 2px 10px rgba(20,40,60,.25);font:700 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}   /* v333：小さい札 */
 body.nvui #mobileElevBand{display:block!important;position:fixed!important;left:0!important;right:0!important;bottom:var(--nvnh,0px)!important;width:auto!important;z-index:1100!important;background:#F7EEDC!important;border:0!important;border-radius:16px 16px 0 0!important;box-shadow:0 -3px 12px rgba(0,0,0,.07)!important;padding:8px calc(8px + env(safe-area-inset-right,0px)) 8px calc(8px + env(safe-area-inset-left,0px))!important}
@@ -4663,6 +4664,7 @@ function _renderCustom(){
           const h=L.marker(pt, {draggable:false, interactive:false, keyboard:false, icon:L.divIcon({className:'cust-handle', iconSize:[20,20], iconAnchor:[10,10], html:''})}).addTo(_customLayer);
           ref.handles.push(h);
         });
+        _custHandleSync(p, ref);
       }
       _customRefs[p.id]=ref;
     });
@@ -4674,6 +4676,18 @@ const CUST_WHITE_M   = 3.0;   // 白線の実寸幅(m)（白い道の約1/3・�
 const CUST_OUTLINE_PX= 1.2;   // 縁取りの太さ(px・片側)：OSMの道と同じ細い一定縁取り
 const CUST_HL_M      = 12.0;  // 編集ハイライトの実寸幅(m)
 function _custMPP(){ try{ const c=leafMap.getCenter(); return 156543.03392*Math.cos(c.lat*Math.PI/180)/Math.pow(2,leafMap.getZoom()); }catch(_){ return null; } }
+/* つまみ（調整点）の間引き（v341）：地図の細い道に合わせた線は曲がり角が多く、つまみが詰まって道が隠れるため、画面で CUST_HND_GAP より近い物は出さない。
+   両端と、この回に自分で足した・動かした点は必ず出す。拡大すると増える。出していないつまみは掴めない（_handleNearPx）。点そのものは消さない */
+const CUST_HND_GAP = 44;   // つまみどうしの間（画面の px）
+const _custKeep = new Set();   // この回に足した・動かした点（"id:緯度,経度"）
+function _custKey(id, q){ return id + ':' + (+q[0]).toFixed(7) + ',' + (+q[1]).toFixed(7); }
+function _custHandleSync(p, ref){
+  if(!ref || !ref.handles) return;
+  const P=p.pts.map(q=>leafMap.latLngToContainerPoint(L.latLng(q[0],q[1]))), n=P.length-1, on=p.pts.map((q,i)=>i===0||i===n||_custKeep.has(_custKey(p.id,q)));
+  let last=0;
+  for(let i=1;i<n;i++){ if(on[i]){ last=i; continue; } if(P[i].distanceTo(P[last])>=CUST_HND_GAP && P.every((q,j)=>!on[j]||j<=last||P[i].distanceTo(q)>=CUST_HND_GAP)){ on[i]=true; last=i; } }
+  ref.shown=on; ref.handles.forEach((h,i)=>{ const e=h.getElement&&h.getElement(); if(e) e.style.display=on[i]?'':'none'; });
+}
 function _customScaleWeights(){
   try{
     if(!leafMap || !_customRefs) return;
@@ -4683,13 +4697,14 @@ function _customScaleWeights(){
     const ch=Math.max(6.0, Math.min(26, CUST_HL_M  /mpp));
     Object.keys(_customRefs).forEach(id=>{ const r=_customRefs[id]; if(!r) return;
       try{ if(r.casing)r.casing.setStyle({weight:cc}); if(r.white)r.white.setStyle({weight:cw}); if(r.hl)r.hl.setStyle({weight:ch}); }catch(_){}
+      if(r.handles && !_activeHandle){ const p=customPaths.find(x=>x.id===id); if(p && p.pts && p.pts.length===r.handles.length) _custHandleSync(p, r); }
     });
   }catch(_){}
 }
 function _handleNearPx(ll, px){
   try{ const p0=leafMap.latLngToContainerPoint(ll); let best=null, bd=px;
-    for(const path of customPaths){ const pts=path.pts; if(!pts) continue;
-      for(let i=0;i<pts.length;i++){ const a=leafMap.latLngToContainerPoint(L.latLng(pts[i][0],pts[i][1]));
+    for(const path of customPaths){ const pts=path.pts; if(!pts) continue; const on=(_customRefs[path.id]||{}).shown;
+      for(let i=0;i<pts.length;i++){ if(on && on[i]===false) continue; const a=leafMap.latLngToContainerPoint(L.latLng(pts[i][0],pts[i][1]));
         const d=Math.hypot(p0.x-a.x, p0.y-a.y); if(d<bd){ bd=d; best={id:path.id, idx:i}; } } }
     return best;
   }catch(_){ return null; }
@@ -4713,7 +4728,7 @@ function _addVertexAt(pathId, ll){
     const d=_distPtSeg(p0,a,b); if(d<bd){ bd=d; bestSeg=i; }
   }
   saveSnapshot();
-  p.pts.splice(bestSeg+1, 0, [ll.lat, ll.lng]);
+  p.pts.splice(bestSeg+1, 0, [ll.lat, ll.lng]); _custKeep.add(_custKey(p.id, p.pts[bestSeg+1]));
   _saveCustom(); _renderCustom();
   showToast('調整点を置きました');
 }
@@ -4935,6 +4950,14 @@ function _gvEnds(G, first, seq, last, lim){
   if (!seq.length) return [first.q, last.q];
   return [...tip(first, seq[0], seq.length).reverse(), ...seq.map(n => G.N[n]), ...tip(last, seq[seq.length - 1], seq.length)];
 }
+// もう書き足してある道か（道の上の点の9割が、どれかの書き足した道のすぐ近く）
+function _gvHave(pts){
+  const len = _alongLen(pts), tol = Math.max(2, Math.min(6, len / 3)), n = Math.max(4, Math.min(80, Math.ceil(len / 5))); let hit = 0, all = 0;
+  const near = q => customPaths.some(c => { for (let i = 0; c.pts && i + 1 < c.pts.length; i++) if (_projSeg(q, c.pts[i], c.pts[i + 1]).dist <= tol) return true; return false; });
+  for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1], m = Math.max(1, Math.round(_alongLen([a, b]) / len * n)); for (let k = 0; k < m; k++) { const t = (k + .5) / m; all++; if (near([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])) hit++; } }
+  return all > 0 && hit >= all * .9;
+}
+function _gvGapM(at, L0){ let d = Infinity; L0.forEach(P => { for (let i = 0; P && i + 1 < P.length; i++) d = Math.min(d, _projSeg(at, P[i], P[i + 1]).dist); }); return d; }
 async function _gvTap(ll){   // 押した所の細い道を足す
   const px = _gvPxM(), tol = Math.min(24 * px, 40), none = '近くに細い道がありません。地図を大きくして、道の上を押してください';
   try {
@@ -4942,8 +4965,11 @@ async function _gvTap(ll){   // 押した所の細い道を足す
     for (let k = 0; k < 6 && pts && (G.rim(pts[0]) || G.rim(pts[pts.length - 1])); k++) {   // 読んだ範囲の端で切れていたら、その先も読む（長い山道）
       const G2 = await _gvGraph(pts, 60), p2 = G2 && _gvWhole(G2, at, tol); if (!p2 || _alongLen(p2) <= _alongLen(pts) + 1) break; G = G2; pts = p2; }
     if (!_customMode_) return;
-    if (!G) { showToast('地図の道を読めませんでした。電波のある所でもう一度押すか、なぞって描いてください'); return; }
-    if (!pts || pts.length < 2) { showToast(none); return; }
+    const near = _pathNearPx(ll, 20), hnd = _handleNearPx(ll, 22), ok = pts && pts.length >= 2;
+    if ((ok && _gvHave(pts)) || (hnd && (!ok || _gvGapM(at, customPaths.map(c => c.pts)) <= _gvGapM(at, [pts]) + 1))) { showToast('この道は書き足し済みです'); return; }
+    if (near && (!ok || _gvGapM(at, customPaths.map(c => c.pts)) < _gvGapM(at, [pts]))) { _addVertexAt(near, ll); return; }   // 地図に無い所をなぞった線の上：今までどおり点を足す
+    if (!G) { showToast('地図の道を読めませんでした。電波のある所で押し直すか、なぞってください'); return; }
+    if (!ok) { showToast(none); return; }
     const id = 'c' + Date.now(); saveSnapshot(); customPaths.push({id, pts}); _customSession.push(id); _saveCustom(); _renderCustom();
     showToast('細い道を ' + Math.round(_alongLen(pts)) + 'm 書き足しました');
   } catch(_) { showToast(none); }
@@ -6930,6 +6956,8 @@ function _drawStart(ev) {
   // 2本指以上（ピンチ）はなぞらない → Leafletのズーム操作に委ねる
   if (ev.touches && ev.touches.length > 1) {
     _drawing = false;
+    if (_activeHandle && !_handleSnapTaken) { if (_vtxDelTimer) { clearTimeout(_vtxDelTimer); _vtxDelTimer = null; } _vtxDelTarget = null; _vtxPressP = null; _activeHandle = null; }   // v341：丸の上から広げ始めても、丸を動かさない・消さない
+    if (_customDelTimer) { clearTimeout(_customDelTimer); _customDelTimer = null; _customDelId = null; }
     if (_drawPreview) { try { leafMap.removeLayer(_drawPreview); } catch(_){} _drawPreview = null; }
     _drawPts = [];
     return;
@@ -6937,8 +6965,9 @@ function _drawStart(ev) {
   const ll = _drawEvtLatLng(ev);
   if (!ll) return;
   if (_customMode_) {
-    const hh = _handleNearPx(ll, 22);
-    if (hh) { if (ev.cancelable) ev.preventDefault(); _activeHandle = hh; _handleSnapTaken=false; _drawing = false; // 頂点近く→ハンドル調整
+    const hh = _handleNearPx(ll, 22), _hp = hh && customPaths.find(x => x.id === hh.id);
+    if (hh && !(_gsiFit_ && _hp && (hh.idx === 0 || hh.idx === _hp.pts.length - 1))) {   // v341：「道に合わせる」の間、端の丸からなぞるのは続きの道（端は動かさない）
+      _pressStartT = Date.now(); if (ev.cancelable) ev.preventDefault(); _activeHandle = hh; _handleSnapTaken=false; _drawing = false; // 頂点近く→ハンドル調整
       _vtxPressP = leafMap.latLngToContainerPoint(ll); _vtxDelTarget = {id:hh.id, idx:hh.idx};
       if (_vtxDelTimer) clearTimeout(_vtxDelTimer);
       _vtxDelTimer = setTimeout(function(){ _vtxDelTimer=null;
@@ -6997,7 +7026,7 @@ function _drawMove(ev) {
 }
 
 function _drawEnd(ev) {
-  if (_activeHandle) { if(_vtxDelTimer){ clearTimeout(_vtxDelTimer); _vtxDelTimer=null; } _vtxDelTarget=null; _vtxPressP=null; if(ev.cancelable)ev.preventDefault(); _activeHandle=null; if(_handleSnapTaken){ try{_saveCustom();}catch(_){} showToast('手描きの道を直しました'); } _handleSnapTaken=false; return; }
+  if (_activeHandle) { const _hEnd=_activeHandle, _hAt=(_gsiFit_ && !_handleSnapTaken && _vtxDelTarget && _vtxPressP && Date.now()-_pressStartT<500) ? leafMap.containerPointToLatLng(_vtxPressP) : null; if(_vtxDelTimer){ clearTimeout(_vtxDelTimer); _vtxDelTimer=null; } _vtxDelTarget=null; _vtxPressP=null; if(ev.cancelable)ev.preventDefault(); _activeHandle=null; if(_handleSnapTaken){ const _mp=_hEnd && customPaths.find(x=>x.id===_hEnd.id); if(_mp && _mp.pts[_hEnd.idx]) _custKeep.add(_custKey(_mp.id, _mp.pts[_hEnd.idx])); try{_saveCustom();}catch(_){} showToast('手描きの道を直しました'); } _handleSnapTaken=false; if(_hAt) _gvTap(_hAt); return; }
   const _tapNearId = _customDelId;                                  // タップ追加判定用に退避
   const _tapQuick  = (_pressStartT && (Date.now()-_pressStartT) < 500);
   if (_customDelTimer) { clearTimeout(_customDelTimer); _customDelTimer=null; _customDelId=null; }
@@ -7010,11 +7039,11 @@ function _drawEnd(ev) {
   _drawPts = [];
   _drawStartWp = null;
   // 作成編集モード：線上を短くタップ（動かさない）→ 調整点を挿入
-  if (_customMode_ && pts.length <= 1 && _tapQuick && _tapNearId) { _addVertexAt(_tapNearId, L.latLng(pts[0][0], pts[0][1])); return; }
+  if (_customMode_ && !_gsiFit_ && pts.length <= 1 && _tapQuick && _tapNearId) { _addVertexAt(_tapNearId, L.latLng(pts[0][0], pts[0][1])); return; }
   if (_customMode_ && _gsiFit_ && _tapQuick && pts.length) {        // v341：道を押した（指が少しずれてもよい）→ その細い道を引く
     const p0 = leafMap.latLngToContainerPoint(L.latLng(pts[0][0], pts[0][1]));
     if (pts.every(q => p0.distanceTo(leafMap.latLngToContainerPoint(L.latLng(q[0], q[1]))) < 10)) {
-      const at = L.latLng(pts[0][0], pts[0][1]), on = _pathNearPx(at, 20); if (on) _addVertexAt(on, at); else _gvTap(at); return; }
+      _gvTap(L.latLng(pts[0][0], pts[0][1])); return; }
   }
   if (pts.length < 2) return;
   if (_customTraceMode) { _saveCustomFromTrace(pts); return; }
@@ -9962,7 +9991,13 @@ function saveSnapshot(snap) {
   updateUndoRedoBtns();
 }
 
+// 書き足した道だけが違う控えか（v341）。道を足す・消すときはルートを引き直さないので、その取り消し・やり直しでも引き直さない（電波が無いと直線になり、距離まで変わっていた）
+function _snapRoadsOnly(s){
+  const n = _makeSnapshot(), k = o => JSON.stringify([o.idW, o.idV, o.wps, o.vps]);
+  return !!s.customPaths && JSON.stringify(s.customPaths) !== JSON.stringify(n.customPaths) && k(s) === k(n);
+}
 function restoreSnapshot(snapshot) {
+  if (_snapRoadsOnly(snapshot)) { customPaths = snapshot.customPaths.map(p=>({id:p.id, pts:(p.pts||[]).map(pt=>pt.slice())})); try{_saveCustom();}catch(_){} try{ _renderCustom(); }catch(_){} return; }
   // 写真はスナップショット非対象（容量節約）→ 復元時に現在の写真を引き継ぐ
   const savedPhotos = {};
   wps.forEach(w=>{ if(w.photos && w.photos.length) savedPhotos[w.id]=w.photos; });
