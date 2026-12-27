@@ -1033,8 +1033,11 @@ def static_checks(src):
         "ground:'#2E78AE', bld:'#3B85BA', road:'#F7EEDC', roadCase:null,      water:'#C4DCEE'," in src
         and "kinari: {label:'白の町',     short:'白',     name:" in src and "const DM_STYLE_ORDER = ['aizome', 'kinari', 'off'];" in src
         and "dmStyle:     'fp_dm_style'," in src and 'id="mobileDmBtn" onclick="cycleDesignMap()"' in src and "_applyDesignMap(!document.body.classList.contains('embed'));" in src
-        and 'function _mvtShapes(buf)' in src and 'function _dmDrawTile(cv, coords, st)' in src and "dmEditStyle: 'fp_dm_edit_style'," in src and "let _dmEditStyle = 'off';" in src and "attribution: '国土地理院ベクトルタイル（加工して作成）'" in src
+        and 'function _mvtShapes(buf)' in src and 'function _dmDrawTile(cv, coords, st, waitMs, late)' in src and "dmEditStyle: 'fp_dm_edit_style'," in src and "let _dmEditStyle = 'off';" in src and "attribution: '国土地理院ベクトルタイル・陰影起伏図（加工して作成）'" in src and '国土地理院ベクトルタイル・陰影起伏図（加工して作成）、© OpenStreetMap 協力者' in src
         and 'DM_PAD_M' not in src and 'DM_BASE_DIM' not in src)
+    chk('静的', '山の影（v342）：国土地理院の陰影起伏図を2段粗い絵で読み、端末に残る地図の置き場（サービスワーカー）の対象。縮図は影が届くまで待つ。影は等高線の上に重ねる',
+        "url: 'https://cyberjapandata.gsi.go.jp/xyz/hillshademap/{z}/{x}/{y}.png', up: 2, max: 14," in src and "im.crossOrigin = 'anonymous'; im.onerror = bad;" in src and "st, DM_SHADE.thumbMs).then(() => cv, () => null);" in src and 'DM_COL.dots' not in src
+        and 0 < src.find("each('contour', 2,") < src.find('g.drawImage(sh.c, -u, -u') < src.find("g.fillStyle = g.strokeStyle = DM_COL.water; g.lineWidth = 1;"))
     chk('静的', '高低差のグラフ（スマホの帯・PC）も新しいデザイン（v264）：線と面は藍、勾配は山吹と朱、上の印は札と同じ形。帯の地は生成り。道順は編集・閲覧とも朱の点線（編集は朱の向きの三角）',
         'function _evC(){' in src and 'function _evMark(wp, xp, PT, iH, r, fs){' in src and src.count('_evMark(wp, xp, PT, iH,') == 3
         and src.count('const EC = _evC();') == 2 and "body.fd #mobileElevBand{background:#F7EEDC;" in src
@@ -7837,6 +7840,29 @@ def new_make_checks(index_path):
             chk(C, 'v341：道を書き足す間の知らせの帯は、右の列のボタンにも札にも重ならない', v7['n'] == 0 and v7['gap'] >= 0 and v7['l'] >= 0, str(v7))
             pg.click('#nvm [data-m=hend]'); pg.wait_for_timeout(300)
             pg.evaluate("() => { _dmGet = _gvKeep.get; customPaths = _gvKeep.paths; _saveCustom(); _renderCustom(); }")
+            m1 = pg.evaluate("""async () => { const keep = [_dmGet, _dmShadeGet, DM_SHADE.waitMs], W = ms => new Promise(r => setTimeout(r, ms)), out = {};
+                const line = (alti, y) => ({layer: 'contour', gt: 2, props: {alti: alti}, rings: [[0, y, 1, y]]}), F = [line(100, .2), line(150, .5), line(200, .8), line(110, .35)];
+                const draw = async (z, wait, c0) => { const c = c0 || document.createElement('canvas'); c.width = c.height = Math.round(256 * Math.min(3, devicePixelRatio || 1)); await _dmDrawTile(c, {x: 1000 * Math.pow(2, z - 12) + 1, y: 1600 * Math.pow(2, z - 12) + 1, z: z}, 'aizome', wait); return c; };
+                const px = (c, x, y) => [...c.getContext('2d').getImageData(Math.round(x * c.width), Math.round(y * c.height), 1, 1).data].slice(0, 3).join(','), hit = c => [.2, .35, .5, .8].map(y => px(c, .4, y) !== px(c, .4, y + .06));
+                try { _dmGet = async () => F; _dmShadeGet = async () => null;
+                    let c = await draw(15); out.lines = [hit(await draw(13)), hit(c), hit(await draw(16)), (c => px(c, .4, .6) !== px(c, .4, .66))(await draw(17))].flat();   // 17 は 16 の絵の右下の4分の1を伸ばして描くので、.8 の線が .6 に来る
+                    { const ink = k => { const d = k.getContext('2d').getImageData(0, 0, k.width, k.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += Math.abs(d[i] - 46) + Math.abs(d[i + 1] - 120) + Math.abs(d[i + 2] - 174); return n; }, a = ink(c), v = DM_CONTOUR_INK.v; DM_CONTOUR_INK.v = 1; out.ink = +(a / ink(await draw(15))).toFixed(2); DM_CONTOUR_INK.v = v; }
+                    { const d = c.getContext('2d').getImageData(0, Math.round(c.height * .6), c.width, 20).data, S = new Set(); for (let i = 0; i < d.length; i += 4) S.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); out.flat = [...S]; }       // 影が読めないときは、平らな地の色だけ（網点も無い）
+                    { const wa = (...rings) => ({layer: 'waterarea', gt: 3, props: {}, rings: rings}), y = .5003, W3 = [196, 220, 238], G3 = [46, 120, 174];   // 四角く分かれた水面2つ（境目は画素の途中）と、画素より細い斜めの沢
+                      const at = (c, u, v) => { const p = px(c, u, v).split(',').map(Number); return (p[0] - G3[0]) / (W3[0] - G3[0]); };
+                      _dmGet = async () => [wa([.1, .1, .4, .1, .4, y, .1, y]), wa([.1, y, .4, y, .4, .9, .1, .9])]; c = await draw(16); let lo = 1; for (let k = -3; k <= 3; k++) lo = Math.min(lo, at(c, .25, y + k / c.height)); out.sea = +lo.toFixed(2);
+                      const w = .3 / c.width; _dmGet = async () => [wa([.5, .1, .9, .5, .9, .5 + w, .5, .1 + w])]; c = await draw(16); let hi = 0; for (let k = -4; k <= 4; k++) hi = Math.max(hi, at(c, .7, .3 + k / c.height)); out.brook = +hi.toFixed(2); _dmGet = async () => F; }
+                    _dmShadeGet = async (z, x, y) => { const o = new Uint8Array(65536); for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) o[j * 256 + i] = Math.round(90 + 80 * Math.sin((x * 256 + i) / 9) * Math.cos((y * 256 + j) / 11)); return o; };
+                    const al = async (x, y, z) => { const o = await _dmShade({x, y, z}, 'aizome'), d = o.c.getContext('2d').getImageData(0, 0, o.m, o.m).data; return (i, j) => d[(j * o.m + i) * 4 + 3]; };
+                    { let m = 0, v = new Set(); for (const X of [4000, 4001, 4002, 4003]) { const a = await al(X, 6400, 15), b = await al(X + 1, 6400, 15); for (let j = 0; j < 258; j++) { m = Math.max(m, Math.abs(a(256, j) - b(0, j)), Math.abs(a(257, j) - b(1, j))); v.add(a(256, j)); } } out.seam = m; out.vary = v.size; }   // 隣のマスと重なる画素が同じ＝段が出ない（X=4003→4004 は元の絵もまたぐ）
+                    out.shaded = px(await draw(15), .4, .62) !== '46,120,174';
+                    const real = _dmShadeGet; _dmShadeGet = async (...a) => { await W(400); return real(...a); }; DM_SHADE.waitMs = 60; c = await draw(15); out.first = px(c, .4, .62); await W(900); out.later = px(c, .4, .62);
+                } finally { _dmGet = keep[0]; _dmShadeGet = keep[1]; DM_SHADE.waitMs = keep[2]; } return out; }""")
+            chk(C, 'v342：等高線は、どの縮尺でも前と同じ線を全部引き、前より少し薄い（前の 0.7〜0.9）。影が読めないときも網点は無く、平らな地の色のまま',
+                len(m1['lines']) == 13 and all(m1['lines']) and 0.7 <= m1['ink'] <= 0.9 and m1['flat'] == ['46,120,174'], str(m1))
+            chk(C, 'v342：四角く分かれて届く水面は継ぎ目の線が出ない。画素より細い沢は太らせない（検品 2026-12-28）', m1['sea'] >= 0.98 and 0 < m1['brook'] < 0.6, str(m1))
+            chk(C, 'v342：山の影は、マスの境目（元の絵の境目も）で値が同じ＝段が出ない。影が遅いときは先に影なしで描き、届いたら入れる',
+                m1['seam'] == 0 and m1['vary'] > 5 and m1['shaded'] and m1['first'] == '46,120,174' and m1['later'] != m1['first'], str(m1))
             nW = pg.evaluate("() => wps.filter(w => w && w.type !== 'node').length")
             pg.click('#nvm .nvm-back'); pg.wait_for_timeout(400); pg.click('#nvm [data-act=bsave]'); pg.wait_for_timeout(800)
             sv2 = pg.evaluate("() => { const c = getCourses().find(x => x.id === 'v313-empty'); return {n: c && c.wps.filter(w => w && w.type !== 'node').length, s2: document.getElementById('s2').style.display}; }")
