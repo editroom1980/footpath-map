@@ -1720,6 +1720,7 @@ body.drawing-active .leaflet-marker-icon *{pointer-events:none!important}
 body.nvmap #mobileTopBar,body.nvmap #mobileRbtns,body.nvmap #mobileShelf,body.nvmap #nextBar,body.nvmap #walkTip,body.nvmap #offlineBadge,body.nvmap #modeHint{display:none!important}
 body.nvmap #nvm,body.nvedit #nvm{display:block}
 body.nvui #toastBox{bottom:calc(max(var(--nvp,0px),var(--sab)) + 68px)}
+body.nvui:has(#nvm .nvehint:not([hidden]) p.w) #toastBox{bottom:calc(max(var(--nvp,0px),var(--sab)) + 106px)}   /* v341：道を書き足す札（2行）に重ねない */
 #toastBox.nv{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(420px,calc(100vw - 48px));align-items:center;gap:6px}
 #toastBox.nv .toast{word-break:keep-all;overflow-wrap:anywhere;max-width:none;padding:7px 14px;border-radius:18px;background:#163042;color:#fff;text-align:center;box-shadow:0 2px 10px rgba(20,40,60,.25);font:700 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}   /* v333：小さい札 */
 body.nvui #mobileElevBand{display:block!important;position:fixed!important;left:0!important;right:0!important;bottom:var(--nvnh,0px)!important;width:auto!important;z-index:1100!important;background:#F7EEDC!important;border:0!important;border-radius:16px 16px 0 0!important;box-shadow:0 -3px 12px rgba(0,0,0,.07)!important;padding:8px calc(8px + env(safe-area-inset-right,0px)) 8px calc(8px + env(safe-area-inset-left,0px))!important}
@@ -1795,6 +1796,10 @@ body.nvedit #nvm .nvm-pts{top:calc(var(--sat0) + 136px)}
 #nvm .nvehint.row{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px}
 #nvm .nvehint.row p{flex:1 1 auto;min-width:0}
 #nvm .nvehs{flex:none;display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;color:#5B7EA0;font:500 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#nvm .nvehint.row:has(p.w){flex-wrap:wrap;gap:6px 10px}   /* v341：道を書き足す＝文は1行、下の行に切り替えと「終わる」 */
+#nvm .nvehint.row p.w{flex:1 0 100%;line-height:24px}
+#nvm .nvehs.l{margin-right:auto;min-height:40px}
+@media (max-width:340px){#nvm .nvehint.row:has(p.w){padding-left:12px;padding-right:12px;gap:6px}#nvm .nvehint.row p.w{font-size:14px}#nvm .nvehs.l{font-size:12px;gap:6px}#nvm .nvehs.l + .nvehb{padding:0 12px}}
 #nvm .nvehb{flex:none;height:40px;padding:0 16px;border:0;border-radius:12px;background:#163042;color:#FBF6EA;font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 :is(#nvm,#mOver) .nvetg{display:flex;flex-wrap:wrap;gap:8px}
 :is(#nvm,#mOver) .nvetc{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 8px;border:0;border-radius:22px;background:#FBF6EA;color:#163042;box-shadow:0 1px 4px rgba(20,50,80,.16);font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;white-space:nowrap}
@@ -3468,6 +3473,7 @@ const LS = {
   custompaths: 'fp_custompaths',  // 手描きの道(カスタムパス)
   customOn:    'fp_custom_on',    // 手描きの道の表示ON/OFF
   customSnap:  'fp_custom_snap',  // 手描きの道スナップON/OFF
+  gsiFit:      'fp_gsi_fit',      // v341：道を書き足すとき地図の細い道に合わせる
   probe:       '_fp_t',           // localStorage 可用性チェック用
   dmStyle:     'fp_dm_style',     // v263：閲覧モードの地図の色（aizome・kinari・off）
   dmEditStyle: 'fp_dm_edit_style',// v263：編集モードの地図の色（最初は off＝今までの地図）
@@ -4612,7 +4618,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v340';
+const APP_VERSION = 'v341';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -4627,10 +4633,11 @@ function _loadCustom(){
     const v=localStorage.getItem(LS.custompaths); if(v){ const a=JSON.parse(v); if(Array.isArray(a)) customPaths=a; }
     const o=localStorage.getItem(LS.customOn);   if(o!==null) _customOn_=(o==='1');
     const s=localStorage.getItem(LS.customSnap); if(s!==null) _snapOn_=(s==='1');
+    const g=localStorage.getItem(LS.gsiFit); if(g!==null) _gsiFit_=(g==='1');
   } catch(_){}
 }
 function _saveCustom(){ _alongGraph=null; if(lsAvail()){ try{ localStorage.setItem(LS.custompaths, JSON.stringify(customPaths)); }catch(_){} } }
-function _savePrefsCustom(){ if(lsAvail()){ try{ localStorage.setItem(LS.customOn,_customOn_?'1':'0'); localStorage.setItem(LS.customSnap,_snapOn_?'1':'0'); }catch(_){} } }
+function _savePrefsCustom(){ if(lsAvail()){ try{ localStorage.setItem(LS.customOn,_customOn_?'1':'0'); localStorage.setItem(LS.customSnap,_snapOn_?'1':'0'); localStorage.setItem(LS.gsiFit,_gsiFit_?'1':'0'); }catch(_){} } }
 
 // OSM標準の徒歩道に寄せた質感（白casing＋赤茶の点線）で描画
 function _renderCustom(){
@@ -4801,8 +4808,155 @@ function _saveCustomFromTrace(rawPts){
     saveSnapshot();
     customPaths.push({id, pts:ll}); _customSession.push(id);
     _saveCustom(); _renderCustom();
+    if (_gsiFit_) { _gvFit(id, rawPts); return; }
     showToast('道を描きました（つづけて描けます／終了で確定）');
   }catch(_){ showToast('道を描けませんでした'); }
+}
+/* ---- v341：地図の細い道に合わせて引く（国土地理院のベクトルタイルの道の中心線） ----
+   藍・白の地図に出ている細い道（あぜ道・山道・集落の中の道）は、ルートの計算に使う OpenStreetMap に無いことがある。
+   道を書き足すときに、①道を押すとその道を次の分かれ道まで引く ②なぞると近くの道の形にそろえる。
+   できた線はふつうの手描きの道（customPaths）なので、保存・取り消し・直し方・ルートの通り方は今までと同じ。
+   データが取れない・近くに道が無いときは、なぞったままの線を残す */
+const GV_TILES_MAX = 40, GV_JOIN_M = 0.8, GV_SIMPLIFY_M = 0.8;   // 読むマスの上限／同じ点とみなす距離／点を減らすときのずれの上限
+let _gsiFit_ = true;                                             // 「道に合わせる」（標準オン）
+function toggleGsiFit(){ _gsiFit_ = !_gsiFit_; _savePrefsCustom(); showToast(_gsiFit_ ? '地図の細い道に合わせます' : 'なぞったとおりに引きます'); }
+function _gvPxM(){ const c = leafMap.getSize().divideBy(2), a = leafMap.containerPointToLatLng(c), b = leafMap.containerPointToLatLng(c.add([100, 0])); return haversine(a.lat, a.lng, b.lat, b.lng) / 100; }   // 画面 1px が何 m か
+function _gvTileXY(lat, lng){ const n = Math.pow(2, GSI_VT_Z), r = lat * Math.PI / 180; return [(lng + 180) / 360 * n, (1 - Math.asinh(Math.tan(r)) / Math.PI) / 2 * n]; }
+function _gvClip(a, b){   // 線分をマスの中（0〜1）に切る。隣のマスにはみ出した分を二重に数えないため
+  let t0 = 0, t1 = 1; const dx = b[0] - a[0], dy = b[1] - a[1];
+  for (const [p, q] of [[-dx, a[0]], [dx, 1 - a[0]], [-dy, a[1]], [dy, 1 - a[1]]]) {
+    if (p === 0) { if (q < 0) return null; continue; }
+    const r = q / p; if (p < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; }
+  }
+  return [[a[0] + dx * t0, a[1] + dy * t0], [a[0] + dx * t1, a[1] + dy * t1], t0 > 0, t1 < 1];
+}
+// 周りのマスを読み、道のつながり {N:[[x,y]], A:[[{to,w,main,ln}]], S:[{a,b,main,ln}], xy, ll} を作る。x・y は m。取れなければ null
+async function _gvGraph(pts, marginM){
+  const O = pts[0], ky = 111320, kx = 111320 * Math.cos(O[0] * Math.PI / 180);
+  const xy = p => [(p[1] - O[1]) * kx, (p[0] - O[0]) * ky], ll = q => [O[0] + q[1] / ky, O[1] + q[0] / kx];
+  const T = new Map(), my = marginM / ky, mx = marginM / kx;
+  _gvDense(pts.map(xy), 60).map(ll).forEach(p => { const u = _gvTileXY(p[0] + my, p[1] - mx).map(Math.floor), v = _gvTileXY(p[0] - my, p[1] + mx).map(Math.floor);
+    for (let x = u[0]; x <= v[0]; x++) for (let y = u[1]; y <= v[1]; y++) T.set(x + '/' + y, [x, y]); });
+  if (T.size > GV_TILES_MAX) return null;
+  const got = await Promise.all([...T.values()].map(async t => ({t, f: await _dmGet(GSI_VT_Z, t[0], t[1])})));
+  if (got.some(g => !g.f)) return null;
+  const n = Math.pow(2, GSI_VT_Z), lines = [];
+  got.forEach(({t, f}) => f.forEach(s => {
+    const c = Number(s.props.ftCode), cat = s.props.rdCtg == null ? -1 : Number(s.props.rdCtg);
+    if (s.layer !== 'road' || s.gt !== 2 || c < 2700 || c > 2799 || cat === 3) return;   // 27xx＝道の中心線（22xx は道の両側の縁）。高速は歩けない
+    const main = cat === 0 || cat === 1;                                                 // 国道・県道
+    s.rings.forEach(r => {
+      let cur = null; const P = i => [r[i], r[i + 1]], m = q => xy([180 / Math.PI * Math.atan(Math.sinh(Math.PI * (1 - 2 * (t[1] + q[1]) / n))), (t[0] + q[0]) / n * 360 - 180]);
+      for (let i = 0; i + 3 < r.length; i += 2) {
+        const k = _gvClip(P(i), P(i + 2)); if (!k) { cur = null; continue; }
+        if (!cur || k[2]) { cur = {main, p: [m(k[0])]}; lines.push(cur); }
+        cur.p.push(m(k[1])); if (k[3]) cur = null;
+      }
+    });
+  }));
+  const ends = []; lines.forEach(l => ends.push(l.p[0], l.p[l.p.length - 1]));
+  const N = [], A = [], S = [], grid = new Map(), seen = new Set(), J = GV_JOIN_M;
+  const node = q => {                                                                    // 近い点は同じ点にまとめる
+    const gx = Math.floor(q[0] / J), gy = Math.floor(q[1] / J);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const id of (grid.get((gx + i) + '_' + (gy + j)) || [])) if (Math.hypot(N[id][0] - q[0], N[id][1] - q[1]) <= J) return id;
+    const id = N.length; N.push(q); A.push([]); const k = gx + '_' + gy; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(id); return id;
+  };
+  lines.forEach((l, li) => { for (let i = 0; i + 1 < l.p.length; i++) {
+    const a = l.p[i], b = l.p[i + 1], x0 = Math.min(a[0], b[0]) - J, x1 = Math.max(a[0], b[0]) + J, y0 = Math.min(a[1], b[1]) - J, y1 = Math.max(a[1], b[1]) + J;
+    const cut = ends.filter(e => e[0] >= x0 && e[0] <= x1 && e[1] >= y0 && e[1] <= y1).map(e => ({e, k: _gvProj(e, a, b)})).filter(o => o.k.d <= J && o.k.t > 0 && o.k.t < 1).sort((u, v) => u.k.t - v.k.t).map(o => o.e);   // 途中に別の道の端が来る所（丁字路）で切る
+    const ids = [a, ...cut, b].map(node);
+    for (let k = 0; k + 1 < ids.length; k++) { const u = ids[k], v = ids[k + 1], key = Math.min(u, v) + '_' + Math.max(u, v); if (u === v || seen.has(key)) continue; seen.add(key);
+      const w = Math.hypot(N[u][0] - N[v][0], N[u][1] - N[v][1]), o = {main: l.main, ln: li};
+      S.push(Object.assign({a: u, b: v, w}, o)); A[u].push(Object.assign({to: v, w}, o)); A[v].push(Object.assign({to: u, w}, o)); }
+  } });
+  const rim = p => { const t = _gvTileXY(p[0], p[1]); return [[.003, 0], [-.003, 0], [0, .003], [0, -.003]].some(d => !T.has(Math.floor(t[0] + d[0]) + '/' + Math.floor(t[1] + d[1]))); };   // 読んだ範囲の端か（道はまだ先へ続いている）
+  return {N, A, S, xy, ll, rim};
+}
+function _gvProj(p, a, b){ const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / ((dx * dx + dy * dy) || 1e-9))), x = a[0] + dx * t, y = a[1] + dy * t; return {t, q: [x, y], d: Math.hypot(p[0] - x, p[1] - y)}; }
+function _gvDense(P, step){ const o = []; for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); for (let k = 0; k < n; k++) o.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } o.push(P[P.length - 1]); return o; }
+function _gvThin(G, P){ return L.LineUtil.simplify(P.map(q => L.point(q[0], q[1])), GV_SIMPLIFY_M).map(q => G.ll([q.x, q.y])).map(q => [+q[0].toFixed(7), +q[1].toFixed(7)]); }
+// ① 押した所の道を、両側の分かれ道（か行き止まり・国道や県道）まで
+function _gvWhole(G, ll, tolM){
+  const p = G.xy(ll); let best = null;
+  G.S.forEach(s => { if (s.main) return; const d = _gvProj(p, G.N[s.a], G.N[s.b]).d; if (d <= tolM && (!best || d < best.d)) best = {s, d}; });
+  if (!best) return null;
+  const used = new Set([best.s.a, best.s.b]);
+  const walk = (from, at) => { const out = []; for (;;) { if (G.A[at].length !== 2) break; const e = G.A[at].find(x => x.to !== from); if (!e || e.main) break; out.push(e.to); if (used.has(e.to)) break; used.add(e.to); from = at; at = e.to; } return out; };
+  const fwd = walk(best.s.a, best.s.b), loop = fwd.length && fwd[fwd.length - 1] === best.s.a;
+  const ids = [...(loop ? [] : walk(best.s.b, best.s.a).reverse()), best.s.a, best.s.b, ...fwd];
+  return _gvThin(G, ids.map(i => G.N[i]));
+}
+// ② なぞった線を道に当てはめる。点ごとの候補の道から、近さと道のりの合い方がいちばん良い並びを選ぶ（道の無い所はなぞったまま）
+function _gvMatch(G, pts, tolM){
+  const raw = pts.map(G.xy), P = _gvDense(raw, Math.max(6, tolM / 2)), sig = tolM / 2;
+  const C = P.map(p => { const m = new Map(); G.S.forEach(s => { const k = _gvProj(p, G.N[s.a], G.N[s.b]); if (k.d > tolM) return; const o = m.get(s.ln); if (!o || k.d < o.d) m.set(s.ln, {s, d: k.d, q: k.q}); }); return [...m.values()].sort((a, b) => a.d - b.d).slice(0, 6); });
+  const reach = (c, max) => {                                    // c から max m までの点への道のり
+    const D = new Map(), prev = new Map(), Q = [];
+    [c.s.a, c.s.b].forEach(i => { const d = Math.hypot(G.N[i][0] - c.q[0], G.N[i][1] - c.q[1]); D.set(i, d); Q.push([d, i]); });
+    while (Q.length) { let k = 0; for (let i = 1; i < Q.length; i++) if (Q[i][0] < Q[k][0]) k = i; const [d, u] = Q.splice(k, 1)[0]; if (d > D.get(u)) continue;
+      G.A[u].forEach(e => { const nd = d + e.w; if (nd <= max && (!D.has(e.to) || nd < D.get(e.to))) { D.set(e.to, nd); prev.set(e.to, u); Q.push([nd, e.to]); } }); }
+    return {D, prev};
+  };
+  const parts = []; let i = 0, hit = 0;
+  while (i < P.length) {
+    if (!C[i].length) { const s = i; while (i < P.length && !C[i].length) i++; parts.push({raw: P.slice(s, i)}); continue; }
+    const from = i; let st = C[i].map(c => ({c, cost: (c.d / sig) ** 2 / 2, prev: null, via: []})); i++;
+    for (; i < P.length && C[i].length; i++) {
+      const step = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]), max = step + tolM * 2.5, R = st.map(s => reach(s.c, max)), nx = [];
+      C[i].forEach(c => { let b = null;
+        st.forEach((s, k) => {
+          const opt = []; if (s.c.s === c.s) opt.push([Math.hypot(s.c.q[0] - c.q[0], s.c.q[1] - c.q[1]), -1]);
+          [c.s.a, c.s.b].forEach(n => { if (R[k].D.has(n)) opt.push([R[k].D.get(n) + Math.hypot(G.N[n][0] - c.q[0], G.N[n][1] - c.q[1]), n]); });
+          opt.forEach(([d, n]) => { const cost = s.cost + Math.abs(d - step) / (tolM / 4) + (c.d / sig) ** 2 / 2; if (d <= max && (!b || cost < b.cost)) b = {cost, s, k, n}; });
+        });
+        if (!b) return; const via = []; for (let n = b.n; n >= 0 && n != null; n = R[b.k].prev.has(n) ? R[b.k].prev.get(n) : -1) via.unshift(n);
+        nx.push({c, cost: b.cost, prev: b.s, via}); });
+      if (!nx.length) break; st = nx;
+    }
+    let e = st.reduce((a, b) => b.cost < a.cost ? b : a), ids = [], last = e.c, first = null;
+    for (; e; e = e.prev) { ids = e.via.concat(ids); first = e.c; }
+    const seq = []; ids.forEach(n => { if (seq[seq.length - 1] === n) return; if (seq.length > 1 && seq[seq.length - 2] === n) { seq.pop(); return; } seq.push(n); });   // 行って戻るひげを取る
+    const road = _gvEnds(G, first, seq, last, Math.min(12, tolM / 2)); let len = 0; for (let k = 1; k < road.length; k++) len += Math.hypot(road[k][0] - road[k - 1][0], road[k][1] - road[k - 1][1]);
+    let run = 0; for (let k = from + 1; k < i; k++) run += Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]);
+    if (road.length > 1 && len >= tolM && len <= run * 1.3 + tolM) {   // 短すぎる・遠回りの当てはめは使わない（たまたま近くを通った別の道に寄せない）
+      parts.push({road}); hit += len; } else parts.push({raw: P.slice(from, i)});
+  }
+  if (!hit) return null;
+  const out = []; parts.forEach(o => { const q = o.road || L.LineUtil.simplify(o.raw.map(r => L.point(r[0], r[1])), tolM * 0.36).map(r => [r.x, r.y]); out.push(...q); });
+  return _gvThin(G, out.filter((q, k) => !k || Math.hypot(q[0] - out[k - 1][0], q[1] - out[k - 1][1]) > 0.3));
+}
+// 端の始末：分かれ道・行き止まりのすぐ手前で終われば端まで延ばし、少し行き過ぎただけなら分かれ道で止める
+function _gvEnds(G, first, seq, last, lim){
+  const tip = (c, near, ids) => { const isEnd = n => G.A[n].length !== 2, dist = n => Math.hypot(G.N[n][0] - c.q[0], G.N[n][1] - c.q[1]);
+    if (near != null && isEnd(near) && dist(near) <= lim && ids > 1) return [];
+    let n = c.s.a === near ? c.s.b : c.s.b === near ? c.s.a : null; if (n == null) return [c.q];
+    let d = dist(n), from = near; const ext = [n]; while (d <= lim && !isEnd(n)) { const e = G.A[n].find(x => x.to !== from); if (!e) break; d += e.w; from = n; n = e.to; ext.push(n); }
+    return d <= lim ? ext.map(k => G.N[k]) : [c.q]; };
+  if (!seq.length) return [first.q, last.q];
+  return [...tip(first, seq[0], seq.length).reverse(), ...seq.map(n => G.N[n]), ...tip(last, seq[seq.length - 1], seq.length)];
+}
+async function _gvTap(ll){   // 押した所の細い道を足す
+  const px = _gvPxM(), tol = Math.min(24 * px, 40), none = '近くに細い道がありません。地図を大きくして、道の上を押してください';
+  try {
+    const at = [ll.lat, ll.lng]; let G = await _gvGraph([at], 300), pts = G && _gvWhole(G, at, tol);
+    for (let k = 0; k < 6 && pts && (G.rim(pts[0]) || G.rim(pts[pts.length - 1])); k++) {   // 読んだ範囲の端で切れていたら、その先も読む（長い山道）
+      const G2 = await _gvGraph(pts, 60), p2 = G2 && _gvWhole(G2, at, tol); if (!p2 || _alongLen(p2) <= _alongLen(pts) + 1) break; G = G2; pts = p2; }
+    if (!_customMode_) return;
+    if (!G) { showToast('地図の道を読めませんでした。電波のある所でもう一度押すか、なぞって描いてください'); return; }
+    if (!pts || pts.length < 2) { showToast(none); return; }
+    const id = 'c' + Date.now(); saveSnapshot(); customPaths.push({id, pts}); _customSession.push(id); _saveCustom(); _renderCustom();
+    showToast('細い道を ' + Math.round(_alongLen(pts)) + 'm 書き足しました');
+  } catch(_) { showToast(none); }
+}
+async function _gvFit(id, rawPts){   // なぞった線（もう置いてある）を、道の形に差し替える
+  try {
+    const tol = Math.max(10, Math.min(22 * _gvPxM(), 40)), p0 = customPaths.find(x => x.id === id), was = p0 && JSON.stringify(p0.pts);
+    const G = await _gvGraph(rawPts, tol + 20), p = customPaths.find(x => x.id === id);
+    if (!p || JSON.stringify(p.pts) !== was) return;              // 待つ間に取り消した・直した
+    const pts = G && _gvMatch(G, rawPts, tol);
+    if (!pts || pts.length < 2) { showToast(G ? '近くに地図の道が無いので、なぞったまま引きました' : '地図の道を読めないので、なぞったまま引きました'); return; }
+    p.pts = pts; _saveCustom(); _renderCustom(); showToast('地図の細い道に合わせました');
+  } catch(_) {}
 }
 function _simplifySmooth(rawPts){
   const cpts=rawPts.map(p=>leafMap.latLngToContainerPoint(L.latLng(p[0],p[1])));
@@ -4832,7 +4986,7 @@ function _showDrawBar(show){
     bar.innerHTML='<button onclick="finishCustomTrace()" style="'+bs+'background:#E8731C;color:#fff">終了</button>';
     document.body.appendChild(bar);
   }
-  bar.style.display = show ? 'flex' : 'none';
+  bar.style.display = (show && !NEW_UI) ? 'flex' : 'none';   // v341：新しい画面は案内の札の「終わる」がある（二重に出さない）
 }
 
 /* ---- 設定トグル ---- */
@@ -4955,7 +5109,7 @@ function toggleCustomMode(){
   if(typeof _closeAllPopups==='function') _closeAllPopups();
   if(_customMode_){
     _customSession=[]; _customTraceMode=true; enterDrawMode(); _setMarkersClickable(false); _showDrawBar(true); _renderCustom();
-    showToast('手描きの道：なぞって描く／長押しで削除');
+    if(!NEW_UI) showToast('手描きの道：なぞって描く／長押しで削除');   // v341：新しい画面は案内の札に書いてある（札に重なって読めなかった）
   } else {
     _activeHandle=null; _customTraceMode=false; exitDrawMode(); _setMarkersClickable(true); _showDrawBar(false); _renderCustom();
     showToast('道を足すのを終了しました');
@@ -6857,6 +7011,11 @@ function _drawEnd(ev) {
   _drawStartWp = null;
   // 作成編集モード：線上を短くタップ（動かさない）→ 調整点を挿入
   if (_customMode_ && pts.length <= 1 && _tapQuick && _tapNearId) { _addVertexAt(_tapNearId, L.latLng(pts[0][0], pts[0][1])); return; }
+  if (_customMode_ && _gsiFit_ && _tapQuick && pts.length) {        // v341：道を押した（指が少しずれてもよい）→ その細い道を引く
+    const p0 = leafMap.latLngToContainerPoint(L.latLng(pts[0][0], pts[0][1]));
+    if (pts.every(q => p0.distanceTo(leafMap.latLngToContainerPoint(L.latLng(q[0], q[1]))) < 10)) {
+      const at = L.latLng(pts[0][0], pts[0][1]), on = _pathNearPx(at, 20); if (on) _addVertexAt(on, at); else _gvTap(at); return; }
+  }
   if (pts.length < 2) return;
   if (_customTraceMode) { _saveCustomFromTrace(pts); return; }
   _finalizeTrace(pts, startWp);
@@ -9749,7 +9908,7 @@ function _syncModeHint(){
   if (NEW_UI) _nveSoon();   // v313：作る画面の一言の札
   const el = document.getElementById('modeHint'); if (!el) return;
   let t = '';
-  if (_customMode_) t = '道を足す：地図に無い道をなぞって描きます';
+  if (_customMode_) t = _gsiFit_ ? '道を足す：細い道を押すか、なぞって描きます' : '道を足す：地図に無い道をなぞって描きます';
   else if (mode === 'draw') t = '手描き：指でなぞって道順を引く';
   else if (mode === 'via') t = 'ルート調整：点を動かす';
   el.hidden = !t;
@@ -10933,7 +11092,7 @@ function _mvtShapes(buf){          // 線と面を読む（点は _mvtParse）�
         }
       }
       const props = {};
-      for (let a = 0; a + 1 < tags.length; a += 2) { const k = keys[tags[a]]; if (k === 'rnkWidth' || k === 'rdCtg' || k === 'alti' || k === 'knj' || k === 'annoCtg') props[k] = vals[tags[a + 1]]; }
+      for (let a = 0; a + 1 < tags.length; a += 2) { const k = keys[tags[a]]; if (k === 'rnkWidth' || k === 'rdCtg' || k === 'alti' || k === 'knj' || k === 'annoCtg' || k === 'ftCode') props[k] = vals[tags[a + 1]]; }
       out.push({layer: name, gt: gt, rings: rings, props: props});
     }
   }
@@ -13720,7 +13879,7 @@ const _NV_DOCS = {   // 文は案（5-8）。公開の前にオーナーが読�
     + '<h3>外へ出るもの</h3><ul><li>みんなのマップに出したマップと写真は、だれでも見られる所に置かれます。</li><li>マップの絵・ルート・地名・説明を読むとき、見ている場所のあたりの位置が、それぞれのサービス（OpenStreetMap・国土地理院・OSRM・Wikipedia など）に送られます。</li></ul>'
     + '<h3>現在地</h3><p>現在地は、次のスポットまでの道のりとスタンプにだけ使い、どこにも送りません。</p>'],
   terms: ['ご利用にあたって',
-    '<h3>マップの出典</h3><ul><li>マップの絵：国土地理院・© OpenStreetMap 協力者</li><li>ルートの計算：OSRM（OpenStreetMap のデータ）</li><li>まわりの施設：OpenStreetMap・国土数値情報</li><li>スポットの説明：ウィキペディア（CC BY-SA 4.0）・文化遺産オンライン（CC BY 4.0）・地域の解説集</li></ul>']
+    '<h3>マップの出典</h3><ul><li>マップの絵：国土地理院・© OpenStreetMap 協力者</li><li>ルートの計算：OSRM（OpenStreetMap のデータ）</li><li>書き足した細い道：国土地理院ベクトルタイル提供実験をもとに作成</li><li>まわりの施設：OpenStreetMap・国土数値情報</li><li>スポットの説明：ウィキペディア（CC BY-SA 4.0）・文化遺産オンライン（CC BY 4.0）・地域の解説集</li></ul>']
 };
 function _nvDocHtml(){ const d = _NV_DOCS[_nvDocKey] || ['', '']; return _nvHead(d[0]) + '<div class="nvb"><div class="nvdoc">' + d[1] + '</div></div>'; }
 /* ── v303：見る画面（スマホ・新しい画面）。地図の上の札（もどる・圏外・設定・記録・情報・すべて・北を上・現在地）、
@@ -13821,7 +13980,7 @@ function _nveHint(){
   const sw = on => '<i class="nvsw' + (on ? ' on' : '') + '" aria-hidden="true"></i>';
   const mag = '<button type="button" class="nvehs" role="switch" aria-checked="' + !manualMode + '" data-m="hmag"><small>道なり</small>' + sw(!manualMode) + '</button>';
   let html = '', row = false;
-  if (_customMode_) { row = true; html = '<p>地図に無い道を描きます</p><button type="button" class="nvehb" data-m="hend">終わる</button>'; }
+  if (_customMode_) { row = true; html = '<p class="w">' + (_gsiFit_ ? '細い道を押すか、なぞります' : 'なぞったとおりに引きます') + '</p><button type="button" class="nvehs l" role="switch" aria-checked="' + _gsiFit_ + '" data-m="hfit"><small>道に合わせる</small>' + sw(_gsiFit_) + '</button><button type="button" class="nvehb" data-m="hend">終わる</button>'; }
   else if (mode === 'draw') { row = true; html = '<p>なぞって線を描きます</p>' + mag; }
   else if (mode === 'via') { row = true; html = '<p>ルートを動かして直します</p>' + mag; }
   else if (mode === 'wp' && !wps.length) html = '<p>マップを長押しすると、<br>そこにスポットを置けます。</p><p class="s">ルートに入れるかは、開いた窓で決めます。</p>'
@@ -13944,7 +14103,7 @@ function _nveHowHtml(){
     + '<p>お店や神社は、メニューの ' + B('まわりの施設を探す') + ' でまとめて置けます。多すぎたら、メニューの ' + B('スポットの一覧') + ' の ' + B('選ぶ') + ' でまとめて消せます。</p>'
     + '<h3>3. 写真と説明を入れる</h3><p>スポットを押すと ' + B('スポットの詳細') + ' が開き、名前・種類・写真・説明を書けます。右上の ' + B('完了') + ' で閉じます。写真はスポットのカードに表示され、公開したマップにも載ります。</p>'
     + '<h3>4. ルートを整える</h3><p>ルートに入れたスポットが2つ以上になると、道なりに線が引かれます。</p>'
-    + '<ul><li><b>ルート調整</b>…線をつまんで通したい道へ動かす</li><li><b>線を描く</b>…指でなぞってそのとおりに引く</li><li><b>道を書き足す</b>…マップに無いあぜ道などを描き足す</li></ul>'
+    + '<ul><li><b>ルート調整</b>…線をつまんで通したい道へ動かす</li><li><b>線を描く</b>…指でなぞってそのとおりに引く</li><li><b>道を書き足す</b>…細い道を押すと、次の分かれ道まで引く。なぞっても引ける。引いた道は長く押すと消せる</li></ul>'
     + '<p>線の上の道の点を押すと、分かれ道・注意の案内を付けられます。</p>'
     + '<h3>5. マップの情報を書く</h3><p>メニューの ' + B('マップの情報') + B('歩く人の心得') + ' から、アクセス・トイレ・駐車場・見どころを書けます。' + B('まわりの施設を探す') + ' で探して置くと、トイレや駐車場は自動で書き込まれます。</p>'
     + '<h3>6. 保存</h3><p>直したところは、この端末に自動で保存されます。一覧にもどるときに ' + B('保存してもどる') + ' か ' + B('開いたときの状態に戻す') + '（新しく作ったマップでは ' + B('作る前に戻す') + '）を選べます。まちがえたときは、右の列の ' + B('取り消し') + ' でもどせます。</p>'
@@ -15123,6 +15282,7 @@ function _nvmClick(e){
     case 'hdraw':    setMode('draw'); return;
     case 'hnear':    openNearbySheet(); return;
     case 'hmag':     toggleManualMode(); return;
+    case 'hfit':     toggleGsiFit(); _nveSoon(); return;
     case 'hend':     toggleCustomMode(); return;
     case 'set':      if (['set', 'about', 'privacy', 'terms'].indexOf(_nvmPage) >= 0) _nvmClose(); else _nvmOpen('set'); return;
     case 'rec':      if (_nvmPage === 'rec') _nvmClose(); else _nvmOpen('rec'); return;

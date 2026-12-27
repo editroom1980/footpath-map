@@ -7776,6 +7776,44 @@ def new_make_checks(index_path):
                 _nvmClose(); await new Promise(r => setTimeout(r, 300)); r.n1 = wps.filter(w => w.type !== 'node').length; r.dirty = _dirty; r.st = _saveState; return r; }""")
             chk(C, 'v339：仮のスポットがある間の自動保存は、仮の1つを除いて保存する（仮を消せば「保存済み」）',
                 q3['ok'] and q3['saved'] == q3['n0'] and q3['pend'] and not q3['hasPend'] and q3['n1'] == q3['n0'] and not q3['dirty'] and q3['st'] == 'saved', str(q3))
+            # ── v341：地図の細い道（国土地理院の道の中心線）に合わせて引く。通信に頼らないよう、道のデータはここで作る ──
+            pg.evaluate("""() => { window._gvKeep = {get: _dmGet, paths: customPaths, set: _gsiFit_}; customPaths = []; _saveCustom();
+                const c = leafMap.getCenter(), z = 18; leafMap.setView(c, z, {animate: false});
+                const t = _gvTileXY(c.lat, c.lng), X = Math.floor(t[0]), Y = Math.floor(t[1]), n = 65536;
+                window._gvO = [X, Y]; window._gvLL = (x, y) => { const m = Math.PI * (1 - 2 * (Y + y) / n); return [180 / Math.PI * Math.atan(Math.sinh(m)), (X + x) / n * 360 - 180]; };
+                // 県道（y=.2）から細い道が下り、(.5,.5) で左右に分かれる。右は隣のマスまで続いて行き止まり。縁の線（2201）は使わない
+                const R = [[2701, 1, [0, .2, 1, .2]], [2701, 2, [.5, .2, .5, .35, .5, .5]], [2701, 2, [.5, .5, .2, .5]], [2721, null, [.5, .5, .8, .6, 1.02, .6]], [2201, null, [.1, .9, .9, .9]]];
+                const R2 = [[2721, null, [-.02, .6, .4, .6, .4, .8]]];
+                const mk = L => L.map(([ft, cat, ring]) => ({layer: 'road', gt: 2, rings: [ring], props: Object.assign({ftCode: ft}, cat == null ? {} : {rdCtg: cat})}));
+                _dmGet = async (z0, x, y) => (x === X && y === Y) ? mk(R) : (x === X + 1 && y === Y) ? mk(R2) : []; }""")
+            pg.evaluate("() => { leafMap.setMaxBounds(null); leafMap.setView(_gvLL(.5, .42), 18, {animate: false}); }"); pg.wait_for_timeout(400)
+            pg.click('#nvm .nvetb [data-v=custom]'); pg.wait_for_timeout(400)
+            v0 = pg.evaluate("() => { const h = document.querySelector('#nvm .nvehint'), b = document.getElementById('customDrawBar'), s = h.querySelector('[data-m=hfit]'); return {t: h.innerText, on: s && s.getAttribute('aria-checked'), old: !!b && getComputedStyle(b).display !== 'none', p: h.querySelector('p').getClientRects().length, ph: h.querySelector('p').offsetHeight}; }")
+            chk(C, 'v341：「道を書き足す」の札は「細い道を押すか、なぞります」（1行）と「道に合わせる」の切り替え（標準オン）と「終わる」。古い「終了」ボタンは重ねて出さない',
+                '細い道を押すか、なぞります' in v0['t'] and '道に合わせる' in v0['t'] and '終わる' in v0['t'] and v0['on'] == 'true' and not v0['old'] and v0['ph'] <= 26, str(v0))
+            _at = "(x, y) => { const p = leafMap.latLngToContainerPoint(_gvLL(x, y)), r = leafMap.getContainer().getBoundingClientRect(); return [p.x + r.x, p.y + r.y]; }"
+            _gap = "const gap = (a, b) => haversine(a[0], a[1], b[0], b[1]);"
+            q = pg.evaluate("() => (" + _at + ")(.5, .42)"); pg.touchscreen.tap(q[0] + 6, q[1]); pg.wait_for_timeout(700)
+            v1 = pg.evaluate("() => { " + _gap + " const p = customPaths.map(c => c.pts); return {n: p.length, e: p.length ? [_gvLL(.5, .2), _gvLL(.5, .5)].map(q => Math.min(gap(p[0][0], q), gap(p[0].at(-1), q))) : [], saved: JSON.parse(localStorage.getItem(LS.custompaths) || '[]').length}; }")
+            chk(C, 'v341：細い道を指で押すと、その道が両側の分かれ道まで引かれて手描きの道として残る', v1['n'] == 1 and max(v1['e']) < 1.5 and v1['saved'] == 1, str(v1))
+            v2 = pg.evaluate("async () => { " + _gap + " await _gvTap(L.latLng(_gvLL(.9, .6))); const p = customPaths.at(-1).pts, r = {n: customPaths.length, a: gap(p[0], _gvLL(.5, .5)), b: gap(p.at(-1), _gvLL(1.4, .8))}; if (r.a > r.b + 50) { r.a = gap(p.at(-1), _gvLL(.5, .5)); r.b = gap(p[0], _gvLL(1.4, .8)); }"
+                             " await _gvTap(L.latLng(_gvLL(.3, .2))); r.main = customPaths.length; await _gvTap(L.latLng(_gvLL(.5, .9))); r.edge = customPaths.length; return r; }")
+            chk(C, 'v341：隣のマスへ続く道も行き止まりまで1本で引く。国道・県道と、道の縁だけの線は引かない', v2['n'] == 2 and v2['a'] < 1.5 and v2['b'] < 1.5 and v2['main'] == 2 and v2['edge'] == 2, str(v2))
+            v3 = pg.evaluate("""async () => { const gap = (a, b) => haversine(a[0], a[1], b[0], b[1]), near = (q, P) => { let b = 1e9; for (let i = 0; i + 1 < P.length; i++) b = Math.min(b, _projSeg(q, P[i], P[i + 1]).dist); return b; };
+                customPaths = []; leafMap.setView(_gvLL(.4, .4), 18, {animate: false}); const road = [_gvLL(.5, .25), _gvLL(.5, .5), _gvLL(.23, .5)];
+                const tr = []; for (let i = 0; i <= 20; i++) tr.push(_gvLL(.5 + (i % 2 ? .012 : -.012), .24 + .26 * i / 20)); for (let i = 1; i <= 20; i++) tr.push(_gvLL(.5 - .28 * i / 20, .5 + (i % 2 ? .012 : -.012)));
+                const u = undoStack.length; _saveCustomFromTrace(tr); const n = customPaths.length; await new Promise(r => setTimeout(r, 400)); const p = customPaths[0].pts, r = {n, u: undoStack.length - u, off: Math.max(...p.map(q => near(q, [_gvLL(.5, .2), ...road.slice(1), _gvLL(.2, .5)]))), miss: Math.max(...road.map(q => near(q, p)))};
+                undoLast(); r.undo = customPaths.length;
+                const far = [_gvLL(.1, .7), _gvLL(.15, .75), _gvLL(.1, .8)]; customPaths = []; _saveCustomFromTrace(far); await new Promise(r => setTimeout(r, 300)); r.raw = customPaths.length === 1 && near(far[0], customPaths[0].pts) < 3;
+                const g = _dmGet; _dmGet = async () => null; customPaths = []; _saveCustomFromTrace(tr); await new Promise(r => setTimeout(r, 300)); r.net = customPaths.length; await _gvTap(L.latLng(_gvLL(.5, .42))); r.netTap = customPaths.length; _dmGet = g; return r; }""")
+            chk(C, 'v341：揺れてなぞっても地図の道の形にそろう（取り消しは1回）。近くに道が無い・データを読めないときは、なぞったままの線を残す',
+                v3['n'] == 1 and v3['u'] == 1 and v3['off'] < 1.5 and v3['miss'] < 8 and v3['undo'] == 0 and v3['raw'] and v3['net'] == 1 and v3['netTap'] == 1, str(v3))
+            v4 = pg.evaluate("""async () => { customPaths = []; const s = () => document.querySelector('#nvm [data-m=hfit]'); s().click(); await new Promise(r => setTimeout(r, 200));
+                const r = {off: s().getAttribute('aria-checked'), t: document.querySelector('#nvm .nvehint p').textContent, ls: localStorage.getItem(LS.gsiFit)}; const tr = [_gvLL(.49, .25), _gvLL(.51, .35), _gvLL(.49, .45)]; _saveCustomFromTrace(tr); await new Promise(r => setTimeout(r, 300));
+                r.raw = Math.abs(customPaths[0].pts[0][1] - tr[0][1]) < 1.2e-5; s().click(); await new Promise(r => setTimeout(r, 200)); r.on = s().getAttribute('aria-checked'); return r; }""")
+            chk(C, 'v341：「道に合わせる」を切るとなぞったとおりに引く。切り替えは端末が覚える', v4['off'] == 'false' and v4['t'] == 'なぞったとおりに引きます' and v4['ls'] == '0' and v4['raw'] and v4['on'] == 'true', str(v4))
+            pg.click('#nvm [data-m=hend]'); pg.wait_for_timeout(300)
+            pg.evaluate("() => { _dmGet = _gvKeep.get; customPaths = _gvKeep.paths; _saveCustom(); _renderCustom(); }")
             nW = pg.evaluate("() => wps.filter(w => w && w.type !== 'node').length")
             pg.click('#nvm .nvm-back'); pg.wait_for_timeout(400); pg.click('#nvm [data-act=bsave]'); pg.wait_for_timeout(800)
             sv2 = pg.evaluate("() => { const c = getCourses().find(x => x.id === 'v313-empty'); return {n: c && c.wps.filter(w => w && w.type !== 'node').length, s2: document.getElementById('s2').style.display}; }")
