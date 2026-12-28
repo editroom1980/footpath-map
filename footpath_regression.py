@@ -1529,8 +1529,8 @@ def static_checks(src):
     chk('静的', 'サンプル取り込み ensureSampleCourse 存在', 'async function ensureSampleCourse' in src)
     chk('静的', 'サンプルURL定数 SAMPLE_URL 維持', 'const SAMPLE_URL' in src)
     chk('静的', 'サンプル済みフラグ(LS.sampleDone)を使用', 'sampleDone' in src)
-    chk('静的', '起動時にサンプル取り込みを呼ぶ',
-        re.search(r'if \(!_viewParams\(\)\.on\)\s*\{\s*\n\s*ensureSampleCourse\(\)', src) is not None)
+    chk('静的', '起動時にサンプル取り込みを呼ぶ（写真の片づけは、その前に始める。v348）',
+        re.search(r'if \(!_viewParams\(\)\.on\)\s*\{[^{}]*\n\s*const tidy = gcPhotos\(\)[^\n]*\n\s*ensureSampleCourse\(\)', src) is not None)
 
 # ----------------------------------------------------------------------
 # 2) 機能チェック（Playwright ヘッドレス）
@@ -8481,6 +8481,107 @@ def fix347_checks(index_path):
         httpd.shutdown()
 
 
+def fix348_checks(index_path):
+    """v348：開いた高低差の図の距離の目盛りが重ならない・待っている間に保存したマップが消えない（見本の取り込み・写真の移し替え・「発見」の取り込み）・その間に入れた写真が片づけに消されない。
+    見本の通信は、この中で止めておいて後から通す（本番・試し版の両方で流す）。"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver
+    class _Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    socketserver.TCPServer.allow_reuse_address = True
+    C = 'v348 の直し'
+    try:
+        httpd = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(_Quiet, directory=REPO_DIR)); httpd.daemon_threads = True
+    except Exception as e:
+        chk(C, 'ローカル配信を起動できる', False, str(e)); return
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{httpd.server_address[1]}/' + ('beta/index.html' if IS_BETA else 'index.html')
+    # 図をその場で描き、横軸の字の箱を測る。全長は 0.1〜60km と 100km、幅は細い iPhone から PC まで
+    AXIS = """() => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.style.cssText = 'position:fixed;left:0;top:0'; document.body.appendChild(s); const bad = [], ex = {}; let n = 0, min = 99; wps.length = 0;
+        const T = (km, W) => { s.setAttribute('width', W); s.setAttribute('height', 150); const d = [], e = []; for (let i = 0; i <= 12; i++) { d.push(km * 1000 * i / 12); e.push(300 + 20 * Math.sin(i)); } _nvmBand(s, W, 150, true, d, e, km * 1000, 280, 320);
+            return [...s.querySelectorAll('text')].filter(t => t.getAttribute('y') === '147').map(t => { const b = t.getBBox(); return [t.textContent, b.x, b.x + b.width]; }); };
+        for (const W of [284, 339, 374, 414, 640, 1100]) for (let k = 1; k <= 601; k++) { const km = k === 601 ? 100 : k / 10, a = T(km, W); n++;
+            for (let i = 1; i < a.length; i++) { const g = a[i][1] - a[i - 1][2]; min = Math.min(min, g); if (g < 5) bad.push([km, W, a[i - 1][0], a[i][0], +g.toFixed(1)]); }
+            const v = a.map(x => parseFloat(x[0])), st = v[1] - v[0]; if (a.length < 2 || a[0][0] !== '0' || a[a.length - 1][0] !== +km.toFixed(1) + 'km' || a[a.length - 1][2] > W || v.slice(1, -1).some((x, i) => Math.abs(x - st * (i + 1)) > .01)) bad.push([km, W, a.map(x => x[0]).join(' ')]); }
+        for (const km of [2.4, 3, 4.5, 8.7, 12, 20, 42.2]) ex[km] = T(km, 374).map(x => x[0]).join(' '); s.remove(); return {n, bad: bad.slice(0, 6), nb: bad.length, min: +min.toFixed(1), ex}; }"""
+    try:
+        with sync_playwright() as pw:
+            for eng in ('chromium', 'webkit'):
+                br = getattr(pw, eng).launch(); errs, held = [], []
+                p = br.new_context(viewport={'width': 390, 'height': 844}).new_page(); p.set_default_timeout(15000)
+                p.on('pageerror', lambda e: errs.append(str(e))); p.on('dialog', lambda d: d.accept())
+                p.route(lambda u: '127.0.0.1' not in u and not u.startswith('data:') and not u.startswith('blob:') and 'cdnjs' not in u, lambda rt: rt.abort())
+                p.route('**/sample.json*', lambda rt: held.append(rt))
+                p.goto(url + '?nosw=1', wait_until='domcontentloaded'); p.wait_for_function("() => typeof applyBackupData === 'function' && document.querySelector('#nvEntry.on')")
+                for _ in range(50):
+                    if held: break
+                    p.wait_for_timeout(100)
+                # ① 見本が届く前に、バックアップを読み込む・新しく保存する
+                r = {'mae': p.evaluate("""async () => { window.__noAutoSave = true; const m = i => ({id: 9000 + i, name: '自分のマップ' + i, wps: [{id: 1, type: 'spot', name: 'あ', lat: 35.1, lng: 134.5, photos: []}], vps: []});
+                    await applyBackupData({type: 'backup', courses: [m(1), m(2)]}); setCourses(getCourses().concat([m(3)])); return getCourses().map(c => c.id); }"""), 'tomari': len(held)}
+                [h.continue_() for h in held]; p.wait_for_function("() => localStorage.getItem(LS.sampleId) && getCourses().some(c => String(c.id) === localStorage.getItem(LS.sampleId)) && !/data:image/.test(localStorage.getItem(LS.courses))"); p.wait_for_timeout(300)
+                r['ato'] = p.evaluate("() => getCourses().map(c => String(c.id) === localStorage.getItem(LS.sampleId) ? 'mihon' : c.id)")
+                chk(C, f'v348（{eng}）：見本のマップが届く前に読み込んだ・保存したマップが、見本が届いたあとも残る（前は全部消えた）', r['tomari'] == 1 and r['mae'] == [9001, 9002, 9003] and r['ato'] == [9001, 9002, 9003, 'mihon'], str(r))
+                # ② 写真の移し替えを待つ間に、別のマップの保存・同じマップの直し・削除
+                q = p.evaluate("""async () => { const W = ms => new Promise(r => setTimeout(r, ms)), P = n => 'data:image/png;base64,' + btoa('shashin' + n), put = _photoPut; _photoPut = async (id, v) => { await W(120); return put(id, v); };
+                    const l = getCourses(); l[0].wps[0].photos = [P(1), P(2)]; l[1].wps[0].photos = [P(3)]; l[2].vps = [{id: 'v1', guide: {photos: [P(4), P(1)]}}]; setCourses(l); const go = migratePhotosToIdb(); await W(150);
+                    const n = getCourses(); n[0].name = '直した名前'; n[0].wps.push({id: 2, type: 'spot', name: 'い', lat: 35.2, lng: 134.6, photos: []}); n.splice(1, 1); n.push({id: 9009, name: '間に保存', wps: [], vps: []}); setCourses(n);
+                    const m = await go; _photoPut = put; for (const k in _photoMem) delete _photoMem[k]; const g = getCourses(), f = i => g.find(c => c.id === i), a = f(9001), v = f(9003), S = async x => Promise.all(x.map(_photoSrc));
+                    return {moved: m.moved, ids: g.map(c => c.id).filter(i => i >= 9000 && i < 9010), na: a.name, w: a.wps.length, uma: /data:image/.test(localStorage.getItem(LS.courses)), ref: [...a.wps[0].photos, ...v.vps[0].guide.photos].every(_isPhotoRef),
+                        ok: JSON.stringify([await S(a.wps[0].photos), await S(v.vps[0].guide.photos)]) === JSON.stringify([[P(1), P(2)], [P(4), P(1)]])}; }""")
+                chk(C, f'v348（{eng}）：写真の移し替えを待つ間に保存したマップ・直した名前が残り、消したマップは戻らない。写真も全部開ける', q == {'moved': 5, 'ids': [9001, 9003, 9009], 'na': '直した名前', 'w': 2, 'uma': False, 'ref': True, 'ok': True}, str(q))
+                # ③ 歩いた人の「発見」を取り込む間に保存
+                q = p.evaluate("""async () => { const W = ms => new Promise(r => setTimeout(r, ms)), P = 'data:image/png;base64,' + btoa('hakken'), put = _photoPut; _photoPut = async (id, v) => { await W(120); return put(id, v); }; currentCourseId = null;
+                    const go = _importFinds({fpFinds: 1, courseId: 9001, finds: [{lat: 35.11, lng: 134.51, word: '花', photos: [P]}, {lat: 35.12, lng: 134.52, word: '石', photos: []}]}); await W(40);
+                    const n = getCourses(); n.find(c => c.id === 9001).wps.push({id: 3, type: 'spot', name: 'う', lat: 35.3, lng: 134.7, photos: []}); n.push({id: 9010, name: '間に保存2', wps: [], vps: []}); setCourses(n);
+                    const ok = await go; _photoPut = put; const g = getCourses(), a = g.find(c => c.id === 9001); return {ok, w: a.wps.map(w => w.id + w.name), mx: a.maxWpId, nokori: g.some(c => c.id === 9010), sh: await _photoSrc(a.wps.find(w => w.name === '花').photos[0]) === P}; }""")
+                chk(C, f'v348（{eng}）：「発見」を取り込む間に保存した物が残り、番号も重ならない', q == {'ok': True, 'w': ['1あ', '2い', '3う', '4花', '5石'], 'mx': 5, 'nokori': True, 'sh': True}, str(q))
+                # ④ 目盛り
+                q = p.evaluate(AXIS)
+                chk(C, f'v348（{eng}）：開いた高低差の図の距離の数字が、0.1〜60km・100km と6つの幅のどれでも重ならない（前は 4.5km で「44.5km」、iPhone の縦では 10km を超えるとほぼ必ず重なった）', q['n'] == 3606 and q['nb'] == 0, str(q))
+                chk(C, f'v348（{eng}）：重なっていなかった長さの目盛りは変えない。長いコースは 2km・5km ごと', q['ex'] == {'2.4': '0 0.5 1 1.5 2 2.4km', '3': '0 0.5 1 1.5 2 2.5 3km', '4.5': '0 1 2 3 4.5km', '8.7': '0 1 2 3 4 5 6 7 8.7km', '12': '0 1 2 3 4 5 6 7 8 9 10 12km', '20': '0 2 4 6 8 10 12 14 16 20km', '42.2': '0 5 10 15 20 25 30 42.2km'}, str(q['ex']))
+                # ⑤ 写真の片づけ（gcPhotos）が、見本を待つ間に入れた写真を消さない。別の入れ物＝はじめて開いた端末でもう一度
+                held2 = []; c2 = br.new_context(viewport={'width': 390, 'height': 844}); p = c2.new_page(); p.set_default_timeout(15000)
+                p.on('pageerror', lambda e: errs.append(str(e))); p.on('dialog', lambda d: d.accept())
+                p.route(lambda u: '127.0.0.1' not in u and not u.startswith('data:') and not u.startswith('blob:') and 'cdnjs' not in u, lambda rt: rt.abort())
+                p.route('**/sample.json*', lambda rt: held2.append(rt))
+                p.goto(url + '?nosw=1', wait_until='domcontentloaded'); p.wait_for_function("() => typeof applyBackupData === 'function' && document.querySelector('#nvEntry.on')")
+                for _ in range(50):
+                    if held2: break
+                    p.wait_for_timeout(100)
+                p.evaluate("""async () => { window.__noAutoSave = true; const P = n => 'data:image/png;base64,' + btoa('shashin' + n), m = (i, k) => ({id: i, name: 'マップ' + i, wps: [{id: 1, type: 'spot', name: 'あ', lat: 35.1, lng: 134.5, photos: [0, 1, 2, 3, 4, 5].map(n => P(k + n))}], vps: []});
+                    await applyBackupData({type: 'backup', courses: [m(9101, 10)]}); deleteCourse(9101);      // 読み込んですぐ消す＝「元にもどす」待ち
+                    window.__put = _photoPut; _photoPut = async (id, v) => { const r = await __put(id, v); if (v.length < 99) await new Promise(z => setTimeout(z, 250)); return r; };   // 読み込む側だけ遅くする（見本の写真は大きい）
+                    window.__go = applyBackupData({type: 'backup', courses: [m(9102, 20)]}).then(() => { _photoPut = __put; window.__sunda = 1; }); }""")
+                p.wait_for_timeout(300); [h.continue_() for h in held2]; p.wait_for_function("() => window.__sunda && localStorage.getItem(LS.sampleId) && !/data:image/.test(localStorage.getItem(LS.courses))"); p.wait_for_timeout(500)
+                AKERU = """async i => { for (const k in _photoMem) delete _photoMem[k]; const c = getCourses().find(c => c.id === i); return c ? (await Promise.all(c.wps[0].photos.map(_photoSrc))).filter(x => /^data:/.test(x)).length : -1; }"""
+                p.evaluate("() => { document.querySelector('#undoToast button').click(); }"); p.wait_for_timeout(200)
+                q = {'tomari': len(held2), 'saichu': p.evaluate(AKERU, 9102), 'modosu': p.evaluate(AKERU, 9101)}
+                chk(C, f'v348（{eng}）：写真をしまう途中や「元にもどす」を待つ間に見本が届いても、写真が1枚も欠けない（前は片づけに消された）', q == {'tomari': 1, 'saichu': 6, 'modosu': 6}, str(q))
+                # 使われなくなった写真は、次に開いたときに片づく。使っている写真は残る
+                n = p.evaluate("""async () => { setCourses(getCourses().filter(c => c.id !== 9101)); return (await _photoKeys()).length; }"""); p.reload(wait_until='domcontentloaded'); p.wait_for_function("() => document.querySelector('#nvEntry.on')")
+                for _ in range(40):
+                    k = p.evaluate("async () => (await _photoKeys()).length")
+                    if k <= n - 6: break
+                    p.wait_for_timeout(100)
+                q = {'hetta': n - k, 'nokori': p.evaluate(AKERU, 9102), 'mihon': p.evaluate("""async () => { const c = getCourses().find(_nvIsSample), a = c.wps.flatMap(w => w.photos || []); return a.length > 0 && (await Promise.all(a.map(_photoSrc))).every(x => /^data:/.test(x)); }""")}
+                chk(C, f'v348（{eng}）：消したマップの写真は次に開いたときに片づき、使っている写真と見本の写真は残る', q == {'hetta': 6, 'nokori': 6, 'mihon': True}, str(q))
+                # ⑥ 「わたしの写真」をスポットの写真にする間に足した写真が残る
+                q = p.evaluate("""async () => { const W = ms => new Promise(r => setTimeout(r, ms)), P = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+                    loadCourseData(getCourses().find(c => c.id === 9102)); await W(300); const id = await _myAddData(P, wps[0].id, true), get = _photoGet; _photoGet = async i => { await W(150); return get(i); };
+                    const go = _vipCoverSet(wps[0].id, id); await W(30); const l = _myList(); l.push({id: 'm-aida', wp: null, at: Date.now() + 1, nm: '間に足した'}); _mySave(l); await go; _photoGet = get;
+                    const e = _myList(); return {n: e.length, put: (e.find(x => x.id === id) || {}).put, aida: e.some(x => x.id === 'm-aida'), sp: wps[0].photos.length}; }""")
+                chk(C, f'v348（{eng}）：「わたしの写真」をスポットの写真にする間に足した写真が、一覧から消えない', q == {'n': 2, 'put': 1, 'aida': True, 'sp': 7}, str(q)); c2.close()
+                chk(C, f'v348（{eng}）の直しで JS の誤りが出ない', not errs, str(errs[:3])); br.close()
+    except Exception as e:
+        chk(C, 'v348 の直しの検査を最後まで流せる', False, str(e)[:600])
+    finally:
+        httpd.shutdown()
+
+
 def main():
     if not os.path.exists(INDEX):
         print(f'対象が見つかりません: {INDEX}'); sys.exit(2)
@@ -8501,6 +8602,7 @@ def main():
     pc_sheet_checks(INDEX)       # v345：PC・横向きで窓と札が見える（本番・試し版とも）
     fix346_checks(INDEX)         # v346：道に合わせる・地名を消す・横向きの収まり など（本番・試し版とも）
     fix347_checks(INDEX)         # v347：取り消しの保存・国道のなぞり・点線・高低差の番号・札の距離（本番・試し版とも）
+    fix348_checks(INDEX)         # v348：距離の目盛りの重なり・待つ間に保存したマップが消えない（本番・試し版とも）
 
     # 結果出力
     cats = {}

@@ -4232,13 +4232,20 @@ async function migratePhotosToIdb(){
   if (!lsAvail()) return null;
   const list = getCourses();
   const before = JSON.stringify(list).length;
+  const arrs = l => l.flatMap(c => c ? [...(c.wps || []), ...(c.vps || []).map(v => v && v.guide)] : []).map(o => o && o.photos).filter(Array.isArray);
+  const src = arrs(list), was = src.map(a => a.slice());
   const moved = await _stashPhotos(list);
   if (!moved) return {moved: 0, before: before, after: before};
-  const after = JSON.stringify(list).length;
-  setCourses(list);
+  /* v348：写真をしまうのを待つ間に、別のマップが保存・削除されていることがある。前は待つ前の一覧で書き戻したので、その保存が消えた。
+     今の一覧を読み直し、しまい終えた写真だけを参照に入れ替える */
+  const ref = new Map(); src.forEach((a, i) => a.forEach((p, j) => { if (p !== was[i][j]) ref.set(was[i][j], p); }));
+  const now = getCourses(); arrs(now).forEach(a => a.forEach((p, j) => { if (ref.has(p)) a[j] = ref.get(p); }));
+  const after = JSON.stringify(now).length;
+  setCourses(now);
   return {moved: moved, before: before, after: after};
 }
 // どのコースからも参照されていない写真を片づける（削除したコースの写真が残らないように）
+// 起動の頭で1回だけ呼ぶ。使っている間に呼ぶと、しまったばかりでまだマップが保存されていない写真も消す（v348）
 async function gcPhotos(){
   const keys = await _photoKeys();
   if (!keys || !keys.length) return 0;
@@ -4374,13 +4381,12 @@ async function ensureSampleCourse() {
       if (!localStorage.getItem(LS.sampleId) && _sampleOldHere()) localStorage.setItem(LS.sampleId, String(SAMPLE_OLD_ID));   // v339：v302 より前に見本を入れた本番の人にも「見本」の印（自分のマップと分ける）
       return false;
     }
-    const list = getCourses();
-    if (!Array.isArray(list)) return false;
-
     const res = await fetch(_dataUrl(SAMPLE_URL), { cache: 'no-store' });
     if (!res.ok) return false;                                     // 置いていない場合など → 何もしない
     const data = await res.json();
     if (!data || !data.id || !Array.isArray(data.wps)) return false;
+    const list = getCourses();                                     // v348：届いてから読む（前は通信の前に読んだ一覧に足したので、待つ間に作った・読み込んだマップが消えた）
+    if (!Array.isArray(list)) return false;
 
     localStorage.setItem(LS.sampleDone, '1');                      // 成否に関わらず二度は入れない
     try { localStorage.setItem(LS.sampleId, String(data.id)); } catch(_) {}   // v302：一覧で見本と分ける
@@ -4414,9 +4420,12 @@ window.addEventListener('DOMContentLoaded', () => {
   _a2FirstRun();     // v223：ホーム画面への追加の案内
   // 共有リンクで開いた人のブラウザにサンプルを入れない（見に来ただけの人の保存領域を汚さない）
   if (!_viewParams().on) {
+    /* v348：使われていない写真の片づけは、見本の到着を待たずに始める＝開いた時点で誰も使っていなかった写真だけを消す。
+       前は見本が届いたあとに片づけたので、その間に読み込んだ・消して「元にもどす」を待っているマップの写真まで消えた */
+    const tidy = gcPhotos().catch(() => 0);
     ensureSampleCourse()                       // 初回のみサンプルを取り込む（失敗しても起動に影響しない）
       .then(() => migratePhotosToIdb())        // 本体に埋まっている写真を IndexedDB へ移す
-      .then(() => gcPhotos())                  // 使われていない写真を片づける
+      .then(() => tidy)
       .then(() => renderStorageInfo())
       .catch(() => {});
   }
@@ -4932,7 +4941,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v347';
+const APP_VERSION = 'v348';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -12416,7 +12425,7 @@ async function _vipCoverAdd(input){
 }
 async function _vipCoverSet(wpId, myId){   // わたしの写真を、カードの写真にする
   const list = _myList(), m = list.find(x => x.id === myId); if (!m) return;
-  if (!_isWalker()) { const src = await _photoGet(myId); if (src && await _vipCoverCourse(wpId, src)) { m.put = 1; _mySave(list); } return; }
+  if (!_isWalker()) { const src = await _photoGet(myId); if (src && await _vipCoverCourse(wpId, src)) { const now = _myList(), t = now.find(x => x.id === myId); if (t) { t.put = 1; _mySave(now); } } return; }   // v348：待ったあとの一覧に書く（待つ間に足した写真を消さない）
   list.forEach(x => { if (x.wp === wpId) delete x.cv; }); m.cv = 1; _mySave(list);
   if (_viewInfoId === wpId) showViewInfo(wpId);
   showToast('カードの写真を、自分の写真に入れ替えました（この端末だけ・「元の写真に戻す」で戻せます）');
@@ -13124,18 +13133,20 @@ async function _prepareFindsFile(){   // 送る前に作っておく（iPhone �
 }
 
 async function _importFinds(data){
-  const courses = getCourses();
-  const c = courses.find(x => x && String(x.id) === String(data.courseId)) || courses.find(x => x && x.name && x.name === data.courseName);
+  let courses = getCourses();
+  let c = courses.find(x => x && String(x.id) === String(data.courseId)) || courses.find(x => x && x.name && x.name === data.courseName);
   if (!c) { alert('この発見は「' + (data.courseName || '?') + '」のものですが、このアプリの一覧にそのコースがありません。'); return false; }
   const list = (data.finds || []).filter(f => f && isFinite(f.lat) && isFinite(f.lng));
   if (!list.length) { alert('発見が入っていません'); return false; }
   const words = list.slice(0, 5).map(f => '・' + (f.word || '（ひとことなし）') + (f.by ? '（' + f.by + '）' : '')).join('\n');
   if (!confirm('「' + c.name + '」に発見 ' + list.length + ' 件を「その他」のスポットとして取り込みます。\n' + words + (list.length > 5 ? '\n…ほか' : '') + '\n\n取り込んだあと、コースを開いて種類や場所を整えてください。')) return false;
+  const add = list.map(f => ({id:0, type:'other', name:String(f.word || '発見').slice(0, FIND_WORD_MAX), desc:'発見' + (f.by ? '：' + f.by : '') + (f.at ? '（' + _fmtFindDate(f.at) + '）' : ''), tel:'', dwell:0, fitBefore:true, fitAfter:true, onRoute:false, lat:Number(f.lat), lng:Number(f.lng), photos:(f.photos || []).filter(x => typeof x === 'string' && x.indexOf('data:image') === 0).slice(0, 3), labelDir:'auto'}));
+  await _stashPhotos([{wps: add}]);
+  const id = c.id; courses = getCourses(); c = courses.find(x => x && x.id === id);   // v348：写真をしまうのを待つ間に保存された物を残すため、読み直してから足す
+  if (!c) { alert('取り込む先のコースが一覧から削除されています。'); return false; }
   let maxId = Math.max(0, Number(c.maxWpId) || 0, ...(c.wps || []).map(w => Number(w.id) || 0));
-  c.wps = c.wps || [];
-  list.forEach(f => { maxId++; c.wps.push({id:maxId, type:'other', name:String(f.word || '発見').slice(0, FIND_WORD_MAX), desc:'発見' + (f.by ? '：' + f.by : '') + (f.at ? '（' + _fmtFindDate(f.at) + '）' : ''), tel:'', dwell:0, fitBefore:true, fitAfter:true, onRoute:false, lat:Number(f.lat), lng:Number(f.lng), photos:(f.photos || []).filter(x => typeof x === 'string' && x.indexOf('data:image') === 0).slice(0, 3), labelDir:'auto'}); });
+  c.wps = (c.wps || []).concat(add.map(w => Object.assign(w, {id: ++maxId})));
   c.maxWpId = maxId; c.savedAt = new Date().toISOString();
-  await _stashPhotos([c]);
   const ok = setCourses(courses);
   if (typeof renderCourseList === 'function') renderCourseList();
   if (ok) showToast('発見 ' + list.length + ' 件を「' + c.name + '」に取り込みました'); else alert('取り込みましたが保存できませんでした（保存容量がいっぱいです）');
@@ -13989,12 +14000,23 @@ function _drawElevBand() {
    面は薄い青、目盛りは数だけ、スポットは塗った番号の丸（S・番号・G）を図の上に並べ、点線で下ろす。開いたときは格子と距離の目盛り。 */
 const NVM_EV = {line: '#2E78AE', area: '#D3E4F1', grid: '#E2D5BC', sub: '#5B7EA0', mid: '#E8A83A', steep: '#D7261E', steepArea: '#F6C4BE', mk: '#2E78AE', here: '#163042'};
 function _nvmNiceGrid(mn, mx, n){ const st = [5, 10, 20, 25, 50, 100, 200].find(v => (mx - mn) / v <= n) || 200; const lo = Math.floor(mn / st) * st, hi = Math.ceil(mx / st) * st; const g = []; for (let v = lo; v <= hi + .1; v += st) g.push(v); return {lo, hi, g}; }
+/* 開いた図の距離の目盛り（km）。4km までは 0.5km ごと、その先は 1km ごと。v348：字どうしが 8px 以上あくように、入りきらない長さでは 2・5・10km ごとにし、
+   右端の全長の字にかかる数は出さない（前は 4.5km で「44.5km」と読め、10km を超えると必ず重なった）。iW＝図の幅、fs＝字の大きさ */
+const NVM_XT = [.5, 1, 2, 5, 10, 20, 50, 100], NVM_XT_GAP = 8;
+function _nvmXt(km, iW, fs){
+  const wd = t => [...t].reduce((a, c) => a + (c === '.' ? .3 : c === 'k' ? .72 : c === 'm' ? 1.02 : .75), 0) * fs, x = k => k / km * iW, end = +km.toFixed(1);   // 太字の字幅の目安（実測より少し広い）
+  let i = km > 4 ? 1 : 0; while (i < NVM_XT.length - 1 && x(NVM_XT[i]) < wd(NVM_XT[i] < 1 ? '3.5' : String(Math.floor(km / NVM_XT[i]) * NVM_XT[i])) + NVM_XT_GAP) i++;
+  const stp = NVM_XT[i], xt = []; for (let k = 0; k <= km + 1e-9; k += stp) xt.push(+k.toFixed(1));
+  if (xt[xt.length - 1] < km - .05) { if (xt.length > 1 && km - xt[xt.length - 1] < stp * .5) xt.pop(); xt.push(end); }   // v332：右端の重なり
+  const L = Math.min(x(xt[xt.length - 1]), iW) - wd(xt[xt.length - 1] + 'km') - NVM_XT_GAP;
+  while (xt.length > 2 && x(xt[xt.length - 2]) + wd(String(xt[xt.length - 2])) / 2 > L) xt.splice(-2, 1);
+  return xt;
+}
 function _nvmBand(svg, W, H, big, dists, elevs, tot, mn, mx){
   const E = NVM_EV;
   let o;
-  if (big) { const ng = _nvmNiceGrid(mn, mx, 3), km = tot / 1000, stp = km > 4 ? 1 : .5, xt = []; for (let k = 0; k <= km + 1e-9; k += stp) xt.push(+k.toFixed(1));
-             if (xt[xt.length - 1] < km - .05) { if (xt.length > 1 && km - xt[xt.length - 1] < stp * .5) xt.pop(); xt.push(+km.toFixed(1)); }   // v332：右端の重なり
-             o = {PL: 30, PR: 6, PT: 26, PB: 18, r: 8, cy: 9, fs: 10, lw: 2.4, lo: ng.lo, hi: ng.hi, grid: ng.g, xt: xt}; }
+  if (big) { const ng = _nvmNiceGrid(mn, mx, 3);
+             o = {PL: 30, PR: 6, PT: 26, PB: 18, r: 8, cy: 9, fs: 10, lw: 2.4, lo: ng.lo, hi: ng.hi, grid: ng.g, xt: _nvmXt(tot / 1000, W - 36, 10)}; }
   else o = {PL: 30, PR: 6, PT: 20, PB: 2, r: 8, cy: 9, fs: 10, lw: 2, lo: mn, hi: (mx - mn) < 1 ? mn + 1 : mx, grid: [Math.round(mx), Math.round(mn)], xt: []};
   const {PL, PT, PB, PR} = o, iW = W - PL - PR, iH = H - PT - PB, lo = o.lo, hi = o.hi;
   const X = v => PL + v / tot * iW, Y = e => PT + iH - (e - lo) / ((hi - lo) || 1) * iH;

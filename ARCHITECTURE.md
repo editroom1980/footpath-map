@@ -222,7 +222,8 @@ routeLine.setLatLngs(...)           ← 画面に出る赤い破線
 - `setCourses(list)` は **保存できたら true / 書けなければ false**。
   `saveCourse()` はそれを見て、容量超過なら**警告を出して false を返す**（v81以前は黙って失敗していた）。
 - `saveCourse()` は保存前に `_stashLivePhotos()` で写真を IndexedDB へ移す（**非同期**）。
-- 起動時に `migratePhotosToIdb()` が既存コースを移行し、`gcPhotos()` が孤児写真を掃除する。
+- 起動時に `migratePhotosToIdb()` が既存コースを移行し、`gcPhotos()` が孤児写真を掃除する。**`gcPhotos()` は起動の頭で、見本の到着を待たずに始める**（v348）。使っている間に走らせると、しまったばかりの写真や「元にもどす」を待つマップの写真まで消す。
+- **一覧に書くときは、待つ処理（通信・写真をしまう）が全部済んでから `getCourses()` を読み、すぐ `setCourses()` する**（v348）。待つ前に読んだ一覧で書くと、待つ間に保存されたマップが消える。
 - 一覧画面に使用量を表示（`renderStorageInfo()`／3.5MB超で警告）。
 
 ### スタンプラリー（v100）
