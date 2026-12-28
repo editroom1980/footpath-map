@@ -8389,6 +8389,98 @@ def fix346_checks(index_path):
         httpd.shutdown()
 
 
+def fix347_checks(index_path):
+    """v347：取り消しの保存・国道のなぞり・消え残る点線・高低差の番号の位置・「見る」の札の距離と時間。
+    地図・経路・標高の通信は、この中で作った物に差し替える（本番・試し版の両方で流す）。"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver
+    class _Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    socketserver.TCPServer.allow_reuse_address = True
+    C = 'v347 の直し'
+    try:
+        httpd = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(_Quiet, directory=REPO_DIR)); httpd.daemon_threads = True
+    except Exception as e:
+        chk(C, 'ローカル配信を起動できる', False, str(e)); return
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{httpd.server_address[1]}/' + ('beta/index.html' if IS_BETA else 'index.html')
+    # 経路は「大きくふくらんだ線」（直線の距離と道のりが違う）。標高は少し遅れて届く
+    SETUP = """() => { window.__noAutoSave = true; _boxCfgCache = null; const X = 57256, Y = 25900, n = 65536;
+        window._LL = (x, y) => { const m = Math.PI * (1 - 2 * (Y + y) / n); return [180 / Math.PI * Math.atan(Math.sinh(m)), (X + x) / n * 360 - 180]; }; window._W = ms => new Promise(r => setTimeout(r, ms));
+        window._len = c => { let d = 0; for (let i = 1; i < c.length; i++) d += haversine(c[i - 1][0], c[i - 1][1], c[i][0], c[i][1]); return d; };
+        window._bulge = 0; fetchOSRM = async (k, pts) => { const a = pts[0], b = pts[pts.length - 1], c = []; for (let i = 0; i <= 20; i++) c.push([a.lat + (b.lat - a.lat) * i / 20 + Math.sin(Math.PI * i / 20) * window._bulge * (Math.min(a.lng, b.lng) < _LL(.3, 0)[1] ? 1 : 0), a.lng + (b.lng - a.lng) * i / 20]); segCache[k] = c; return c; };
+        _osrmSnapDistances = async () => null; _fetchElevs = async pts => { await _W(window._slow || 300); return pts.map((p, i) => 100 + 20 * Math.sin(i / 4)); }; _dmGet = async () => []; _waOsm = async () => []; }"""
+    # w＝[名前, x, y]。walk＝歩く範囲（道の形と種類）
+    MAP = """async o => { const S = getCourses().find(c => String(c.id) === String(localStorage.getItem(LS.sampleId))), d = JSON.parse(JSON.stringify(S)); window._bulge = o.bulge || 0; segCache = {};
+        d.id = o.id; d.name = '検査の道'; d.vps = []; d.routes = {}; d.elevs = {}; delete d.routeOrder; delete d.customPaths; delete d.walkArea; const E = (l, t) => { const x = [_waEnc(l.map(q => _LL(q[0], q[1])))]; if (t) x.push(t); return x; };
+        if (o.walk) d.walkArea = {b: [..._LL(0, 1), ..._LL(1, 0)], os: o.walk.map(r => E(r[0], r[1])), ex: [E([[.05, .95], [.1, .95]])], nm: []};
+        d.wps = (o.w || []).map((q, i) => { const p = _LL(q[1], q[2]); return Object.assign({}, d.wps[0], {id: 101 + i, name: q[0], type: q[3] || 'spot', onRoute: true, fitBefore: true, fitAfter: true, lat: p[0], lng: p[1], dwell: 0, photos: []}); }); d.maxWpId = 120;
+        const cs = getCourses(), i = cs.findIndex(c => String(c.id) === String(o.id)); if (i >= 0) cs[i] = d; else cs.push(d); setCourses(cs); _nvOpen(_nvFind(o.id), 'make'); for (let i = 0; i < 60 && (o.w || []).length > 1 && (_lastRouteCoords || []).length < 2; i++) await _W(100); _dmPick(o.dm || 'aizome'); _applyDesignMap(true); await _W(400); }"""
+    try:
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(); errs = []
+            p = br.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True).new_page(); p.set_default_timeout(10000)
+            p.on('pageerror', lambda e: errs.append(str(e))); p.on('dialog', lambda d: d.accept())
+            p.route(lambda u: '127.0.0.1' not in u and not u.startswith('data:') and not u.startswith('blob:') and 'cdnjs' not in u, lambda rt: rt.abort())
+            p.goto(url + '?nosw=1', wait_until='domcontentloaded'); p.wait_for_function("() => localStorage.getItem(LS.sampleId) && document.querySelector('#nvEntry.on') && !/data:image/.test(localStorage.getItem(LS.courses))", timeout=20000); p.evaluate(SETUP)   # 起動のときの写真の移し替えが済んでから（済む前に保存すると、古い一覧で書き戻される）
+            ABC = [['あ', .15, .5], ['い', .4, .5], ['う', .8, .5]]
+            # ① 自動保存のあとの取り消し・やり直しも保存される（ボタンで通す）
+            p.evaluate(MAP, {'id': 901, 'w': ABC}); SV = "() => _nvFind(901).wps.map(w => w.lat.toFixed(5)).join()"
+            MV = "async () => { saveSnapshot(); wps[1].lat += .0008; wps[1].marker.setLatLng([wps[1].lat, wps[1].lng]); clearCache(); redrawStraight(); scheduleRouting(); await _W(900); window.__noAutoSave = false; await _nveAutoSave(); window.__noAutoSave = true; return _dirty; }"
+            def _bk(): p.get_by_role('button', name='もどる').first.click(); p.wait_for_timeout(400); p.click('#nvm [data-act=bsave]'); p.wait_for_function("() => document.getElementById('s1').style.display !== 'none'"); p.wait_for_timeout(200)
+            r = {'a': p.evaluate(SV)}; r['d0'] = p.evaluate(MV); r['b'] = p.evaluate(SV); p.click('#nvm .nvm-undo'); p.wait_for_timeout(200); r['d1'] = p.evaluate('_dirty'); _bk(); r['c'] = p.evaluate(SV)
+            chk(C, 'v347：自動保存のあとで取り消し、保存してもどると、取り消した形で残る（前は、取り消す前の形に戻った）', r['a'] != r['b'] and not r['d0'] and r['d1'] and r['c'] == r['a'], str(r))
+            p.evaluate("() => _nvOpen(_nvFind(901), 'make')"); p.wait_for_timeout(1200); p.evaluate(MV); p.click('#nvm .nvm-undo'); p.wait_for_timeout(200)
+            r = {'b': p.evaluate("async () => { window.__noAutoSave = false; await _nveAutoSave(); window.__noAutoSave = true; return [_dirty, _nvFind(901).wps.map(w => w.lat.toFixed(5)).join()]; }")}; p.click('#nvm .nvm-redo'); p.wait_for_timeout(200); r['d'] = p.evaluate('_dirty'); w = p.evaluate("() => wps.map(w => w.lat.toFixed(5)).join()"); _bk(); r['c'] = p.evaluate(SV)
+            chk(C, 'v347：取り消した形が自動保存されたあとの「やり直し」も保存される', not r['b'][0] and r['b'][1] != w and r['d'] and r['c'] == w, str(r) + w)
+            # ② 国道（y=.5）と、並んだ細い道（y=.56）。前は国道をなぞっても細い道へ回った
+            ROADS = [[[[.1, .5], [.3, .5]], 1], [[[.3, .5], [.6, .5]], 1], [[[.6, .5], [.9, .5]], 1]] + [[[[a, .5], [a, .56]], 0] for a in (.1, .3, .6, .9)] + [[[[.1, .56], [.3, .56], [.6, .56], [.9, .56]], 0]]
+            TR = """async o => { leafMap.setMaxBounds(null); leafMap.options.maxBounds = null; leafMap.setView(_LL(.5, .5), 16, {animate: false}); await _W(300); const s = o.from ? wps[0] : null, raw = []; for (let i = 0; i <= 40; i++) raw.push(_LL(.2 + .6 * i / 40, o.y + (i === 13 ? .008 : i === 27 ? -.008 : 0))); if (o.mid) raw.forEach((q, i) => { if (i > 12 && i < 28) q[0] = _LL(0, o.y + .03 * Math.sin((i - 12) / 16 * Math.PI))[0]; });
+                _finalizeTrace(raw, s); await _W(1700); const y = q => (q[0] - _LL(0, 0)[0]) / (_LL(0, 1)[0] - _LL(0, 0)[0]), ys = _lastRouteCoords.map(y); return {min: +Math.min(...ys).toFixed(3), max: +Math.max(...ys).toFixed(3), len: +(_lastRouteDistM / _len([_LL(0, 0), _LL(1, 0)])).toFixed(3), fit: wps.concat(vps).filter(x => x.fitAfter || x.fitBefore).length}; }"""
+            q = {}
+            p.evaluate(MAP, {'id': 902, 'w': [], 'walk': ROADS}); q['kokudo'] = p.evaluate(TR, {'y': .5})
+            p.evaluate(MAP, {'id': 903, 'w': [['あ', .2, .5]], 'walk': ROADS}); q['spot'] = p.evaluate(TR, {'y': .5, 'from': True})
+            p.evaluate(MAP, {'id': 904, 'w': [], 'walk': ROADS}); q['hosoi'] = p.evaluate(TR, {'y': .56})
+            chk(C, 'v347：国道を指でなぞると、国道の上に線が付く（置いたスポットからなぞっても同じ。前は脇の細い道へ回って戻った）', all(q[k]['min'] > .495 and q[k]['max'] < .505 and abs(q[k]['len'] - .6) < .01 and q[k]['fit'] >= 2 for k in ('kokudo', 'spot')), str(q))
+            chk(C, 'v347：細い道をなぞった線は、隣の国道へ移らない', q['hosoi']['min'] > .55 and abs(q['hosoi']['len'] - .6) < .01, str(q))
+            YM = """async o => { if (o.vp) { const q = _LL(o.vp[0], o.vp[1]); saveSnapshot(); idV++; vps.push({id: 'v' + idV, segAfter: wps[0].id, order: 0, fitBefore: true, fitAfter: true, lat: q[0], lng: q[1], marker: null}); buildVpMarker(vps[vps.length - 1]); clearCache(); redrawStraight(); scheduleRouting(); await _W(1500); }
+                const L = _lastRouteCoords, y = q => (q[0] - _LL(0, 0)[0]) / (_LL(0, 1)[0] - _LL(0, 0)[0]); let a = 0, t = 0; for (let i = 1; i < L.length; i++) { const l = _len([L[i - 1], L[i]]); t += l; if (Math.abs(y(L[i]) - .5) < .004 && Math.abs(y(L[i - 1]) - .5) < .004) a += l; } return +(a / t).toFixed(2); }"""
+            p.evaluate(MAP, {'id': 905, 'w': [['あ', .2, .5], ['い', .8, .5]], 'walk': ROADS}); z = {'spot': p.evaluate(YM, {}), 'vp': p.evaluate(YM, {'vp': [.59, .5]}), 'hosoi': None}
+            p.evaluate(MAP, {'id': 906, 'w': [['あ', .2, .5], ['い', .8, .5]], 'walk': ROADS}); z['hosoi'] = p.evaluate(YM, {'vp': [.45, .56]})
+            chk(C, 'v347：スポットどうしの間は、今までどおり国道を避ける。国道の上に調整点を置いた区間だけ国道を通る（細い道に置いたときは避けたまま）', z['spot'] < .5 and z['vp'] == 1 and z['hosoi'] < .5, str(z))
+            # ③ ルートのスポットが1つになったら、朱の点線も消える
+            g = {}
+            for k in ('aizome', 'kinari', 'off'):
+                p.evaluate(MAP, {'id': 907, 'w': ABC, 'dm': k})
+                g[k] = p.evaluate("""async () => { const st = () => [!!_dmRouteDots && leafMap.hasLayer(_dmRouteDots), !!_dmRouteHalo && leafMap.hasLayer(_dmRouteHalo), !!routeLine], a = st(); saveSnapshot(); wps[1].onRoute = wps[2].onRoute = false; clearCache(); redrawStraight(); scheduleRouting(); await _W(900); const b = st(); undoLast(); await _W(1200); return [a, b, st()]; }""")
+            chk(C, 'v347：ルートのスポットを1つまで減らすと、藍・白の地図でも点線が消える（取り消すと戻る）', all(g[k] == [[on, on, True], [False, False, False], [on, on, True]] for k, on in (('aizome', True), ('kinari', True), ('off', False))), str(g))
+            # ④ 高低差の番号は、道のりの位置に出る
+            PS = """async o => { if (o.loop) { wps.filter(_isGoal).forEach(w => _setRole(w, '')); _setRole(wps[0], 'both'); clearCache(); redrawStraight(); scheduleRouting(); } await _W(1600); if (o.loop || !_elevData) await _refreshElevChart(false); const c = _lastRouteCoords, T = _len(c), sg = (a, b) => _len(segCache[_segKey(a.lat, a.lng, b.lat, b.lng)]), want = [0, sg(wps[0], wps[1]), sg(wps[0], wps[1]) + sg(wps[1], wps[2])].map(x => Math.round(x));
+                const B = _elevLayout.band, band = [...document.querySelectorAll('#mobileElevSvg line[stroke-dasharray="2,3"]')].map(l => Math.round((+l.getAttribute('x1') - B.PL) / B.iW * T)); _drawElevChart(_elevData.pts, _elevData.elevs); const st = _dmStyle, P = _elevLayout.pc, al = _wpAlongs(routeWps(), T).map(x => Math.round(x)), D = (a, b) => haversine(a.lat, a.lng, b.lat, b.lng), line = [0, D(wps[0], wps[1]), D(wps[0], wps[1]) + D(wps[1], wps[2])];
+                return {T: Math.round(T), want, band, al, old: line.map(x => Math.round(x / line[2] * T))}; }"""
+            h = {}
+            for k, loop in (('katamichi', False), ('loop', True)):
+                p.evaluate(MAP, {'id': 908, 'w': ABC, 'bulge': .0016}); h[k] = p.evaluate(PS, {'loop': loop})
+            near = lambda a, b, t: len(a) == len(b) == 3 and all(abs(x - y) <= t for x, y in zip(a, b))
+            chk(C, 'v347：高低差の番号は、道のりの位置に出る（曲がりの多い道・行って戻るルート。前は直線の距離で並べ、折り返しの番号が右の端に出た）', all(near(v['band'], v['want'], 4) and near(v['al'], v['want'], 1) and max(abs(x - y) for x, y in zip(v['old'], v['want'])) > 40 for v in h.values()) and h['loop']['want'][2] < h['loop']['T'] * .7, str(h))
+            j = p.evaluate("""() => { const rw = routeWps(), A = _routeWpAt; _routeWpAt = null; const a = _wpAlongs(rw, 1000).map(x => Math.round(x)); _routeWpAt = A; const n = _wpAlongs(rw.concat([{id: 999, lat: rw[2].lat, lng: rw[2].lng}]), 1000).length, w = _wpAtOf([[35, 134], [35.001, 134], [35.002, 134], [35.003, 134]], [{wpId: 'x', coords: [[35.001, 134], [35.002, 134]]}], [{id: 'x'}, {id: 'y'}], 1); return {a, n, s: [w.at.x / w.len, w.at.y / w.len].map(v => +v.toFixed(3))}; }""")
+            chk(C, 'v347：道順がまだ無い間も番号の位置を出せる。出発点・ゴールがルートの外にあるときは、その分だけずらす', j['a'][0] == 0 and 0 < j['a'][1] < j['a'][2] < 700 and j['n'] == 4 and j['s'] == [.333, .667], str(j))
+            # ⑤ 「見る」の札と、地図の下の帯の距離・時間
+            p.evaluate(MAP, {'id': 909, 'w': ABC}); p.wait_for_timeout(900)
+            NUM = "() => { const m = t => ((t || '').match(/[\\d.]+km|\\d+時間\\d+分|\\d+時間|\\d+分/g) || []).slice(0, 2).join(' '), a = document.querySelector('#nvm .nvmcv small'), b = document.querySelector('#mobileElevBand .nvmsum'), c = _nvSum(_nvFind(909)); return [m(a && a.textContent), m(b && b.textContent), _nvKm(c)]; }"
+            p.evaluate("() => { window._slow = 1800; saveSnapshot(); wps[1].lat += .0045; wps[1].marker.setLatLng([wps[1].lat, wps[1].lng]); clearCache(); redrawStraight(); scheduleRouting(); }"); p.wait_for_timeout(1100); p.evaluate("() => { toggleViewMode(); _nvmOpen('cover'); }"); p.wait_for_timeout(300)
+            v = [p.evaluate(NUM)]; p.wait_for_function("() => !!_elevData && _totalAscent() > 0"); p.wait_for_timeout(300); v.append(p.evaluate(NUM)); p.evaluate("() => _nvmOpen('info')"); p.wait_for_timeout(300); v.append(p.evaluate(NUM))
+            chk(C, 'v347：直した直後に「見る」を押しても、札の距離と時間は地図の下の帯と同じ（標高が届いて時間が変わったら、開いたままの札も変わる）', all(x[0] and x[0] == x[1] for x in v) and v[0][0] != v[1][0] and v[0][2] not in v[0][0], str(v))
+            chk(C, 'v347 の直しで JS の誤りが出ない', not errs, str(errs[:3])); br.close()
+    except Exception as e:
+        chk(C, 'v347 の直しの検査を最後まで流せる', False, str(e)[:600])
+    finally:
+        httpd.shutdown()
+
+
 def main():
     if not os.path.exists(INDEX):
         print(f'対象が見つかりません: {INDEX}'); sys.exit(2)
@@ -8408,6 +8500,7 @@ def main():
     map_switch_checks(INDEX)     # v344：前のマップの物を持ち越さない・印刷用シート（本番・試し版とも）
     pc_sheet_checks(INDEX)       # v345：PC・横向きで窓と札が見える（本番・試し版とも）
     fix346_checks(INDEX)         # v346：道に合わせる・地名を消す・横向きの収まり など（本番・試し版とも）
+    fix347_checks(INDEX)         # v347：取り消しの保存・国道のなぞり・点線・高低差の番号・札の距離（本番・試し版とも）
 
     # 結果出力
     cats = {}

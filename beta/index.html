@@ -3885,6 +3885,7 @@ let _routeCumRef    = null, _routeCum = null;   // _lastRouteCoords ごとの累
 let _showMapLabels  = !NEW_UI || (() => { try { return localStorage.getItem(LS.labelsOff) !== '1'; } catch(_) { return true; } })();  // 地図ラベル表示フラグ（v346：前に消したら、開き直しても消したまま）
 if (!_showMapLabels) document.body.classList.add('nolbl');
 let _lastRouteCoords= null;  // 最後のルート座標（高低差用）
+let _routeWpAt      = null;  // {co: そのときの _lastRouteCoords, len: 全長 m, at: {スポットの id: 出発からの道のり m}}（高低差の図の番号の位置・v347）
 let _elevData       = null;  // 高低差データキャッシュ
 let elevCache       = {};    // 点ごとの標高(m)。キーは _elevKey。保存データの elevs に同梱し、開くときに標高サーバを呼ばない（v127）
 let _elevFetchTimer = null;  // 自動fetch用タイマー
@@ -4931,7 +4932,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v346';
+const APP_VERSION = 'v347';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -5447,19 +5448,25 @@ function _waMakeNet(A, own){
 }
 function _waGetNet(){ if (!_waNet && walkArea) _waNet = _waMakeNet(walkArea, _customOn_ ? customPaths : []); return _waNet; }
 function _waIn(p, b){ const y = WA.edge / 111320, x = y / Math.cos(p[0] * Math.PI / 180); return !!b && p[0] >= b[0] - y && p[0] <= b[2] + y && p[1] >= b[1] - x && p[1] <= b[3] + x; }
-function _waPath(W, from, to){   // 網の上の最短。{len, co, cues, ex} か null。スポットから道までの間は、経路サーバと同じく線を引かない
+/* v347：国道を遠回りに数えない区間か。0＝今までどおり3倍に数える（スポットどうし）／1＝いつも同じ長さで数える（指でなぞった線。a・b＝その区間の前と後のスポットで、なぞりの端は node）
+   ／2・4＝p・q が国道の上に置いた調整点なら同じ長さで数える。前は、国道をなぞっても3倍に数えたので、脇道へ回って戻る線になった */
+function _waFlat(p, q, a, b){
+  const adj = x => x.segAfter != null || x.type === 'node', P = adj(p), Q = adj(q);
+  return P && Q && (a.type === 'node' || b.type === 'node') ? 1 : (P ? 2 : 0) | (Q ? 4 : 0);
+}
+function _waPath(W, from, to, flat){   // 網の上の最短。{len, co, cues, ex} か null。スポットから道までの間は、経路サーバと同じく線を引かない。flat＝_waFlat の値
   const snap = p => { const m = new Map(); W.g.near(p, WA.snap).forEach(v => { const j = _gvProj(p, W.N[v.a], W.N[v.b]), k = W.comp[v.a], o = m.get(k); if (j.d <= WA.snap && (!o || j.d < o.d)) m.set(k, {v, d: j.d, q: j.q}); }); return m; };
   const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), sa = snap(W.xy(from)), sb = snap(W.xy(to)); let a = null, b = null;
   sa.forEach((u, k) => { const v = sb.get(k); if (v && (!a || u.d + v.d < a.d + b.d)) { a = u; b = v; } }); if (!a) return null;
   const same = a.v === b.v || (a.v.a === b.v.a && a.v.b === b.v.b), cost = new Map(), prev = new Map(), Q = [];
   const push = (d, n) => { Q.push([d, n]); let i = Q.length - 1; while (i) { const p = (i - 1) >> 1; if (Q[p][0] <= Q[i][0]) break; [Q[p], Q[i]] = [Q[i], Q[p]]; i = p; } };
   const pop = () => { const t = Q[0], l = Q.pop(); if (Q.length) { Q[0] = l; let i = 0; for (;;) { let k = 2 * i + 1; if (k >= Q.length) break; if (k + 1 < Q.length && Q[k + 1][0] < Q[k][0]) k++; if (Q[i][0] <= Q[k][0]) break; [Q[i], Q[k]] = [Q[k], Q[i]]; i = k; } } return t; };
-  const edge = v => W.A[v.a].find(e => e.to === v.b) || {c: 1, w: 1, t: 0, m: -1}, ea = edge(a.v), eb = edge(b.v), ra = ea.c / (ea.w || 1), rb = eb.c / (eb.w || 1);
+  const edge = v => W.A[v.a].find(e => e.to === v.b) || {c: 1, w: 1, t: 0, m: -1}, ea = edge(a.v), eb = edge(b.v), fl = flat === 1 || !!(flat & 2 && ea.t === 1) || !!(flat & 4 && eb.t === 1), ra = fl ? 1 : ea.c / (ea.w || 1), rb = fl ? 1 : eb.c / (eb.w || 1);
   [a.v.a, a.v.b].forEach(n => { const d = D(a.q, W.N[n]) * ra; if (!(cost.get(n) <= d)) { cost.set(n, d); push(d, n); } });
   let best = same ? {d: D(a.q, b.q) * ra, n: -1} : null;
   while (Q.length) { const [d, u] = pop(); if (d > cost.get(u)) continue; if (best && d >= best.d) break;
     if (u === b.v.a || u === b.v.b) { const t = d + D(W.N[u], b.q) * rb; if (!best || t < best.d) best = {d: t, n: u}; }
-    W.A[u].forEach(e => { const nd = d + e.c; if (!(cost.get(e.to) <= nd)) { cost.set(e.to, nd); prev.set(e.to, {u, e}); push(nd, e.to); } }); }
+    W.A[u].forEach(e => { const nd = d + (fl ? e.w : e.c); if (!(cost.get(e.to) <= nd)) { cost.set(e.to, nd); prev.set(e.to, {u, e}); push(nd, e.to); } }); }
   if (!best) return null;
   const ids = [], es = []; let ex = 0; for (let n = best.n; n >= 0;) { ids.unshift(n); const p = prev.get(n); if (!p) break; es.unshift(p.e); if (p.e.t === 4) ex += p.e.w; n = p.u; }
   const P = [a.q, ...ids.map(i => W.N[i]), b.q], F = P.filter((q, i) => !i || D(q, P[i - 1]) > .05), co = F.map(q => W.ll(q)).map(q => [+q[0].toFixed(6), +q[1].toFixed(6)]); if (co.length < 2) co.push(co[0].slice());
@@ -5477,7 +5484,7 @@ function _waCues(W, P, ids, es){   // 分かれ道で大きく向きが変わる
 function _waRoute(pts){   // 区間の両端が範囲の中なら、網で引く。far＝遠回りが大きい（経路サーバにも聞いて短い方にする）
   try {
     if (!walkArea || !pts || pts.length !== 2) return null; const a = [pts[0].lat, pts[0].lng], b = [pts[1].lat, pts[1].lng]; if (!_waIn(a, walkArea.b) || !_waIn(b, walkArea.b)) return null;
-    const r = _waPath(_waGetNet(), a, b); if (!r) return null; const st = haversine(a[0], a[1], b[0], b[1]); r.far = r.len > Math.max(st * WA.far, st + WA.farAdd); r.co.cues = r.cues; return r;
+    const r = _waPath(_waGetNet(), a, b, pts.flat || 0); if (!r) return null; const st = haversine(a[0], a[1], b[0], b[1]); r.far = r.len > Math.max(st * WA.far, st + WA.farAdd); r.co.cues = r.cues; return r;
   } catch(_) { return null; }
 }
 function _simplifySmooth(rawPts){
@@ -8238,11 +8245,11 @@ function haversine(lat1,lng1,lat2,lng2) {
    POLYLINE
    ============================================================ */
 function removeLines() {
-  _dmRouteSync(null);   // v263
   if (routeDirs)    { if(leafMap) leafMap.removeLayer(routeDirs);    routeDirs=null; }
   if (routeCasing) { if(leafMap) leafMap.removeLayer(routeCasing); routeCasing=null; }
   if (routeLine) { if(leafMap) leafMap.removeLayer(routeLine); routeLine=null; }
   _routeLineBase = null;
+  _dmRouteSync(null);   // v263。v347：_routeLineBase を空にしたあとで呼ぶ（前は先に呼んでいたので、ルートのスポットが1つになると朱の点線だけが残った）
   hitOverlays.forEach(o => { if(leafMap) leafMap.removeLayer(o); });
   hitOverlays = [];
 }
@@ -8690,6 +8697,7 @@ async function doRouting() {
 
       if (seq !== _elevSeq) return;   // v344：経路を待つ間に別のマップへ移った（前のマップの道順を描かない）
       _lastRouteCoords = combined;
+      _routeWpAt = _wpAtOf(combined, segCoordsList, rw_, startCoords.length >= 2 ? startCoords.length - 1 : 0);   // v347
       if (viewMode && _routeLineBase) setTimeout(() => _dmRouteSync(), 0);   // v263：道順ができたら朱の点線を合わせる（共有リンクで開いたとき）
       _elevData = null; if (typeof _scrubClear === 'function') _scrubClear();   // v166
       if (_elevFetchTimer) clearTimeout(_elevFetchTimer);
@@ -8726,7 +8734,7 @@ async function _prefetchOsrm() {
       const fitIn  = (to.fitBefore   !== false);
       if (fitOut || fitIn) {
         addTask(_segKey(from.lat, from.lng, to.lat, to.lng),
-                [{lat:from.lat,lng:from.lng},{lat:to.lat,lng:to.lng}]);
+                Object.assign([{lat:from.lat,lng:from.lng},{lat:to.lat,lng:to.lng}], {flat: _waFlat(from, to, a, b)}));   // v347
       }
     }
   }
@@ -8820,12 +8828,12 @@ function _routesInUse() {
   return out;
 }
 
-async function buildAnySegment(fromLat, fromLng, toLat, toLng, fitOut, fitIn) {
+async function buildAnySegment(fromLat, fromLng, toLat, toLng, fitOut, fitIn, flat) {   // flat＝_waFlat の値（v347）
   // 両方フィットOFF → 直線（手動モード区間）
   if (!fitOut && !fitIn) return [[fromLat,fromLng],[toLat,toLng]];
   // OSRMで道路に沿ってルーティング
   const k = _segKey(fromLat, fromLng, toLat, toLng);
-  try { return await getCachedRoute(k, [{lat:fromLat,lng:fromLng},{lat:toLat,lng:toLng}]); }
+  try { return await getCachedRoute(k, Object.assign([{lat:fromLat,lng:fromLng},{lat:toLat,lng:toLng}], {flat: flat || 0})); }
   catch(_) { return [[fromLat,fromLng],[toLat,toLng]]; }
 }
 
@@ -8879,7 +8887,7 @@ async function buildRoutedCoords() {
       const fitOut = (from.fitAfter  !== false);
       const fitIn  = (to.fitBefore   !== false);
       let sub = (_customOn_ && (fitOut||fitIn)) ? _alongSegment(from, to) : null;
-      if (!sub) sub = await buildAnySegment(from.lat, from.lng, to.lat, to.lng, fitOut, fitIn);
+      if (!sub) sub = await buildAnySegment(from.lat, from.lng, to.lat, to.lng, fitOut, fitIn, _waFlat(from, to, a, b));
       if (seg.length === 0) seg.push(...sub);
       else seg.push(...sub.slice(1));
     }
@@ -10657,6 +10665,7 @@ function undoLast() {
   if (undoStack.length === 0) return;
   redoStack.push(_makeSnapshot());
   restoreSnapshot(undoStack.pop());
+  _markDirty();   // v347：取り消したことも保存する（前は、自動保存のあとの取り消しが保存されず、開き直すと取り消す前の形に戻った）
   updateUndoRedoBtns();
 }
 
@@ -10666,6 +10675,7 @@ function redoAction() {
   if (redoStack.length === 0) return;
   undoStack.push(_makeSnapshot());
   restoreSnapshot(redoStack.pop());
+  _markDirty();   // v347
   updateUndoRedoBtns();
 }
 
@@ -13445,6 +13455,23 @@ function _elevsInUse() {
   _elevData.pts.forEach(p => { const k = _elevKey(p[0], p[1]); const v = elevCache[k]; if (typeof v === 'number') out[k] = +v.toFixed(1); });
   return out;
 }
+/* v347：高低差の図に出すスポットの位置（出発からの道のり m）。前は、スポットどうしの直線の距離で並べ、最後のスポットを右の端に合わせていたので、
+   曲がりの多い道では番号がずれ、行って戻るルートでは折り返しの番号が右の端に出た。道順を組んだときの区間の長さをそのまま使う */
+function _wpAtOf(co, legs, rw, from) {
+  const at = {}; let d = 0, k = 0; const go = n => { for (; k < n && k + 1 < co.length; k++) d += haversine(co[k][0], co[k][1], co[k + 1][0], co[k + 1][1]); };
+  go(from); legs.forEach(s => { at[s.wpId] = d; from += s.coords.length - 1; go(from); });
+  if (rw.length) at[rw[rw.length - 1].id] = d;
+  go(co.length); return {co, len: d, at};
+}
+function _wpAlongs(rw, tot) {
+  const A = _routeWpAt;
+  if (A && A.len > 0 && A.co === _lastRouteCoords && rw.every(w => A.at[w.id] != null)) return rw.map(w => A.at[w.id] / A.len * tot);
+  const D = (p, q) => haversine(p.lat, p.lng, q.lat, q.lng), st = wps.find(_isStart), gl = wps.find(_isGoal), end = rw[rw.length - 1];   // 道順がまだ無い間は、画面の直線の道のりで
+  const out = []; let d = st && st.id !== rw[0].id ? D(st, rw[0]) : 0;
+  rw.forEach((w, i) => { out.push(d); if (i + 1 < rw.length) [...segVpsOf(w.id, w, rw[i + 1]), rw[i + 1]].reduce((p, q) => { d += D(p, q); return q; }, w); });
+  if (gl && gl.id !== end.id) d += D(end, gl);
+  return out.map(x => d > 0 ? x / d * tot : 0);
+}
 function _elevAllCached(coords) {
   return _sampleCoords(coords, 50).every(p => typeof elevCache[_elevKey(p[0], p[1])] === 'number');
 }
@@ -13579,14 +13606,9 @@ function _drawElevChart(pts, elevs) {
   ).join('');
   const rw=routeWps(); let wpMarks='';
   if(rw.length>=2&&totalM>0){
-    let cum=0; const wpD=[0];
-    for(let i=1;i<rw.length;i++){
-      const dlat=(rw[i].lat-rw[i-1].lat)*111000,dlng=(rw[i].lng-rw[i-1].lng)*111000*Math.cos(rw[i].lat*Math.PI/180);
-      cum+=Math.sqrt(dlat*dlat+dlng*dlng); wpD.push(cum);
-    }
-    const sc=totalM/(wpD[wpD.length-1]||totalM);
+    const wpD=_wpAlongs(rw,totalM);   // v347
     rw.forEach((wp,i)=>{
-      const xp=(PL+xi(wpD[i]*sc)).toFixed(1);
+      const xp=(PL+xi(wpD[i])).toFixed(1);
       // マップと同じラベル: start→S, goal→G, course→courseNum, 他→SYM先頭文字
       const _lbl = _markTxt(wp);   // v155：S・G・歩く順の数字。種類だけの地点は丸のみ
       wpMarks += _evMark(wp, xp, PT, iH, 7, String(_lbl).length > 1 ? 6.5 : 7.5);   // v264：新しいデザインのときは札と同じ形
@@ -13912,13 +13934,11 @@ function _drawElevBand() {
   let extra='';
   const rw=routeWps();
   if (rw.length>=2 && totalM>0) {
-    let cum=0; const wpD=[0];
-    for(let i=1;i<rw.length;i++){const dlat=(rw[i].lat-rw[i-1].lat)*111000,dlng=(rw[i].lng-rw[i-1].lng)*111000*Math.cos(rw[i].lat*Math.PI/180);cum+=Math.sqrt(dlat*dlat+dlng*dlng);wpD.push(cum);}
-    const sc=totalM/(wpD[wpD.length-1]||totalM);
+    const wpD=_wpAlongs(rw,totalM);   // v347
     const mr = expanded ? 6 : 5, mfs = expanded ? 7 : 6;
     rw.forEach((wp,i)=>{
       if (wp.type==='node') return;   // 端点nodeは高低差グラフに表示しない
-      const xp=(PL+xi(wpD[i]*sc)).toFixed(1);
+      const xp=(PL+xi(wpD[i])).toFixed(1);
       extra += _evMark(wp, xp, PT, iH, mr, mfs);   // v264：新しいデザインのときは札と同じ形
     });
   }
@@ -13999,11 +14019,9 @@ function _nvmBand(svg, W, H, big, dists, elevs, tot, mn, mx){
     s += '<text x="' + x.toFixed(1) + '" y="' + (H - 3) + '" text-anchor="' + (k === 0 ? 'start' : k === o.xt[o.xt.length - 1] ? 'end' : 'middle') + '" font-size="' + o.fs + '" font-weight="700" fill="' + E.sub + '" ' + F + '>' + (k === 0 ? '0' : k + (k === o.xt[o.xt.length - 1] ? 'km' : '')) + '</text>'; }
   const rw = routeWps();
   if (rw.length >= 2) {
-    let cum = 0; const wpD = [0];
-    for (let i = 1; i < rw.length; i++) { const dlat = (rw[i].lat - rw[i - 1].lat) * 111000, dlng = (rw[i].lng - rw[i - 1].lng) * 111000 * Math.cos(rw[i].lat * Math.PI / 180); cum += Math.sqrt(dlat * dlat + dlng * dlng); wpD.push(cum); }
-    const sc = tot / (wpD[wpD.length - 1] || tot); let last = -99;
+    const wpD = _wpAlongs(rw, tot); let last = -99;   // v347
     rw.forEach((w, i) => { if (w.type === 'node') return;
-      const x0 = X(wpD[i] * sc); let x = Math.min(Math.max(x0, PL + o.r + 1), PL + iW - o.r - 1);
+      const x0 = X(wpD[i]); let x = Math.min(Math.max(x0, PL + o.r + 1), PL + iW - o.r - 1);
       if (x - last < 2 * o.r + 3) x = last + 2 * o.r + 3; last = x;
       const t = _nvmNum(w);
       s += '<line x1="' + x0.toFixed(1) + '" y1="' + (o.cy + o.r + 2) + '" x2="' + x0.toFixed(1) + '" y2="' + (PT + iH) + '" stroke="' + E.line + '" stroke-width="1" stroke-dasharray="2,3" opacity=".35"/>'
@@ -15718,6 +15736,7 @@ function _nvmLayout(){
   document.body.style.setProperty('--nvp', (land ? Math.max(bh, nh) : bh + nh) + 'px');
 }
 function _nvmElevHead(){
+  _nvmMetaSync();   // v347
   const el = document.querySelector('#mobileElevBand .nvmsum'); if (!el) return;
   if (_scrub) { const p = _elevPointAt(_scrub.d); if (p) { el.innerHTML = (p.d / 1000).toFixed(1) + 'km 地点・' + Math.round(p.e) + 'm・坂 ' + _gradeArrow(p.grade) + Math.abs(Math.round(p.grade)) + '%'; return; } }   // v306：なぞっている間（見本）
   const t = ((document.getElementById('mobileTimeDisp') || {}).textContent || '').trim();
@@ -15853,7 +15872,7 @@ function _nvmCoverHtml(){
   try { th = _nvThumb(buildCurrentSaveData() || {wps: wps}); } catch(_) {}
   meta = _nvmMeta(false);   // 一覧と同じ式（道の計算が終わる前に開いても、一覧と同じ距離・時間になる）
   const desc = ((document.getElementById('iDesc') || {}).value || '').replace(/\s+/g, ' ').trim();
-  return '<div class="nvmcv">' + th + '<span class="t"><b>' + escHtml(courseInfo.name || 'マップ') + '</b><small>' + meta + '</small></span></div>'
+  return '<div class="nvmcv">' + th + '<span class="t"><b>' + escHtml(courseInfo.name || 'マップ') + '</b><small data-meta="">' + meta + '</small></span></div>'
     + (desc ? '<p class="nvmtx">' + escHtml(desc) + '</p>' : '')
     + '<button type="button" class="nvmsm" data-act="more">つづきを読む' + _nvChev() + '</button>'
     + '<button type="button" class="nvmb prim" data-act="walk">' + _nvI('walk', 22) + '歩きはじめる</button>'
@@ -15862,10 +15881,18 @@ function _nvmCoverHtml(){
 }
 let _nvmAllSp = false;        // v304：情報のスポットを全部出す
 const NVM_SP_ROWS = 6;        // 情報のスポットは、はじめはこの数まで
+/* v347：開いているマップの距離・時間・のぼり。道順ができていれば、地図の下の帯と同じ数を使う（前は保存した控えから計算していたので、
+   直した直後に「見る」を押すと、帯と違う距離・時間が出た）。道順がまだ無い間は、保存した控え（直した所が残っていれば今の中身）から */
+function _nvmSumNow(){
+  const c = (!_dirty && _nvFind(currentCourseId)) || buildCurrentSaveData() || _nvFind(currentCourseId), s = c && _nvSum(c); if (!s) return null;
+  if (_lastRouteCoords && _lastRouteCoords.length >= 2 && _routeLineBase === _lastRouteCoords) { s.ok = true; s.m = _lastRouteDistM; const up = _totalAscent(); if (up != null || _dirty) s.up = up; }
+  return s;
+}
+function _nvmMetaSync(){ document.querySelectorAll('#nvm small[data-meta]').forEach(e => { const t = _nvmMeta(e.dataset.meta === 'up'); if (t && e.textContent !== t) e.textContent = t; }); }   // 札を開いたまま道順・標高がそろったら、札の数も替える
 function _nvmMeta(withUp){
   let meta = '';
   const n = _stampTargets().length;
-  try { const c = _nvFind(currentCourseId) || buildCurrentSaveData(), su = c && _nvSum(c);
+  try { const su = _nvmSumNow();
         if (su && su.ok) meta = _nvKm(su) + '・約' + _nvFmtMin(_nvMin(su)) + (n ? '・' + n + 'か所' : '') + (withUp && su.up ? '・のぼり' + Math.round(su.up) + 'm' : ''); } catch(_) {}
   return meta;
 }
@@ -15896,7 +15923,7 @@ function _nvmInfoHtml(){
              + escHtml(t) + '</b>' + (k !== t ? '<small>' + escHtml(k) + '</small>' : '') + '</span>' + _nvChev() + '</button>'; }).join('');
   const mine = !!_nvFind(currentCourseId), shared = document.body.classList.contains('viewonly');
   return _nvmHd('情報')
-    + '<div class="nvmcv sm">' + _nvmThumbHtml() + '<span class="t"><b>' + escHtml(courseInfo.name || 'マップ') + '</b><small>' + _nvmMeta(true) + '</small></span></div>'
+    + '<div class="nvmcv sm">' + _nvmThumbHtml() + '<span class="t"><b>' + escHtml(courseInfo.name || 'マップ') + '</b><small data-meta="up">' + _nvmMeta(true) + '</small></span></div>'
     + (desc ? '<div class="nvmcard"><p class="nvmtx">' + escHtml(desc).replace(/\n/g, '<br>') + '</p></div>' : '')
     + (dl ? '<p class="nvmlab">アクセス・トイレなど</p><div class="nvmcard"><dl class="nvminfo">' + dl + '</dl></div>' : '')
     + '<p class="nvmlab">歩く人の心得</p><div class="nvmcard"><p class="nvmtx sub">このマップを歩く人へのお願いです。</p><div class="nvmkk">' + kk + '</div></div>'
@@ -15922,7 +15949,7 @@ function _nvmStampToast(w, i){
 function _nvmDone(){
   const m = document.getElementById('nvm'); if (!m) return;
   const ord = _stampOrder(), got = ord.filter(w => _visits[w.id]), last = got.reduce((x, w) => Math.max(x, _visits[w.id] || 0), 0), d = new Date(last || Date.now());
-  let km = ''; try { const c = _nvFind(currentCourseId) || buildCurrentSaveData(), su = c && _nvSum(c); if (su && su.ok) km = '・' + _nvKm(su); } catch(_) {}
+  let km = ''; try { const su = _nvmSumNow(); if (su && su.ok) km = '・' + _nvKm(su); } catch(_) {}
   const el = document.createElement('div'); el.className = 'nvmfin'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '完歩');
   el.innerHTML = '<small>完歩</small><h2>' + escHtml(courseInfo.name || '') + '</h2><div class="col">' + got.slice(0, 6).map(w => '<i>' + _stampSvg(w, ord.indexOf(w)) + '</i>').join('')
     + '<span class="seal">' + _stampSealSvg('done') + '</span></div><b class="big">ぜんぶ歩きました</b><p>' + d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日' + escHtml(km) + '</p>'
