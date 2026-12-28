@@ -2048,7 +2048,7 @@ def functional_checks(index_path):
           }catch(e){ return 'ERR:'+e.message; } })(); }""")
         # INV-AN: スタンプラリー（近づくと記録／遠いと記録しない／閲覧モード限定／消せる）
         st = page.evaluate("""()=>{ try{
-            const keepView = viewMode, keepId = currentCourseId, keepW = wps.slice();
+            const keepView = viewMode, keepId = currentCourseId, keepW = wps.slice(), keepLRC = _lastRouteCoords;
             wps.length = 0;
             const c = leafMap.getCenter();
             _resetBounds(); _setAnchor(c.lat, c.lng, true);
@@ -2071,7 +2071,7 @@ def functional_checks(index_path):
             const afterClear = visitCount();
             closeStampFx(); closeStampDone();   // v250：押した瞬間の演出を残さない（後の検査の画面を覆う）
             wps.forEach(w => { if (w.marker) leafMap.removeLayer(w.marker); });
-            wps.length = 0; keepW.forEach(w => wps.push(w));
+            wps.length = 0; keepW.forEach(w => wps.push(w)); _lastRouteCoords = keepLRC;
             viewMode = keepView; currentCourseId = keepId; loadVisits(); renderStampBar();
             try { localStorage.removeItem(LS.visits); } catch(_){}
             return {inEdit:inEdit, near:near, again:again, done:cnt.done, total:cnt.total,
@@ -2088,7 +2088,7 @@ def functional_checks(index_path):
         mp = page.evaluate("""async ()=>{ try{
             closeStampFx(); closeStampDone();
             const sl = ms => new Promise(r => setTimeout(r, ms));
-            const keepW = wps.slice(), keepView = viewMode, keepId = currentCourseId, keepConf = window.confirm, keepShare = navigator.share, keepCan = navigator.canShare;
+            const keepW = wps.slice(), keepLRC = _lastRouteCoords, keepView = viewMode, keepId = currentCourseId, keepConf = window.confirm, keepShare = navigator.share, keepCan = navigator.canShare;
             wps.length = 0;
             const c = leafMap.getCenter(); _resetBounds(); _setAnchor(c.lat, c.lng, true);
             const a = addWp(c.lat, c.lng, 'course'); a.name = '写真の甲';
@@ -2166,7 +2166,7 @@ def functional_checks(index_path):
                   const v = JSON.parse(localStorage.getItem(LS.visits) || '{}'); delete v['my-photo-test']; localStorage.setItem(LS.visits, JSON.stringify(v)); } catch(_){}
             closeMyAlbum(); closeStampSheet();
             wps.forEach(w => { if (w.marker) leafMap.removeLayer(w.marker); });
-            wps.length = 0; keepW.forEach(w => wps.push(w));
+            wps.length = 0; keepW.forEach(w => wps.push(w)); _lastRouteCoords = keepLRC;
             viewMode = keepView; currentCourseId = keepId; loadVisits(); renderStampBar(); refreshIcons();
             document.querySelectorAll('#toastBox .toast').forEach(x => x.remove());
             return out;
@@ -2195,7 +2195,7 @@ def functional_checks(index_path):
         mc = page.evaluate("""async ()=>{ try{
             closeStampFx(); closeStampDone();
             const sl = ms => new Promise(r => setTimeout(r, ms));
-            const keepW = wps.slice(), keepView = viewMode, keepId = currentCourseId, keepD = _dirty, keepCls = document.body.classList.contains('viewonly');
+            const keepW = wps.slice(), keepLRC = _lastRouteCoords, keepView = viewMode, keepId = currentCourseId, keepD = _dirty, keepCls = document.body.classList.contains('viewonly');
             wps.length = 0;
             const c = leafMap.getCenter(); _resetBounds(); _setAnchor(c.lat, c.lng, true);
             const a = addWp(c.lat, c.lng, 'course'); a.name = '入れ替えの甲';
@@ -2232,7 +2232,7 @@ def functional_checks(index_path):
             try { const all = JSON.parse(localStorage.getItem(LS.myPhotos) || '{}'); delete all['my-cover-test']; localStorage.setItem(LS.myPhotos, JSON.stringify(all)); } catch(_){}
             closeViewInfo(); if (keepCls) document.body.classList.add('viewonly');
             wps.forEach(w => { if (w.marker) leafMap.removeLayer(w.marker); });
-            wps.length = 0; keepW.forEach(w => wps.push(w));
+            wps.length = 0; keepW.forEach(w => wps.push(w)); _lastRouteCoords = keepLRC;
             viewMode = keepView; currentCourseId = keepId; _dirty = keepD; refreshIcons();
             document.querySelectorAll('#toastBox .toast').forEach(x => x.remove());
             return out;
@@ -2394,7 +2394,7 @@ def functional_checks(index_path):
         # v262: スポットの電話番号とサイトのアドレス（別々の欄・カードで押すと電話／サイト）
         ct = page.evaluate("""async ()=>{ try{
             const sl = ms => new Promise(r => setTimeout(r, ms));
-            const keepW = wps.slice(), keepD = _dirty;
+            const keepW = wps.slice(), keepLRC = _lastRouteCoords, keepD = _dirty;
             wps.length = 0;
             const c = leafMap.getCenter();
             const a = addWp(c.lat, c.lng, 'course'); a.name = '連絡の甲'; a.tel = '0790-62-1000'; a.url = 'https://example.jp/a';
@@ -2414,7 +2414,7 @@ def functional_checks(index_path):
             saveModal(); await sl(150); out.saved = [a.tel, a.url];
             if (typeof closeModal === 'function') closeModal();
             wps.forEach(w => { if (w.marker) leafMap.removeLayer(w.marker); });
-            wps.length = 0; keepW.forEach(w => wps.push(w)); _dirty = keepD; refreshIcons();
+            wps.length = 0; keepW.forEach(w => wps.push(w)); _lastRouteCoords = keepLRC; _dirty = keepD; refreshIcons();
             return out;
           }catch(e){ return 'ERR:'+e.message; } }""")
         chk('機能', 'スポットの電話番号とサイトのアドレス（v262）：別々の欄（くわしい設定の外）。カードに「📞 電話する」（tel: の数字だけ）と「🌐 サイトを見る」（別のタブ）が押せる大きさで出る。前の「電話・URL」欄のアドレスはサイトへ移る。http(s) 以外は出さない。保存・取り消しの控えに入る',
@@ -2426,7 +2426,7 @@ def functional_checks(index_path):
 
         # v252: 解説を名前から探す（ネットの代わりに決まった答えを返して確かめる）
         ds = page.evaluate("""async ()=>{ try{
-            const keepGet = _descGet, keepW = wps.slice(), keepArea = courseInfo.area, keepU = undoStack.length, keepD = _dirty, keepConf = window.confirm, keepV = viewMode;
+            const keepGet = _descGet, keepW = wps.slice(), keepLRC = _lastRouteCoords, keepArea = courseInfo.area, keepU = undoStack.length, keepD = _dirty, keepConf = window.confirm, keepV = viewMode;
             viewMode = false; courseInfo.area = '兵庫県宍粟市山崎町';
             try { localStorage.removeItem(LS.descCache); localStorage.removeItem(LS.descDone); } catch(_){}
             _descGeoMap.clear();
@@ -2499,7 +2499,7 @@ def functional_checks(index_path):
             renderShareInfo(); out.share = (document.getElementById('ssSpotDesc') || {}).textContent || '';
             _descGet = keepGet; courseInfo.area = keepArea; viewMode = keepV;
             wps.forEach(w => { if (w.marker) leafMap.removeLayer(w.marker); });
-            wps.length = 0; keepW.forEach(w => wps.push(w)); undoStack.length = Math.min(undoStack.length, keepU); _dirty = keepD; refreshIcons(); redrawList();
+            wps.length = 0; keepW.forEach(w => wps.push(w)); _lastRouteCoords = keepLRC; undoStack.length = Math.min(undoStack.length, keepU); _dirty = keepD; refreshIcons(); redrawList();
             try { localStorage.removeItem(LS.descCache); localStorage.removeItem(LS.descDone); } catch(_){}
             document.querySelectorAll('#toastBox .toast').forEach(x => x.remove());
             return out;
@@ -2523,7 +2523,7 @@ def functional_checks(index_path):
         # v255: 名前から解説を探す（オーナー指摘「全くできてない」）：探している間の知らせ・閲覧モードでもやめない・コースのスポットから先に・重ねない・表に戻ったら新しい版を確かめる
         df = page.evaluate("""async ()=>{ try{
             closeStampFx(); closeStampDone();
-            const keepGet = _descGet, keepLk = _descLookup, keepW = wps.slice(), keepArea = courseInfo.area, keepU = undoStack.length, keepD = _dirty, keepV = viewMode, keepFetch = window.fetch;
+            const keepGet = _descGet, keepLk = _descLookup, keepW = wps.slice(), keepLRC = _lastRouteCoords, keepArea = courseInfo.area, keepU = undoStack.length, keepD = _dirty, keepV = viewMode, keepFetch = window.fetch;
             viewMode = false; courseInfo.area = '兵庫県宍粟市山崎町';
             try { localStorage.removeItem(LS.descCache); localStorage.removeItem(LS.descDone); } catch(_){}
             _descGeoMap.clear(); document.querySelectorAll('#toastBox .toast').forEach(x => x.remove());
@@ -2570,7 +2570,7 @@ def functional_checks(index_path):
             // 後片づけ
             _descGet = keepGet; window._descLookup = keepLk; courseInfo.area = keepArea; viewMode = keepV;
             wps.forEach(w => { if (w.marker) leafMap.removeLayer(w.marker); });
-            wps.length = 0; keepW.forEach(w => wps.push(w)); undoStack.length = Math.min(undoStack.length, keepU); _dirty = keepD; refreshIcons(); redrawList();
+            wps.length = 0; keepW.forEach(w => wps.push(w)); _lastRouteCoords = keepLRC; undoStack.length = Math.min(undoStack.length, keepU); _dirty = keepD; refreshIcons(); redrawList();
             try { localStorage.removeItem(LS.descCache); localStorage.removeItem(LS.descDone); } catch(_){}
             document.querySelectorAll('#toastBox .toast').forEach(x => x.remove());
             return out;
@@ -2615,7 +2615,7 @@ def functional_checks(index_path):
         # v251: スタンプはコースのスポットだけ（立ち寄り先は数えない）・10m 以内。カードのフリックもコースのスポットだけ。カードは写真を小さく左に、その隣に名前と解説
         cs = page.evaluate("""async ()=>{ try{
             closeStampFx(); closeStampDone();
-            const keepW = wps.slice(), keepView = viewMode, keepId = currentCourseId, keepU = undoStack.length, keepD = _dirty;
+            const keepW = wps.slice(), keepLRC = _lastRouteCoords, keepView = viewMode, keepId = currentCourseId, keepU = undoStack.length, keepD = _dirty;
             wps.length = 0;
             const c = leafMap.getCenter(); _resetBounds(); _setAnchor(c.lat, c.lng, true);
             const a = addWp(c.lat, c.lng, 'course'); a.name = 'コースの甲';
@@ -2649,7 +2649,7 @@ def functional_checks(index_path):
             out.pv1 = pv(); _pvGo(1); out.pv2 = pv(); closeFullPhoto(); out.pvClosed = !pv().open;
             closeViewInfo();
             wps.forEach(w => { if (w.marker) leafMap.removeLayer(w.marker); });
-            wps.length = 0; keepW.forEach(w => wps.push(w));
+            wps.length = 0; keepW.forEach(w => wps.push(w)); _lastRouteCoords = keepLRC;
             viewMode = keepView; currentCourseId = keepId; undoStack.length = Math.min(undoStack.length, keepU); _dirty = keepD; loadVisits(); renderStampBar(); refreshIcons();
             try { const all = JSON.parse(localStorage.getItem(LS.visits) || '{}'); delete all['course-stamp-test']; localStorage.setItem(LS.visits, JSON.stringify(all)); } catch(_){}
             return out;
@@ -2664,7 +2664,7 @@ def functional_checks(index_path):
         # v250: スタンプ：押した瞬間の演出（何個目か）→ スタンプ帳（スポットごとの枠・押したところはスタンプ）→ 最後の1つのあとに完歩（完歩之印）→ 記念の1枚。消すは聞いてから
         sb = page.evaluate("""async ()=>{ try{
             closeStampFx(); closeStampDone();   // 前の検査の演出が残っていれば閉じる
-            const keepW = wps.slice(), keepView = viewMode, keepId = currentCourseId;
+            const keepW = wps.slice(), keepLRC = _lastRouteCoords, keepView = viewMode, keepId = currentCourseId;
             // 検査用に、2km ずつ離れた3つのスポットだけのコースにする（50m 以内に2つあると一度に2つ押されるため）
             wps.length = 0;
             const c = leafMap.getCenter(); _resetBounds(); _setAnchor(c.lat, c.lng, true);
@@ -2710,7 +2710,7 @@ def functional_checks(index_path):
             out.askKeep = asked.indexOf('消しますか') >= 0 && visitCount().done === t.length;   // 「いいえ」なら消えない
             window.confirm = kc; closeStampSheet(); closeStampFx(); closeStampDone();
             wps.forEach(w => { if (w.marker) leafMap.removeLayer(w.marker); });
-            wps.length = 0; keepW.forEach(w => wps.push(w));
+            wps.length = 0; keepW.forEach(w => wps.push(w)); _lastRouteCoords = keepLRC;
             viewMode = keepView; currentCourseId = keepId; loadVisits(); renderStampBar(); refreshIcons();
             try { const all = JSON.parse(localStorage.getItem(LS.visits) || '{}'); delete all['stamp-book-test']; localStorage.setItem(LS.visits, JSON.stringify(all)); } catch(_){}
             return out;
@@ -2724,7 +2724,7 @@ def functional_checks(index_path):
 
         # INV-AM: 密集したラベルの重なりが自動配置で減る
         lb = page.evaluate("""()=>{ try{
-            const keepW = wps.slice();
+            const keepW = wps.slice(), keepLRC = _lastRouteCoords;
             wps.length = 0;
             const c = leafMap.getCenter();
             _resetBounds(); _setAnchor(c.lat, c.lng, true);
@@ -2754,7 +2754,7 @@ def functional_checks(index_path):
             autoPlaceLabels();
             const keptManual = made[0]._autoDir === null || made[0]._autoDir === undefined;
             made.forEach(w => { if (w.marker) leafMap.removeLayer(w.marker); });
-            wps.length = 0; keepW.forEach(w => wps.push(w)); leafMap.setView(c, keepZ, {animate:false});
+            wps.length = 0; keepW.forEach(w => wps.push(w)); _lastRouteCoords = keepLRC; leafMap.setView(c, keepZ, {animate:false});
             return {before:before, after:after, moved:moved, keptManual:keptManual};
           }catch(e){ return 'ERR:'+e.message; } }""")
         ok_lb = (isinstance(lb, dict) and lb.get('before', 0) > 0
@@ -2764,7 +2764,7 @@ def functional_checks(index_path):
 
         # v104: 「上」を選んだら本当に上のまま、「自動」なら空いている方へ動く
         dir_ok = page.evaluate("""()=>{ try{
-            const keepW = wps.slice();
+            const keepW = wps.slice(), keepLRC = _lastRouteCoords;
             const made = [];
             ['あ','い','う','え','お'].forEach((n,i)=>{
               const w = addWp(35.1521 + (i % 2) * 0.00022, 134.4452 + Math.floor(i / 2) * 0.00030, 'course');
@@ -2778,7 +2778,7 @@ def functional_checks(index_path):
             const pinnedKept = made.every(w => !w._autoDir);
             const cls = made[0].marker.getTooltip().getElement().className;
             made.forEach(w => { if (w.marker) leafMap.removeLayer(w.marker); });
-            wps.length = 0; keepW.forEach(w => wps.push(w));
+            wps.length = 0; keepW.forEach(w => wps.push(w)); _lastRouteCoords = keepLRC;
             return {autoMoved:autoMoved, pinnedKept:pinnedKept, cls:cls};
           }catch(e){ return 'ERR:'+e.message; } }""")
         chk('機能', '「自動」は動き、「上」を選ぶと上のまま',
@@ -2879,7 +2879,7 @@ def functional_checks(index_path):
             const w = addWp(35.1521, 134.4452, 'spot');            // 1つ置く
             const hidAfterAdd = getComputedStyle(el).display === 'none';
             if (w.marker) leafMap.removeLayer(w.marker);
-            wps.length = 0; keepW.forEach(x => wps.push(x)); viewMode = keepView; setMode(keepMode === 'draw' ? 'wp' : keepMode);
+            wps.length = 0; keepW.forEach(x => wps.push(x)); _lastRouteCoords = keepLRC; viewMode = keepView; setMode(keepMode === 'draw' ? 'wp' : keepMode);
             redrawStraight(); redrawList();          // 検査のために消した線を引き直す（後の検査が線を見るため）
             document.querySelectorAll('#toastBox .toast').forEach(e => e.remove());
             return {shownEmpty, nearby, noSpot, fromCenter, shownAgain, draw, hidAfterAdd, hiddenNow: getComputedStyle(el).display === 'none'};
@@ -3295,7 +3295,7 @@ def functional_checks(index_path):
 
         # v128: 10個置くのに画面切替0回。編集画面は4つ大きく・残りは畳む・畳んだ中からも選べる
         pl = page.evaluate("""()=>{ try{
-            const keepW = wps.slice(), keepU = undoStack.length, keepR = redoStack.length, keepMode = mode, keepView = viewMode;
+            const keepW = wps.slice(), keepLRC = _lastRouteCoords, keepU = undoStack.length, keepR = redoStack.length, keepMode = mode, keepView = viewMode;
             viewMode = false; setMode('wp'); hideWpPicker(); closeModal();
             const n0 = wps.length; let switches = 0;
             for (let i = 0; i < 10; i++) {
@@ -3316,7 +3316,7 @@ def functional_checks(index_path):
             const savedType = w.type;
             // 後片付け：置いた10個を消し、取り消し履歴も元の長さへ
             wps.slice(n0).forEach(x => { if (x.marker) leafMap.removeLayer(x.marker); });
-            wps.length = 0; keepW.forEach(x => wps.push(x));
+            wps.length = 0; keepW.forEach(x => wps.push(x)); _lastRouteCoords = keepLRC;
             undoStack.length = keepU; redoStack.length = keepR; viewMode = keepView; setMode(keepMode);
             redrawStraight(); redrawList();
             return {added, allCourse, switches, bigs, restHidden, restN, selVal, onChip: (onChip || '').trim(), savedType};
@@ -4682,7 +4682,7 @@ def functional_checks(index_path):
 
         # v140: スポット削除→「元に戻す」で戻る／通知が2つ重ならない／畳んだ種別がこのコースで使った順
         b1 = page.evaluate("""()=>{ try{
-            const keepW = wps.slice(), keepU = undoStack.length, keepR = redoStack.length, keepV = viewMode, keepP = _delWpUndo;
+            const keepW = wps.slice(), keepLRC = _lastRouteCoords, keepU = undoStack.length, keepR = redoStack.length, keepV = viewMode, keepP = _delWpUndo;
             viewMode = false; closeModal();
             const w = addWp(35.1523, 134.4453, 'course'); w.name = '削除検査'; const id = w.id, n0 = wps.length;
             openModal(id); deleteEditing();
@@ -4711,7 +4711,7 @@ def functional_checks(index_path):
             closeModal();
             // 後片付け
             wps.slice().forEach(x => { if (!keepW.includes(x) && x.marker) leafMap.removeLayer(x.marker); });
-            wps.length = 0; keepW.forEach(x => wps.push(x)); undoStack.length = keepU; redoStack.length = keepR; viewMode = keepV; _delWpUndo = keepP;
+            wps.length = 0; keepW.forEach(x => wps.push(x)); _lastRouteCoords = keepLRC; undoStack.length = keepU; redoStack.length = keepR; viewMode = keepV; _delWpUndo = keepP;
             _finalizeDelete(); redrawStraight(); redrawList();
             return out;
           }catch(e){ return 'ERR:'+e.message; } }""")
@@ -8035,6 +8035,86 @@ def walk_area_checks(index_path):
         except Exception: pass
 
 
+def map_switch_checks(index_path):
+    """v344：別のマップへ移ったときに前のマップの物を持ち越さない（取り消し・高低差・GPX）、PC の上の帯の字、印刷用シートの目盛りと印。
+    通信に頼らないよう、標高はここで作った物に差し替える（本番・試し版の両方で流す）。"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver
+    class _Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    socketserver.TCPServer.allow_reuse_address = True
+    C = 'マップの切り替え'
+    try:
+        httpd = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(_Quiet, directory=REPO_DIR)); httpd.daemon_threads = True
+    except Exception as e:
+        chk(C, 'ローカル配信を起動できる', False, str(e)); return
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{httpd.server_address[1]}/' + ('beta/index.html' if IS_BETA else 'index.html')
+    SETUP = """() => { window.__noAutoSave = true; _boxCfgCache = null; fetchOSRM = async (k, pts) => { const c = pts.map(p => [p.lat, p.lng]); segCache[k] = c; return c; };
+        window._slow = 0; _fetchElevs = async pts => { const n = _slow; if (n) await new Promise(r => setTimeout(r, n)); return pts.map((p, i) => 100 + 20 * Math.sin(i / 4)); };
+        _dmGet = async () => []; _waOsm = async () => []; window.geocode = async () => ({lat: 35.17, lng: 134.53});
+        window._smp = () => JSON.parse(JSON.stringify(getCourses().find(c => String(c.id) === String(localStorage.getItem(LS.sampleId)))));
+        window._st = () => ({n: wps.length, u: undoStack.length, r: redoStack.length, btn: document.getElementById('btnUndo').disabled, svg: document.getElementById('miniElevSvg').innerHTML.length, hint: document.getElementById('miniElevHint').textContent.trim(),
+            hsvg: !!document.querySelector('#miniElevHint svg'), ev: !!_elevData, rc: (_lastRouteCoords || []).length, gpx: (buildGpx().match(/<trkpt/g) || []).length, big: document.getElementById('elevChart').innerHTML.length, name: courseInfo.name}); }"""
+    SHEET = """async () => { const o = wps.find(w => _roleOf(w) === 'start'), g = wps.find(w => _roleOf(w) === 'goal'); o.name = '出発の広場'; g.name = 'ゴールの公民館'; const M = document.getElementById('map').getBoundingClientRect(), A = document.querySelector('#map .leaflet-control-attribution').getBoundingClientRect();
+        await openPrintSheet(); await new Promise(r => setTimeout(r, 300)); const q = s => document.querySelector('#printSheet ' + s), R = e => e.getBoundingClientRect(), im = R(q('.sh-mapbox img')), u = R(q('.sh-scale u')), i = R(q('.sh-scale i')), b = R(q('.sh-scale b')), k = im.width / M.width;
+        const a = {l: im.left + (A.left - M.left) * k, t: im.top + (A.top - M.top) / M.height * im.height, r: im.left + (A.right - M.left) * k, b: im.top + (A.bottom - M.top) / M.height * im.height}, z = leafMap.latLngToContainerPoint(leafMap.getCenter()), mpp = leafMap.distance(leafMap.containerPointToLatLng([z.x - 50, z.y]), leafMap.containerPointToLatLng([z.x + 50, z.y])) / 100, t = q('.sh-scale').textContent.trim();
+        const sp = [...document.querySelectorAll('#printSheet .sh-spot')].map(e => [e.querySelector('b').textContent.trim(), !!e.querySelector('b svg'), e.querySelector('span').textContent]); closePrintSheet();
+        return {t, m: parseFloat(t) * (/km/.test(t) ? 1000 : 1), bar: i.width / k * mpp, hit: !(u.right <= a.l || u.left >= a.r || u.bottom <= a.t || u.top >= a.b), inn: u.left >= im.left && u.right <= im.right && u.top >= im.top && u.bottom <= im.bottom,
+            wrap: i.left >= u.left && i.right <= u.right && b.left >= u.left && b.right <= u.right && b.bottom <= u.bottom + .5, wide: (A.left - M.left) / M.width, s: (sp.find(x => x[2] === '出発の広場') || [])[0], g: (sp.find(x => x[2] === 'ゴールの公民館') || [])[0], none: sp.filter(x => !x[0] && !x[1]).length, n: sp.length}; }"""
+    try:
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(); errs = []
+            def _open(w, h, m):
+                p = br.new_context(viewport={'width': w, 'height': h}, has_touch=m, is_mobile=m).new_page()
+                p.on('pageerror', lambda e: errs.append(str(e))); p.on('dialog', lambda d: d.accept())
+                p.route(lambda u: '127.0.0.1' not in u and not u.startswith('data:') and not u.startswith('blob:') and 'cdnjs' not in u, lambda rt: rt.abort())
+                p.goto(url + '?nosw=1', wait_until='domcontentloaded'); p.wait_for_function("() => localStorage.getItem(LS.sampleId) && document.querySelector('#nvEntry.on')", timeout=20000)
+                p.evaluate(SETUP); p.evaluate("() => _nvOpen(_nvFind(localStorage.getItem(LS.sampleId)), 'make')"); p.wait_for_function("() => wps.length > 5 && (_lastRouteCoords || []).length > 1", timeout=20000); p.wait_for_timeout(500)
+                p.evaluate("async () => { await _refreshElevChart(false); }"); return p
+            pg = _open(1280, 800, False)
+            # PC の上の帯：濃い地のボタンの字が読める（まだ保存していないときの「保存」と、「公開」）
+            ct = pg.evaluate("""() => { const P = s => s.match(/[\\d.]+/g).map(Number), L = c => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }; _setSaveState('dirty');
+                const K = q => { const c = getComputedStyle(document.querySelector(q)), a = L(P(c.color)), b = L(P(c.backgroundColor)); return +((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2); }; const r = {save: K('#hdr .hbtn-save'), share: K('#hdr .hbtn-share')}; _setSaveState('saved'); r.saved = K('#hdr .hbtn-save'); return r; }""")
+            chk(C, 'v344：PC の上の帯の「保存」「公開」の字が読める（地との差 4.5 以上）', min(ct.values()) >= 4.5, str(ct))
+            s0 = pg.evaluate("_st()")
+            chk(C, 'PC の左の列に、開いたマップの高低差の図が出る', s0['svg'] > 500 and s0['ev'] and s0['gpx'] > 1, str(s0))
+            # 全部消すと図も消え、取り消すと戻る
+            ca = pg.evaluate("async () => { const n0 = wps.length; toggleElevPanel(); await new Promise(r => setTimeout(r, 200)); const b0 = document.getElementById('elevChart').innerHTML.length; clearAll(); const a = _st(); closeElevModal(); undoLast(); for (let i = 0; i < 80 && !_elevData; i++) await new Promise(r => setTimeout(r, 100)); await new Promise(r => setTimeout(r, 100)); return {n0, b0, a, b: _st()}; }")
+            chk(C, 'v344：全部消すと高低差の図・詳しい図・GPX の道順も消え、取り消すと戻る', ca['b0'] > 500 and ca['a']['n'] == ca['a']['svg'] == ca['a']['big'] == ca['a']['gpx'] == 0 and not ca['a']['ev'] and ca['b']['n'] == ca['n0'] and ca['b']['svg'] > 500 and ca['b']['gpx'] > 1, str(ca))
+            # 保存済みの別のマップを開く：前のマップの控えは持ち越さない。標高の取得の途中で移っても、前のマップの標高は入らない
+            ld = pg.evaluate("""async () => { const W = ms => new Promise(r => setTimeout(r, ms)); saveSnapshot(); wps[0].name = '前のマップで直した'; undoLast(); saveSnapshot(); redoStack.push(_makeSnapshot()); const b = _st(); _slow = 700; const late = _refreshElevChart(false);
+                const a = _smp(); a.id = 'tB'; a.name = 'マップB'; a.wps = a.wps.slice(0, 1).map(w => Object.assign(w, {name: 'B1'})); a.vps = []; a.routes = {}; a.elevs = {}; loadCourseData(a); const at = _st(); await late; await W(300); const af = _st(); undoLast(); redoAction(); await W(200); const un = _st(); _slow = 0; return {b, at, af, un, names: wps.map(w => w.name)}; }""")
+            chk(C, 'v344：別のマップを開くと、取り消し・やり直しに前のマップの控えが残らない', ld['b']['u'] > 0 and ld['b']['r'] > 0 and ld['at']['u'] == ld['at']['r'] == 0 and ld['at']['btn'] and ld['un']['n'] == 1 and ld['names'] == ['B1'], str(ld))
+            chk(C, 'v344：別のマップを開くと前の高低差の図が消え、あとから届いた前のマップの標高も入らない', ld['at']['svg'] == 0 and ld['af']['svg'] == 0 and not ld['af']['ev'] and ld['af']['gpx'] <= 1, str(ld))
+            # スポットを消して道順が2点未満になっても、図は残らない。経路を待つ間に移っても、前のマップの道順を描かない
+            rt = pg.evaluate("""async () => { const W = ms => new Promise(r => setTimeout(r, ms)); loadCourseData(_smp()); for (let i = 0; i < 80 && !(wps.length > 5 && _elevData); i++) await W(100); const a = _st();
+                routeWps().slice(1).map(w => w.id).forEach(id => deleteWp(id)); const d = _st(); d.route = routeWps().length; loadCourseData(_smp()); for (let i = 0; i < 80 && !(wps.length > 5 && _elevData); i++) await W(100);
+                segCache = {}; let hit = 0; const kb = buildRoutedCoords; buildRoutedCoords = async () => { hit++; const r = await kb(); await W(600); return r; }; const run = doRouting(); await W(200); const b1 = _smp(); b1.id = 'tC'; b1.wps = b1.wps.slice(0, 1); b1.vps = []; b1.routes = {}; b1.elevs = {}; loadCourseData(b1); await run; buildRoutedCoords = kb; await W(300); const e = _st(); e.line = !!routeLine; return {a, d, e, hit}; }""")
+            chk(C, 'v344：スポットを消して道順が無くなると、高低差の図も消える', rt['a']['svg'] > 500 and rt['d']['route'] < 2 and rt['d']['svg'] == 0 and rt['d']['gpx'] <= 1, str(rt))
+            chk(C, 'v344：経路を待つ間に別のマップへ移っても、前のマップの道順を描かない', rt['hit'] == 1 and rt['e']['n'] == 1 and rt['e']['rc'] == 0 and not rt['e']['line'], str(rt))
+            # 新しいマップ：同じ
+            nw = pg.evaluate("""async () => { const W = ms => new Promise(r => setTimeout(r, ms)); loadCourseData(_smp()); for (let i = 0; i < 80 && !(wps.length > 5 && _elevData); i++) await W(100); saveSnapshot(); const b = _st(); _doBackToS1(); await W(200); openNewCourseSheet(); document.getElementById('s1Name').value = 'まっさら'; document.getElementById('s1Area').value = 'どこか'; newCourse();
+                for (let i = 0; i < 60 && !_waUI; i++) await W(100); _waClose(); await W(200); const a = _st(); undoLast(); await W(300); return {b, a, un: _st()}; }""")
+            chk(C, 'v344：新しいマップを作ってすぐ「取り消し」を押しても、前のマップのスポットは出ない', nw['b']['u'] > 0 and nw['a']['name'] == 'まっさら' and nw['a']['u'] == 0 and nw['a']['btn'] and nw['un']['n'] == 0, str(nw))
+            chk(C, 'v344：新しいマップの高低差は、初めの姿（図は空・案内は絵つきの初めの文）', nw['b']['svg'] > 500 and nw['a']['svg'] == 0 and not nw['a']['ev'] and nw['a']['hsvg'] and nw['a']['hint'] == 'クリックで高低差グラフを表示' and nw['a']['gpx'] == 0, str(nw))
+            # 印刷用シート（PC の幅＝出典は右だけ／スマホの幅＝出典が左の端まで来る）
+            for nm, dim in (('PC', (1280, 800, False)), ('390', (390, 844, True)), ('320', (320, 568, True))):
+                p2 = _open(*dim); r = p2.evaluate(SHEET)
+                chk(C, 'v344：印刷用シートの目盛りの棒が、書いてある距離と同じ長さ（' + nm + '）', r['m'] > 0 and abs(r['bar'] / r['m'] - 1) < .03 and r['wrap'], str(r))
+                chk(C, 'v344：印刷用シートの目盛りが、地図の出典の文と重ならない（' + nm + '）', not r['hit'] and r['inn'] and (nm == 'PC' or r['wide'] < .2), str(r))
+                chk(C, 'v344：印刷用シートの一覧で、種類の無い出発・ゴールの印は S・G（印の空の行が無い・' + nm + '）', r['s'] == 'S' and r['g'] == 'G' and r['none'] == 0 and r['n'] > 3, str(r))
+                p2.close()
+            chk(C, 'マップの切り替え・印刷用シートで JS の誤りが出ない', not errs, str(errs[:3])); br.close()
+    except Exception as e:
+        chk(C, 'マップの切り替えの検査を最後まで流せる', False, str(e)[:600])
+    finally:
+        httpd.shutdown()
+
+
 def main():
     if not os.path.exists(INDEX):
         print(f'対象が見つかりません: {INDEX}'); sys.exit(2)
@@ -8051,6 +8131,7 @@ def main():
     new_view_checks(INDEX)       # v303：新しい見る画面（beta/index.html のときだけ）
     new_make_checks(INDEX)       # v313：新しい作る画面（beta/index.html のときだけ）
     walk_area_checks(INDEX)      # v343：歩く範囲と細い道（本番・試し版とも）
+    map_switch_checks(INDEX)     # v344：前のマップの物を持ち越さない・印刷用シート（本番・試し版とも）
 
     # 結果出力
     cats = {}

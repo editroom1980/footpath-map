@@ -664,8 +664,11 @@ body.viewonly #descSec.view-desc textarea{background:#F9F7F4;border-color:#E6DCC
 .sh-body{display:grid;grid-template-columns:1fr 262px;gap:14px;align-items:start}
 .sh-mapbox{position:relative;border:1px solid #E0D6C6;border-radius:4px;overflow:hidden}
 .sh-mapbox img{display:block;width:100%;height:auto}
-.sh-scale{position:absolute;left:9px;bottom:9px;background:rgba(255,255,255,.9);border-radius:3px;padding:3px 6px 2px;font-size:10px;line-height:1.25;color:#3E2A0E}
-.sh-scale i{display:block;height:5px;border:1.4px solid #3E2A0E;border-top:none;margin-bottom:2px}
+/* v344：箱は地図の幅いっぱい＝棒の % が地図の幅に対する割合になる（前は札の幅に対する割合で、300 m の棒が 30 m 分ほどしか無かった）。白い札は u */
+.sh-scale{position:absolute;left:0;right:0;bottom:9px;padding:3px 0 2px;font-size:10px;line-height:1.25;color:#3E2A0E}
+.sh-scale u{position:absolute;left:9px;top:0;bottom:0;min-width:45px;background:rgba(255,255,255,.9);border-radius:3px}
+.sh-scale i{position:relative;display:block;height:5px;border:1.4px solid #3E2A0E;border-top:none;margin:0 0 2px 15px}
+.sh-scale b{position:relative;margin-left:15px;font-weight:400}
 .sh-north{position:absolute;right:9px;top:9px;background:rgba(255,255,255,.9);border-radius:3px;padding:3px 8px;font-size:11px;font-weight:700;text-align:center;line-height:1.15;color:#3E2A0E}
 .sh-sec{font-size:10.5px;font-weight:700;color:#8A7A63;letter-spacing:.05em;margin:0 0 5px}
 .sh-legend{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
@@ -4233,6 +4236,7 @@ async function newCourse() {
   wps=[]; vps=[]; idW=0; idV=0; segCache={}; walkArea=null; _waNet=null; try { _renderCustom(); } catch(_) {}
   _resetBounds();  // 範囲制限を初期化（このあと地域中心を基準点に確定）
   if (document.getElementById('iDesc')) document.getElementById('iDesc').value='';
+  _undoClear(); _elevClear();   // v344：前のマップの控えと高低差を持ち込まない
   redrawList();
   updateDistanceAndTime();  // 空コースなので高低差バンド・距離を非表示にする
 
@@ -4666,7 +4670,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v343';
+const APP_VERSION = 'v344';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -8260,6 +8264,7 @@ function drawLines(allCoords, segList) {
 function redrawStraight() {
   removeLines();
   if (routeWps().length >= 2) drawLines(buildStraightCoords(), buildSegCoordsList());
+  else _elevClear();   // v344：道順が無くなった
   updateDistanceAndTime();
 }
 
@@ -8277,6 +8282,7 @@ function scheduleRouting() {
 
 async function doRouting() {
   if (routeWps().length < 2) return;
+  const seq = _elevSeq;   // v344
   showRtMsg(true);
   try {
     await _prefetchOsrm();
@@ -8319,6 +8325,7 @@ async function doRouting() {
       ];
       const combined = fullCoords.length >= 2 ? fullCoords : allCoords;
 
+      if (seq !== _elevSeq) return;   // v344：経路を待つ間に別のマップへ移った（前のマップの道順を描かない）
       _lastRouteCoords = combined;
       if (viewMode && _routeLineBase) setTimeout(() => _dmRouteSync(), 0);   // v263：道順ができたら朱の点線を合わせる（共有リンクで開いたとき）
       _elevData = null; if (typeof _scrubClear === 'function') _scrubClear();   // v166
@@ -9966,6 +9973,15 @@ function _sheetScale(cssWidth) {
   } catch (_) { return null; }
 }
 
+// 地図の絵には出典の帯（下の右寄せ。狭い画面では左の端まで来る）も写る。目盛りの札とぶつかるときは、帯の高さ（地図の高さに対する割合）を返す（v344）
+function _sheetLift(ratio) {
+  const m = document.getElementById('map'), a = m && m.querySelector('.leaflet-control-attribution');
+  if (!a) return 0;
+  const M = m.getBoundingClientRect(), A = a.getBoundingClientRect();
+  if (!(M.width > 0) || !(M.height > 0) || !(A.height > 0)) return 0;
+  return A.left - M.left < ratio * M.width + 90 ? (M.bottom - A.top) / M.height : 0;   // 90：札の左の余白と字の分（紙の地図は画面より小さいことがあるので多めに）
+}
+
 // 凡例：このコースで実際に使っている種別だけを、地図と同じ○で並べる
 function _sheetLegend() {
   const rows = [];
@@ -9985,14 +10001,14 @@ function _sheetLegend() {
 }
 
 function _sheetHtml(imgUrl, cssWidth) {
-  const sc   = _sheetScale(cssWidth);
+  const sc   = _sheetScale(cssWidth), pc = sc ? (sc.ratio * 100).toFixed(2) + '%' : '', lift = sc ? _sheetLift(sc.ratio) : 0;
   const dist = (document.getElementById('distDisp') || {}).textContent || '';
   const time = (document.getElementById('timeDisp') || {}).textContent || '';
   const desc = ((document.getElementById('iDesc') || {}).value || '').trim();
   const spots = wps.filter(w => w.type !== 'node' && w.name && w.name.trim()).map(w => {
     const m = _markInner(w, 11);                       // 数字・S/G・種類の絵（v155）
     const tc = (WT.find(x => x.v === w.type) || WT[0]).c;
-    const mark = m.svg ? _typeSvg(w.type, 11, tc) : escHtml(m.html);
+    const mark = (m.svg && _typeSvg(w.type, 11, tc)) || escHtml(m.txt || m.html);   // v344：種類の絵が無い出発・ゴールは S・G（空になっていた）
     const cat2 = (_isNumbered(w) && _hasCatIcon(w)) ? _typeSvg(w.type, 11, tc) : '';   // 番号の横に種類の絵（v157）
     return '<div class="sh-spot"><b>' + mark + '</b>' + (cat2 ? '<i class="sh-cat">' + cat2 + '</i>' : '') + '<span>' + escHtml(w.name.replace(/\n/g, ' ')) + '</span></div>';
   }).join('');
@@ -10015,8 +10031,9 @@ function _sheetHtml(imgUrl, cssWidth) {
     +   '<div class="sh-mapbox">'
     +     '<img src="' + imgUrl + '" alt="コースの地図">'
     +     '<div class="sh-north">↑<br>北</div>'
-    +     (sc ? '<div class="sh-scale"><i style="width:' + (sc.ratio * 100).toFixed(2) + '%"></i>'
-    +           (sc.meters >= 1000 ? (sc.meters / 1000) + ' km' : sc.meters + ' m') + '</div>' : '')
+    +     (sc ? '<div class="sh-scale"' + (lift ? ' style="bottom:calc(' + (lift * 100).toFixed(2) + '% + 6px)"' : '') + '>'
+    +           '<u style="width:calc(' + pc + ' + 12px)"></u><i style="width:' + pc + '"></i><b>'
+    +           (sc.meters >= 1000 ? (sc.meters / 1000) + ' km' : sc.meters + ' m') + '</b></div>' : '')
     +   '</div>'
     +   '<div>'
     +     '<div class="sh-sec">凡例</div><div class="sh-legend">' + _sheetLegend() + '</div>'
@@ -10212,6 +10229,10 @@ function saveSnapshot(snap) {
   updateUndoRedoBtns();
 }
 
+/* v344：別のマップへ移ったら、前のマップの控えを持ち越さない（新しいマップで取り消すと、前のマップのスポットが出て、そのまま保存されていた）。
+   _opSeq も進める＝前のマップで出した「元に戻す」の知らせを、移ったあとに押しても効かせない */
+function _undoClear() { undoStack.length = 0; redoStack = []; _opSeq++; updateUndoRedoBtns(); }
+
 // 書き足した道だけが違う控えか（v341）。道を足す・消すときはルートを引き直さないので、その取り消し・やり直しでも引き直さない（電波が無いと直線になり、距離まで変わっていた）
 function _snapRoadsOnly(s){
   const n = _makeSnapshot(), k = o => JSON.stringify([o.idW, o.idV, o.wps, o.vps]);
@@ -10274,6 +10295,7 @@ function clearAll() {
   saveSnapshot();
   _clearAllMarkers();
   wps=[]; vps=[]; segCache={};
+  _elevClear();   // v344
   redrawList(); updateDistanceAndTime();
 }
 
@@ -12974,21 +12996,39 @@ async function toggleElevPanel() {
   }
 }
 
+/* v344：道順と高低差を、まだ何も無いときの姿に戻す（道順が無くなった・別のマップに移った）。
+   前は消す所が無く、PC の左の列に前のマップの図が残り、GPX にも前の道順が入った */
+let _elevSeq = 0;            // 取得の途中で片づけたら、あとから届いた前のマップの道順・標高を捨てる
+let _elevHint0 = null;       // 左の列の案内の、初めの中身
+function _elevClear() {
+  _elevSeq++;
+  if (_elevFetchTimer) { clearTimeout(_elevFetchTimer); _elevFetchTimer = null; }
+  _elevData = null; _lastRouteCoords = null;
+  if (typeof _scrubClear === 'function') _scrubClear();
+  ['miniElevSvg', 'mobileElevSvg'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+  const st = document.getElementById('mobileElevStats'); if (st) st.textContent = '';
+  const h = document.getElementById('miniElevHint'); if (h && _elevHint0 != null) h.innerHTML = _elevHint0;
+  _showElevMsg('コースポイントを2点以上追加してください');
+}
+
 async function _refreshElevChart(openModal) {
   const rw = routeWps();
   if (rw.length < 2) { _showElevMsg('コースポイントを2点以上追加してください'); return; }
   const coords = _lastRouteCoords || buildStraightCoords();
   if (!coords || coords.length < 2) { _showElevMsg('ルートを作成してください'); return; }
   _showElevMsg('標高データ取得中...');
+  const seq = _elevSeq;
   try {
     const pts = _sampleCoords(coords, 50);
     const elevs = await _fetchElevs(pts);
+    if (seq !== _elevSeq) return;   // v344：待つ間に別のマップへ移った
     _elevData = {pts, elevs};
     updateDistanceAndTime(_lastRouteCoords);   // 登りの時間を所要時間へ反映
     _persistDerivedQuietly();                  // 次に開くとき標高サーバを呼ばずに済むように（v127）
     _drawMiniChart(pts, elevs);   // サイドバーのミニチャートに描画
     if (openModal !== false) _drawElevChart(pts, elevs); // モーダル内描画（自動fetchはスキップ）
   } catch(e) {
+    if (seq !== _elevSeq) return;   // v344
     _showElevMsg('標高データの取得に失敗しました（インターネット接続を確認して再試行）');
   }
 }
@@ -13152,7 +13192,7 @@ function _drawMiniChart(pts, elevs) {
   const miniSvg = document.getElementById('miniElevSvg');
   const hint = document.getElementById('miniElevHint');
   if (!miniSvg) return;
-  if (hint) hint.textContent = '📈 クリックで詳細を表示';
+  if (hint) { if (_elevHint0 == null) _elevHint0 = hint.innerHTML; hint.textContent = '📈 クリックで詳細を表示'; }
   const dists = _calcElevDists(pts);
   const totalM = dists[dists.length-1];
   const minE=Math.min(...elevs), maxE=Math.max(...elevs), rng=maxE-minE||1;
@@ -13284,6 +13324,8 @@ function _fdBuild(){               // 1回だけ作る
   out.push(dots.map(c => c + ' svg').join(',') + '{stroke:#2E78AE!important}');
   out.push(dots.map(c => c + ' svg[fill="#fff"]').join(',') + '{fill:#2E78AE!important}');
   out.push(['.vip-dot2', '.wp-dot.cat', '.ro-badge.cat'].map(c => 'body.fd ' + c).join(',') + '{border-color:#E8A83A!important}');   // 2つ目の丸（種類）は山吹の縁
+  // v344：濃い地に白い字のボタン。字の白は読み替えないので、後ろに置いた .hbtn の濃い字の方が勝って読めなくなっていた（保存済み・失敗は元から強い決まりなのでそのまま）
+  out.push(':where(body.fd) .hbtn-save,:where(body.fd) .hbtn-share{color:#fff}');
   // v277：手書きの地の色は、自動の上書き（out）と同じ強さ（:where）で前に置く。前と同じく、後ろの自動の上書きがあればそちらが勝つ（見た目を変えない）
   el.textContent = 'body.fd{--brand:#2E78AE;--brand-lite:#2F7BB3;--brand-soft:#EAF2F9;--brand-grad:linear-gradient(135deg,#2F7BB3,#2E78AE);--brand-sh:rgba(46,120,174,.32);--t-sub:#4A6A8A}\n'
     + 'body:where(.fd){background:#F7EEDC;color:#1C3550}\n'
@@ -13772,6 +13814,7 @@ function loadCourseData(data) {
 
   _clearAllMarkers();
   wps=[]; vps=[];
+  _undoClear(); _elevClear();   // v344：前のマップの控えと高低差を持ち込まない
 
   setTimeout(() => {
     if (!leafMap) initMap(); else leafMap.invalidateSize();

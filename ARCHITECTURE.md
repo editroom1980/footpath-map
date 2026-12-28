@@ -40,7 +40,7 @@
 | `routeLine` / `_routeLineBase` | 画面上のルート線（**v117以降は切れ端の集まり**）/ **その素の座標**（データ準拠） |
 | `routeCasing` | ルート線の下に敷く白い実線（v103）。**表示専用** |
 | `routeDirs` | 進行方向の三角。**表示専用** |
-| `_lastRouteCoords` | 実際に採用されたルート座標。**GPX・距離・高低差の出どころ** |
+| `_lastRouteCoords` | 実際に採用されたルート座標。**GPX・距離・高低差の出どころ**。マップを移る・道順が無くなるときは `_elevClear()` で空にする（v344） |
 | `hitOverlays` | 区間ごとの当たり判定用の透明な線 |
 | `courseInfo` / `currentCourseId` | 開いているコースの名称等 / そのID |
 | `viewMode` | 閲覧モード（タップで写真・解説を出す） |
