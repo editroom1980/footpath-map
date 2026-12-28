@@ -14,7 +14,7 @@
 |---|---|
 | 実体 | **単一ファイル `index.html`**（HTML + CSS + インラインJS、約5,900行）＋ `sw.js`（オフライン用・約120行） |
 | 外部依存 | CDN(cdnjs)の **Leaflet 1.9.4** / **html2canvas 1.4.1** / **qrcodejs 1.0.0** の3本だけ |
-| 外部サービス | 地図タイル（OSM・地理院・OpenTopoMap・CARTO）／経路 **OSRM公開デモ**／標高 **地理院API**／住所検索 Nominatim |
+| 外部サービス | 地図タイル（OSM・地理院・OpenTopoMap。CARTO は鍵が要るようになり v346 でやめた）／経路 **OSRM公開デモ**／標高 **地理院API**（止まっているときは地理院の標高タイル。v346）／住所検索 Nominatim |
 | 配信 | GitHub Pages（`editroom1980/footpath-map`）。push で自動公開 |
 | 保存 | コース＝**localStorage**（約5MB）／写真＝**IndexedDB**／どちらも端末内のみ。サーバに何も送らない |
 | 認証 | 無し。アカウント不要 |
@@ -156,6 +156,7 @@
    ↓ buildRoutedCoords()            区間ごとに 手描きの道→OSRM→直線 の順で座標を作る
    ↓ _despikeSeg()                  ほぼ180°の極小な折返し（ひげ）だけ除去。角は残す
 _lastRouteCoords / _routeLineBase   ← ★これが「実データ」。GPX・距離・高低差はここから
+   ↓ _raCoords()                    ★表示専用（v346）：藍・白の地図のとき、地図の道（地理院）の真ん中へ寄せる。道の無い所と「まっすぐ」にした区間（`_raStraight`）は元のまま
    ↓ _buildDisplayCoords()          ★表示専用：往復区間だけ右へずらす
 routeLine.setLatLngs(...)           ← 画面に出る赤い破線
    ├ routeCasing                    ★表示専用：同じ座標の白い実線を「下」に敷く（v103）
@@ -164,7 +165,7 @@ routeLine.setLatLngs(...)           ← 画面に出る赤い破線
 
 **表示専用（`routeCasing`）の約束**
 - すべて `interactive:false`。当たり判定（`hitOverlays`）には**絶対に使わない**。
-- 座標は必ず `_buildDisplayCoords()` の結果を共有する（別々に作るとずれる）。
+- 座標は必ず `_dispCoords()`（＝`_raCoords()` → `_buildDisplayCoords()`）の結果を共有する（別々に作るとずれる）。
 - `removeLines()` で必ず消す。消し忘れると古い線が残る。
 - **進行方向は「30pxごとの小さな三角」で示す**（v112、`routeDirs`／`_buildDirMarks`）。
   置き方は3つのきまり：①破線 `DIR_EVERY_DASHES` 本ごと ②スポットの手前に必ず1つ
@@ -271,8 +272,8 @@ routeLine.setLatLngs(...)           ← 画面に出る赤い破線
 > （実測：調整点17個のコースが 2.36km → 7.43km）。取り込み時にその旨を明示している。
 > 道順をそのまま残す用途では **JSON** を使う。
 
-> **手描きの道(customPaths)はコース単位ではなくアプリ全体で共有**（`LS.custompaths`）。
-> `loadCourseData()` はコースに手描きの道が入っているときだけ上書きし、空なら現状維持＝消さない。
+> **手描きの道(customPaths)はコースごと**（v346。保存データの `customPaths`。`LS.custompaths` は今開いているコースの分）。
+> `loadCourseData()` は開いたコースの道に入れ替える（`_custOf`・`_custSet`）。保存に `customPaths` の無い古いコースだけ、近くの物を引き継ぐ。
 
 ---
 

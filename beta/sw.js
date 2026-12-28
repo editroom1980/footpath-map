@@ -18,7 +18,6 @@ const TILE_MAX   = 1200;                     // 保存するタイルの上限�
 const TILE_HOSTS = [
   'tile.openstreetmap.org',
   'tile.openstreetmap.fr',
-  'basemaps.cartocdn.com',
   'tile.opentopomap.org',
   'cyberjapandata.gsi.go.jp',
 ];
