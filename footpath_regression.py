@@ -7349,10 +7349,10 @@ def new_make_checks(index_path):
                 rt['h'] == 'ルートの引き方' and rt['rows'] == rt['secs'] and rt['secs'] > 0 and not rt['st'] and r1['st'] and r1['on'] == 'on' and r1['u'] == rt['u'] + 1 and r2 == r1['u']
                 and not r3['st'] and r3['u'] == r1['u'] + 1, str(rt) + str(r1) + str(r2) + str(r3))
             pg.evaluate("() => openStartPick(true)"); pg.wait_for_timeout(400)
-            sp0 = pg.evaluate("() => ({page: _nvmPage, rows: document.querySelectorAll('#nvm .nvmsh [data-act=spick]').length, dis: document.querySelector('#nvm .nvmsh [data-act=sgo]').disabled, h: document.querySelector('#nvm .nvmsh h2').textContent})")
+            sp0 = pg.evaluate("() => ({page: _nvmPage, rows: document.querySelectorAll('#nvm .nvmsh [data-act=spick]').length, dis: document.querySelector('#nvm .nvmsh [data-act=stgo]').disabled, h: document.querySelector('#nvm .nvmsh h2').textContent})")
             pg.click('#nvm .nvmsh [data-act=spick] >> nth=1'); pg.wait_for_timeout(200)
             sid2 = pg.evaluate("() => _spSel")
-            pg.click('#nvm .nvmsh [data-act=sgo]'); pg.wait_for_timeout(400)
+            pg.click('#nvm .nvmsh [data-act=stgo]'); pg.wait_for_timeout(400)
             sp1 = pg.evaluate("(id) => ({st: _isStart(wps.find(w => w.id === id)), page: _nvmPage})", sid2)
             pg.evaluate("() => undoLast()"); pg.wait_for_timeout(300)
             chk(C, '出発点を決めるは見本 3-14 のシート（ルートから近い順・選ぶまで押せない）。選んで「ここを出発点にする」で出発点になる',
@@ -8035,6 +8035,122 @@ def walk_area_checks(index_path):
         except Exception: pass
 
 
+def pc_sheet_checks(index_path):
+    """v345：PC・タブレットの幅と、iPhone の横向きで、新しい画面の窓（#nvm）と札が見える。
+    v307〜v344 は幅768以下でしか #nvm を出しておらず、PC では置く・一覧にもどる・スポットのカードが、横向きでは札が全部見えなかった（本番・試し版の両方で流す）。"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver
+    class _Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    socketserver.TCPServer.allow_reuse_address = True
+    C = 'PC と横向きの窓'
+    try:
+        httpd = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(_Quiet, directory=REPO_DIR)); httpd.daemon_threads = True
+    except Exception as e:
+        chk(C, 'ローカル配信を起動できる', False, str(e)); return
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{httpd.server_address[1]}/' + ('beta/index.html' if IS_BETA else 'index.html')
+    SETUP = """() => { window.__noAutoSave = true; _boxCfgCache = null; fetchOSRM = async (k, pts) => { const c = pts.map(p => [p.lat, p.lng]); segCache[k] = c; return c; };
+        _fetchElevs = async pts => pts.map((p, i) => 100 + 20 * Math.sin(i / 4)); _dmGet = async () => []; _waOsm = async () => [];
+        window._box = q => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(), c = getComputedStyle(e); return (c.display === 'none' || c.visibility === 'hidden' || r.width < 2 || r.height < 2) ? null : [r.left, r.top, r.right, r.bottom].map(Math.round); };
+        window._win = () => { const b = _box('#nvm .nvmsh'), m = _box('#map'); if (!b || !document.getElementById('nvm').classList.contains('shon')) return {ok: false, page: _nvmPage, b};
+            const x = (b[0] + b[2]) / 2, y = b[1] + 24, t = document.elementFromPoint(x, y); return {ok: !!(t && t.closest('#nvm .nvmsh')) && b[0] >= m[0] && b[1] >= m[1] && b[2] <= m[2] && b[3] <= m[3], page: _nvmPage, b, m}; };
+        window._hits = q => { const L = [...document.querySelectorAll(q)].map(e => [e.innerText.trim().split('\\n')[0] || e.className, e.getBoundingClientRect(), getComputedStyle(e)]).filter(x => x[2].display !== 'none' && x[2].visibility !== 'hidden' && x[1].width > 1), o = [];
+            for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i][1], b = L[j][1]; if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) o.push(L[i][0] + '×' + L[j][0]); } return {n: L.map(x => x[0]), o}; }; }"""
+    try:
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(); errs = []
+            def _open(w, h, m, q='', make=True):
+                p = br.new_context(viewport={'width': w, 'height': h}, has_touch=m, is_mobile=m).new_page()
+                p.on('pageerror', lambda e: errs.append(str(e))); p.on('dialog', lambda d: d.accept())
+                p.route(lambda u: '127.0.0.1' not in u and not u.startswith('data:') and not u.startswith('blob:') and 'cdnjs' not in u, lambda rt: rt.abort())
+                p.goto(url + '?nosw=1' + q, wait_until='domcontentloaded')
+                if make:
+                    p.wait_for_function("() => localStorage.getItem(LS.sampleId) && document.querySelector('#nvEntry.on')", timeout=20000)
+                    p.evaluate(SETUP); p.evaluate("() => _nvOpen(_nvFind(localStorage.getItem(LS.sampleId)), 'make')")
+                p.wait_for_function("() => wps.length > 5 && (_lastRouteCoords || []).length > 1", timeout=20000); p.wait_for_timeout(700)
+                if not make: p.evaluate(SETUP)
+                return p
+            # PC：マウスだけで、置く → 種類 → 名前 → 置く → 一覧 → 保存してもどる
+            for W, H in ((1280, 800), (820, 1180)):
+                nm = str(W); p = _open(W, H, False); n0 = p.evaluate("wps.length"); m = p.evaluate("_box('#map')"); x = m[0] + (m[2] - m[0]) * .8; y = m[1] + (m[3] - m[1]) * .3
+                hint = p.evaluate("[document.getElementById('tbar-st').textContent, document.getElementById('tbar-st').title, document.getElementById('btnWp').title, document.getElementById('wpEmpty').textContent]")
+                chk(C, 'v345：案内の文が、置く動き（長押しだけ）と合っている（' + nm + '）', all('長押し' in t and 'クリック' not in t for t in hint), str(hint))
+                p.mouse.click(x, y); p.wait_for_timeout(500); c1 = p.evaluate("wps.length") - n0
+                p.mouse.move(x, y); p.mouse.down(); p.wait_for_timeout(900); p.mouse.up(); p.wait_for_timeout(700); w1 = p.evaluate("_win()")
+                chk(C, 'v345：長押しすると種類の窓が地図の中に見える・クリックだけでは置かない（' + nm + '）', c1 == 0 and w1['ok'] and w1['page'] == 'etype', str([c1, w1]))
+                if not w1['ok']: p.close(); continue
+                bk = p.evaluate("['#tbar','#pcHint','#pcBl','#walkTip'].filter(q => _box(q))")
+                chk(C, 'v345：窓の後ろの道具・案内・左下の札は休む（' + nm + '）', bk == [], str(bk))
+                if W >= 1000:
+                    ov = p.evaluate("(() => { document.getElementById('rtMsg').style.display = 'block'; showToast('知らせの札の場所'); const w = _box('#nvm .nvmsh'), h = ['#rtMsg', '#toastBox'].map(q => [q, _box(q)]).filter(x => !x[1] || x[1][0] < w[2]); document.getElementById('rtMsg').style.display = 'none'; return h; })()")
+                    chk(C, 'v345：知らせと「ルートを計算中」が、窓に重ならない（' + nm + '）', ov == [], str(ov))
+                p.locator('#nvm .nvetc').nth(1).click(); p.wait_for_timeout(800); p.fill('#mName', '検査の場所'); p.click('#nveSpOk'); p.wait_for_timeout(800)
+                p.click('.hbtn-back'); p.wait_for_timeout(700); w2 = p.evaluate("_win()")
+                chk(C, 'v345：置いてから「一覧」を押すと、もどる窓が見える（' + nm + '）', w2['ok'] and w2['page'] == 'eback' and p.evaluate("wps.some(w => w.name === '検査の場所')"), str(w2))
+                p.click('#nvm [data-act=bsave]'); p.wait_for_function("() => document.querySelector('#nvEntry.on')", timeout=8000)
+                sv = "() => getCourses().some(c => (c.wps || []).some(w => w.name === '検査の場所'))"; t0 = p.evaluate(sv)
+                for _ in range(40):
+                    if p.evaluate(sv): break
+                    p.wait_for_timeout(100)
+                chk(C, 'v345：「保存してもどる」で一覧へもどり、置いた場所が残る（' + nm + '）', p.evaluate(sv), str([t0, _, p.evaluate("getCourses().map(c => [c.name, (c.wps || []).length])")])); p.close()
+            # PC：同じ入れ物の窓が全部見え、地図からはみ出さない（低い画面でも）
+            for W, H in ((1280, 800), (1000, 560)):
+                p = _open(W, H, False); bad = {}
+                p.evaluate("() => toggleViewMode()"); p.wait_for_timeout(900); cov = p.evaluate("_nvmPage")
+                for k in ('spot', 'pts', 'rec', 'goal', 'find', 'info', 'set'):
+                    p.evaluate("k => { _nvmClose(); if (k === 'spot') _nvmSpot(wps.find(w => w.type !== 'node').id); else if (k === 'find') openFindSheet(); else if (k === 'goal') openGoalCard(); else _nvmOpen(k); }", k); p.wait_for_timeout(420)
+                    r = p.evaluate("_win()"); 
+                    if not r['ok']: bad[k] = r
+                chk(C, f'v345：見る画面の窓7つが、地図の中に全部見える（{W}×{H}）', not bad, str(bad)[:500])
+                chk(C, f'v345：PC では表紙の窓を重ねて出さない（最初の案内がある・{W}×{H}）', cov is None, str(cov))
+                p.evaluate("() => { _nvmClose(); openFindSheet(); }"); p.wait_for_timeout(400); p.evaluate("() => _nvmPickStart()"); p.wait_for_timeout(400)
+                d = p.evaluate("(() => { const a = _box('#nvmPick .x'), m = _box('#map'); return a && [(a[0] + a[2] - m[0] - m[2]) / 2, (a[1] + a[3] - m[1] - m[3]) / 2]; })()")
+                chk(C, f'v345：「マップで選ぶ」の＋が、地図の真ん中と合う（{W}×{H}）', bool(d) and max(abs(v) for v in d) <= 1, str(d)); p.close()
+            # PC：共有リンクを開いた人が、スポットのカードを読める
+            p = _open(1280, 800, False, '&course=sample.json', False); p.evaluate("() => _nvmSpot(wps.find(w => w.type !== 'node').id)"); p.wait_for_timeout(500); r = p.evaluate("_win()")
+            chk(C, 'v345：共有リンクを PC で開いても、スポットのカードが見える', r['ok'] and r['page'] == 'spot' and p.evaluate("document.body.classList.contains('viewonly')"), str(r))
+            NUM = "() => { const b = [...document.querySelectorAll('#nvm .nvmsh [data-act=sgo]')], o = []; for (let i = 0; i < b.length; i++) { const e = document.querySelectorAll('#nvm .nvmsh [data-act=sgo]')[i], v = e.dataset.v; e.click(); o.push(v === String(_viewInfoId) && _nvmPage === 'spot'); } return o; }"
+            nr = p.evaluate(NUM); chk(C, 'v345：カードの番号を押すと、そのスポットのカードに変わる（PC・共有リンク）', len(nr) > 3 and all(nr), str(nr)); p.close()
+            p = _open(390, 844, True); p.evaluate("() => { toggleViewMode(); _nvmSpot(wps.find(w => w.type !== 'node').id); }"); p.wait_for_timeout(600); nr = p.evaluate(NUM)
+            chk(C, 'v345：カードの番号を押すと、そのスポットのカードに変わる（スマホの縦）', len(nr) > 3 and all(nr), str(nr)); p.close()
+            # 番号で移ると、印が窓に隠れない所へ出て、離れた場所の「ここには○か所」は残らない（回した地図でも）
+            SEE = """async rot => { const W = ms => new Promise(r => setTimeout(r, ms)); toggleViewMode(); await W(700); _nvmClose(); if (rot) _setMapBearing(rot); const o = _stampOrder(), z = wps.find(w => w.type !== 'node' && o.indexOf(w) < 0); _nvmSpot(o[1].id, [o[1].id, z.id]); await W(300);
+                const g = () => /ここには/.test(document.querySelector('#nvm .nvmsb').innerText), r = {g0: g(), bad: []};
+                for (let i = 2; i < o.length; i++) { document.querySelectorAll('#nvm .nvmstrip [data-act=sgo]')[i].click(); await W(900); const M = document.getElementById('map').getBoundingClientRect(), q = leafMap.latLngToContainerPoint([o[i].lat, o[i].lng]), C = leafMap.getSize().divideBy(2), k = _mapBearing * Math.PI / 180, dx = q.x - C.x, dy = q.y - C.y;
+                    const x = M.left + C.x + dx * Math.cos(k) - dy * Math.sin(k), y = M.top + C.y + dx * Math.sin(k) + dy * Math.cos(k), e = document.elementFromPoint(x, y); if (!(e && e.closest('#map')) || g() || _viewInfoId !== o[i].id) r.bad.push([i, Math.round(x), Math.round(y), g(), e && (e.className || e.id)]); }
+                return r; }"""
+            for W, H, m, rot in ((390, 844, True, 0), (390, 844, True, 70), (320, 568, True, 0), (852, 393, True, 0), (1000, 600, False, 0), (1280, 800, False, 0)):
+                p = _open(W, H, m); r = p.evaluate(SEE, rot); p.close()
+                chk(C, f'v345：番号で移った場所の印が窓に隠れず、別の場所の札も残らない（{W}×{H}' + ('・地図を回して' if rot else '') + '）', r['g0'] and not r['bad'], str(r)[:400])
+            # Esc と、戻す確かめの窓
+            p = _open(1280, 800, False); p.evaluate("() => _nvmOpen('eback')"); p.wait_for_timeout(500); w0 = p.evaluate("_box('#nvm .nvmsh')"); p.evaluate("() => { _nvAsk({t: '開いたときの状態に戻しますか？', d: '一覧から開いたときの状態にもどります。今回直したところは消え、あとから取り出せません。', ok: '戻す', red: true}); }"); p.wait_for_timeout(300)
+            ak = p.evaluate("[_box('#nvask .sh'), _box('#nvm .nvmsh')]"); p.keyboard.press('Escape'); p.wait_for_timeout(300); e1 = p.evaluate("[_nvAskDone === null, _nvmPage, !!_box('#nvm .nvmsh')]"); p.keyboard.press('Escape'); p.wait_for_timeout(500); e2 = p.evaluate("_nvmPage")
+            chk(C, 'v345：PC の確かめの窓は、開いている窓と同じ所に入れ替わる（重ならない）', bool(w0 and ak[0]) and ak[1] is None and ak[0][0] == w0[0] and ak[0][2] == w0[2] and ak[0][3] == w0[3], str([w0, ak]))
+            chk(C, 'v345：Esc で、確かめの窓・窓の順に1つずつ閉じる', e1 == [True, 'eback', True] and e2 is None, str([e1, e2])); p.close()
+            # iPhone の横向き：縦と同じ札が出て、重ならない。高低差の図も切れない
+            Q = '#nvm > .nvmt, #nvm > .nvmseg, #nvm .nvetb, #mobileElevBand, #nvm .nvehint:not([hidden])'
+            for W, H in ((852, 393), (667, 375), (932, 430)):
+                p = _open(W, H, True); r = p.evaluate("q => _hits(q)", Q); nm = f'{W}×{H}'
+                chk(C, 'v345：横向きの作る画面に、もどる・設定・公開・取り消しの札が出る（' + nm + '）', all(p.evaluate("q => !!_box(q)", q) for q in ('.nvm-back', '.nvm-set', '.nvm-pub', '.nvm-undo', '.nvm-here', '#nvm .nvetb')), str(r['n']))
+                chk(C, 'v345：横向きの作る画面で、札が重ならない（' + nm + '）', not r['o'] and len(r['n']) > 6, str(r['o']))
+                sv = p.evaluate("(() => { const a = _box('#mobileElevBand'), b = _box('#mobileElevSvg'); return [a, b]; })()")
+                chk(C, 'v345：横向きの高低差の図が、帯の中に全部入る（' + nm + '）', bool(sv[0] and sv[1]) and sv[1][3] <= sv[0][3], str(sv))
+                p.evaluate("() => _nveTool('custom')"); p.wait_for_timeout(500); r = p.evaluate("q => _hits(q)", Q)
+                chk(C, 'v345：横向きで「道を書き足す」の案内が、取り消し・現在地を隠さない（' + nm + '）', not r['o'], str(r['o']))
+                EL = "async () => { _setElevExpanded(true); await new Promise(r => setTimeout(r, 700)); const c = document.getElementById('mobileElevChev').getBoundingClientRect(), t = document.elementFromPoint((c.left + c.right) / 2, (c.top + c.bottom) / 2), s = document.getElementById('mobileElevSvg').getBoundingClientRect(), x = [...document.querySelectorAll('#mobileElevSvg text')].map(e => e.getBoundingClientRect().right), h = _hits(Q0), o = {close: !!(t && t.closest('#mobileElevBand')), o: h.o, over: Math.max(...x) - s.right}; _setElevExpanded(false); await new Promise(r => setTimeout(r, 700)); return o; }".replace('Q0', json.dumps(Q))
+                ev = p.evaluate(EL); chk(C, 'v345：横向きで高低差をひらいても「とじる」が押せ、札が重ならず、右端の字も切れない（作る・' + nm + '）', ev['close'] and not ev['o'] and ev['over'] <= .5, str(ev))
+                p.evaluate("() => { _nveTool('wp'); toggleViewMode(); }"); p.wait_for_timeout(1000); cov = p.evaluate("_win().page"); p.evaluate("() => _nvmClose()"); p.wait_for_timeout(400); r = p.evaluate("q => _hits(q)", Q)
+                chk(C, 'v345：横向きの見る画面も、札が出て重ならない（' + nm + '）', not r['o'] and p.evaluate("!!_box('.nvm-back') && !!_box('.nvm-set')"), str([cov, r]))
+                ev = p.evaluate(EL); chk(C, 'v345：横向きで高低差をひらいても「とじる」が押せ、札が重ならず、右端の字も切れない（見る・' + nm + '）', ev['close'] and not ev['o'] and ev['over'] <= .5, str(ev)); p.close()
+            chk(C, 'PC と横向きの窓で JS の誤りが出ない', not errs, str(errs[:3])); br.close()
+    except Exception as e:
+        chk(C, 'PC と横向きの窓の検査を最後まで流せる', False, str(e)[:600])
+
+
 def map_switch_checks(index_path):
     """v344：別のマップへ移ったときに前のマップの物を持ち越さない（取り消し・高低差・GPX）、PC の上の帯の字、印刷用シートの目盛りと印。
     通信に頼らないよう、標高はここで作った物に差し替える（本番・試し版の両方で流す）。"""
@@ -8132,6 +8248,7 @@ def main():
     new_make_checks(INDEX)       # v313：新しい作る画面（beta/index.html のときだけ）
     walk_area_checks(INDEX)      # v343：歩く範囲と細い道（本番・試し版とも）
     map_switch_checks(INDEX)     # v344：前のマップの物を持ち越さない・印刷用シート（本番・試し版とも）
+    pc_sheet_checks(INDEX)       # v345：PC・横向きで窓と札が見える（本番・試し版とも）
 
     # 結果出力
     cats = {}
