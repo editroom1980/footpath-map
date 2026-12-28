@@ -57,6 +57,7 @@
   wps:[{id,type,name,desc,tel,url,dwell,fitBefore,fitAfter,onRoute,lat,lng,labelDir,photos[]}],
   vps:[{id,segAfter,fitBefore,fitAfter,lat,lng,order}],
   customPaths:[{id,pts:[[lat,lng],…]}],      // 手描きの道
+  walkArea:{ b:[南,西,北,東], os:[[形,種類,名前の番号]], nm:[名前], ex:[[形,1＝外した,端の印]] }, // 歩く範囲と細い道（v343）。os＝範囲の中の OSM の道、ex＝OSM に無い細い道。端の印：1・2＝始め・終わりを隣の道につながない、4・8＝始め・終わりは足した道にもつなぐ。形は _waEnc の短い文字。決めていなければ書かない。配るリンクには入れない
   routes:{ "lng,lat;lng,lat": [[lat,lng],…] }, // 区間ごとの道順（v119）。読み込み時に segCache へ戻す
   elevs: { "lat,lng": m },                     // 点ごとの標高（v127）。読み込み時に elevCache へ戻す。routes と共に計算後に静かに書き足される
   kokoroe: "この地域からのお願い",              // 歩く人の心得の地域の追記（v137）。標準の文は KOKOROE 定数
@@ -188,9 +189,10 @@ routeLine.setLatLngs(...)           ← 画面に出る赤い破線
 区間（スポット→スポット、間に調整点があればその区切り）ごとに、次の順で座標を決める：
 
 1. **手描きの道**（手描きの道）が有効で、その区間に沿えるなら手描きの道を使う
-2. それ以外は **`ROUTERS` の経路サーバ**（OSRM形式）へ問い合わせる
-3. どれも失敗したら**直線**にし、`_warnRouteFallback()` で知らせる（30秒に1回まで）
-4. 手動モード（両端の fit が false）は最初から直線
+2. 歩く範囲（`walkArea`・v343）を決めていて、両端がその中なら、端末の中の道の網（`_waRoute`。OSM の道＋足した細い道＋手描きの道）で引く。遠回りのときだけ 3 と比べて短い方
+3. それ以外は **`ROUTERS` の経路サーバ**（OSRM形式）へ問い合わせる
+4. どれも失敗したら**直線**にし、`_warnRouteFallback()` で知らせる（30秒に1回まで）
+5. 手動モード（両端の fit が false）は最初から直線
 
 同じ区間の結果は `segCache` に貯めて再利用する。
 

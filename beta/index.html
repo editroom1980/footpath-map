@@ -1179,7 +1179,7 @@ body.embed #nextBar{display:none!important}
 .fsh > .ds-row, #descSheet > .ds-row, #kokoroeSheet > .ds-row, #infoSheet > .ds-row, #guideSheet > .ds-row, #renameSheet > .ds-row{
   position:sticky;bottom:calc(-1 * max(16px, var(--sab)));z-index:2;background:#fff;margin-left:-16px;margin-right:-16px;padding:10px 16px max(16px, var(--sab));box-shadow:0 -1px 0 rgba(0,0,0,.06)}
 .sd-btn.ghost{background:#EEE5D8;color:#4A2E0E}
-.sd-btn[hidden]{display:none!important}
+.sd-btn[hidden],#ppArea[hidden]{display:none!important}
 .sd-more{border:1px solid #E6DCCB;border-radius:10px;padding:0 10px;margin-top:4px;background:#FCFAF6}
 .sd-more summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;font-size:13px;font-weight:700;color:#4A2E0E}
 .sd-more[open] summary{border-bottom:1px solid #EFE7DA;margin-bottom:6px}
@@ -1716,10 +1716,45 @@ body.drawing-active .leaflet-marker-icon *{pointer-events:none!important}
 <style id="nvmCss">
 /* v303：見る画面（スマホ・新しい画面）。地図の上の札・下の板（高低差＋次の行）・シート。値は見本（v279土台_描く.py の d2_walk・全部の画面_描く.py）のまま */
 #nvm{display:none}
+/* v343：歩く範囲を決める画面 */
+body.nvui.nvarea #nvm .nvmseg,body.nvui.nvarea #nvm .nvetb,body.nvui.nvarea #nvm .nvehint,body.nvui.nvarea #nvm .nvm-set,body.nvui.nvarea #nvm .nvm-pub,body.nvui.nvarea #nvm .nvm-pts,body.nvui.nvarea #nvm .nvm-undo,body.nvui.nvarea #nvm .nvm-redo,body.nvui.nvarea #mobileElevBand{display:none!important}
+body.nvui.nvarea #nvm .nvm-here{top:calc(var(--sat0) + 8px);bottom:auto}
+body.nvui.nvarea #map .leaflet-marker-icon,body.nvui.nvarea #map path.leaflet-interactive{pointer-events:none!important}
+body.nwbusy #map{pointer-events:none}
+body.nvui.nvarea .leaflet-bottom{bottom:calc(var(--nwh,0px) + 4px)!important}
+body.nvui.nvarea .leaflet-control-attribution{background:rgba(9,30,50,.84)!important;color:#C9DAE8}
+body.nvui.nvarea.nwlay .leaflet-control-attribution{background:rgba(9,30,50,.62)!important}
+body.nvui.nvarea .leaflet-control-attribution a{color:#9CC8EA}
+body.nvui.nvarea #toastBox{bottom:calc(var(--nwh,0px) + 48px)}
+#nvm .nwdim{position:fixed;inset:0;width:100%;height:100%;z-index:900;pointer-events:none}
+#nvm .nwt{position:fixed;z-index:1100;margin:0;left:calc(68px + env(safe-area-inset-left,0px));right:calc(68px + env(safe-area-inset-right,0px));top:calc(var(--sat0) + 8px);height:52px;padding:0 8px;border-radius:12px;background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;align-items:center;justify-content:center;white-space:nowrap;font:700 17px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#nvm .nwp{position:fixed;z-index:1100;left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:max(12px,var(--sab));max-width:480px;margin:0 auto;box-sizing:border-box;padding:16px;border-radius:20px;background:#FBF6EA;color:#163042;box-shadow:0 4px 18px rgba(8,28,48,.28)}
+#nvm .nwp p{margin:0;font:700 17px/26px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#nvm .nwp p.s{margin-top:4px;font-weight:500;font-size:14px;line-height:22px;color:#4A6A88;font-feature-settings:"tnum"}
+#nvm .nwp .nwz.w{color:#B5461D;font-weight:700}
+#nvm .nwp .kz{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}
+#nvm .nwp .kz i{font:800 30px/34px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE;letter-spacing:-.01em;font-feature-settings:"tnum"}
+#nvm .nwp .bt{display:flex;gap:8px;margin-top:14px}
+#nvm .nwp .bt + .bt{margin-top:8px}
+#nvm .nwp button{flex:1 1 0;min-width:0;height:52px;border:0;border-radius:14px;padding:0 6px;background:#DCE8F2;color:#2E6FA0;text-align:center;white-space:nowrap;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;transition:transform .12s ease-out}
+#nvm .nwp button.p{flex-grow:1.5;background:#2E78AE;color:#fff;box-shadow:0 2px 8px rgba(20,50,80,.22)}
+#nvm .nwp button:active{transform:scale(.97)}
+#nvm .nwp button:disabled{opacity:.5}
+#nvm .nwb{height:8px;margin-top:14px;border-radius:4px;background:#DCE8F2;overflow:hidden}
+#nvm .nwb i{display:block;width:6%;height:100%;border-radius:4px;background:#2E78AE;transition:width .3s ease-out}
+#nvm .nwp .bk,#nvm .nvmlk .bk,.nvn-h .bk{display:inline-block}
+@media (max-width:340px){#nvm .nwp{padding:14px}#nvm .nwt{font-size:16px}#nvm .nwp p{font-size:15px}#nvm .nwp p.s{font-size:13px}#nvm .nwp button{font-size:15px}}
+@media (min-width:769px){   /* PC・横向き：地図の左下に札。左の一覧と上の帯は残し、地図の上の部品だけ休ませる */
+body.nvarea #nvm{display:block}
+body.nvarea #nvm>*:not(.nwdim):not(.nwt):not(.nwp),body.nvarea #tbar,body.nvarea #pcHint,body.nvarea #pcTr,body.nvarea #pcBl{display:none!important}
+#nvm .nwt{left:calc(var(--nwx,0px) + 12px);right:auto;top:calc(var(--nwy,0px) + 12px);padding:0 20px}
+#nvm .nwp{left:calc(var(--nwx,0px) + 12px);right:auto;width:352px;margin:0}
+}
 @media (max-width:768px){
 body.nvmap #mobileTopBar,body.nvmap #mobileRbtns,body.nvmap #mobileShelf,body.nvmap #nextBar,body.nvmap #walkTip,body.nvmap #offlineBadge,body.nvmap #modeHint{display:none!important}
 body.nvmap #nvm,body.nvedit #nvm{display:block}
 body.nvui #toastBox{bottom:calc(max(var(--nvp,0px),var(--sab)) + 68px)}
+body.nvui:not(.nvarea):has(#nvm .nvehint:not([hidden]) .bt) #toastBox{bottom:calc(max(var(--nvp,0px),var(--sab)) + 216px)}   /* 最初の案内の札（3行とボタン）に重ねない */
 body.nvui:has(#nvm .nvehint:not([hidden]) p.w) #toastBox{bottom:calc(max(var(--nvp,0px),var(--sab)) + 106px)}
 body.nvui:has(#nvm .nvehint:not([hidden]) p.w) #toastBox.nv{left:calc(50% - 26px);max-width:min(420px,calc(100vw - 84px))}   /* v341：道を書き足す札（2行）に重ねない */
 #toastBox.nv{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(420px,calc(100vw - 48px));align-items:center;gap:6px}
@@ -2431,6 +2466,7 @@ body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
     <!-- その他（v126）：使う頻度の低いものと詳細。編集の項目は .ed（閲覧中は隠す）-->
     <div class="pc-pop" id="popMore" role="menu">
       <button class="pp-row ed" onclick="closePcPops();openRenameSheet()" title="このコースの名前とエリアを変える">コースの名前を変える</button>
+      <button class="pp-row ed" id="ppArea" hidden onclick="closePcPops();_waOpen('menu')" title="歩く範囲を決めて、ふつうの地図に無い細い道をまとめて足す">歩く範囲と細い道</button>
       <button class="pp-row ed" onclick="closePcPops();openNearbySheet()" title="OpenStreetMap と Wikipedia から、コースの周りのお店・史跡・学校などを候補にして選んで置く">まわりの施設を探す（お店・史跡・学校…）</button>
       <button class="pp-row ed" onclick="closePcPops();openStartPick(true)" title="歩きはじめる場所を決める（あとから変えられます）">スタート地点を決める</button>
       <button class="pp-row ed" onclick="closePcPops();openGotSheet()" title="スポットを近い順の一覧で選んで削除する（まとめて選べます）">スポットを整理</button>
@@ -4163,6 +4199,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }
     if (e.key === 'Escape' && _wpAdd) { _closeAddWp(); return; }   // v171
     if (e.key === 'Escape' && _moveWp) { _moveCancel(); return; }   // v164
+    if (e.key === 'Escape' && _waUI && !_nvmPage) { if (!_waBack()) backToS1(); return; }   // v343
     if (e.key === 'Escape') { hideCtxMenu(); hideWpPicker(); return; }
     if ((e.metaKey || e.ctrlKey) && e.key === 'z') {
       if (e.target && e.target.closest && e.target.closest('input,textarea,[contenteditable]')) return;   // v338：文字の欄は文字の取り消し
@@ -4193,7 +4230,7 @@ async function newCourse() {
 
   // Reset state
   _clearAllMarkers();
-  wps=[]; vps=[]; idW=0; idV=0; segCache={};
+  wps=[]; vps=[]; idW=0; idV=0; segCache={}; walkArea=null; _waNet=null; try { _renderCustom(); } catch(_) {}
   _resetBounds();  // 範囲制限を初期化（このあと地域中心を基準点に確定）
   if (document.getElementById('iDesc')) document.getElementById('iDesc').value='';
   redrawList();
@@ -4209,14 +4246,17 @@ async function newCourse() {
 
   setTimeout(async () => {
     if (!leafMap) initMap(); else leafMap.invalidateSize();
+    if (NEW_UI) _applyDesignMap(true);   // v343：開いてすぐ作ると、藍・白を選んであっても標準の地図のままだった
     const c = area ? await geocode(area) : await _herePos();   // エリアが空なら現在地（v149）
+    if (!c && area && NEW_UI) showToast('「' + area + '」の場所が見つかりませんでした。地図を動かして探してください');
     if (c && leafMap) { leafMap.setView([c.lat, c.lng], 15); _setAnchor(c.lat, c.lng, false); }
     else if (leafMap) { const ctr = leafMap.getCenter(); _setAnchor(ctr.lat, ctr.lng, false); if (!area) showToast('現在地が取れなかったので、今の地図の場所から始めます'); }  // 失敗時も範囲を必ず確定
     /* v239（オーナー報告「案内と画面がまた食い違っている」）：ここで別の名前に書き換えていたため、
        2回目からボタンが「コース設定画面へ →」になり、案内の「作成してマップへ」と食い違っていた。
        元の文字と絵をそのまま戻す。 */
     btn.disabled = false; btn.innerHTML = btnHtml;
-    maybeShowFirstTip();                  // まだ何も置いていない人に、最初の一歩を示す
+    if (NEW_UI) _nvmSync();
+    if (!_waOpen('new')) maybeShowFirstTip();   // まだ何も置いていない人に、最初の一歩を示す（v343：新しい画面は、先に歩く範囲を決める）
   }, 60);
 }
 
@@ -4244,6 +4284,7 @@ function _leaveShareView(){
   try { _applyViewLock(); } catch(_) {}
 }
 function _doBackToS1() {
+  _waClose();                 // v343
   if (_followOn) stopFollowMode(true);   // 地図画面を離れたら追従を止める（電池のため）
   _leaveShareView();          // v240：共有リンクの見え方を引きずらない
   _dirty = false;             // 保存/破棄をダイアログで選んだあと＝以降は確認不要
@@ -4625,7 +4666,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v342';
+const APP_VERSION = 'v343';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -4643,7 +4684,7 @@ function _loadCustom(){
     const g=localStorage.getItem(LS.gsiFit); if(g!==null) _gsiFit_=(g==='1');
   } catch(_){}
 }
-function _saveCustom(){ _alongGraph=null; if(lsAvail()){ try{ localStorage.setItem(LS.custompaths, JSON.stringify(customPaths)); }catch(_){} } }
+function _saveCustom(){ _alongGraph=null; _waNet=null; if(lsAvail()){ try{ localStorage.setItem(LS.custompaths, JSON.stringify(customPaths)); }catch(_){} } }
 function _savePrefsCustom(){ if(lsAvail()){ try{ localStorage.setItem(LS.customOn,_customOn_?'1':'0'); localStorage.setItem(LS.customSnap,_snapOn_?'1':'0'); localStorage.setItem(LS.gsiFit,_gsiFit_?'1':'0'); }catch(_){} } }
 
 // OSM標準の徒歩道に寄せた質感（白casing＋赤茶の点線）で描画
@@ -4653,6 +4694,11 @@ function _renderCustom(){
     if(!leafMap.getPane('customPane')){ leafMap.createPane('customPane'); leafMap.getPane('customPane').style.zIndex=350; }
     if(!_customLayer){ _customLayer = L.layerGroup().addTo(leafMap); }
     _customLayer.clearLayers(); _customRefs={};
+    if (walkArea && (_customMode_ || _dmCur() === 'off')) {   // v343：まとめて足した細い道。藍・白の地図には元から描いてあるので、標準の地図と「道を書き足す」の間だけ重ねる
+      const E = _waOn().map(x => _waDec(x[0])), o = (color, weight, opacity) => ({pane:'customPane', color, weight, opacity, lineCap:'round', lineJoin:'round', smoothFactor:.5, interactive:false});
+      if (_customMode_) L.polyline(E, o('#FFC247', 10, .4)).addTo(_customLayer);
+      L.polyline(E, o('#c4beb2', 4, .95)).addTo(_customLayer); L.polyline(E, o('#ffffff', 2.2, 1)).addTo(_customLayer);
+    }
     if(!_customOn()) return;
     customPaths.forEach(p=>{
       if(!p.pts || p.pts.length<2) return;
@@ -4852,14 +4898,14 @@ function _gvClip(a, b){   // 線分をマスの中（0〜1）に切る。隣の�
   return [[a[0] + dx * t0, a[1] + dy * t0], [a[0] + dx * t1, a[1] + dy * t1], t0 > 0, t1 < 1];
 }
 // 周りのマスを読み、道のつながり {N:[[x,y]], A:[[{to,w,main,ln}]], S:[{a,b,main,ln}], xy, ll} を作る。x・y は m。取れなければ null
-async function _gvGraph(pts, marginM){
+async function _gvGraph(pts, marginM, tiles){   // tiles＝もう読んだマス [{t:[x,y], f}]（v343：範囲をまとめて読むとき）
   const O = pts[0], ky = 111320, kx = 111320 * Math.cos(O[0] * Math.PI / 180);
   const xy = p => [(p[1] - O[1]) * kx, (p[0] - O[0]) * ky], ll = q => [O[0] + q[1] / ky, O[1] + q[0] / kx];
   const T = new Map(), my = marginM / ky, mx = marginM / kx;
   _gvDense(pts.map(xy), 60).map(ll).forEach(p => { const u = _gvTileXY(p[0] + my, p[1] - mx).map(Math.floor), v = _gvTileXY(p[0] - my, p[1] + mx).map(Math.floor);
     for (let x = u[0]; x <= v[0]; x++) for (let y = u[1]; y <= v[1]; y++) T.set(x + '/' + y, [x, y]); });
-  if (T.size > GV_TILES_MAX) return null;
-  const got = await Promise.all([...T.values()].map(async t => ({t, f: await _dmGet(GSI_VT_Z, t[0], t[1])})));
+  if (tiles) { T.clear(); tiles.forEach(o => T.set(o.t[0] + '/' + o.t[1], o.t)); } else if (T.size > GV_TILES_MAX) return null;
+  const got = tiles || await Promise.all([...T.values()].map(async t => ({t, f: await _dmGet(GSI_VT_Z, t[0], t[1])})));
   if (got.some(g => !g.f)) return null;
   const n = Math.pow(2, GSI_VT_Z), lines = [];
   got.forEach(({t, f}) => f.forEach(s => {
@@ -4875,7 +4921,7 @@ async function _gvGraph(pts, marginM){
       }
     });
   }));
-  const ends = []; lines.forEach(l => ends.push(l.p[0], l.p[l.p.length - 1]));
+  const ends = new _WaGrid(20); lines.forEach(l => [l.p[0], l.p[l.p.length - 1]].forEach(e => ends.add(e, e, e)));   // v343：升目で探す（広い範囲で1本ずつ全部と比べると、市街地で10秒を超えた）
   const N = [], A = [], S = [], grid = new Map(), seen = new Set(), J = GV_JOIN_M;
   const node = q => {                                                                    // 近い点は同じ点にまとめる
     const gx = Math.floor(q[0] / J), gy = Math.floor(q[1] / J);
@@ -4884,7 +4930,7 @@ async function _gvGraph(pts, marginM){
   };
   lines.forEach((l, li) => { for (let i = 0; i + 1 < l.p.length; i++) {
     const a = l.p[i], b = l.p[i + 1], x0 = Math.min(a[0], b[0]) - J, x1 = Math.max(a[0], b[0]) + J, y0 = Math.min(a[1], b[1]) - J, y1 = Math.max(a[1], b[1]) + J;
-    const cut = ends.filter(e => e[0] >= x0 && e[0] <= x1 && e[1] >= y0 && e[1] <= y1).map(e => ({e, k: _gvProj(e, a, b)})).filter(o => o.k.d <= J && o.k.t > 0 && o.k.t < 1).sort((u, v) => u.k.t - v.k.t).map(o => o.e);   // 途中に別の道の端が来る所（丁字路）で切る
+    const cut = [...ends.box([x0, y0], [x1, y1])].filter(e => e[0] >= x0 && e[0] <= x1 && e[1] >= y0 && e[1] <= y1).map(e => ({e, k: _gvProj(e, a, b)})).filter(o => o.k.d <= J && o.k.t > 0 && o.k.t < 1).sort((u, v) => u.k.t - v.k.t).map(o => o.e);   // 途中に別の道の端が来る所（丁字路）で切る
     const ids = [a, ...cut, b].map(node);
     for (let k = 0; k + 1 < ids.length; k++) { const u = ids[k], v = ids[k + 1], key = Math.min(u, v) + '_' + Math.max(u, v); if (u === v || seen.has(key)) continue; seen.add(key);
       const w = Math.hypot(N[u][0] - N[v][0], N[u][1] - N[v][1]), o = {main: l.main, ln: li};
@@ -4959,7 +5005,8 @@ function _gvEnds(G, first, seq, last, lim){
 // もう書き足してある道か（道の上の点の9割が、どれかの書き足した道のすぐ近く）
 function _gvHave(pts){
   const len = _alongLen(pts), tol = Math.max(2, Math.min(6, len / 3)), n = Math.max(4, Math.min(80, Math.ceil(len / 5))); let hit = 0, all = 0;
-  const near = q => customPaths.some(c => { for (let i = 0; c.pts && i + 1 < c.pts.length; i++) if (_projSeg(q, c.pts[i], c.pts[i + 1]).dist <= tol) return true; return false; });
+  const L0 = customPaths.map(c => c.pts || []).concat(_waOn().map(x => _waDec(x[0])).filter(P => _gvGapM(pts[0], [P]) < len + 50));   // v343：まとめて足した道も
+  const near = q => L0.some(P => { for (let i = 0; i + 1 < P.length; i++) if (_projSeg(q, P[i], P[i + 1]).dist <= tol) return true; return false; });
   for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1], m = Math.max(1, Math.round(_alongLen([a, b]) / len * n)); for (let k = 0; k < m; k++) { const t = (k + .5) / m; all++; if (near([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])) hit++; } }
   return all > 0 && hit >= all * .9;
 }
@@ -4989,6 +5036,168 @@ async function _gvFit(id, rawPts){   // なぞった線（もう置いてある�
     if (!pts || pts.length < 2) { showToast(G ? '近くに地図の道が無いので、なぞったまま引きました' : '地図の道を読めないので、なぞったまま引きました'); return; }
     p.pts = pts; _saveCustom(); _renderCustom(); showToast('地図の細い道に合わせました');
   } catch(_) {}
+}
+/* ============================================================
+   v343：歩く範囲を決めて、OSM に無い細い道をまとめて足す（依頼者 2026-12-28。範囲の決め方は案1「枠に合わせる」）
+   ・新しいマップで場所を入れた後（とメニューの「歩く範囲と細い道」）に、地図を動かして歩く所を枠に入れる。
+   ・その範囲の OSM の道（Overpass）と、地理院の道の中心線（藍・白の地図の道）を突き合わせ、OSM に無い道だけを取り出す。
+   ・OSM の道＋足した道＋手描きの道をつないだ網を端末の中に作り、範囲の中のルートはこの網の最短で引く（電波が要らない）。
+     範囲の外・網で見つからない区間は、今までどおり経路サーバに聞く。
+   ・足した道はマップごと（保存データの walkArea）。全マップ共通の手描きの道（customPaths）には入れない。
+     配るリンク・みんなのマップには入れない（引き終わったルートは routes で渡るので、見る人には要らない）。
+   ============================================================ */
+const WA = {max: 5000, min: 200, pad: 600, hit: 20, step: 4, cos: Math.cos(40 * Math.PI / 180), gap: 26, short: 12, link: 25, tip: 8, snap: 150, trunk: 3, far: 3, farAdd: 600, par: 12, edge: 100};
+// max/min＝範囲の一辺の上限と下限(m)／pad＝OSM は範囲の外側まで読む／hit・cos＝同じ道とみなす距離と向き／gap＝とぎれとみなさないすき間／short＝これより短い切れ端は捨てる／link＝道の端を隣の道につなぐ距離／tip＝行き止まりは、地理院の地図の上でこれより近い道があるときだけつなぐ／snap＝スポットから道までの上限／trunk＝国道は長さをこの倍に数えて避ける／far・farAdd＝直線よりこれだけ遠回りなら経路サーバにも聞く／par＝地図のデータを同時に読む数
+const WA_NOROAD = new Set(['construction', 'proposed', 'abandoned', 'razed', 'planned', 'platform', 'corridor', 'elevator', 'raceway', 'rest_area', 'services']);   // 道として数えない
+const WA_NOFOOT = new Set(['motorway', 'motorway_link', 'bus_guideway', 'escape', 'busway']);                                                                       // 道はあるが歩けない
+let walkArea = null;     // {b:[南,西,北,東], os:[[形, 0ふつう|1国道|2トンネル, 名前の番号]], nm:[名前], ex:[[形, 1＝外した, 端の印]]}。端の印：1・2＝始め・終わりをつながない（行き止まり・川の向こう）、4・8＝始め・終わりは、すぐ隣の足した道にもつなぐ。決めていないマップは null
+let _waNet   = null;     // 上から作る道の網（非永続）
+function _waEnc(P){ let o = '', a = 0, b = 0; const f = v => { v = v < 0 ? ~(v << 1) : v << 1; while (v >= 32) { o += String.fromCharCode((32 | (v & 31)) + 63); v >>= 5; } o += String.fromCharCode(v + 63); };   // 点の並びを短い文字に（小数6桁）
+  P.forEach(q => { const y = Math.round(q[0] * 1e6), x = Math.round(q[1] * 1e6); f(y - a); f(x - b); a = y; b = x; }); return o; }
+function _waDec(s){ const o = []; let i = 0, y = 0, x = 0; const g = () => { let r = 0, k = 0, c; do { c = s.charCodeAt(i++) - 63; r |= (c & 31) << k; k += 5; } while (c >= 32); return (r & 1) ? ~(r >> 1) : r >> 1; }; while (i < s.length) { y += g(); x += g(); o.push([y / 1e6, x / 1e6]); } return o; }
+function _waOk(a){ return (a && Array.isArray(a.b) && a.b.length === 4 && a.b.every(isFinite) && Array.isArray(a.os) && Array.isArray(a.ex) && a.ex.length && a.os.concat(a.ex).every(x => Array.isArray(x) && typeof x[0] === 'string')) ? a : null; }
+function _waOn(a){ return ((a || walkArea || {}).ex || []).filter(x => !x[1]); }   // 足してある道（外したものを除く）
+function _waLen(P){ let d = 0; for (let i = 1; i < P.length; i++) d += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return d; }
+class _WaGrid {   // 近くの線を早く探すための升目
+  constructor(c){ this.c = c; this.m = new Map(); }
+  add(a, b, v){ const c = this.c, x1 = Math.floor(Math.max(a[0], b[0]) / c), y1 = Math.floor(Math.max(a[1], b[1]) / c);
+    for (let x = Math.floor(Math.min(a[0], b[0]) / c); x <= x1; x++) for (let y = Math.floor(Math.min(a[1], b[1]) / c); y <= y1; y++) { const k = x * 1e5 + y; let l = this.m.get(k); if (!l) this.m.set(k, l = []); l.push(v); } }
+  near(p, r){ return this.box([p[0] - r, p[1] - r], [p[0] + r, p[1] + r]); }
+  box(a, b){ const c = this.c, o = new Set(), x1 = Math.floor(Math.max(a[0], b[0]) / c), y1 = Math.floor(Math.max(a[1], b[1]) / c);
+    for (let x = Math.floor(Math.min(a[0], b[0]) / c); x <= x1; x++) for (let y = Math.floor(Math.min(a[1], b[1]) / c); y <= y1; y++) (this.m.get(x * 1e5 + y) || []).forEach(v => o.add(v)); return o; }
+}
+async function _waOsm(R){   // 範囲（外側 pad まで）の OSM の道
+  const ky = 111320, kx = ky * Math.cos((R.s + R.n) / 2 * Math.PI / 180), y = WA.pad / ky, x = WA.pad / kx;
+  const q = '[out:json][timeout:40];way["highway"](' + [R.s - y, R.w - x, R.n + y, R.e + x].map(v => v.toFixed(5)).join(',') + ');out geom;';
+  let err = null;
+  for (const base of NEARBY_OVERPASS) {
+    try { const r = await _fetchTimeout(base, {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: 'data=' + encodeURIComponent(q)}, 45000);
+      if (!r.ok) throw new Error('http ' + r.status); const j = await r.json(); if (!j || !Array.isArray(j.elements) || /error|timed out/i.test(j.remark || '')) throw new Error('data'); return j.elements; }   // 途中で打ち切られた返事は使わない（足りない道を「OSM に無い」と取り違えるため）
+    catch(e) { err = e; }
+  }
+  throw err || new Error('overpass');
+}
+function _waTiles(R){ const y = WA.edge / 111320, x = y / Math.cos(R.n * Math.PI / 180), a = _gvTileXY(R.n + y, R.w - x).map(Math.floor), b = _gvTileXY(R.s - y, R.e + x).map(Math.floor), T = new Map(); for (let x = a[0]; x <= b[0]; x++) for (let y = a[1]; y <= b[1]; y++) T.set(x + '/' + y, [x, y]); return T; }
+function _waChains(G){   // 分かれ道から分かれ道までを1本に
+  const out = [], used = new Set(), key = (a, b) => Math.min(a, b) + '_' + Math.max(a, b), isEnd = n => G.A[n].length !== 2;
+  const go = (a, e) => { const ids = [a, e.to]; let main = e.main ? 1 : 0; used.add(key(a, e.to)); let from = a, at = e.to;
+    while (!isEnd(at)) { const n = G.A[at].find(x => x.to !== from); if (!n || used.has(key(at, n.to))) break; used.add(key(at, n.to)); ids.push(n.to); if (n.main) main++; from = at; at = n.to; }
+    const P = ids.map(i => G.N[i]), s = [0]; for (let k = 1; k < P.length; k++) s.push(s[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]));
+    out.push({P, s, dg: [G.A[a].length, G.A[at].length], len: s[s.length - 1], main: main > (ids.length - 1) / 2, hit: []}); };
+  G.A.forEach((l, i) => { if (isEnd(i)) l.forEach(e => { if (!used.has(key(i, e.to))) go(i, e); }); });
+  G.A.forEach((l, i) => l.forEach(e => { if (!used.has(key(i, e.to))) go(i, e); }));
+  return out;
+}
+/* 範囲の道を調べる。返すのは walkArea と同じ形。onP(0〜1) は進み具合。読めなければ例外 */
+async function _waBuild(R, onP){
+  const T = _waTiles(R), all = [...T.values()]; let done = 0, od = 0; const pr = () => { if (onP) onP(.6 * done / all.length + .35 * od); }; const got = new Array(all.length); let next = 0;
+  const pull = async () => { while (next < all.length) { const i = next++; const f = await _dmGet(GSI_VT_Z, all[i][0], all[i][1]); if (!f) throw new Error('gsi'); got[i] = f; done++; pr(); } };
+  const [osm] = await Promise.all([_waOsm(R).then(o => { od = 1; pr(); return o; }), ...Array.from({length: Math.min(WA.par, all.length)}, pull)]);
+  await new Promise(r => setTimeout(r, 30));                                     // 画面の字を描く間を空ける
+  const mid = [(R.s + R.n) / 2, (R.w + R.e) / 2], tl = all.map((t, i) => ({t, f: got[i]})), G = await _gvGraph([mid], 0, tl);
+  return _waDiff(R, osm, G, tl);
+}
+function _waWater(G, tiles){   // 川・池の線。返すのは (a, b, 面だけ見る) => a から b へまっすぐ行くと水をまたぐか
+  const n = Math.pow(2, GSI_VT_Z), g = new _WaGrid(60), X = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  tiles.forEach(({t, f}) => f.forEach(s => { if (s.layer !== 'river' && s.layer !== 'waterarea') return; const A = s.layer === 'waterarea';
+    s.rings.forEach(r => { let q = null; for (let i = 0; i + 1 < r.length; i += 2) { const p = G.xy([180 / Math.PI * Math.atan(Math.sinh(Math.PI * (1 - 2 * (t[1] + r[i + 1]) / n))), (t[0] + r[i]) / n * 360 - 180]); if (q) g.add(q, p, {q, p, A}); q = p; } }); }));
+  return (a, b, area) => [...g.box(a, b)].some(l => (l.A || !area) && X(a, b, l.q) * X(a, b, l.p) < 0 && X(l.q, l.p, a) * X(l.q, l.p, b) < 0);
+}
+function _waDiff(R, osm, G, tl){
+  const wet = _waWater(G, tl || []), has = new Set((tl || []).map(o => o.t[0] + '/' + o.t[1]));
+  const rim = q => { const p = G.ll(q), t = _gvTileXY(p[0], p[1]), e = .003; return has.size > 0 && [[-e, 0], [e, 0], [0, -e], [0, e]].some(d => !has.has(Math.floor(t[0] + d[0]) + '/' + Math.floor(t[1] + d[1]))); };   // 読んだ地図の端（約1.5m）で切れた所＝行き止まりではない
+  const inR = q => { const p = G.ll(q); return p[0] >= R.s && p[0] <= R.n && p[1] >= R.w && p[1] <= R.e; };
+  const C = _waChains(G), gg = new _WaGrid(30); C.forEach(c => { for (let k = 0; k + 1 < c.P.length; k++) gg.add(c.P[k], c.P[k + 1], {c, k}); });
+  const W = osm.filter(w => w && w.type === 'way' && Array.isArray(w.geometry) && w.tags && !WA_NOROAD.has(w.tags.highway) && w.tags.area !== 'yes')
+    .map(w => { const t = w.tags, foot = /^(yes|designated|permissive|official)$/.test(t.foot || '');   // go＝歩ける／kind：0ふつう 1国道 2トンネル
+      return {t, nd: w.nodes || [], P: w.geometry.map(p => p ? G.xy([p.lat, p.lon]) : null), go: !(WA_NOFOOT.has(t.highway) || t.foot === 'no' || t.foot === 'private' || (/^(no|private)$/.test(t.access || '') && !foot)), kind: t.tunnel && t.tunnel !== 'no' ? 2 : /^trunk/.test(t.highway) && !foot ? 1 : 0}; });
+  // ① OSM の道を細かくたどり、同じ向きで一番近い地理院の道に「OSM にもある」の印を付ける
+  W.forEach(w => { if (WA_NOFOOT.has(w.t.highway)) return; for (let i = 0; i + 1 < w.P.length; i++) { const a = w.P[i], b = w.P[i + 1]; if (!a || !b) continue; const L0 = Math.hypot(a[0] - b[0], a[1] - b[1]); if (L0 < .01) continue;
+    const ux = (b[0] - a[0]) / L0, uy = (b[1] - a[1]) / L0, n = Math.max(1, Math.ceil(L0 / WA.step));
+    for (let k = 0; k <= n; k++) { const p = [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]; let best = null;
+      gg.near(p, WA.hit).forEach(v => { const A = v.c.P[v.k], B = v.c.P[v.k + 1], j = _gvProj(p, A, B); if (j.d > WA.hit || (best && j.d >= best.d)) return; const l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1e-9; if (Math.abs((B[0] - A[0]) * ux + (B[1] - A[1]) * uy) / l < WA.cos) return; best = {d: j.d, c: v.c, s: v.c.s[v.k] + l * j.t}; });
+      if (best) best.c.hit.push(best.s); } } });
+  const wg = new _WaGrid(30); W.forEach(w => { if (!w.go || w.kind === 2) return; for (let i = 0; i + 1 < w.P.length; i++) if (w.P[i] && w.P[i + 1]) wg.add(w.P[i], w.P[i + 1], [w.P[i], w.P[i + 1]]); });
+  const end = (c, q, dead) => {   // 道の端の印。1＝OSM の道につながない、4＝すぐ隣の足した道につなぐ
+    dead = dead && !rim(q); let dry = 0, over = 0;
+    if (dead) { gg.near(q, WA.tip).forEach(v => { if (v.c === c) return; const j = _gvProj(q, v.c.P[v.k], v.c.P[v.k + 1]); if (j.d <= WA.tip) { if (wet(q, j.q)) over++; else dry++; } }); if (!dry) return 1; }   // 隣の道と離れている・間に水がある＝本当の行き止まり
+    let t = null; wg.near(q, WA.link).forEach(l => { const j = _gvProj(q, l[0], l[1]); if (j.d <= WA.link && (!t || j.d < t.d)) t = j; });
+    return (t && wet(q, t.q, !dead) ? 1 : 0) | (dead && !over ? 4 : 0); };
+  // ② 印の付かなかった所が「OSM に無い道」
+  const ex = [];
+  C.forEach(c => { if (c.main) return; let iv = [];
+    c.hit.sort((a, b) => a - b).forEach(s => { const l = iv[iv.length - 1]; if (l && s - l[1] <= WA.gap) l[1] = s; else iv.push([s, s]); });
+    iv = iv.filter(v => v[1] - v[0] >= Math.min(12, c.len * .5));                // 道を横切っただけの印は数えない
+    if (iv.length && iv[0][0] < WA.gap) iv[0][0] = 0; if (iv.length && c.len - iv[iv.length - 1][1] < WA.gap) iv[iv.length - 1][1] = c.len;
+    const free = []; let at = 0; iv.forEach(v => { if (v[0] > at) free.push([at, v[0]]); at = v[1]; }); if (at < c.len) free.push([at, c.len]);
+    const cut = t => { let k = 1; while (k < c.s.length - 1 && c.s[k] < t) k++; const r = (t - c.s[k - 1]) / ((c.s[k] - c.s[k - 1]) || 1e-9); return [c.P[k - 1][0] + (c.P[k][0] - c.P[k - 1][0]) * r, c.P[k - 1][1] + (c.P[k][1] - c.P[k - 1][1]) * r]; };
+    free.forEach(([a, b]) => { if (b - a < WA.short) return; const P = [cut(a), ...c.P.filter((_, k) => c.s[k] > a + .01 && c.s[k] < b - .01), cut(b)];
+      if (!_gvDense(P, 10).some(inR)) return; const k = end(c, P[0], a <= 0 && c.dg[0] === 1) | end(c, P[P.length - 1], b >= c.len && c.dg[1] === 1) << 1; ex.push(k ? [_waEnc(_gvThin(G, P)), 0, k] : [_waEnc(_gvThin(G, P))]); }); });
+  // ③ ルートの計算に使う OSM の道（歩けない道は入れない。交わる点は残し、間の点を減らす）
+  const use = new Map(); W.forEach(w => new Set(w.nd).forEach(n => use.set(n, (use.get(n) || 0) + 1)));
+  const nm = [], ni = new Map(), os = [], y = (WA.pad + 5) / 111320, x = y / Math.cos((R.s + R.n) / 2 * Math.PI / 180), inP = q => { const p = G.ll(q); return p[0] >= R.s - y && p[0] <= R.n + y && p[1] >= R.w - x && p[1] <= R.e + x; };
+  W.forEach(w => { if (!w.go) return; const t = w.t, kind = w.kind; let id = -1; if (t.name) { id = ni.has(t.name) ? ni.get(t.name) : (ni.set(t.name, nm.length), nm.push(String(t.name).slice(0, 40)) - 1); }
+    let run = []; const flush = () => { if (run.length > 1) { const P = []; let from = 0; for (let i = 1; i < run.length; i++) if (i === run.length - 1 || run[i][1]) { const sg = L.LineUtil.simplify(run.slice(from, i + 1).map(r => L.point(r[0][0], r[0][1])), GV_SIMPLIFY_M); (from ? sg.slice(1) : sg).forEach(q => P.push(G.ll([q.x, q.y]))); from = i; } os.push(id < 0 ? (kind ? [_waEnc(P), kind] : [_waEnc(P)]) : [_waEnc(P), kind, id]); } run = []; };
+    w.P.forEach((p, i) => { if (!p) { flush(); return; } const near = inP(p) || (w.P[i - 1] && inP(w.P[i - 1])) || (w.P[i + 1] && inP(w.P[i + 1])); if (near) run.push([p, use.get(w.nd[i]) > 1]); else flush(); }); flush(); });
+  return {b: [R.s, R.w, R.n, R.e].map(v => +v.toFixed(6)), os, nm, ex};
+}
+/* 保存してある形から、道の網 {N:[[x,y]], A:[[{to,w,c,t,m}]], g, comp, xy, ll} を作る。t：0ふつう 1国道 2トンネル 3つなぎ 4足した道 5手描きの道 */
+function _waMakeNet(A, own){
+  const O = [(A.b[0] + A.b[2]) / 2, (A.b[1] + A.b[3]) / 2], ky = 111320, kx = ky * Math.cos(O[0] * Math.PI / 180), xy = p => [(p[1] - O[1]) * kx, (p[0] - O[0]) * ky], ll = q => [O[0] + q[1] / ky, O[1] + q[0] / kx];
+  const N = [], S = [], id = new Map(), g = new _WaGrid(30), D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const node = p => { const k = Math.round(p[0] * 1e6) + '_' + Math.round(p[1] * 1e6); let i = id.get(k); if (i == null) { i = N.length; N.push(xy(p)); id.set(k, i); } return i; };
+  const line = (P, t, m, o) => { const ids = P.map(node); for (let i = 0; i + 1 < ids.length; i++) { if (ids[i] === ids[i + 1]) continue; const s = {a: ids[i], b: ids[i + 1], t, m, o, cut: []}; S.push(s); g.add(N[s.a], N[s.b], s); } return ids; };
+  A.os.forEach(w => line(_waDec(w[0]), w[1] || 0, w[2] == null ? -1 : w[2], null));
+  const tips = []; _waOn(A).forEach((x, i) => { const o = 'e' + i, k = x[2] || 0, ids = line(_waDec(x[0]), 4, -1, o); if ((k & 5) !== 1) tips.push([ids[0], 4, o, k & 4, k & 1]); if ((k & 10) !== 2) tips.push([ids[ids.length - 1], 4, o, k & 8, k & 2]); });
+  (own || []).forEach((c, i) => { const P = (c && c.pts) || []; if (P.length < 2) return; const o = 'c' + i, ids = line(P, 5, -1, o); tips.push([ids[0], 5, o], [ids[ids.length - 1], 5, o]);
+    for (let k = 0; k + 1 < ids.length; k++) { const a = N[ids[k]], b = N[ids[k + 1]]; g.box(a, b).forEach(s => { if (s.t === 2 || s.o === o || (s.t === 5 && s.o > o)) return;   // 手描きの道が横切る所もつなぐ
+        const c1 = N[s.a], d1 = N[s.b], r = [b[0] - a[0], b[1] - a[1]], q = [d1[0] - c1[0], d1[1] - c1[1]], z = r[0] * q[1] - r[1] * q[0]; if (Math.abs(z) < 1e-9) return;
+        const u = ((c1[0] - a[0]) * q[1] - (c1[1] - a[1]) * q[0]) / z, v = ((c1[0] - a[0]) * r[1] - (c1[1] - a[1]) * r[0]) / z; if (u < 0 || u > 1 || v < 0 || v > 1) return;
+        const n = N.length; N.push([a[0] + r[0] * u, a[1] + r[1] * u]); s.cut.push({t: v, at: n}); const me = S.find(e => e.o === o && e.a === ids[k] && e.b === ids[k + 1]); if (me) me.cut.push({t: u, at: n}); }); } });
+  const seen = new Set(); tips.forEach(([n, t, o, near, no]) => { if (seen.has(n)) return; seen.add(n); let best = null;   // 足した道・手描きの道の端を、すぐ隣の道につなぐ
+    g.near(N[n], WA.link).forEach(s => { if (s.t === 2 || (no && s.t !== 4) || (t === 4 && s.t >= 4 && !(near && s.t === 4)) || s.o === o || s.a === n || s.b === n) return; const j = _gvProj(N[n], N[s.a], N[s.b]); if (j.d <= (t === 4 && s.t === 4 ? WA.tip : WA.link) && (!best || j.d < best.j.d)) best = {s, j}; });
+    if (best) best.s.cut.push({t: best.j.t, n}); });
+  const E = N.map(() => []), g2 = new _WaGrid(30);
+  const add = (a, b, t, m) => { if (a === b) return; while (E.length < N.length) E.push([]); const w = D(N[a], N[b]), c = w * (t === 1 ? WA.trunk : 1); E[a].push({to: b, w, c, t, m}); E[b].push({to: a, w, c, t, m}); if (t !== 3) g2.add(N[a], N[b], {a, b}); };
+  S.forEach(s => { let last = s.a; s.cut.sort((p, q) => p.t - q.t).forEach(c => { let at = c.at; if (at == null) { if (c.t <= 0) at = s.a; else if (c.t >= 1) at = s.b; else { at = N.length; N.push([N[s.a][0] + (N[s.b][0] - N[s.a][0]) * c.t, N[s.a][1] + (N[s.b][1] - N[s.a][1]) * c.t]); } } add(last, at, s.t, s.m); if (c.n != null) add(at, c.n, 3, -1); last = at; }); add(last, s.b, s.t, s.m); });
+  while (E.length < N.length) E.push([]);
+  const comp = new Int32Array(N.length).fill(-1); let nc = 0; for (let i = 0; i < N.length; i++) { if (comp[i] >= 0 || !E[i].length) continue; const st = [i]; comp[i] = nc; while (st.length) { const u = st.pop(); E[u].forEach(e => { if (comp[e.to] < 0) { comp[e.to] = nc; st.push(e.to); } }); } nc++; }
+  return {N, A: E, g: g2, comp, xy, ll, nm: A.nm || []};
+}
+function _waGetNet(){ if (!_waNet && walkArea) _waNet = _waMakeNet(walkArea, _customOn_ ? customPaths : []); return _waNet; }
+function _waIn(p, b){ const y = WA.edge / 111320, x = y / Math.cos(p[0] * Math.PI / 180); return !!b && p[0] >= b[0] - y && p[0] <= b[2] + y && p[1] >= b[1] - x && p[1] <= b[3] + x; }
+function _waPath(W, from, to){   // 網の上の最短。{len, co, cues, ex} か null。スポットから道までの間は、経路サーバと同じく線を引かない
+  const snap = p => { const m = new Map(); W.g.near(p, WA.snap).forEach(v => { const j = _gvProj(p, W.N[v.a], W.N[v.b]), k = W.comp[v.a], o = m.get(k); if (j.d <= WA.snap && (!o || j.d < o.d)) m.set(k, {v, d: j.d, q: j.q}); }); return m; };
+  const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), sa = snap(W.xy(from)), sb = snap(W.xy(to)); let a = null, b = null;
+  sa.forEach((u, k) => { const v = sb.get(k); if (v && (!a || u.d + v.d < a.d + b.d)) { a = u; b = v; } }); if (!a) return null;
+  const same = a.v === b.v || (a.v.a === b.v.a && a.v.b === b.v.b), cost = new Map(), prev = new Map(), Q = [];
+  const push = (d, n) => { Q.push([d, n]); let i = Q.length - 1; while (i) { const p = (i - 1) >> 1; if (Q[p][0] <= Q[i][0]) break; [Q[p], Q[i]] = [Q[i], Q[p]]; i = p; } };
+  const pop = () => { const t = Q[0], l = Q.pop(); if (Q.length) { Q[0] = l; let i = 0; for (;;) { let k = 2 * i + 1; if (k >= Q.length) break; if (k + 1 < Q.length && Q[k + 1][0] < Q[k][0]) k++; if (Q[i][0] <= Q[k][0]) break; [Q[i], Q[k]] = [Q[k], Q[i]]; i = k; } } return t; };
+  const edge = v => W.A[v.a].find(e => e.to === v.b) || {c: 1, w: 1, t: 0, m: -1}, ea = edge(a.v), eb = edge(b.v), ra = ea.c / (ea.w || 1), rb = eb.c / (eb.w || 1);
+  [a.v.a, a.v.b].forEach(n => { const d = D(a.q, W.N[n]) * ra; if (!(cost.get(n) <= d)) { cost.set(n, d); push(d, n); } });
+  let best = same ? {d: D(a.q, b.q) * ra, n: -1} : null;
+  while (Q.length) { const [d, u] = pop(); if (d > cost.get(u)) continue; if (best && d >= best.d) break;
+    if (u === b.v.a || u === b.v.b) { const t = d + D(W.N[u], b.q) * rb; if (!best || t < best.d) best = {d: t, n: u}; }
+    W.A[u].forEach(e => { const nd = d + e.c; if (!(cost.get(e.to) <= nd)) { cost.set(e.to, nd); prev.set(e.to, {u, e}); push(nd, e.to); } }); }
+  if (!best) return null;
+  const ids = [], es = []; let ex = 0; for (let n = best.n; n >= 0;) { ids.unshift(n); const p = prev.get(n); if (!p) break; es.unshift(p.e); if (p.e.t === 4) ex += p.e.w; n = p.u; }
+  const P = [a.q, ...ids.map(i => W.N[i]), b.q], F = P.filter((q, i) => !i || D(q, P[i - 1]) > .05), co = F.map(q => W.ll(q)).map(q => [+q[0].toFixed(6), +q[1].toFixed(6)]); if (co.length < 2) co.push(co[0].slice());
+  return {len: _waLen(P), co, ex, cues: _waCues(W, P, ids, [...es, eb])};
+}
+function _waCues(W, P, ids, es){   // 分かれ道で大きく向きが変わる所だけ（経路サーバの曲がり角と同じ形）
+  const s = [0]; for (let i = 1; i < P.length; i++) s.push(s[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const T = s[s.length - 1], out = []; let last = -99;
+  const at = d => { d = Math.max(0, Math.min(T, d)); let k = 1; while (k < s.length - 1 && s[k] < d) k++; const r = (d - s[k - 1]) / ((s[k] - s[k - 1]) || 1e-9); return [P[k - 1][0] + (P[k][0] - P[k - 1][0]) * r, P[k - 1][1] + (P[k][1] - P[k - 1][1]) * r]; };
+  ids.forEach((n, i) => { const k = i + 1, d = s[k]; if (W.A[n].length < 3 || d < 8 || T - d < 8 || d - last < 15) return; const p = P[k], u = at(d - 12), v = at(d + 12);
+    let g = (Math.atan2(v[0] - p[0], v[1] - p[1]) - Math.atan2(p[0] - u[0], p[1] - u[1])) * 180 / Math.PI; g = ((g + 540) % 360) - 180; const a = Math.abs(g); if (a < 35) return;   // ＋＝右
+    let m = -1; for (let j = i; j < es.length && m < 0 && j < i + 3; j++) if (es[j].t !== 3) { m = es[j].m; break; }
+    const q = W.ll(p), side = g > 0 ? 'right' : 'left'; out.push([+q[0].toFixed(6), +q[1].toFixed(6), 'turn', a > 165 ? 'uturn' : a > 125 ? 'sharp ' + side : a < 60 ? 'slight ' + side : side, m >= 0 ? (W.nm[m] || '') : '']); last = d; });
+  return out;
+}
+function _waRoute(pts){   // 区間の両端が範囲の中なら、網で引く。far＝遠回りが大きい（経路サーバにも聞いて短い方にする）
+  try {
+    if (!walkArea || !pts || pts.length !== 2) return null; const a = [pts[0].lat, pts[0].lng], b = [pts[1].lat, pts[1].lng]; if (!_waIn(a, walkArea.b) || !_waIn(b, walkArea.b)) return null;
+    const r = _waPath(_waGetNet(), a, b); if (!r) return null; const st = haversine(a[0], a[1], b[0], b[1]); r.far = r.len > Math.max(st * WA.far, st + WA.farAdd); r.co.cues = r.cues; return r;
+  } catch(_) { return null; }
 }
 function _simplifySmooth(rawPts){
   const cpts=rawPts.map(p=>leafMap.latLngToContainerPoint(L.latLng(p[0],p[1])));
@@ -5426,6 +5635,7 @@ function _roEnd(e){
 
 function onMapClick(e) {
   if (viewMode) return;              // 閲覧中は地図をタップしても何も置かない
+  if (_waUI) { _waTap(e.latlng); return; }   // v343：歩く範囲を決めている間
   if (_moveWp) { _moveCommit(e.latlng); return; }   // 場所を動かす（v164）：タップした所へ
   if (lineDragging) return;
   if (_customOn() && _customMode_) return; // 作成/編集モード中はタップで点を追加しない
@@ -6170,6 +6380,7 @@ function toggleManualMode() {
 }
 
 function toggleViewMode() {
+  _waClose();   // v343：範囲を決めている途中なら、やめる
   if (_moveWp) _moveCancel();          // v164
   viewMode = !viewMode;
   if (viewMode && mode === 'via') setMode('wp');   // 閲覧モードでは地図を動かせるように（v169）
@@ -6468,7 +6679,7 @@ function openNewCourseSheet() {
     sh0.innerHTML = '<div class="ncs-dh"></div><div class="nvn-hd"><h2>新しいマップ</h2><button type="button" class="nvn-x" onclick="closeNewCourseSheet()" aria-label="とじる">' + _nvI('x', 22) + '<span>とじる</span></button></div>'
       + '<label class="nvn-l" for="s1Name">マップの名前</label><input class="s1-input" id="s1Name" enterkeyhint="next" placeholder="例：飯見の棚田おにぎりウォーク">'
       + '<label class="nvn-l" for="s1Area">エリア（住所・地名）<small>任意</small></label><input class="s1-input" id="s1Area" enterkeyhint="go" placeholder="例：宍粟市波賀町">'
-      + '<p class="nvn-h">ここを中心にマップが開きます。空欄なら現在地から始まります。</p>'
+      + '<p class="nvn-h"><span class="bk">この場所のマップが開き、</span><span class="bk">次に歩く範囲を決めます。</span><br><span class="bk">空欄なら、</span><span class="bk">現在地から始まります。</span></p>'
       + '<button type="button" id="s1Btn" onclick="newCourse()">' + _nvI('plus', 24) + '作る</button>';
     sh0.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; if (e.target.id === 's1Name') { e.preventDefault(); document.getElementById('s1Area').focus(); } else if (e.target.id === 's1Area') { e.preventDefault(); newCourse(); } });
   }
@@ -7315,7 +7526,7 @@ function _initWpAddHold(){
     if (ms && !(NEW_UI && _nveOn() && e.button === 0)) return;   // v336：新しい作る画面はマウスも長押しで置く（押すだけでは置かない）
     if (!ms) _lastTouchAt = Date.now();
     cancel();
-    if (mode !== 'wp' || viewMode || _drawActive || _customMode_ || _moveWp || _wpAdd) return;
+    if (mode !== 'wp' || viewMode || _drawActive || _customMode_ || _moveWp || _wpAdd || _waUI) return;
     if (e.target && e.target.closest && e.target.closest('.leaflet-marker-icon, .leaflet-control, #ctxMenu, #wpTypePicker, .leaflet-popup')) return;
     if (document.getElementById('mOver')?.classList.contains('show')) return;
     x0 = e.clientX; y0 = e.clientY; pid = e.pointerId;
@@ -8302,7 +8513,10 @@ async function buildRoutedCoords() {
 
 async function getCachedRoute(key, pts) {
   if (segCache[key]) return segCache[key];
+  const nr = _waRoute(pts), keep = co => { segCache[key] = co; _cueCache[key] = co.cues; _cueVer++; return co; };   // v343：歩く範囲の中は、足した道も入れた網で引く
+  if (nr && (!nr.far || navigator.onLine === false)) return keep(nr.co);
   const coords = await fetchOSRM(key, pts);
+  if (nr && (coords.fallback || _alongLen(coords) >= nr.len)) return keep(nr.co);
   if (!coords.fallback) { segCache[key] = coords; if (coords.cues) { _cueCache[key] = coords.cues; _cueVer++; } }   // 直線に逃げた結果は覚えない（復旧後に道なりへ戻すため）
   return coords;
 }
@@ -9961,6 +10175,7 @@ function _makeSnapshot() {
     vps: vps.map(v=>({id:v.id,segAfter:v.segAfter,fitBefore:v.fitBefore!==false,fitAfter:v.fitAfter!==false,lat:v.lat,lng:v.lng,order:v.order||0,guide:v.guide?JSON.parse(JSON.stringify(v.guide)):undefined})),
     idW, idV,
     customPaths: customPaths.map(p=>({id:p.id, pts:(p.pts||[]).map(pt=>pt.slice())})),
+    walkArea,   // v343：中身は書き換えないので、そのまま持つ
   };
 }
 
@@ -10000,7 +10215,7 @@ function saveSnapshot(snap) {
 // 書き足した道だけが違う控えか（v341）。道を足す・消すときはルートを引き直さないので、その取り消し・やり直しでも引き直さない（電波が無いと直線になり、距離まで変わっていた）
 function _snapRoadsOnly(s){
   const n = _makeSnapshot(), k = o => JSON.stringify([o.idW, o.idV, o.wps, o.vps]);
-  return !!s.customPaths && JSON.stringify(s.customPaths) !== JSON.stringify(n.customPaths) && k(s) === k(n);
+  return !!s.customPaths && (s.walkArea || null) === walkArea && JSON.stringify(s.customPaths) !== JSON.stringify(n.customPaths) && k(s) === k(n);
 }
 function restoreSnapshot(snapshot) {
   if (_snapRoadsOnly(snapshot)) { customPaths = snapshot.customPaths.map(p=>({id:p.id, pts:(p.pts||[]).map(pt=>pt.slice())})); try{_saveCustom();}catch(_){} try{ _renderCustom(); }catch(_){} return; }
@@ -10013,6 +10228,7 @@ function restoreSnapshot(snapshot) {
   removeLines();
   idW = snapshot.idW;
   idV = snapshot.idV;
+  if ((snapshot.walkArea || null) !== walkArea) { walkArea = snapshot.walkArea || null; _waNet = null; }   // v343（このあとルートを引き直す）
   wps = snapshot.wps.map(w=>{ const wp={...w, photos:savedPhotos[w.id]||[], marker:null}; buildWpMarker(wp); return wp; });
   vps = snapshot.vps.map(v=>{ const vp={...v,marker:null}; buildVpMarker(vp); return vp; });
   if (snapshot.customPaths) { customPaths = snapshot.customPaths.map(p=>({id:p.id, pts:(p.pts||[]).map(pt=>pt.slice())})); try{_saveCustom();}catch(_){} }
@@ -10024,6 +10240,7 @@ function restoreSnapshot(snapshot) {
 
 function undoLast() {
   if (viewMode) return;
+  if (_waUI) return;   // v343
   if (NEW_UI && _nveSpPend) return;   // v338：置きかけのスポットがある間は取り消さない（置くかやめるで決める）              // 閲覧中は編集しない（⌘Z も含む）
   if (undoStack.length === 0) return;
   redoStack.push(_makeSnapshot());
@@ -10033,6 +10250,7 @@ function undoLast() {
 
 function redoAction() {
   if (viewMode) return;
+  if (_waUI) return;   // v343
   if (redoStack.length === 0) return;
   undoStack.push(_makeSnapshot());
   restoreSnapshot(redoStack.pop());
@@ -11323,7 +11541,7 @@ function _applyDesignMap(on){      // 今のモードで選んだ地図の色で
   if (_dmLayer) { try { leafMap.removeLayer(_dmLayer); } catch(_) {} _dmLayer = null; }
   _syncDmBtn();
   const st = _dmCur();
-  if (!on || st === 'off' || typeof L.GridLayer !== 'function') { _dmBaseSync(); _dmRefresh(); return; }
+  if (!on || st === 'off' || typeof L.GridLayer !== 'function') { _dmBaseSync(); _dmRefresh(); if (walkArea) try { _renderCustom(); } catch(_) {} return; }
   const DMLayer = L.GridLayer.extend({
     createTile: function(coords, done){
       const cv = document.createElement('canvas'), dpr = Math.min(3, window.devicePixelRatio || 1);
@@ -11335,6 +11553,7 @@ function _applyDesignMap(on){      // 今のモードで選んだ地図の色で
   _dmLayer = new DMLayer({minZoom: DM_MIN_Z, maxZoom: 21, updateWhenZooming: false, keepBuffer: 2, className: 'fp-design', attribution: '国土地理院ベクトルタイル・陰影起伏図（加工して作成）'}).addTo(leafMap);
   _dmBaseSync();   // v279
   _dmRefresh();
+  if (walkArea) try { _renderCustom(); } catch(_) {}   // v343
 }
 function _dmCol(st){ return DM_STYLES[st || _dmCur()] || DM_STYLES.aizome; }
 function _loadDmStyle(){ try { const v = localStorage.getItem(LS.dmStyle); if (DM_STYLE_ORDER.indexOf(v) >= 0) _dmStyle = v; const e = localStorage.getItem(LS.dmEditStyle); if (DM_STYLE_ORDER.indexOf(e) >= 0) _dmEditStyle = e; } catch(_) {} }
@@ -13424,6 +13643,7 @@ function buildCurrentSaveData() {
     vps:     vps.map(v=>({id:v.id,segAfter:v.segAfter,fitBefore:v.fitBefore!==false,fitAfter:v.fitAfter!==false,lat:v.lat,lng:v.lng,order:v.order||0,guide:v.guide||undefined})),   // guide＝分岐・注意の案内（v141）
     customRoads: customRoads.map(r=>({id:r.id,name:r.name,coords:r.coords})),
     customPaths: (customPaths||[]).map(p=>({id:p.id, pts:(p.pts||[]).map(pt=>pt.slice())})),
+    walkArea: walkArea || undefined,   // 歩く範囲と、足した細い道（v343）。決めていないマップでは書かない
     routes:  _routesInUse(),   // 区間ごとの道順。開くときに経路サーバを呼ばずに済ませる（v119）
     cues:    _cuesInUse(),     // 区間ごとの曲がり角（v167）。無ければ書かない
     elevs:   _elevsInUse(),    // 点ごとの標高。開くときに標高サーバを呼ばずに済ませる（v127）
@@ -13544,6 +13764,7 @@ function loadCourseData(data) {
   if (NEW_UI) { const c0 = getCourses().find(x => x && x.id === data.id); _nveOrig = c0 ? JSON.stringify(c0) : null; _nveTouched = false; }   // v314：もどるときに戻す先
 
   _closeAllSheets();          // v239：前のコースで開いていた窓を持ち込まない
+  _waClose(); walkArea = _waOk(data.walkArea); _waNet = null;   // v343：歩く範囲と足した細い道
   _resetTools();              // v239：道具は「スポット」から始める
   document.getElementById('s1').style.display = 'none';
   document.getElementById('s2').style.display = 'flex';
@@ -13677,6 +13898,7 @@ function _nvI(k, px, sw){ return '<svg width="' + px + '" height="' + px + '" vi
 function _nvChev(){ return '<span class="nvcv">' + _nvI('chev', 20) + '</span>'; }
 function _nvInit(){
   document.body.classList.add('nv');
+  { const a = document.getElementById('ppArea'); if (a) a.hidden = false; }   // v343
   const nv = document.getElementById('nv'); if (!nv) return;
   nv.addEventListener('click', _nvClick);
   nv.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button') { e.preventDefault(); e.target.click(); } });
@@ -13982,7 +14204,7 @@ Object.assign(NV_ICON, {"swap": '<path d="M4 8h15"/><path d="M15 4l4 4-4 4"/><pa
 Object.assign(NV_ICON, {"bolt": '<path d="M13 3L4 14h7l-1 7 9-11h-7l1-7z"/>'});   // v318
 Object.assign(NV_ICON, {"move": '<path d="M12 3v18"/><path d="M3 12h18"/><path d="M9 6l3-3 3 3"/><path d="M9 18l3 3 3-3"/><path d="M6 9l-3 3 3 3"/><path d="M18 9l3 3-3 3"/>'});   // v316
 Object.assign(NV_ICON, {"image": '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/>', "palette": '<path d="M12 21a9 9 0 0 1 0-18c4.97 0 9 3.58 9 8c0 1.06-.47 2.08-1.32 2.83c-.84.75-1.99 1.17-3.18 1.17H14a2 2 0 0 0-1 3.75A1.3 1.3 0 0 1 12 21"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/>', "help": '<circle cx="12" cy="12" r="9"/><path d="M12 17v.01"/><path d="M12 13.5a1.5 1.5 0 0 1 1-1.5a2.6 2.6 0 1 0-3-4"/>'});   // v315
-Object.assign(NV_ICON, {"eye": '<path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M21 12c-2.4 4-5.4 6-9 6s-6.6-2-9-6c2.4-4 5.4-6 9-6s6.6 2 9 6"/>', "share": '<path d="M8 9H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1"/><path d="M12 14V3"/><path d="M9 6l3-3l3 3"/>', "undo": '<path d="M9 14l-4-4l4-4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/>', "redo": '<path d="M15 14l4-4l-4-4"/><path d="M19 10H8a4 4 0 1 0 0 8h1"/>', "dots": '<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>', "search": '<path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0"/><path d="M21 21l-6-6"/>', "via": '<path d="M3 18c4 0 5-12 9-12s5 12 9 12"/><circle cx="12" cy="9.5" r="2.5" fill="currentColor"/>'});   // v313：作る画面
+Object.assign(NV_ICON, {"area": '<path d="M4 8V5.5A1.5 1.5 0 0 1 5.500 4H8M16 4h2.500A1.5 1.5 0 0 1 20 5.500V8M20 16v2.500a1.5 1.5 0 0 1-1.500 1.500H16M8 20H5.500A1.5 1.5 0 0 1 4 18.500V16"/><path d="M8 16.500c.5-3 3.500-2.500 4-4.500s2.500-2 4-4.500"/>', "eye": '<path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M21 12c-2.4 4-5.4 6-9 6s-6.6-2-9-6c2.4-4 5.4-6 9-6s6.6 2 9 6"/>', "share": '<path d="M8 9H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1"/><path d="M12 14V3"/><path d="M9 6l3-3l3 3"/>', "undo": '<path d="M9 14l-4-4l4-4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/>', "redo": '<path d="M15 14l4-4l-4-4"/><path d="M19 10H8a4 4 0 1 0 0 8h1"/>', "dots": '<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>', "search": '<path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0"/><path d="M21 21l-6-6"/>', "via": '<path d="M3 18c4 0 5-12 9-12s5 12 9 12"/><circle cx="12" cy="9.5" r="2.5" fill="currentColor"/>'});   // v313：作る画面
 const NVM_PTS = ['すべて', 'スポット', 'ルート'];   // v309：見本 2-14 の言葉（すべて＝お店やトイレも・スポット＝ルートのスポットだけ・ルート＝線だけ）
 let _nvOpenHow = 'make', _nvmMd = '';   // v313：見るの入口から開いたか（'view'）／いまの画面（view・edit・''）
 let _nveOrig = null, _nveTouched = false, _nveSaving = false;   // v314：一覧から開いたときのマップ（JSON。null＝一覧に無かった新しいマップ）／開いてから直したか／自動で保存している途中か
@@ -14181,6 +14403,7 @@ function _nveHowHtml(){
   const B = t => '<b>「' + t + '」</b>';
   return _nvePgHd('使い方') + '<div class="nvhw"><h3>マップの作り方</h3><p>歩くマップを作り、写真と説明をつけて、歩く人に渡すまでを順番にご案内します。</p>'
     + '<h3>1. マップを作る</h3><p>入口の ' + B('マップを作る') + ' → ' + B('新しいマップを作る') + ' を押します。名前（例：波賀町の棚田マップ）を入れると、マップの画面になります。</p>'
+    + '<p>つづけて、歩く所を明るい枠に入れて ' + B('この範囲にする') + ' を押すと、ふつうの地図に無い細い道をまとめて足せます。足した道は、ルートが通ります。私道や通れない道は、押すと外せます。あとからでも、メニューの ' + B('歩く範囲と細い道') + ' で決められます。</p>'
     + '<h3>2. スポットを置く</h3><p>下の帯の ' + B('スポット') + ' を選んでいるときに、マップを<b>長押し</b>すると、そこに仮のスポット（半分透けた印）が出て、窓が開きます。押しただけでは出ません。</p>'
     + '<ul><li>窓のいちばん上の ' + B('ルートに入れる') + ' で決めます（最初はオフ）。オン＝歩く順番に入る（番号が付く）、オフ＝立ち寄り先（歩く順番には入らない）</li><li>種類を選ぶと ' + B('スポットの詳細') + ' になります。右上の ' + B('置く') + ' を押すか、名前・説明・写真のどれかを入れると、スポットが置かれます。そのまま続けて入力できます</li><li>種類が決まらないときは ' + B('種類を選ばずに進む') + ' でも進めます</li><li>種類を選ばずに窓を閉じたときや、置かずにもどったときは、仮のスポットは消えます</li><li>あとからでも、スポットを押して ' + B('ルートに入れる') + ' を切り替えられます</li></ul>'
     + '<p>お店や神社は、メニューの ' + B('まわりの施設を探す') + ' でまとめて置けます。多すぎたら、メニューの ' + B('スポットの一覧') + ' の ' + B('選ぶ') + ' でまとめて消せます。</p>'
@@ -14821,18 +15044,138 @@ function _nveMenuHtml(){
   const V = (t, warn) => '<span class="nvmv' + (warn ? ' warn' : '') + '">' + escHtml(t) + _nvChev() + '</span>';
   return _nvmHd('メニュー')
     + '<p class="nvmlab">マップの中身</p><div class="nvsec">'
-    + _nvmLk('ename', 'image', '名前・表紙・説明', escHtml(courseInfo.name || ''), desc ? null : V('説明が未入力', true))
-    + _nvmLk('einfo', 'info', 'マップの情報', 'アクセス・トイレ・駐車場…', V(nInfo + '/' + nAll, !nInfo))
+    + _nvmLk('ename', 'image', '<span class="bk">名前・</span><span class="bk">表紙・</span><span class="bk">説明</span>', escHtml(courseInfo.name || ''), desc ? null : V('説明が未入力', true))
+    + _nvmLk('einfo', 'info', 'マップの情報', '<span class="bk">アクセス・トイレ・</span><span class="bk">駐車場…</span>', V(nInfo + '/' + nAll, !nInfo))
     + _nvmLk('ekoko', 'shield', '歩く人の心得', null, V((courseInfo.kokoroe || '').trim() ? '自分の文' : '標準の文'))
     + '</div><p class="nvmlab">スポットとルート</p><div class="nvsec">'
     + _nvmLk('elist', 'list', 'スポットの一覧', '順番・逆回り・削除', V(nSp + 'か所'))
-    + _nvmLk('enear', 'search', 'まわりの施設を探す', 'お店・トイレ・駐車場をまとめて置く')
+    + _nvmLk('enear', 'search', 'まわりの施設を探す', '<span class="bk">お店・トイレ・</span><span class="bk">駐車場を</span><span class="bk">まとめて置く</span>')
     + _nvmLk('efix', 'route', 'ルートの引き方', '区間ごとに 道なり／まっすぐ')
+    + _nvmLk('earea', 'area', '歩く範囲と細い道', walkArea ? '足した道を 見る・外す' : '地図の細い道をまとめて足す', walkArea ? V(_waOn().length + '本') : null)
     + '</div><p class="nvmlab">バックアップ</p><div class="nvsec">'
     + _nvmLk('ebak', 'doc', 'バックアップを作る', 'ファイルにして、ほかの端末へ移す')
     + '</div><p class="nvmlab">削除</p><div class="nvsec">'
-    + _nvmLk('edel', 'trash', 'このマップを削除', '削除後' + Math.round(DELETE_UNDO_MS / 1000) + '秒は「元にもどす」でもどせます', '<span></span>').replace('class="nvmlk"', 'class="nvmlk red"')
+    + _nvmLk('edel', 'trash', 'このマップを削除', '<span class="bk">削除後' + Math.round(DELETE_UNDO_MS / 1000) + '秒は</span><span class="bk">「元にもどす」で</span><span class="bk">もどせます</span>', '<span></span>').replace('class="nvmlk"', 'class="nvmlk red"')
     + '</div>';
+}
+/* v343：歩く範囲を決める画面（見本「案1 枠に合わせる」）。#nvm に同居し、body.nvarea の間はほかの札・道具・印を休ませる
+   step：frame＝枠に入れる → busy＝探す → found＝見つかった道（none＝無い・err＝読めない・mine＝足してある道を見直す） */
+let _waUI = null;      // {from:'new'|'menu', step, cand:範囲と道の案, L:道の座標, zs:元の段の刻み, tk:やめたかの印, free:範囲の基準を外したか}
+const _waKm = m => m < 950 ? Math.round(m / 10) * 10 + 'm' : (m / 1000).toFixed(1) + 'km';
+const _waSumM = L0 => L0.reduce((n, P) => n + _alongLen(P), 0);
+function _waOpen(from){
+  if (!NEW_UI || !leafMap || _waUI || !document.body.classList.contains('nvedit')) return false;
+  _nvmClose(); _closeAllPopups(); setMode('wp'); if (_followOn) stopFollowMode(true);
+  _waUI = {from, step: '', cand: null, L: [], zs: leafMap.options.zoomSnap, tk: 0, free: !wps.length && !vps.length};
+  leafMap.options.zoomSnap = 0; if (_waUI.free) _resetBounds();   // まだ何も置いていない間は、枠を好きな所へ動かせる（決めた所を基準にし直す）
+  document.body.classList.add('nvarea');
+  const nv = document.getElementById('nvm'); nv.insertAdjacentHTML('beforeend', '<svg class="nwdim" aria-hidden="true"><path fill="rgb(9,30,50)" fill-opacity=".58" fill-rule="evenodd"/></svg><h2 class="nwt"></h2><div class="nwp" role="group" aria-live="polite"></div>');
+  _waUI.ro = window.ResizeObserver ? new ResizeObserver(_waLay) : null; if (_waUI.ro) { _waUI.ro.observe(nv.querySelector('.nwp')); if (_waAttr()) _waUI.ro.observe(_waAttr()); }
+  leafMap.on('move zoom', _waSize).on('resize', _waLay);
+  if (walkArea && from !== 'new') { _waUI.cand = Object.assign({}, walkArea, {ex: walkArea.ex.map(x => x.slice())}); _waStep('mine'); _waFit(walkArea.b); _waUI.hole = null; _waDraw(); }
+  else { _waStep('frame'); const P = wps.concat(vps).map(q => [q.lat, q.lng]); if (P.length > 1) { const b = L.latLngBounds(P).pad(.15); _waFit([b.getSouth(), b.getWest(), b.getNorth(), b.getEast()]); } }
+  return true;
+}
+function _waClose(){
+  const u = _waUI; if (!u) return; _waUI = null; u.tk = -1; if (u.ro) u.ro.disconnect();
+  leafMap.off('move zoom', _waSize).off('resize', _waLay); if (u.lay) try { leafMap.removeLayer(u.lay); } catch(_) {}
+  document.querySelectorAll('#nvm .nwdim,#nvm .nwt,#nvm .nwp').forEach(e => e.remove());
+  document.body.classList.remove('nvarea', 'nwbusy', 'nwlay'); ['--nwh', '--nwx', '--nwy'].forEach(k => document.body.style.removeProperty(k));
+  leafMap.options.zoomSnap = u.zs; const z = leafMap.getZoom(); if (z % 1) leafMap.setZoom(Math.round(z), {animate: false});
+  if (u.free) { const c = leafMap.getCenter(); _setAnchor(c.lat, c.lng, false); }
+  _nvmLayout(); _nveSoon();
+}
+function _waFrame(){   // 枠の位置（画面の座標）。横長の画面は札の右、縦長は題と札の間
+  const c = leafMap.getContainer().getBoundingClientRect(), p = document.querySelector('#nvm .nwp').getBoundingClientRect(), t = document.querySelector('#nvm .nwt').getBoundingClientRect();
+  const side = p.left < c.left + 40 && p.right < c.left + c.width * .68, x = (side ? p.right : c.left) + 12, y = t.bottom + 12, b = side ? c.bottom - 42 : p.top - 42;
+  return {x, y, w: Math.max(60, c.right - 12 - x), h: Math.max(60, b - y), c};
+}
+function _waRect(){ const f = _waFrame(), P = (x, y) => leafMap.containerPointToLatLng([x - f.c.left, y - f.c.top]), a = P(f.x, f.y), b = P(f.x + f.w, f.y + f.h); return {n: a.lat, w: a.lng, s: b.lat, e: b.lng}; }
+function _waFit(b){ const f = _waFrame(); leafMap.fitBounds([[b[0], b[1]], [b[2], b[3]]], {paddingTopLeft: [f.x - f.c.left, f.y - f.c.top], paddingBottomRight: [f.c.right - f.x - f.w, f.c.bottom - f.y - f.h], animate: false}); }
+const _waAttr = () => leafMap.getContainer().querySelector('.leaflet-control-attribution');
+function _waLay(){
+  const u = _waUI, p = document.querySelector('#nvm .nwp'); if (!u || !p) return;
+  const f = _waFrame(), r = p.getBoundingClientRect(), side = r.right < f.x; document.body.style.setProperty('--nwh', (side ? 0 : window.innerHeight - r.top) + 'px');
+  const ab = _waAttr(), a = ab && ab.getBoundingClientRect(), ay = a && Math.max(a.top, f.y + f.h);
+  const W = window.innerWidth, H = window.innerHeight, s = document.querySelector('#nvm .nwdim'), q = Math.min(20, f.w / 3, f.h / 3); document.body.style.setProperty('--nwx', f.c.left + 'px'); document.body.style.setProperty('--nwy', f.c.top + 'px'); s.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  s.firstChild.setAttribute('d', 'M' + f.c.left + ' ' + f.c.top + 'H' + f.c.right + 'V' + f.c.bottom + 'H' + f.c.left + 'ZM' + (f.x + q) + ' ' + f.y + 'h' + (f.w - 2 * q) + 'a' + q + ' ' + q + ' 0 0 1 ' + q + ' ' + q + 'v' + (f.h - 2 * q) + 'a' + q + ' ' + q + ' 0 0 1 ' + (-q) + ' ' + q + 'h' + (2 * q - f.w) + 'a' + q + ' ' + q + ' 0 0 1 ' + (-q) + ' ' + (-q) + 'v' + (2 * q - f.h) + 'a' + q + ' ' + q + ' 0 0 1 ' + q + ' ' + (-q) + 'Z' + (a && a.bottom > ay ? 'M' + a.left + ' ' + ay + 'H' + a.right + 'V' + a.bottom + 'H' + a.left + 'Z' : ''));   // 出典の帯には幕をかけない（字が読めなくなる）
+  s.style.display = u.lay ? 'none' : ''; document.body.classList.toggle('nwlay', !!u.lay); _waSize();
+}
+function _waSize(){   // 今の枠の大きさ。広すぎ・狭すぎなら進めない
+  const u = _waUI, z = document.querySelector('#nvm .nwz'); if (!u || !z) return;
+  const R = _waRect(), h = haversine(R.n, R.w, R.s, R.w), w = haversine(R.n, R.w, R.n, R.e), big = Math.max(h, w) > WA.max, sm = Math.min(h, w) < WA.min;
+  const t = big ? '枠が広すぎます。|たて・よことも ' + WA.max / 1000 + 'km までにしてください。' : sm ? '枠が狭すぎます。|たて・よことも ' + WA.min + 'm より広くしてください。' : '今の枠は たて ' + _waKm(h) + '・よこ ' + _waKm(w) + ' です。';
+  if (z.dataset.t !== t) { z.dataset.t = t; z.innerHTML = t.split('|').map(x => '<span class="bk">' + x + '</span>').join(''); } z.classList.toggle('w', big || sm); const g = document.querySelector('#nvm .nwp [data-m=waGo]'); if (g) g.disabled = big || sm;
+}
+function _waStep(step){
+  const u = _waUI, nv = document.getElementById('nvm'); if (!u) return; u.step = step;
+  document.body.classList.toggle('nwbusy', step === 'busy');
+  if (u.lay) { leafMap.removeLayer(u.lay); u.lay = null; }
+  const K = (...a) => a.map(x => '<span class="bk">' + x + '</span>').join(''), wide = window.innerWidth > 768;   // K＝切れ目のよい所でだけ折る
+  const B = (m, t, p) => '<button type="button"' + (p ? ' class="p"' : '') + ' data-m="' + m + '">' + t + '</button>', fin = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+  let t = '歩く範囲を決める', h = '';
+  if (step === 'frame') h = '<p>' + K('歩く所を、', '明るい枠に入れてください') + '</p><p class="s">' + (fin ? K('指1本で動かし、', '2本で広げたり縮めたりします。') : K('つかんで動かし、', 'ホイールで広げたり縮めたりします。')) + '<br><span class="nwz"></span></p><div class="bt">' + B('waLater', u.from === 'new' ? 'あとで決める' : 'やめる') + B('waGo', 'この範囲にする', 1) + '</div>';
+  if (step === 'busy') h = '<p>細い道を探しています</p><p class="s">地図の道を、1本ずつ見くらべています。</p><div class="nwb" role="progressbar" aria-label="探しています"><i></i></div><div class="bt">' + B('waStop', 'やめる') + '</div>';
+  if (step === 'none') h = '<p>足す細い道はありませんでした</p><p class="s">' + K('この範囲の道は、', 'ふつうの地図にもうそろっています。', 'ルートは今のままで通れます。') + '</p><div class="bt">' + B('waAgain', '範囲を決め直す') + B('waLater', u.from === 'new' ? 'マップを作る' : 'とじる', 1) + '</div>';
+  if (step === 'err') h = '<p>道の地図を読めませんでした</p><p class="s">' + K('電波のある所で、', 'もう一度ためしてください。', 'あとからでも、', 'メニューの「歩く範囲と細い道」で', '決められます。') + '</p><div class="bt">' + B('waLater', u.from === 'new' ? 'あとで決める' : 'やめる') + B('waGo', 'もう一度', 1) + '</div>';
+  if (step === 'found' || step === 'mine') { t = step === 'mine' ? '足した細い道' : '見つかった細い道'; h = '<div class="kz"></div><p class="s"></p><div class="bt">' + (step === 'mine' ? B('waAgain', '範囲を決め直す') + B('waNone', '全部外す') + '</div><div class="bt">' : (wide ? B('waAgain', '範囲を決め直す') + '</div><div class="bt">' : '') + B('waLater', '足さない')) + B('waAdd', '', 1) + '</div>'; }
+  nv.querySelector('.nwt').textContent = t; nv.querySelector('.nwp').innerHTML = h;
+  if (step === 'found' || step === 'mine') { u.L = u.cand.ex.map(x => _waDec(x[0])); _waDraw(); _waCount(); }
+  _waLay();
+}
+function _waCount(){   // 本数と長さ・ボタンの字
+  const u = _waUI, p = document.querySelector('#nvm .nwp'); if (!u || !p) return; const mine = u.step === 'mine', all = u.cand.ex.length, on = u.cand.ex.map((x, i) => x[1] ? -1 : i).filter(i => i >= 0), off = all - on.length, km = _waKm(_waSumM(on.map(i => u.L[i])));
+  p.querySelector('.kz').innerHTML = mine ? '<p>細い道を</p><i>' + on.length + '本</i><p>足しています</p>' : '<p>細い道が</p><i>' + all + '本</i><p>見つかりました</p>';
+  p.querySelector('.s').innerHTML = (!on.length ? '全部外れています。' : off ? '<span class="bk">' + off + '本を外しました。</span><span class="bk">残りは ' + (mine ? '' : on.length + '本・') + km + ' です。</span>' : '<span class="bk">あわせて ' + km + '。</span><span class="bk">' + (mine ? 'ルートが通ります。' : '足すと、ルートが通ります。') + '</span>') + '<br><span class="bk">私道や通れない道は、</span><span class="bk">押すと外せます。</span>';
+  const same = mine && walkArea && u.cand.ex.every((x, i) => !x[1] === !walkArea.ex[i][1]), b = p.querySelector('[data-m=waAdd]'); b.textContent = same ? 'とじる' : mine ? on.length + '本にする' : off ? on.length + '本を足す' : '全部足す'; b.disabled = !mine && !on.length;
+}
+function _waDraw(){   // 範囲の外を暗くし、道を山吹で重ねる。外した道は細い点線
+  const u = _waUI; if (!u) return; if (u.lay) leafMap.removeLayer(u.lay);
+  [['waRoad', 455], ['waDim', 660]].forEach(([k, z]) => { if (!leafMap.getPane(k)) { const e = leafMap.createPane(k); e.style.zIndex = z; e.style.pointerEvents = 'none'; } });
+  const cv = L.canvas({pane: 'waRoad', padding: .5}), sv = L.svg({pane: 'waDim', padding: 1.5}), g = L.layerGroup(), b = u.cand.b, on = u.L.filter((_, i) => !u.cand.ex[i][1]), off = u.L.filter((_, i) => u.cand.ex[i][1]);
+  const a = leafMap.latLngToLayerPoint([b[2], b[1]]), c = leafMap.latLngToLayerPoint([b[0], b[3]]), q = Math.min(20, (c.x - a.x) / 4, (c.y - a.y) / 4), hole = [];
+  if (!u.hole) { [[c.x - q, a.y + q, -90], [c.x - q, c.y - q, 0], [a.x + q, c.y - q, 90], [a.x + q, a.y + q, 180]].forEach(([x, y, d]) => { for (let k = 0; k <= 8; k++) { const r = (d + k * 11.25) * Math.PI / 180; hole.push(leafMap.layerPointToLatLng([x + q * Math.cos(r), y + q * Math.sin(r)])); } }); u.hole = hole; }
+  const o = (w, col, op, x) => Object.assign({renderer: cv, pane: 'waRoad', interactive: false, smoothFactor: 0, lineCap: 'round', lineJoin: 'round', weight: w, color: col, opacity: op}, x || {});
+  g.addLayer(L.polygon([[[85, -180], [85, 180], [-85, 180], [-85, -180]], u.hole], {renderer: sv, pane: 'waDim', stroke: false, fillColor: 'rgb(9,30,50)', fillOpacity: .58, interactive: false, smoothFactor: 0}));
+  if (off.length) g.addLayer(L.polyline(off, o(4.5, '#0B2A44', .45))).addLayer(L.polyline(off, o(2, '#FBF6EA', .95, {dashArray: '1 6'})));
+  if (on.length) g.addLayer(L.polyline(on, o(7.5, '#0B2A44', .5))).addLayer(L.polyline(on, o(3.6, '#FFC247', 1)));
+  u.lay = g.addTo(leafMap);
+}
+function _waTap(ll){   // 見つかった道を押す：外す・もどす
+  const u = _waUI; if (!u || (u.step !== 'found' && u.step !== 'mine')) return; const p = leafMap.latLngToLayerPoint(ll); let best = 24, at = -1;
+  u.L.forEach((P, i) => { let a = leafMap.latLngToLayerPoint(P[0]); for (let k = 1; k < P.length; k++) { const b = leafMap.latLngToLayerPoint(P[k]), d = L.LineUtil.pointToSegmentDistance(p, a, b); if (d < best) { best = d; at = i; } a = b; } });
+  if (at < 0) return; const x = u.cand.ex[at]; x[1] = x[1] ? 0 : 1; _waDraw(); _waCount();
+}
+async function _waGo(){
+  const u = _waUI; if (!u) return; const R = u.step === 'err' && u.at === _waAt() ? u.R : _waRect(), tk = ++u.tk;   // 読めなかった後、地図を動かしていなければ同じ範囲（札の高さで枠が変わるため）
+  u.R = R; u.hole = null; _waStep('busy');
+  const bar = v => { const i = document.querySelector('#nvm .nwb i'); if (i && u.tk === tk) i.style.width = Math.round(6 + 90 * v) + '%'; };
+  try {
+    if (navigator.onLine === false) throw new Error('offline'); const A = await _waBuild(R, bar); if (_waUI !== u || u.tk !== tk) return;
+    if (!A.ex.length) { _waStep('none'); return; } u.cand = A; _waStep('found');
+  } catch(_) { if (_waUI === u && u.tk === tk) { _waStep('err'); u.at = _waAt(); } }
+}
+function _waAt(){ const c = leafMap.getCenter(); return [c.lat.toFixed(6), c.lng.toFixed(6), leafMap.getZoom().toFixed(3)].join(); }
+function _waCommit(A, msg){ saveSnapshot(); const b = walkArea && walkArea.b; walkArea = A; _waClose(); _waChanged(b); showToast(msg); }
+function _waChanged(b){   // 範囲が変わった：範囲の中の区間だけ引き直す（外の区間は、取ってある道順のまま）
+  _waNet = null; const B = [b, walkArea && walkArea.b].filter(Boolean);
+  Object.keys(segCache).forEach(k => { const m = k.split(/[;,]/).map(Number); if (B.some(q => _waIn([m[1], m[0]], q) && _waIn([m[3], m[2]], q))) delete segCache[k]; });
+  try { _renderCustom(); } catch(_) {} if (routeWps().length > 1) { redrawStraight(); scheduleRouting(); }
+}
+function _waAct(m){
+  const u = _waUI; if (!u) return;
+  if (m === 'waGo') { _waGo(); return; }
+  if (m === 'waStop') { u.tk++; _waStep('frame'); return; }
+  if (m === 'waAgain') { u.hole = null; const b = u.cand && u.cand.b; _waStep('frame'); if (b && u.from !== 'new') _waFit(b); return; }
+  if (m === 'waNone') { _waCommit(null, '足した細い道を全部外しました。「取り消し」でもどせます'); return; }
+  if (m === 'waAdd') { const n = _waOn(u.cand).length; if (!n) { if (u.step === 'mine') _waAct('waNone'); return; } if (u.step === 'mine' && walkArea && u.cand.ex.every((x, i) => !x[1] === !walkArea.ex[i][1])) { _waClose(); return; } _waCommit(u.cand, u.step === 'mine' ? '足す細い道を ' + n + '本にしました' : '細い道を ' + n + '本 足しました'); }
+  if (m === 'waLater') { const nw = u.from === 'new', s = u.step; _waClose(); if (nw && s !== 'none') showToast('あとからでも、メニューの「歩く範囲と細い道」で決められます'); }
+  if (u.from === 'new') maybeShowFirstTip();
+}
+function _waBack(){   // 左上の「もどる」：1つ前の段へ。最初の段なら、メニューから来たときはマップへ・新しいマップなら一覧へ（いつもの確かめ）
+  const u = _waUI; if (!u) return false;
+  if (u.step === 'busy' || u.step === 'found' || u.step === 'none' || u.step === 'err') { u.tk++; u.hole = null; _waStep('frame'); return true; }
+  if (u.from === 'new') return false; _waClose(); return true;
 }
 function _nveBaseName(){ return ({osm: '使わない', gsi_photo: '航空写真', gsi_photo_label: '航空写真＋道', opentopo: '地形', carto: 'うすい色'})[_baseMapId] || '使う'; }
 function _nveDelete(){   // v338：一覧と同じく2回確かめる（_nvDel）。消すと一覧にもどる
@@ -15353,8 +15696,9 @@ function _nvmClick(e){
   const t = e.target && e.target.closest ? e.target.closest('[data-m],[data-act]') : null;
   if (!t || !t.closest('#nvm')) return;
   const d = t.dataset, v = d.v;
+  if (/^wa[A-Z]/.test(d.m || '')) { _waAct(d.m); return; }   // v343：歩く範囲
   switch (d.m) {
-    case 'back':     backToS1(); return;
+    case 'back':     if (_waUI && _waBack()) return; backToS1(); return;
     case 'tedit':    if (viewMode) toggleViewMode(); return;   // v313：編集｜見る
     case 'tview':    if (!viewMode) toggleViewMode(); return;
     case 'pub':      openShareSheet(); return;
@@ -15410,6 +15754,7 @@ function _nvmClick(e){
     case 'einfo':  _nvmClose(); _nvePgOpen('info'); return;   // v318：見本 3-8
     case 'ekoko':  _nvmClose(); _nvePgOpen('koko'); return;   // v318：見本 3-9
     case 'elist':  _nvmClose(); _nvePgOpen('list'); return;   // v319：見本 3-11
+    case 'earea':  _nvmClose(); _waOpen('menu'); return;   // v343
     case 'enear':  _nvmClose(); openNearbySheet(); return;
     case 'efix':   _nvmClose(); _nvePgOpen('route'); return;   // v320：見本 3-12
     case 'ebak':   _nvmClose(); exportCourse(); return;
@@ -17003,6 +17348,7 @@ function _courseForLink(course, opts){   // リンクに入れる中身（写真
   if (opts && opts.origin) c.origin = opts.origin;   // v220：作者の印（取り込んだ人が自分名義で出せないように）
   (c.wps || []).forEach(w => { if (w && w.photos) w.photos = []; });
   // v205：シールの設定は残す（写真は箱の別の場所から届く。写真が無ければ今までどおり○の印になる）
+  delete c.walkArea;               // v343：道の網は作る人だけが使う（引き終わったルートは routes で渡る）
   c.shared = true;                 // 配ったものの印（改変の可否に効く・v147）
   if (opts && typeof opts.allowEdit === 'boolean') c.noEdit = opts.allowEdit ? undefined : true;   // v191：見た人が直してよいか
   return c;
