@@ -303,6 +303,8 @@ def static_checks(src):
     _kara = [x for x in ['電波の良いところ', '（保存容量がいっぱい', 'みんなのマップ から', 'マップを読めませんでした', '道を読めませんでした', 'いま、ここにいます', '状態に戻す', '作る前に戻す', '置きたい物を', 'もう一度ためして',
                          '現在地が切れて', '範囲外です（', 'ライブラリが未読み込み', '道を調べる所', '「道なり」を切る', 'コースの近くに来ると', '淡色マップ', '焼き込んだ</span>', '確かめの6行', '標高データの取得に失敗', '（?course=ファイル名'] if x in src]
     chk('静的', 'v359：画面の文の言い方がそろっている（「電波の良い所」「もどす」「読み込めませんでした」など。作り手だけの言葉を出さない）', not _kara, str(_kara))
+    _kara2 = [x for x in ['いま見えている', 'いまの場所', 'いまホーム画面', 'いま書いて', 'いまの位置', 'いま使用中', "? 'いま'", 'スポットが隠れないように、ポイント'] if x in src]
+    chk('静的', 'v360：残っていた「いま」「ポイント」を画面の文から直した', not _kara2, str(_kara2))
     chk('静的', 'GPXは道順が引き直しになることを伝える', 'GPX には、手で直したルートの形が入らないので、' in src)
     chk('静的', 'スポットがあるGPXは軌跡を取り込まない（二重防止）',
         'const hadWpt = wps.length > 0;' in src and 'hadWpt ? [] : _thinPoints' in src)
@@ -1101,7 +1103,7 @@ def static_checks(src):
         'const ROT_START_DEG = 15;' in src and 'const ROT_SNAP_DEG = 8;' in src and 'function _setMapBearing(deg)' in src and 'function _rotPatchLeaflet()' in src and 'function _rotSetup()' in src
         and 'body.fp-rot #map .leaflet-marker-icon > *{rotate:var(--fp-nr,0deg)}' in src and 'body.fp-rot #map .leaflet-tooltip{rotate:var(--fp-nr,0deg)}' in src
         and 'id="mobileRotBtn" onclick="resetMapBearing()"' in src and '#mobileRotBtn[hidden]{display:none!important}' in src
-        and 'if (!on) resetMapBearing(); else _syncRotBtn();' in src and "if (_mapBearing) { resetMapBearing(); showToast('北を上に戻して画像にします')" in src
+        and 'if (!on) resetMapBearing(); else _syncRotBtn();' in src and "if (_mapBearing) { resetMapBearing(); showToast('北を上にもどして画像にします')" in src
         and "Math.round(info.rot + (_walkHeading == null ? _mapBearing : 0))" in src and '_rotSetup();   // v278' in src)
     # v268：ホーム画面のアイコンを新しいデザイン（藍の町）に。大きさ（PNG の IHDR）と、差し替えた絵の指紋を確かめる
     def _png_info(fn):
@@ -1271,10 +1273,10 @@ def static_checks(src):
     chk('静的', '読み上げの部品と音声合成の呼び出しが残っていない（スポットのカード・心得の両方）',
         'vipSay' not in src and 'kkSay' not in src and 'speechSynthesis' not in src and 'function speakSpot' not in src
         and 'function _speakText' not in src and 'function speakKokoroe' not in src and 'vip-say' not in src)
-    # --- v133: 高低差グラフに「いまここ」（ロードマップ 段階2-4）---
-    chk('静的', '高低差の帯に「いまここ」の丸がある（位置が入ったときだけ・一番上に描く）',
+    # --- v133: 高低差グラフに「今ここ」（ロードマップ 段階2-4）---
+    chk('静的', '高低差の帯に「今ここ」の丸がある（位置が入ったときだけ・一番上に描く）',
         'class="ev-here"' in src and 'function _elevHerePoint' in src and 'function _drawElevHere' in src
-        and src.index('stroke="${EC.axis}" stroke-width="0.8"/>`+\n    here + _scrubSvg(') > 0)   # v166：なぞりの印は「いまここ」の後（一番上）
+        and src.index('stroke="${EC.axis}" stroke-width="0.8"/>`+\n    here + _scrubSvg(') > 0)   # v166：なぞりの印は「今ここ」の後（一番上）
     chk('静的', 'スタンプはスマホでは右の列のアイコン（追いかけるの次・絵と数）。左上の札は出さない。PC は右下の札。押すとスタンプ帳（v249・v250）',
         '<button class="mrb stamp tap" id="mobileStampBtn" onclick="openStampSheet()"' in src
         and src.index('id="mobileNextBtn"') < src.index('id="mobileStampBtn"') < src.index('id="mobilePtsBtn"')
@@ -4534,7 +4536,7 @@ def functional_checks(index_path):
             and nb.get('advanced') and nb.get('closer') and nb.get('farEnd') and str(nb.get('t3')).endswith('ゴールに着きました') and nb.get('done')
             and nb.get('rotWithHeading') == 'rotate(0deg)' and nb.get('embedHidden') and nb.get('hiddenAfter'), str(nb)[:300])
 
-        # v133: 位置を動かすと、高低差グラフの「いまここ」の丸が動く（30%→60%で右へ）。位置が無ければ出ない
+        # v133: 位置を動かすと、高低差グラフの「今ここ」の丸が動く（30%→60%で右へ）。位置が無ければ出ない
         try: page.wait_for_function("() => !routingTimer && getComputedStyle(document.getElementById('rtMsg')).display === 'none'", timeout=15000)
         except Exception: pass
         eh = page.evaluate("""()=>{ try{
@@ -4562,7 +4564,7 @@ def functional_checks(index_path):
             viewMode = keepV; document.body.className = keepCls; _walkPos = keepPos; _elevData = keepE; _lastRouteCoords = keepLRC; _drawElevBand(); renderNextBar();
             return out;
           }catch(e){ return 'ERR:'+e.message; } }""")
-        chk('機能', '高低差グラフの「いまここ」は位置と一緒に動き、位置が無ければ出ない',
+        chk('機能', '高低差グラフの「今ここ」は位置と一緒に動き、位置が無ければ出ない',
             isinstance(eh, dict) and eh.get('none') and eh.get('x30') is not None and eh.get('inside') and eh.get('moved')
             and abs(eh.get('a30', 0) - 0.3) < 0.06 and abs(eh.get('a60', 0) - 0.6) < 0.06, str(eh)[:220])
 
@@ -7206,9 +7208,9 @@ def new_view_checks(index_path):
                 closeMyStory(); if (all0 == null) localStorage.removeItem(LS.myPhotos); else localStorage.setItem(LS.myPhotos, all0); return r; }""")
             chk(C, 'わたしの写真を1枚ずつ（見本 2-11）：「とじる」の札・保存・削除の字',
                 ms['show'] and ms['x'] == 'とじる' and ms['save'] == '保存' and ms['del'] == '削除', str(ms))
-            of = pg.evaluate("""() => { const keep = _walkPos; _walkPos = {lat: 0, lng: 0, acc: 10, along: 100, off: 53, at: Date.now()}; _nvmNext();
+            of = pg.evaluate("""() => { const keep = _walkPos, fo = _followOn; _followOn = true; _walkPos = {lat: 0, lng: 0, acc: 10, along: 100, off: 53, at: Date.now()}; _nvmNext();
                 const o = document.querySelector('#nvm .nvmoffr'), r = {txt: o && !o.hidden ? o.textContent : ''};
-                _walkPos.off = 12; _nvmNext(); r.near = !o || o.hidden; _walkPos.off = 80; _walkPos.acc = 120; _nvmNext(); r.blur = !o || o.hidden; _walkPos = keep; _nvmNext(); return r; }""")
+                _walkPos.off = 12; _nvmNext(); r.near = !o || o.hidden; _walkPos.off = 80; _walkPos.acc = 120; _nvmNext(); r.blur = !o || o.hidden; _walkPos = keep; _followOn = fo; _nvmNext(); return r; }""")
             chk(C, '道から離れたとき（見本 2-15）：「道から 50m」と、道のある向き（v357）。近いとき・位置の誤差の方が大きいときは出さない',
                 of['txt'].startswith('道から 50m・') and of['txt'].endswith('の方') and of['near'] and of['blur'], str(of))
             dash = pg.evaluate("() => [...document.querySelectorAll('#viewInfoPanel .vip-cv, #viewInfoPanel .vip-my-add, #viewInfoPanel .vip-my')].filter(e => { const c = getComputedStyle(e); return c.borderTopStyle === 'dashed' || c.borderLeftStyle === 'dashed'; }).length")
@@ -9870,7 +9872,7 @@ def fix352_checks(index_path):
                 p.evaluate("() => _nvOpen(_nvFind(9361), 'view')"); p.wait_for_function("() => _nvmOn() && _lastRouteCoords && _lastRouteCoords.length > 50"); p.wait_for_timeout(500)
                 a = p.evaluate("""() => { __toast.length = 0; _nvmClose(); localStorage.setItem(LS.nextGuide, '1'); const L = _lastRouteCoords; _walkPos = {lat: 35.1702, lng: 134.5402, at: Date.now(), along: _lastRouteDistM + 1, off: 0}; const f = nextSpotInfo, g = _arrivedSpot; nextSpotInfo = () => null; _arrivedSpot = () => null; renderNextBar(); _nvmNext(); nextSpotInfo = f; _arrivedSpot = g; const r = document.querySelector('#nvm .nvmnr'); return [document.body.classList.contains('nvnext'), r.querySelector('small').textContent, r.querySelector('b').textContent, r.querySelector('em').textContent, __toast.join('/')] }""")
                 p.evaluate("() => document.querySelector('#nvm .nvmnr b').click()"); p.wait_for_timeout(500); b = p.evaluate("() => _nvmPage"); p.evaluate("() => { _nvmClose(); _walkPos = null }")
-                return a[:4] == [True, 'いま', 'ゴールに着きました', '記念写真を作る'] and a[4] == 'ゴール！おつかれさまでした' and b == 'goal', (a, b)
+                return a[:4] == [True, '今', 'ゴールに着きました', '記念写真を作る'] and a[4] == 'ゴール！おつかれさまでした' and b == 'goal', (a, b)
             step('ゴールしたら、下の行に「ゴールに着きました」が出て、押すと記念写真が開く（知らせの言葉も合う）', goal)
             def waki():
                 a = p.evaluate("""() => { const P = (x, y) => [35 + y / 111000, 134 + x / 91000], f = L => { const u = [0]; for (let i = 1; i < L.length; i++) u[i] = u[i-1] + _distM(L[i-1], L[i]); const r = _cueSpur(L, u, 2); return r && ('one' in r ? r.one || 'なし' : '出て' + r.out) }, h = [P(0, -40), P(0, -20), P(0, 0)];
@@ -10109,6 +10111,25 @@ def fix358_checks(index_path):
                     p.click('#nvm .nvewin .nvm-undo'); p.wait_for_timeout(500); z = p.evaluate(MOTODORI) == s0
                     return a['page'] == 'etype' and a['n'] == 7 and not a['on'] and a['pend'] and b['on'] and b['seg'] and b['txt'] == '「場所5」の次に入り、6番になります' and c['page'] is None and c['n'] == 7 and not c['pend'] and c['undo'] == u0 + 1 and nw == [6, True, 1] and z, [a, b, c, nw, z]
                 step('長押し →「ルートに入れる」→「置く」の3回で、最後の番号に入る。取り消し1回で元どおり（機能10）', oku)
+                def shirushi():   # v360：窓が伸びても、低い画面でも、置く場所の印が窓と札に隠れない
+                    IN = "() => { const w = wps.find(x => x.id === _nveTypeId), r = w.marker.getElement().getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, t = document.querySelector('#nvm .nvmsh').getBoundingClientRect().top, hit = [...document.querySelectorAll('#nvm .nvmt')].filter(e => e.offsetWidth && !e.closest('.nvmsh')).some(e => { const b = e.getBoundingClientRect(); return b.left < x + 12 && b.right > x - 12 && b.top < y + 12 && b.bottom > y - 12; }); return [y > 14 && y + 14 < t && x > 14 && x < innerWidth - 14 && !hit, Math.round(x), Math.round(y), Math.round(t)]; }"
+                    o = {}
+                    for W, H in ((390, 664), (320, 568), (390, 844), (844, 390), (568, 320)):
+                        p.set_viewport_size({'width': W, 'height': H}); p.wait_for_timeout(500); p.evaluate("() => _nvePlace(L.latLng(35.174, 134.5445), false)"); p.wait_for_timeout(700); a = p.evaluate(IN)
+                        p.click('#nvm [data-act=eroute]'); p.wait_for_timeout(700); b = p.evaluate(IN); p.click('#nvm [data-act=ewh][data-v=mid]'); p.wait_for_timeout(700); c = p.evaluate(IN); p.click('#nvm [data-act=ewh][data-v=end]'); p.wait_for_timeout(300)
+                        o[f'{W}x{H}'] = [a, b, c]; p.click('#nvm [data-m=epquit]'); p.wait_for_timeout(500)
+                    p.set_viewport_size({'width': 390, 'height': 797}); p.evaluate("() => { leafMap.setView([35.174, 134.543], 15, {animate: false}); localStorage.removeItem(LS.addWhere); }"); p.wait_for_timeout(500)
+                    return all(x[0] for v in o.values() for x in v) and p.evaluate(MOTODORI) == s0, o
+                step('v360：「スポットを置く」窓が伸びても、低い画面・横向きでも、置く場所の印が窓と札に隠れない', shirushi)
+                def fuda():   # v360：「道から◯m」の札は、追いかけている間の見る画面だけ。「すべて」の札は知らせを重ねない
+                    G = "document.querySelector('#nvm .nvmseg [data-m=%s]').click()"; Q = "() => { const o = document.querySelector('#nvm .nvmoffr'); return !!o && getComputedStyle(o).display !== 'none' && o.getBoundingClientRect().width > 0; }"
+                    p.evaluate(G % 'tview'); p.wait_for_timeout(700); p.evaluate("() => { _nvmClose(); _followOn = true; _walkPos = {lat: 35.17, lng: 134.54, acc: 5, along: 100, off: 100, at: Date.now()}; _nvmNext(); }"); a = p.evaluate(Q); p.evaluate(G % 'tedit'); p.wait_for_timeout(700); b = p.evaluate(Q)
+                    p.evaluate(G % 'tview'); p.wait_for_timeout(700); p.evaluate("() => { _nvmClose(); _walkPos = {lat: 35.17, lng: 134.54, acc: 5, along: 100, off: 100, at: Date.now()}; _nvmNext(); }"); c = p.evaluate(Q); p.evaluate("() => _nvmGuide(false)"); d = p.evaluate(Q)
+                    p.evaluate("() => { document.querySelectorAll('#toastBox .toast').forEach(t => t.remove()); }"); r = []
+                    for _ in range(3): p.evaluate("() => ptCycle()"); r.append(p.evaluate("() => document.querySelectorAll('#toastBox .toast').length"))
+                    p.evaluate("() => { _walkPos = null; _nvmNext(); }"); p.evaluate(G % 'tedit'); p.wait_for_timeout(700); p.evaluate("() => leafMap.setView([35.174, 134.543], 15, {animate: false})"); p.wait_for_timeout(400)
+                    return [a, b, c, d, r] == [True, False, True, False, [0, 0, 0]], [a, b, c, d, r]
+                step('v360：「道から◯m」の札は、案内をやめると消え、作る画面には出ない。「すべて」の札を押しても知らせを重ねない', fuda)
                 def tochu():
                     nagaoshi(p, .002, .0002); p.click('#nvm [data-act=eroute]'); p.wait_for_timeout(300); p.click('#nvm [data-act=ewh][data-v=mid]'); p.wait_for_timeout(400); a = p.evaluate(MADO); L = "() => _routeLegs().slice(0, 2).map(l => [l.a.id, l.vps.map(v => v.id), l.b.id > 6 ? '新' : l.b.id])"; l1 = p.evaluate(L)
                     p.click('#nvm [data-act=ewh][data-v=end]'); p.wait_for_timeout(400); b = p.evaluate(MADO); l2 = p.evaluate(L); p.click('#nvm [data-act=ewh][data-v=mid]'); p.wait_for_timeout(400); l3 = p.evaluate(L); p.click('#nvm [data-m=epquit]'); p.wait_for_timeout(500); z = p.evaluate(MOTODORI) == s0
