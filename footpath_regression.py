@@ -9372,6 +9372,17 @@ def pull_and_back_checks(index_path):
                         return all(x == ['rgb(247, 238, 220)', 'とじる', 52, 0, 0] for x in L), L
                     step('「写真付きで送る」「ホームページに埋め込む」の窓が、ほかの窓と同じ見た目で字も切れない', okuru)
                     if sp:
+                        def gyotou():   # 小さい字・「ー」・閉じかっこが行の頭に来る割れ（「フ／ァイル」）を、幅を変えて数える
+                            L = []
+                            for w in (320, 360, 390, 430):
+                                p.set_viewport_size({'width': w, 'height': H}); p.evaluate("() => { openShareDialog(buildCurrentSaveData(), true); document.querySelector('#shareDlg .sd-more').open = true }"); p.wait_for_timeout(250)
+                                L += [(w, x) for x in p.evaluate("""() => { const out = [], bad = /^[ぁぃぅぇぉっゃゅょァィゥェォッャュョー、。）」』]/, w = document.createTreeWalker(document.querySelector('#shareDlg>div'), 4), r = document.createRange(); let n;
+                                    while (n = w.nextNode()) { if (n.parentElement.closest('textarea') || !n.data.trim()) continue; let y = null;
+                                      for (let i = 0; i < n.data.length; i++) { r.setStart(n, i); r.setEnd(n, i + 1); const q = r.getBoundingClientRect(); if (!q.width) continue; if (y !== null && q.top > y + 6 && bad.test(n.data[i])) out.push(n.data.slice(Math.max(0, i - 6), i) + '／' + n.data.slice(i, i + 5)); y = q.top } }
+                                    return out }""")]; p.evaluate("() => closeShareDialog()")
+                            p.set_viewport_size({'width': W, 'height': H}); p.wait_for_timeout(200); return not L and p.evaluate("() => getComputedStyle(document.getElementById('nvm')).lineBreak") == 'strict', L[:4]
+                        step('貼る窓の文が、幅 320〜430 で「フ／ァイル」のように小さい字から始まる行に割れない', gyotou)
+                    if sp:
                         def ita():
                             p.evaluate("() => { _nvmClose(); _waOpen() }"); p.wait_for_timeout(700)
                             q = "() => { const e = document.querySelector('#nvm .nwdim path'); return e ? e.getAttribute('d') : null }"; a = p.evaluate(q)
