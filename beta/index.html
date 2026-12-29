@@ -255,7 +255,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
 .pp-seg button.on{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 #mapWrap{flex:1;position:relative}
 #map{width:100%;height:100%}
-#mapMsg{position:absolute;top:76px;left:50%;transform:translateX(-50%);background:#FBF6EA;color:#5B7EA0;border-radius:16px;padding:12px 18px;font-size:13px;text-align:center;white-space:nowrap;z-index:500;pointer-events:none;line-height:1.6;box-shadow:0 4px 14px rgba(22,48,66,.18)}#mapMsg b{font-size:15px;color:#163042}#mapMsg[hidden]{display:none}
+#mapMsg{position:absolute;top:76px;left:50%;transform:translateX(-50%);background:#FBF6EA;color:#3F6689;border-radius:16px;padding:12px 18px;font-size:13px;text-align:center;white-space:nowrap;z-index:500;pointer-events:none;line-height:1.6;box-shadow:0 4px 14px rgba(22,48,66,.18)}#mapMsg b{font-size:15px;color:#163042}#mapMsg[hidden]{display:none}
 @media (max-width:359px){#mapMsg{left:12px;right:76px;transform:none;padding:10px 6px;font-size:12px}#mapMsg b{font-size:14px;letter-spacing:-.02em}}   /* v350：右の列に重ねない */
 #rtMsg{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(62,42,14,.88);color:#F5EDD8;border-radius:4px;padding:5px 12px;font-size:10px;z-index:600;display:none;white-space:nowrap}
 .btn{padding:5px 9px;border:1px solid #C4B89A;border-radius:4px;background:#fff;cursor:pointer;font-size:11px;font-family:inherit;white-space:nowrap;line-height:1.4;min-height:30px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
@@ -622,7 +622,7 @@ body.viewonly #descSec.view-desc textarea{background:#F9F7F4;border-color:#E6DCC
 #checkOver.nv .row+.row{box-shadow:inset 0 1px 0 #EDE3CE}
 #checkOver.nv .ic{flex:none;width:30px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;font:800 16px/1 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-style:normal;background:#DCE9F3;color:#2E78AE}
 #checkOver.nv .ic.warn,#checkOver.nv .ic.ng{background:#F6DED8;color:#C0392B}
-#checkOver.nv .ic.info{background:#EDE3CE;color:#7A6A4E}
+#checkOver.nv .ic.info{background:#EDE3CE;color:#66573C}
 #checkOver.nv .row .t{flex:1;min-width:0}
 #checkOver.nv .row b{display:block;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 #checkOver.nv .row small{display:block;font:500 13px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3A4D6B;overflow-wrap:anywhere}
@@ -724,7 +724,7 @@ body.viewonly #descSec.view-desc textarea{background:#F9F7F4;border-color:#E6DCC
 #newCourseSheet.nv2 .s1-input:focus{border-color:#2E78AE}
 #newCourseSheet.nv2 .s1-input::placeholder{color:#9AA7B4}
 #newCourseSheet.nv2 #s1Area{margin-bottom:8px}
-#newCourseSheet.nv2 .nvn-h{margin:0 0 14px;font:500 13px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+#newCourseSheet.nv2 .nvn-h{margin:0 0 14px;font:500 13px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 #newCourseSheet.nv2 #s1Btn{width:100%;height:56px;border-radius:16px;background:#2E78AE;color:#fff;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;align-items:center;justify-content:center;gap:8px;font:700 17px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 #newCourseSheet.nv2 #s1Btn:disabled{opacity:.6}
 #newCourseSheet.nv2.kb{padding-bottom:12px;scroll-padding:8px 0 72px}#newCourseSheet.nv2.kb :is(.nvn-h,.ncs-dh){display:none}#newCourseSheet.nv2.kb .nvn-hd{margin-bottom:6px}#newCourseSheet.nv2.kb .nvn-l{margin-bottom:4px}#newCourseSheet.nv2.kb .s1-input{margin-bottom:10px}#newCourseSheet.nv2.kb #s1Btn{position:sticky;bottom:0;z-index:1;grid-row:6}   /* v352：文字の板の上に出ている間。低い画面でも「作る」は窓の下の端に留まる */
@@ -886,11 +886,11 @@ body:not(.nvui) #popMap [data-dmk]{display:none}   /* v346：?ui=old には藍�
 body.nvui #clusterSheet .cl-box{background:#F7EEDC;border-radius:20px 20px 0 0;padding:12px 16px calc(16px + var(--sab));max-height:calc(100% - 60px);box-shadow:0 -4px 20px rgba(20,50,80,.2)}
 body.nvui #clusterSheet .cl-t{font:700 22px/30px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
 body.nvui #clusterSheet .cl-x{width:52px;height:52px;border-radius:12px;background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 12px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;letter-spacing:-.02em}
-body.nvui #clusterSheet .cl-n{font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;margin:2px 0 10px}
+body.nvui #clusterSheet .cl-n{font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689;margin:2px 0 10px}
 body.nvui #clusterSheet #clusterList{display:grid;gap:8px;margin-bottom:12px}
 body.nvui #clusterSheet :is(.cl-row,.cl-zoom){border:0;margin:0;min-height:52px;border-radius:12px;background:#FBF6EA;color:#163042;box-shadow:0 1px 3px rgba(20,50,80,.12)}
 body.nvui #clusterSheet .cl-dot{width:32px;height:32px;font:700 15px/32px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
-body.nvui #clusterSheet .cl-name{font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}body.nvui #clusterSheet .cl-cat{font:500 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+body.nvui #clusterSheet .cl-name{font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}body.nvui #clusterSheet .cl-cat{font:500 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 body.nvui #clusterSheet .cl-zoom{font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 body.nvui #clusterSheet :is(.cl-row,.cl-zoom,.cl-x):active{background:#F3E9D6}
 @media (min-width:769px) and (min-height:501px){body.nvui #clusterSheet .cl-box{max-width:420px;border-radius:20px;padding-bottom:16px}}
@@ -1144,7 +1144,7 @@ body.embed #nextBar{display:none!important}
 #undoToast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #undoToast.nv{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(420px,calc(100vw - 48px));margin:0;bottom:calc(max(var(--nvp,0px),var(--sab,0px)) + 16px);padding:4px 4px 4px 14px;border-radius:20px;background:#163042;color:#fff;box-shadow:0 4px 16px rgba(20,40,60,.3);font:700 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 #undoToast.nv span{flex:1;min-width:0;white-space:normal;overflow:visible;font-size:14px;line-height:20px}
-#undoToast.nv .bk{display:inline-block;max-width:100%}
+#undoToast.nv .bk{word-break:keep-all;overflow-wrap:anywhere}
 #undoToast.nv button{min-height:44px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font:700 15px/1 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 #nvask{position:fixed;inset:0;z-index:7000;display:none}
 #nvask.show{display:block}
@@ -1776,13 +1776,13 @@ body.nvui.nvarea #toastBox{bottom:calc(var(--nwh,0px) + 48px)}
 #nvm .nwt{position:fixed;z-index:1100;margin:0;left:calc(68px + env(safe-area-inset-left,0px));right:calc(68px + env(safe-area-inset-right,0px));top:calc(var(--sat0) + 8px);height:52px;padding:0 8px;border-radius:12px;background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;align-items:center;justify-content:center;white-space:nowrap;font:700 17px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 #nvm .nwp{position:fixed;z-index:1100;left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:max(12px,var(--sab));max-width:480px;margin:0 auto;box-sizing:border-box;padding:16px;border-radius:20px;background:#FBF6EA;color:#163042;box-shadow:0 4px 18px rgba(8,28,48,.28)}
 #nvm .nwp p{margin:0;font:700 17px/26px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
-#nvm .nwp p.s{margin-top:4px;font-weight:500;font-size:14px;line-height:22px;color:#4A6A88;font-feature-settings:"tnum"}
+#nvm .nwp p.s{margin-top:4px;font-weight:500;font-size:14px;line-height:22px;color:#3F6689;font-feature-settings:"tnum"}
 #nvm .nwp .nwz.w{color:#B5461D;font-weight:700}
 #nvm .nwp .kz{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}
 #nvm .nwp .kz i{font:800 30px/34px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE;letter-spacing:-.01em;font-feature-settings:"tnum"}
 #nvm .nwp .bt{display:flex;gap:8px;margin-top:14px}
 #nvm .nwp .bt + .bt{margin-top:8px}
-#nvm .nwp button{flex:1 1 0;min-width:0;height:52px;border:0;border-radius:14px;padding:0 6px;background:#DCE8F2;color:#2E6FA0;text-align:center;white-space:nowrap;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;transition:transform .12s ease-out}
+#nvm .nwp button{flex:1 1 0;min-width:0;height:52px;border:0;border-radius:14px;padding:0 6px;background:#DCE8F2;color:#245C86;text-align:center;white-space:nowrap;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;transition:transform .12s ease-out}
 #nvm .nwp button.p{flex-grow:1.5;background:#2E78AE;color:#fff;box-shadow:0 2px 8px rgba(20,50,80,.22)}
 #nvm .nwp button:active{transform:scale(.97)}
 #nvm .nwp button:disabled{opacity:.5}
@@ -1825,12 +1825,12 @@ body.nvui #mobileElevBand:not(.expanded){height:auto!important}   /* v345：横�
 body.nvui #mobileElevBand.expanded{display:flex!important;flex-direction:column}body.nvui #mobileElevBand.expanded #mobileElevStatsRow{order:9}
 body.nvui #mobileElevBand.expanded #mobileElevSvg{height:168px!important}
 body.nvui #nvmEvm{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;width:100%;min-height:44px;padding:6px 8px;border:0;background:none;font:500 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;text-align:center}
-body.nvui #nvmEvm b{flex:none;padding:0 14px;border-radius:16px;background:#DCE9F3;color:#2E78AE;font:700 14px/32px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+body.nvui #nvmEvm b{flex:none;padding:0 14px;border-radius:16px;background:#DCE9F3;color:#245C86;font:700 14px/32px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 body.nvui #nvmEvm .bk{display:inline-block}body.nvui #mobileElevBand:has(#nvmEvm) #mobileElevSvg{display:none!important}   /* v350：高低差を読めないときの文 */
 
 body.nvui #mobileElevLegend{display:none!important}
 body.nvui #mobileElevBand.expanded #mobileElevStatsRow{display:block!important;margin:4px 0 0!important;padding:0 4px!important;border:0!important}body.nvui #mobileElevBand:not(.expanded) #mobileElevStatsRow{display:none!important}
-#mobileElevStatsRow .nvmevleg{margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:0 6px;min-height:18px;font:700 12px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;white-space:nowrap}
+#mobileElevStatsRow .nvmevleg{margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:0 6px;min-height:18px;font:700 12px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689;white-space:nowrap}
 #mobileElevStatsRow .nvmevleg i{width:10px;height:10px;border-radius:5px;flex:none}#mobileElevStatsRow .nvmevleg i+i,#mobileElevStatsRow .nvmevleg i:not(:first-child){margin-left:6px}
 #mobileElevStatsRow .nvmevleg span{margin-left:auto;color:#163042}
 @media (max-width:359px){#mobileElevStatsRow .nvmevleg{font-size:11px;letter-spacing:-.02em;gap:0 4px}#mobileElevStatsRow .nvmevleg i:not(:first-child){margin-left:3px!important}}
@@ -1838,7 +1838,7 @@ body.nvui #mobileElevBand.expanded #mobileElevStatsRow{display:block!important;m
 
 }
 #mobileElevChev .nvmop{display:none}
-body.nvui #mobileElevChev .nvmop{display:inline-flex;align-items:center;gap:2px;font:700 12px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
+body.nvui #mobileElevChev .nvmop{display:inline-flex;align-items:center;gap:2px;font:700 12px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#245C86}
 body.nvui #mobileElevChev .nvmop .c{display:none}
 body.nvui #mobileElevBand.expanded #mobileElevChev .nvmop .o{display:none}
 body.nvui #mobileElevBand.expanded #mobileElevChev .nvmop .c{display:inline-flex}
@@ -1890,13 +1890,13 @@ body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pub,.nvm-pts,.nvm-look,.nv
 #nvm .nvehint[hidden]{display:none}
 #nvm .nvehint p{margin:0;font:700 15px/1.8 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
 #nvm .nvehint p.n{font-weight:500}
-#nvm .nvehint p.s{margin-top:4px;font:500 13px/1.6 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+#nvm .nvehint p.s{margin-top:4px;font:500 13px/1.6 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 #nvm .nvehint .bt{display:flex;gap:8px;margin-top:12px}
-#nvm .nvehint .bt button{flex:1 1 0;min-width:0;height:44px;border:0;border-radius:12px;background:#DCE8F2;color:#2E6FA0;font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#nvm .nvehint .bt button{flex:1 1 0;min-width:0;height:44px;border:0;border-radius:12px;background:#DCE8F2;color:#245C86;font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 #nvm .nvehint.row{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px}
 #nvm .nvehint.row p{flex:1 1 0;min-width:0;line-height:1.5}
 #nvm .nvehint .bk{display:inline-block}
-#nvm .nvehs{flex:none;display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;color:#5B7EA0;font:500 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#nvm .nvehs{flex:none;display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;color:#3F6689;font:500 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 #nvm .nvehint.row:has(p.w){flex-wrap:wrap;gap:6px 10px}   /* v341：道を書き足す＝文は1行、下の行に切り替えと「終わる」 */
 #nvm .nvehint.row p.w{flex:1 0 100%;line-height:24px}
 #nvm .nvehs.l{margin-right:auto;min-height:40px}
@@ -1915,7 +1915,7 @@ body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pub,.nvm-pts,.nvm-look,.nv
 #nvePg{position:fixed;inset:0;z-index:3000;display:none;background:#F7EEDC;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #nvePg.show{display:block}
 #nvePg .nvsp-in .nvsp-done{height:56px;margin-top:8px;border-radius:16px;background:#2E78AE;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 2px 8px rgba(20,50,80,.22);font:700 17px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
-#nvePg .nvsp-note{margin:0;font:500 14px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+#nvePg .nvsp-note{margin:0;font:500 14px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 #nvePg .nvsp-kk{display:block;padding:12px 16px 14px}
 #nvePg .nvls-tools{display:flex;gap:8px}
 #nvePg .nvsp-in .nvls-tools .nvsp-soft{flex:1 1 0;min-height:48px;font-size:15px;gap:6px}
@@ -1924,10 +1924,10 @@ body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pub,.nvm-pts,.nvm-look,.nv
 #nvePg .nvls-r+.nvls-r,#nvePg .nvls-r+.nvls-more{box-shadow:inset 0 1px 0 #EDE3CE}
 #nvePg .nvls-r.node{min-height:44px}
 #nvePg .nvls-r .nb.nd{width:12px;height:12px;margin:0 9px;background:#7C8FA8}
-#nvePg .nvsp-lab small{font:inherit;color:#5B7EA0;margin-left:4px}
+#nvePg .nvsp-lab small{font:inherit;color:#3F6689;margin-left:4px}
 #nvePg .nvsp-in .nvsp-done:disabled{opacity:.5}
 #nvePg .nvsp-in .nvsp-done+.nvsp-note{margin-top:12px}
-#nvePg .nvhw h3{margin:18px 0 6px;font:700 18px/26px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
+#nvePg .nvhw h3{margin:18px 0 6px;font:700 18px/26px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#245C86}
 #nvePg .nvhw h3:first-child{margin-top:0}
 #nvePg .nvhw p,#nvePg .nvhw li{margin:0;font:500 16px/28px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
 #nvePg .nvhw b{font-weight:800}
@@ -1948,7 +1948,7 @@ body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pub,.nvm-pts,.nvm-look,.nv
 #nva2 button{border:0;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #nva2 .x{flex:none;width:52px;height:52px;border-radius:14px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.18);color:#163042;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;font-weight:700}
 #nva2 .d,#nva2 .nt{margin:0;font:500 15px/26px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3A4D6B}
-#nva2 .nt{font-size:13px;line-height:22px;color:#5B7EA0}
+#nva2 .nt{font-size:13px;line-height:22px;color:#3F6689}
 #nva2 .nt.top{font-size:15px;line-height:26px;color:#163042}
 #nva2 .ah-steps{list-style:none;margin:0;padding:6px 14px;border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.12);display:flex;flex-direction:column;gap:0}
 #nva2 .ah-steps li{display:flex;gap:12px;align-items:center;padding:10px 0;font:500 16px/26px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
@@ -1978,7 +1978,7 @@ body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pub,.nvm-pts,.nvm-look,.nv
 #a2Strip.nv .ah-mark{background:rgba(255,255,255,.16);border:0}
 #nvePg .nvpb-st{display:flex;gap:8px}
 #nvePg .nvsp-in .nvpb-st button{flex:1 1 0;height:36px;border-radius:18px;background:#EDE3CE;color:#3A4D6B;font:700 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
-#nvePg .nvsp-in .nvpb-st button.past{background:#DCE9F3;color:#2E78AE}
+#nvePg .nvsp-in .nvpb-st button.past{background:#DCE9F3;color:#245C86}
 #nvePg .nvsp-in .nvpb-st button.on{background:#2E78AE;color:#fff}
 #nvePg .nvsp-in .nvpb-opt{display:flex;width:100%;align-items:center;gap:14px;min-height:84px;padding:14px 16px;border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.16);text-align:left;color:#163042}
 #nvePg .nvsp-in .nvpb-opt.on{background:#2E78AE;color:#fff}
@@ -1986,7 +1986,7 @@ body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pub,.nvm-pts,.nvm-look,.nv
 #nvePg .nvpb-opt.on .ic{background:rgba(255,255,255,.18);color:#fff}
 #nvePg :is(.nvpb-opt,.nvpb-lk,.nvpb-now,.nvpb-card) .t{flex:1;min-width:0}
 #nvePg :is(.nvpb-opt,.nvpb-lk,.nvpb-now,.nvpb-card) .t b{display:block;font:700 18px/25px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
-#nvePg :is(.nvpb-opt,.nvpb-lk,.nvpb-now,.nvpb-card) .t small{display:block;margin-top:2px;font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+#nvePg :is(.nvpb-opt,.nvpb-lk,.nvpb-now,.nvpb-card) .t small{display:block;margin-top:2px;font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 #nvePg .nvpb-opt.on .t small{color:#DCE9F3}
 #nvePg .nvsp-in .nvpb-lk{display:flex;width:100%;align-items:center;gap:10px;min-height:64px;padding:10px 12px;text-align:left;background:#FBF6EA;color:#163042}
 #nvePg .nvsp-in .nvpb-lk+.nvpb-lk{box-shadow:inset 0 1px 0 #EDE3CE}
@@ -2000,9 +2000,9 @@ body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pub,.nvm-pts,.nvm-look,.nv
 #nvePg .nvsp-in .nvpb-row{display:flex;width:100%;align-items:center;gap:8px;min-height:64px;padding:0 12px 0 14px;text-align:left;background:#FBF6EA}
 #nvePg .nvsp-in .nvpb-row+.nvpb-row,#nvePg .nvsp-in .nvpb-ck+.nvpb-ck{box-shadow:inset 0 1px 0 #EDE3CE}
 #nvePg .nvpb-row b{flex:1;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
-#nvePg .nvpb-row span{font:700 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
+#nvePg .nvpb-row span{font:700 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#245C86}
 #nvePg .nvpb-row span.no{color:#A0632A}
-#nvePg .nvpb-row svg{color:#5B7EA0}
+#nvePg .nvpb-row svg{color:#3F6689}
 #nvePg .nvsp-in .nvpb-ck{display:flex;width:100%;align-items:center;gap:12px;min-height:52px;padding:0 14px;text-align:left;background:#FBF6EA}
 #nvePg .nvpb-ck i{flex:none;width:28px;height:28px;border-radius:14px;background:#F7E1DC;color:#C0392B;display:flex;align-items:center;justify-content:center;font:800 16px/1 system-ui,sans-serif;font-style:normal}
 #nvePg .nvpb-ck.on i{background:#DCE9F3;color:#2E78AE}
@@ -2018,25 +2018,25 @@ body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pub,.nvm-pts,.nvm-look,.nv
 #nvePg .nvsp-in .nvsp-soft2.wide{width:100%;flex:none}
 #nvePg .nvpb-qr{display:flex;justify-content:center;padding:16px;border-radius:16px;background:#fff}
 #nvePg .nvpb-qr img,#nvePg .nvpb-qr canvas{width:200px;height:200px}
-#nvePg .nvpb-ok{display:flex;align-items:center;gap:6px;margin:0;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
+#nvePg .nvpb-ok{display:flex;align-items:center;gap:6px;margin:0;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#245C86}
 #nvePg .nvsp-in .nvth-sw,#nvePg .nvsp-in .nvbm-r{display:flex;width:100%;align-items:center;gap:12px;min-height:64px;padding:10px 14px;text-align:left;background:#FBF6EA}
 #nvePg .nvsp-in .nvbm-r+.nvbm-r,#nvePg .nvsp-in .nvbm-ova+.nvbm-r{box-shadow:inset 0 1px 0 #EDE3CE}
 #nvePg .nvth-sw .ic{flex:none;width:40px;height:40px;border-radius:12px;background:#DCE9F3;color:#2E78AE;display:flex;align-items:center;justify-content:center}
 #nvePg :is(.nvth-sw,.nvbm-r) .t{flex:1;min-width:0}
 #nvePg :is(.nvth-sw,.nvbm-r) .t b{display:block;font:700 17px/23px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
-#nvePg :is(.nvth-sw,.nvbm-r) .t small{display:block;margin-top:2px;font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+#nvePg :is(.nvth-sw,.nvbm-r) .t small{display:block;margin-top:2px;font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 #nvePg .nvbm-r .ck{flex:none;width:28px;height:28px;border-radius:14px;background:#DCE9F3;color:#2E78AE;display:flex;align-items:center;justify-content:center}
 #nvePg .nvbm-ova{padding:0 14px 12px;background:#FBF6EA}
 #nvePg .nvrt-r{display:flex;align-items:center;gap:10px;min-height:76px;padding:10px 12px 10px 14px;background:#FBF6EA}
 #nvePg .nvrt-r+.nvrt-r{box-shadow:inset 0 1px 0 #EDE3CE}
 #nvePg .nvrt-r .t{flex:1;min-width:0}
 #nvePg .nvrt-r .t b{display:block;font:700 18px/24px 'Avenir Next','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
-#nvePg .nvrt-r .t small{display:block;margin-top:2px;font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
-#nvePg .nvrt-r .t em{display:block;margin-top:2px;font:700 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-style:normal;color:#2E78AE}
+#nvePg .nvrt-r .t small{display:block;margin-top:2px;font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
+#nvePg .nvrt-r .t em{display:block;margin-top:2px;font:700 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-style:normal;color:#245C86}
 #nvePg .nvsp-in .nvseg.nvrt-s{flex:none;width:172px;height:50px}
 #nvePg .nvsp-in .nvseg.nvrt-s button{flex:1 1 0}
 #nvm .nvmg{display:flex;flex-direction:column;gap:8px}
-#nvm .nvmg .nvmlab small{font:inherit;color:#5B7EA0}
+#nvm .nvmg .nvmlab small{font:inherit;color:#3F6689}
 #nvm .nvmg label.nvmb{cursor:pointer}
 #nvm .nvmg .nvmsm.del{align-self:flex-start;margin-top:4px}
 #nvm .nvmgph{display:flex;align-items:center;gap:12px}
@@ -2047,13 +2047,13 @@ body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pub,.nvm-pts,.nvm-look,.nv
 #nvePg .nvls-r .nb svg{width:16px;height:16px}
 #nvePg .nvsp-in .nvls-r .t{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:5px 0;text-align:left;background:none}
 #nvePg .nvls-r .t b{font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#nvePg .nvls-r .t small{margin-top:2px;font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+#nvePg .nvls-r .t small{margin-top:2px;font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 #nvePg .nvls-r .ro-handle{flex:none;width:44px;height:44px;margin-right:-8px;display:flex;align-items:center;justify-content:center;color:#7C8FA8;touch-action:none;cursor:grab}
 #nvePg .nvsp-in .nvls-r .ck{flex:none;width:28px;height:28px;border-radius:8px;background:#EDE3CE;color:#2E78AE;display:flex;align-items:center;justify-content:center}
 #nvePg .nvsp-in .nvls-r .ck.on{background:#DCE9F3}
 #nvePg .nvls-r.ro-shift{transition:transform .16s ease}
 #nvePg .nvls-r.ro-lift{position:relative;z-index:5;box-shadow:0 6px 16px rgba(20,50,80,.24);transition:none}
-#nvePg .nvls-e{margin:0;padding:16px;color:#5B7EA0;font:500 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#nvePg .nvls-e{margin:0;padding:16px;color:#3F6689;font:500 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 #nvePg .nvsp-in .nvls-more{display:block;width:100%;min-height:56px;padding:0 14px;text-align:left;background:#FBF6EA;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
 #nvePg .nvsp-in .nvls-del,#nvePg .nvsp-in .nvls-no{height:56px;margin-top:8px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 2px 8px rgba(20,50,80,.18);font:700 17px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 #nvePg .nvsp-in .nvls-del{background:#F7E1DC;color:#C0392B}
@@ -2062,7 +2062,7 @@ body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pub,.nvm-pts,.nvm-look,.nv
 #nvePg .nvls-ft{position:sticky;bottom:0;z-index:2;display:flex;gap:8px;margin:0 -16px calc(-16px - var(--sab,0px));padding:8px 16px calc(var(--sab,0px) + 16px);background:#F7EEDC}#nvePg .nvsp-in .nvls-ft>button{margin:0;white-space:nowrap}#nvePg .nvls-ft .nvls-no{flex:1}#nvePg .nvls-ft .nvls-del{flex:2}
 #nvePg .nvsp-in .nvls-no{background:#FBF6EA;color:#163042;margin-top:0;flex-wrap:wrap;gap:0 4px;padding:0 12px}
 #nvePg .nvsp-in .nvls-no .bk{font-size:14px}   /* v346：幅390で字が札の端に付きそうだった */
-#nvePg .nvsp-kk b{display:block;margin-top:8px;font:700 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
+#nvePg .nvsp-kk b{display:block;margin-top:8px;font:700 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#245C86}
 #nvePg .nvsp-kk b:first-child{margin-top:0}
 #nvePg .nvsp-kk p{margin:2px 0 0;font:500 16px/28px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
 #nvePg .nvsp-in textarea.sh2{min-height:0;height:76px}
@@ -2070,7 +2070,7 @@ body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pub,.nvm-pts,.nvm-look,.nv
 #nvePg .nvsp-cv>img,#nvePg .nvsp-cv>svg{display:block;width:100%;height:100%;object-fit:cover}
 #nvePg .nvsp-cvs{display:flex;flex-wrap:wrap;gap:8px}
 #nvePg .nvsp-cvs[hidden]{display:none}
-#nvePg .nvsp-cvs button{position:relative;width:64px;height:64px;padding:0;border-radius:10px;overflow:hidden;background:#FBF6EA;box-shadow:0 2px 6px rgba(20,50,80,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#2E78AE;font:700 11px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#nvePg .nvsp-cvs button{position:relative;width:64px;height:64px;padding:0;border-radius:10px;overflow:hidden;background:#FBF6EA;box-shadow:0 2px 6px rgba(20,50,80,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#245C86;font:700 11px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 #nvePg .nvsp-cvs button img{width:100%;height:100%;object-fit:cover;display:block}
 #nvePg .nvsp-cvs button.on::after{content:"";position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:10px;background:#2E78AE url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/14px no-repeat}
 #mOver.nvsp>.m-box{display:none}
@@ -2100,7 +2100,7 @@ body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pub,.nvm-pts,.nvm-look,.nv
 :is(#mOver,#nvePg) .nvsp-row{width:100%;min-height:64px;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;text-align:left;background:none}
 :is(#mOver,#nvePg) .nvsp-row .t{flex:1;min-width:0}
 :is(#mOver,#nvePg) .nvsp-row .t b,#mOver #mMore summary .t b{display:block;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
-:is(#mOver,#nvePg) .nvsp-row .t small,#mOver #mMore summary .t small{display:block;margin-top:2px;font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+:is(#mOver,#nvePg) .nvsp-row .t small,#mOver #mMore summary .t small{display:block;margin-top:2px;font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 :is(#mOver,#nvePg,#nvm) .nvsp-in input:not([type=checkbox]):not([type=file]),:is(#mOver,#nvePg) .nvsp-in textarea,:is(#mOver,#nvePg) .nvsp-in select{display:block;width:100%;box-sizing:border-box;height:48px;margin:0;padding:0 14px;border:1.5px solid #E3D7BF;border-radius:14px;background:#FFFDF8;color:#163042;font:500 16px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;outline:none;-webkit-appearance:none;appearance:none}
 :is(#mOver,#nvePg) .nvsp-in textarea{height:auto;min-height:84px;padding:12px 14px;resize:vertical}
 :is(#mOver,#nvePg,#nvm) .nvsp-in input:focus,:is(#mOver,#nvePg) .nvsp-in textarea:focus,:is(#mOver,#nvePg) .nvsp-in select:focus{border-color:#2E78AE}
@@ -2110,7 +2110,7 @@ body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pub,.nvm-pts,.nvm-look,.nv
 :is(#mOver,#nvePg) .nvsp-ph #mPhotoStrip:empty{display:none}
 :is(#mOver,#nvePg) .nvsp-ph .photo-thumb{width:64px;height:64px;border:0;border-radius:10px}
 :is(#mOver,#nvePg) .nvsp-ph .photo-del{top:3px;right:3px;width:22px;height:22px;font-size:11px}
-:is(#mOver,#nvePg) .nvsp-in .nvsp-soft{flex:1 1 auto;min-height:64px;border-radius:14px;background:#DCE9F3;color:#2E78AE;box-shadow:0 2px 6px rgba(20,50,80,.14);display:flex;align-items:center;justify-content:center;gap:8px;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;transition:transform .12s ease-out}
+:is(#mOver,#nvePg) .nvsp-in .nvsp-soft{flex:1 1 auto;min-height:64px;border-radius:14px;background:#DCE9F3;color:#245C86;box-shadow:0 2px 6px rgba(20,50,80,.14);display:flex;align-items:center;justify-content:center;gap:8px;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;transition:transform .12s ease-out}
 :is(#mOver,#nvePg) .nvsp-soft.nvsp-find{min-height:52px}
 :is(#mOver,#nvePg) .nvsp-soft[hidden]{display:none}
 #mOver #mDescSt{margin:0;font-size:13px;line-height:19px}
@@ -2163,10 +2163,10 @@ body.lkcard #mobileElevBand{border-radius:0!important;box-shadow:none!important}
 #nvm .lkc .t i{flex:none;width:calc(32px*var(--lkk,1));height:calc(32px*var(--lkk,1));border-radius:50%;background:#E9603B;color:#FFF9EE;font:800 calc(17px*var(--lkk,1))/calc(32px*var(--lkk,1)) "Avenir Next","Futura","Hiragino Sans",sans-serif;text-align:center;font-variant-numeric:tabular-nums}#nvm .lkc .t i.r,#nvm .lkl .g i.r{background:#163042!important}
 #nvm .lkc .t span{min-width:0;flex:1}
 #nvm .lkc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:700 calc(17px*var(--lkk,1))/calc(22px*var(--lkk,1)) 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}#nvm .lkc b.s{font-size:calc(14px*var(--lkk,1));line-height:calc(17px*var(--lkk,1))}
-#nvm .lkc small{display:block;font:500 calc(12.5px*var(--lkk,1))/calc(18px*var(--lkk,1)) 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#476888;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+#nvm .lkc small{display:block;font:500 calc(12.5px*var(--lkk,1))/calc(18px*var(--lkk,1)) 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
 #nvm .lkc .a{width:44px;height:44px;border-radius:12px;background:#FBF6EA;box-shadow:0 1px 4px rgba(20,50,80,.2);display:grid;place-items:center;color:#2E78AE;transition:transform .12s ease-out}#nvm .lkc .a:active{transform:scale(.95)}#nvm .lkc .a:disabled{color:#B9C4CC;box-shadow:none}
 #nvm .lkc p{position:relative;grid-column:1/-1;margin:4px 2px 2px;max-height:calc(42px*var(--lkk,1));overflow:hidden;font:500 calc(13.5px*var(--lkk,1))/calc(21px*var(--lkk,1)) 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer}
-#nvm .lkc p em{position:absolute;right:0;bottom:0;padding-left:36px;background:linear-gradient(90deg,rgba(247,238,220,0),#F7EEDC 28px);font:700 calc(13px*var(--lkk,1))/calc(21px*var(--lkk,1)) 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#246A9C}
+#nvm .lkc p em{position:absolute;right:0;bottom:0;padding-left:36px;background:linear-gradient(90deg,rgba(247,238,220,0),#F7EEDC 28px);font:700 calc(13px*var(--lkk,1))/calc(21px*var(--lkk,1)) 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#245C86}
 body.nvui:has(#mobileElevBand.expanded) #nvm .lkc{display:none}
 #nvm .lkl{padding-bottom:8px;max-height:max(120px,min(var(--lkh,999px),38dvh,calc(100dvh - var(--sat0) - var(--nvnh,0px) - 380px)))}
 body.lklist #nvm .lkl{display:flex;flex-direction:column}
@@ -2187,10 +2187,10 @@ body.nvnext #nvm .nvmnx{display:block}
 #nvm .nvmnr{height:52px;border-radius:12px;background:#FBF6EA;box-shadow:0 1px 3px rgba(20,50,80,.12);display:flex;align-items:center;gap:8px;padding:0 10px;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 #nvm .nvmnr:active{background:#F3E9D6}
 #nvm .nnum{flex:none;width:30px;height:30px;border-radius:15px;background:#2E78AE;color:#fff;font:700 16px/30px 'Avenir Next','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-style:normal;text-align:center}
-#nvm .nvmnr small{flex:none;font:700 12px/16px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+#nvm .nvmnr small{flex:none;font:700 12px/16px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 #nvm .nvmnr b{flex:1;min-width:0;font:700 16px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance}   /* v350：長い名前は2行まで（前は「上野の交…」） */
 #nvm .nvmnr em{flex:none;font:700 13px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-style:normal;color:#163042;white-space:nowrap}
-#nvm .nvmnr .stop{flex:none;height:44px;margin-right:-6px;padding:0 12px;border-radius:10px;background:#E1ECF4;color:#2E78AE;font:700 14px/44px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;white-space:nowrap;text-align:center}
+#nvm .nvmnr .stop{flex:none;height:44px;margin-right:-6px;padding:0 12px;border-radius:10px;background:#E1ECF4;color:#245C86;font:700 14px/44px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;white-space:nowrap;text-align:center}
 #nvm .nvmsc{position:fixed;inset:0;z-index:1190;background:rgba(22,48,66,.45);opacity:0;pointer-events:none;transition:opacity .25s ease-out}
 #nvm.shon.shdim .nvmsc{opacity:1;pointer-events:auto}
 #nvm.shon.shlt .nvmsc{background:rgba(22,48,66,.18)}
@@ -2203,14 +2203,14 @@ body.nvnext #nvm .nvmnx{display:block}
 #nvm .nvmcard .nvmtx{display:block;-webkit-line-clamp:unset}
 #nvm .nvminfo{margin:0}#nvm .nvminfo dt{font:700 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3A4D6B;margin-top:8px}#nvm .nvminfo dt:first-child{margin-top:0}
 #nvm .nvminfo dd{margin:0;font:500 16px/1.6 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:pre-wrap}
-#nvm .nvmkk div{padding:4px 0;font:500 16px/1.6 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}#nvm .nvmkk b{display:block;font:700 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
+#nvm .nvmkk div{padding:4px 0;font:500 16px/1.6 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}#nvm .nvmkk b{display:block;font:700 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#245C86}
 #nvm .nvmlk .nnum{width:32px;height:32px;border-radius:16px;font-size:15px;line-height:32px;margin:0 4px}
 #nvm .nnum svg{display:block;height:100%;margin:0 auto}   /* v346：番号の無いスポットの種類の絵 */
 #nvm .nvmcv.sm .nvth{width:48px;height:48px}
 #nvm .nvmgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}   /* v339：3列（2列だと1画面に入らない） */
 #nvm .nvmoffr{position:fixed;z-index:1140;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(max(var(--nvp,0px),var(--sab)) + 8px);max-width:calc(100vw - 84px);min-height:52px;padding:0 16px;border-radius:14px;background:#163042;color:#fff;display:flex;align-items:center;font:700 15px/21px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;box-shadow:0 2px 8px rgba(20,50,80,.3);pointer-events:none}#nvm .nvmoffr[hidden]{display:none}
 #nvm .nvmsh.goal{max-height:calc(100% - var(--sat0) - 128px)}
-#nvm .nvmgnote{margin:0;font:500 13px/1.6 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5C7790}
+#nvm .nvmgnote{margin:0;font:500 13px/1.6 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 /* v311：わたしの写真を1枚ずつ（見本 2-11）。上に進み具合・名前と時刻・「とじる」の札、下に判・カードの写真にする・保存・小さく赤い削除 */
 body.nv .ms-ttl{font:700 17px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}body.nv .ms-ttl small{font:500 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;opacity:.9}
 body.nv .ms-x{width:52px;height:52px;min-height:0;padding:0;border:0;border-radius:12px;background:#FBF6EA;color:#163042;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
@@ -2223,14 +2223,14 @@ body.nv .ms-btn{height:52px;border-radius:14px;background:rgba(22,48,66,.86);col
 body.nv .ms-btn.ghost{align-self:flex-end;height:44px;padding:0 16px;border-radius:22px;color:#F2A08F;font-size:14px}
 body.nvpick #nvm .nvm-here,body.nvpick #nvm .nvmstt{display:none}
 #nvm .nvmfp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#nvm .nvmfp label{height:88px;border-radius:16px;background:#DCE9F3;color:#2E78AE;display:flex;align-items:center;justify-content:center;gap:8px;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;cursor:pointer}
+#nvm .nvmfp label{height:88px;border-radius:16px;background:#DCE9F3;color:#245C86;display:flex;align-items:center;justify-content:center;gap:8px;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;cursor:pointer}
 #nvm .nvmfp input{display:none}
 #nvm .nvmfimg{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:3/2;background:#E3E8E8}#nvm .nvmfimg img{width:100%;height:100%;object-fit:cover;display:block}
 #nvm .nvmfimg button{position:absolute;right:8px;bottom:8px;height:44px;padding:0 14px;border:0;border-radius:22px;background:rgba(22,48,66,.78);color:#fff;font:700 14px/44px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 #nvm .nvmin{width:100%;height:52px;padding:0 14px;border:0;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px #E2D5BC;font:500 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;-webkit-appearance:none}
 #nvm .nvmin:focus{outline:none;box-shadow:inset 0 0 0 2px #2E78AE}
 #nvm .nvmwh{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 14px}#nvm .nvmwh .ic{flex:none;width:36px;height:36px;border-radius:18px;background:#DCE9F3;color:#2E78AE;display:flex;align-items:center;justify-content:center}
-#nvm .nvmwh .t{flex:1;min-width:0;display:flex;flex-direction:column}#nvm .nvmwh b{font:700 15px/21px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}#nvm .nvmwh small{font:500 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5C7790}
+#nvm .nvmwh .t{flex:1;min-width:0;display:flex;flex-direction:column}#nvm .nvmwh b{font:700 15px/21px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}#nvm .nvmwh small{font:500 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 #nvm .nvmwh button{flex:none;height:44px;padding:0 14px;border:0;border-radius:22px;background:#EDE3CE;color:#163042;font:700 14px/44px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 /* v310：マップで場所を選ぶ。真ん中の＋に合わせて「この場所にする」 */
 #nvmPick{position:fixed;inset:0;z-index:1300;pointer-events:none}
@@ -2241,10 +2241,10 @@ body.nvpick #nvm .nvm-here,body.nvpick #nvm .nvmstt{display:none}
 #nvmPick .ng{background:#EDE3CE;color:#163042}#nvmPick .ok{background:#2E78AE;color:#fff}
 #nvm .nvmsh.guide{max-height:55%}   /* v309：右の列の札を半分だけ隠さない（出し方は記録の札の下から・案内は地図を見せて半分） */
 #nvm .nvmgd{display:flex;align-items:center;gap:12px;min-height:56px}#nvm .nvmgd .gi{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#163042}#nvm .nvmgd .gi.c{color:#B4442E}
-#nvm .nvmgd .t{flex:1;min-width:0;display:flex;flex-direction:column}#nvm .nvmgd b{font:700 17px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}#nvm .nvmgd small{font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5C7790}
+#nvm .nvmgd .t{flex:1;min-width:0;display:flex;flex-direction:column}#nvm .nvmgd b{font:700 17px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}#nvm .nvmgd small{font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 #nvm .nvmptr{width:100%;min-height:60px;display:flex;align-items:center;gap:12px;padding:8px 12px 8px 16px;text-align:left}#nvm .nvmptr+.nvmptr{box-shadow:inset 0 1px 0 #EDE3CE}
-#nvm .nvmptr .t{flex:1;min-width:0;display:flex;flex-direction:column}#nvm .nvmptr b{font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}#nvm .nvmptr small{font:500 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5C7790}
-#nvm .nvmpnote{margin:0;font:500 13px/1.6 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5C7790}
+#nvm .nvmptr .t{flex:1;min-width:0;display:flex;flex-direction:column}#nvm .nvmptr b{font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}#nvm .nvmptr small{font:500 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
+#nvm .nvmpnote{margin:0;font:500 13px/1.6 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 /* v309：読めなかったとき（見本 2-16）。地図の代わりに1ページ */
 #nvErr{position:fixed;inset:0;z-index:1500;background:#F6EEDF;overflow-y:auto;padding:calc(var(--sat0) + 8px) 16px calc(var(--sab) + 16px);display:flex;flex-direction:column;gap:12px}
 #nvErr .hd{display:flex;align-items:center;gap:12px;min-height:52px}#nvErr .hd h2{margin:0;font:700 20px/28px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
@@ -2266,7 +2266,7 @@ body.nv .photo-del::after{content:'';position:absolute;inset:-11px -8px -11px -1
 body.nv .vip-close{position:relative}body.nv .vip-close::after{content:'';position:absolute;inset:-8px}
 #nvm .nvehs{min-height:44px}
 #nvePg .nvsp-in .nvpb-st button{position:relative}#nvePg .nvsp-in .nvpb-st button::after{content:'';position:absolute;inset:-4px 0}
-#nvePg .nvsp-in .nvpb-st button:disabled{background:none;color:#5B7EA0;box-shadow:none;opacity:1;font-weight:500}   /* まだ先の段は、押せる見た目にしない */
+#nvePg .nvsp-in .nvpb-st button:disabled{background:none;color:#3F6689;box-shadow:none;opacity:1;font-weight:500}   /* まだ先の段は、押せる見た目にしない */
 /* v350：iPhone は、字が16pxより小さい欄を押すと画面を勝手に拡大する */
 @media (pointer:coarse){body.nv :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea,select){font-size:16px!important}}
 @media (max-width:359px){#nvm .nvetb{gap:5px}#nvm .nvetb .nvmt.in span{letter-spacing:-.06em}#nvePg .nvsp-soft2,#mOver [data-sp="photo"]{font-size:14px;letter-spacing:-.02em;padding-left:6px;padding-right:6px;gap:4px;white-space:nowrap}#nwArea .bt button{font-size:15px;padding-left:4px;padding-right:4px;letter-spacing:-.03em;white-space:nowrap}}   /* v350：幅320で語の途中の折れ・右の切れを無くす */
@@ -2276,18 +2276,18 @@ body.nv .vip-close{position:relative}body.nv .vip-close::after{content:'';positi
 #shareDlg.nv .sd-top{top:0;margin:0 -16px;padding:12px 12px 8px 20px;background:#F7EEDC;border-radius:24px 24px 0 0;box-shadow:none}
 #shareDlg.nv .sd-top-t{font:800 20px/28px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
 #shareDlg.nv .sd-top-x{width:52px;height:52px;min-height:0;padding:0;border-radius:12px;background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 12px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;letter-spacing:-.02em}
-#shareDlg.nv #shName{margin:0 4px 12px!important;font:500 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif!important;color:#5B7EA0!important}
+#shareDlg.nv #shName{margin:0 4px 12px!important;font:500 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif!important;color:#3F6689!important}
 #shareDlg.nv .sd-hd{margin:0 4px 8px;font:700 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
 #shareDlg.nv :is(.sd-quick,.sd-step,.sd-more){border:0;border-radius:16px;background:#FBF6EA;padding:14px;margin:0 0 8px;box-shadow:0 2px 8px rgba(20,50,80,.10)}
 #shareDlg.nv .sd-more{padding:0 14px}#shareDlg.nv .sd-more[open]{padding-bottom:14px}#shareDlg.nv .sd-more>*:last-child{margin-bottom:0}#shareDlg.nv .sd-more:not([open])>summary{margin:0}
 #shareDlg.nv .sd-more[open] summary{border:0;margin:0}
 #shareDlg.nv :is(.sd-t,.sd-more summary){font:700 15px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
-#shareDlg.nv .sd-n{margin-top:6px;font:500 13px/21px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#476888}
+#shareDlg.nv .sd-n{margin-top:6px;font:500 13px/21px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 #shareDlg.nv :is(input,textarea){border:1.5px solid #E3D7BF!important;border-radius:14px!important;background:#FFFDF8!important;color:#163042;box-sizing:border-box}
 #shareDlg.nv :is(input){height:46px;padding:0 14px!important}
 #shareDlg.nv :is(input,textarea):focus{border-color:#2E78AE!important;outline:0}
 #shareDlg.nv .sd-btn{height:48px;min-height:0;padding:0 12px;border-radius:14px;background:#2E78AE;color:#fff;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
-#shareDlg.nv .sd-btn.ghost{background:#DCE8F2!important;color:#2E6FA0!important}
+#shareDlg.nv .sd-btn.ghost{background:#DCE8F2!important;color:#245C86!important}
 #shareDlg.nv .sd-btn:active{filter:brightness(.95)}
 #shareDlg.nv .sd-btn{white-space:nowrap}@media (max-width:430px){#shareDlg.nv .sd-btn{padding:0 6px;font-size:15px;letter-spacing:-.02em}}@media (max-width:359px){#shareDlg.nv{padding:12px!important}#shareDlg.nv .sd-top{padding-left:16px}#shareDlg.nv .sd-top-t{font-size:17px;letter-spacing:-.03em}#shareDlg.nv .sd-btn{padding:0 2px;font-size:14px;letter-spacing:-.05em}}
 #shareDlg .bk{display:inline-block}@media (max-width:359px){#shareDlg .sd-top-t{font-size:15px;letter-spacing:-.05em;white-space:nowrap}#shareDlg .sd-top-x{padding-left:12px;padding-right:12px}}   /* v350：題の「む」だけの折れ */
@@ -2301,10 +2301,10 @@ body.nv #photoView .pv-nav[hidden]{display:none}body.nv #photoView .pv-hint{disp
 #nvm .nvmstt{position:fixed;z-index:1150;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(max(var(--nvp,0px),var(--sab)) + 8px);width:min(300px,calc(100vw - 84px));display:flex;align-items:center;gap:8px;padding:12px 12px 12px 16px;border-radius:16px;background:#FBF6EA;box-shadow:0 4px 16px rgba(20,50,80,.3);opacity:0;transform:translateY(12px);transition:opacity .2s ease-out,transform .2s ease-out}
 #nvm .nvmstt.show{opacity:1;transform:none}
 #nvm .nvmstt .t{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
-#nvm .nvmstt small{font:700 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}#nvm .nvmstt b{font:700 17px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-break:strict}   /* v352：名前は2行まで（前は1行で「大通り広場 …」と切れた） */
+#nvm .nvmstt small{font:700 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#245C86}#nvm .nvmstt b{font:700 17px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-break:strict}   /* v352：名前は2行まで（前は1行で「大通り広場 …」と切れた） */
 #nvm .nvmstt em .bk{display:inline-block}#nvm .nvmstt em .dt{font-style:normal}@media (max-width:374px){#nvm .nvmstt em .bk{display:block}#nvm .nvmstt em .dt{display:none}}#nvm .nvmstt small,#nvm .nvmstt .cam{white-space:nowrap}
-#nvm .nvmstt em{font:500 12px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-style:normal;color:#5C7790}
-#nvm .nvmstt .cam{margin-top:8px;height:44px;padding:0 14px;border:0;border-radius:22px;background:#DCE9F3;color:#2E78AE;display:flex;align-items:center;gap:6px;font:700 14px/44px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#nvm .nvmstt em{font:500 12px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-style:normal;color:#3F6689}
+#nvm .nvmstt .cam{margin-top:8px;height:44px;padding:0 14px;border:0;border-radius:22px;background:#DCE9F3;color:#245C86;display:flex;align-items:center;gap:6px;font:700 14px/44px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 #nvm .nvmstt .sl{flex:none;width:84px;height:84px}#nvm .nvmstt .sl svg{width:100%;height:100%;display:block}
 @media (max-width:359px){#nvm .nvmstt{padding:12px 10px 12px 14px;gap:6px}#nvm .nvmstt b{font-size:16px;line-height:22px}#nvm .nvmstt .sl{width:66px;height:66px}#nvm .nvmstt .cam{padding:0 10px;gap:4px;font-size:13px}}   /* v352：幅320 */
 #nvm .nvmstt.show .sl{animation:nvmDrop .45s cubic-bezier(.2,.9,.3,1.2) both}
@@ -2312,23 +2312,23 @@ body.nv #photoView .pv-nav[hidden]{display:none}body.nv #photoView .pv-hint{disp
 /* v308：完歩（見本 2-8）。紙吹雪と窓の代わりに、地の1ページ。判を寄せて「完歩」の印を重ねる */
 #nvm .nvmfin{position:fixed;inset:0;z-index:1400;background:#F6EEDF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:calc(var(--sat0) + 16px) 20px calc(var(--sab) + 16px);overflow-y:auto;opacity:0;transition:opacity .25s ease-out}
 #nvm .nvmfin.show{opacity:1}
-#nvm .nvmfin small{font:700 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
+#nvm .nvmfin small{font:700 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#245C86}
 #nvm .nvmfin h2{margin:2px 0 12px;font:700 20px/28px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;text-align:center}
 #nvm .nvmfin .col{position:relative;width:260px;display:flex;flex-wrap:wrap;justify-content:center;gap:0;margin:0 0 12px}
 #nvm .nvmfin .col i{width:84px;height:84px;margin:-4px}#nvm .nvmfin .col i svg{width:100%;height:100%;display:block}
 #nvm .nvmfin .col .seal{position:absolute;left:50%;top:50%;width:124px;height:124px;margin:-62px 0 0 -62px;transform:rotate(-8deg)}#nvm .nvmfin .col .seal svg{width:100%;height:100%;display:block}
 #nvm .nvmfin b.big{font:700 22px/30px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
-#nvm .nvmfin p{margin:4px 0 20px;font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5C7790}
+#nvm .nvmfin p{margin:4px 0 20px;font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 #nvm .nvmfin .nvmb{max-width:360px}#nvm .nvmfin .nvmb+.nvmb{margin-top:12px}
 @media (prefers-reduced-motion: reduce){#nvm .nvmstt,#nvm .nvmfin{transition:opacity .15s}#nvm .nvmstt.show .sl{animation:none}}
 #nvm .nvmsh.spot,#nvm .nvmsh.pts,#nvm .nvmsh.find{max-height:calc(100% - var(--sat0) - 128px)}   /* v310：中身の高さに合わせる（下に空きを残さない）。いちばん高くても記録の札の下まで */
 #nvm .nvmsph{display:flex;align-items:center;gap:12px;min-height:52px}#nvm .nvmsph .nnum{width:40px;height:40px;border-radius:20px;font-size:19px;line-height:40px}
-#nvm .nvmsph .t{flex:1;min-width:0;display:flex;flex-direction:column}#nvm .nvmsph small{font:700 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
+#nvm .nvmsph .t{flex:1;min-width:0;display:flex;flex-direction:column}#nvm .nvmsph small{font:700 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#245C86}
 #nvm .nvmsph b{font:700 24px/32px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-size:clamp(16.5px,calc((min(100vw,390px) - 152px) / var(--n,1)),24px);color:#163042;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (min-width:769px) and (max-width:880px){#pcHint{top:108px!important}}   /* v346：地図の名前が長いと、右の札が案内の上に重なっていた */
 #nvm .nvmsph b.lg{font-size:18px;line-height:23px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-break:strict;text-wrap-style:balance}   /* v346：前は「百度石と石段 加茂…」と切れていた */
 #nvm .nvmst{display:flex;align-items:center;gap:12px;min-height:64px}#nvm .nvmst .t{flex:1;min-width:0;display:flex;flex-direction:column}
-#nvm .nvmst b{font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}#nvm .nvmst small{font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5C7790}
+#nvm .nvmst b{font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}#nvm .nvmst small{font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 #nvm .nvmst .sl{width:96px;height:96px;flex:none}#nvm .nvmst .sl svg{width:100%;height:100%;display:block}
 #nvm .nvmpic{position:relative;display:block;width:100%;aspect-ratio:3/2;border:0;padding:0;border-radius:16px;overflow:hidden;background:#E3E8E8}
 #nvm .nvmpic img{width:100%;height:100%;object-fit:cover;display:block}
@@ -2337,7 +2337,7 @@ body.nv #photoView .pv-nav[hidden]{display:none}body.nv #photoView .pv-hint{disp
 #nvm .nvmmy{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0}
 #nvm .nvmmy button{flex:none;width:72px;height:72px;border:0;padding:0;border-radius:12px;overflow:hidden;background:#E3E8E8}#nvm .nvmmy img{width:100%;height:100%;object-fit:cover;display:block}
 #nvm .nvmstrip{display:flex;align-items:center;gap:0;padding:10px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch}#nvm a.nvmb{text-decoration:none}
-#nvm .nvmstrip button{flex:none;width:32px;height:32px;border:0;padding:0;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:16px;background:#DCE9F3;color:#2E78AE;font:700 14px/32px 'Avenir Next','Hiragino Sans',sans-serif;position:relative}
+#nvm .nvmstrip button{flex:none;width:32px;height:32px;border:0;padding:0;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:16px;background:#DCE9F3;color:#245C86;font:700 14px/32px 'Avenir Next','Hiragino Sans',sans-serif;position:relative}
 #nvm .nvmstrip button::after{content:"";position:absolute;inset:-6px}
 #nvm .nvmstrip button.done{background:#163042;color:#fff}#nvm .nvmstrip button.cur{background:#2E78AE;color:#fff;box-shadow:0 0 0 3px #B9D2E8}
 #nvm .nvmstrip span{flex:1 0 8px;height:2px;background:#DCE9F3;margin:0 2px}#nvm .nvmstrip span.done{background:#163042}
@@ -2356,14 +2356,14 @@ body.nv #photoView .pv-nav[hidden]{display:none}body.nv #photoView .pv-hint{disp
 #nvm .nvmcell.todo .nnum{background:#E3E8E8;color:#3A4D6B}#nvm .nvmcell.todo p{color:#3A4D6B}
 #nvm .nvmdone{display:flex;align-items:center;gap:16px;padding:12px 16px}#nvm .nvmdone .seal{width:72px;height:72px;flex:none}#nvm .nvmdone .seal svg{width:100%;height:100%;display:block}
 #nvm .nvmdone.todo .seal{opacity:.3}
-#nvm .nvmdone .t{display:flex;flex-direction:column;min-width:0}#nvm .nvmdone b{font:700 17px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}#nvm .nvmdone small{font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5C7790}
-#nvm .nvmb.soft{background:#DCE9F3;color:#2E78AE;box-shadow:none}
+#nvm .nvmdone .t{display:flex;flex-direction:column;min-width:0}#nvm .nvmdone b{font:700 17px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}#nvm .nvmdone small{font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
+#nvm .nvmb.soft{background:#DCE9F3;color:#245C86;box-shadow:none}
 #nvm .nvmsm.del{background:#F6DED6;color:#B23A1E;padding:0 16px 0 12px;box-shadow:none}
 #nvm .nvmphs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #nvm .nvmphs button{aspect-ratio:1/1;border:0;padding:0;border-radius:12px;overflow:hidden;background:#E3E8E8}
 #nvm .nvmphs img{width:100%;height:100%;object-fit:cover;display:block}
 #nvm .nvmth{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none;background:#E3E8E8;display:block}body.nvmap #viewInfoPanel .vip-cv,body.nvmap #viewInfoPanel .vip-my-add{border:0;background:#EDE3CE}body.nvmap #viewInfoPanel .vip-my{border-top:0;padding-top:0}
-#nvm .nvmth.noimg{display:flex;align-items:center;justify-content:center;color:#B4C2CC}#nvm .nvmcv.sm .nvth svg{width:48px;height:48px}#nvm .nvmcv.sm small{font-size:13px;line-height:19px}
+#nvm .nvmth.noimg{display:flex;align-items:center;justify-content:center;color:#B4C2CC}#nvm .nvmcv.sm small{font-size:13px;line-height:19px}
 #nvm .nvgrab{position:absolute;left:50%;top:5px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:#D9CDB4}
 #nvm .nvmsb{display:flex;flex-direction:column;gap:8px}
 #nvm .nvmhd{display:flex;align-items:center;gap:12px;min-height:52px;touch-action:none}
@@ -2382,8 +2382,8 @@ body.nv #photoView .pv-nav[hidden]{display:none}body.nv #photoView .pv-hint{disp
 #nvm .nvmic{flex:none;width:40px;height:40px;border-radius:12px;background:#E1ECF4;color:#2E78AE;display:flex;align-items:center;justify-content:center}
 #nvm .nvmlk .t{flex:1;min-width:0}
 #nvm .nvmlk .t b{display:block;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
-#nvm .nvmlk .t small{display:block;margin-top:2px;font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
-#nvm .nvmv{flex:none;display:flex;align-items:center;gap:2px;font:700 14px/20px 'Avenir Next','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;white-space:nowrap}
+#nvm .nvmlk .t small{display:block;margin-top:2px;font:500 13px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
+#nvm .nvmv{flex:none;display:flex;align-items:center;gap:2px;font:700 14px/20px 'Avenir Next','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689;white-space:nowrap}
 #nvm .nvmlook{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #nvm .nvmlook button{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22);transition:transform .12s ease-out}
 #nvm .nvmlook button:active{transform:scale(.97)}
@@ -2399,12 +2399,11 @@ body.nv #photoView .pv-nav[hidden]{display:none}body.nv #photoView .pv-hint{disp
 #nvm .nvmsm .nvcv{color:#2E78AE}
 #nvm .nvmcv{display:flex;align-items:center;gap:10px;margin-top:6px}
 #nvm .nvmcv .nvth{flex:none;width:56px;height:56px;border-radius:8px;overflow:hidden;display:block;background:#2E78AE}
-#nvm .nvmcv .nvth svg{display:block;width:56px;height:56px}
 #nvm .nvmcv .t{flex:1;min-width:0}
 #nvm .nvmcv b{display:block;font:700 20px/28px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
-#nvm .nvmcv small{display:block;font:500 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+#nvm .nvmcv small{display:block;font:500 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 #nvm .nvmtx{font:500 16px/1.75 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#nvm .nvmtx.sub{display:block;font-size:13px;line-height:1.6;color:#5B7EA0}
+#nvm .nvmtx.sub{display:block;font-size:13px;line-height:1.6;color:#3F6689}
 .nvmcone{pointer-events:none}
 .nvmcone i{display:block;width:64px;height:64px;border-radius:50%;background:conic-gradient(from -30deg,rgba(46,120,174,.42) 0deg 60deg,transparent 60deg 360deg);-webkit-mask:radial-gradient(circle,#000 0 31px,transparent 32px);mask:radial-gradient(circle,#000 0 31px,transparent 32px)}
 @media (hover:hover) and (pointer:fine){#nvm .nvmlk:hover,#nvm .nvmnr:hover{background-color:#F7EEDC}}
@@ -2452,7 +2451,7 @@ body.nvui:has(:is(#mOver.nvsp,#nvePg).show)::after{content:"";position:fixed;ins
 /* 左の列 */
 #nvpc .hd{flex:none;display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 12px;align-items:center;padding:16px 16px 12px}
 #nvpc .hd .tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:700 17px/23px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;overflow-wrap:anywhere}
-#nvpc .hd .tx small{display:block;margin-top:2px;font:700 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-feature-settings:"tnum"}
+#nvpc .hd .tx small{display:block;margin-top:2px;font:700 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-feature-settings:"tnum"}
 #nvpc button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;text-align:left;-webkit-user-select:none;user-select:none}
 #nvpc svg{display:block;flex:none}
 #nvpc .bk{width:52px;height:52px;border-radius:12px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .12s ease-out}
@@ -2466,18 +2465,18 @@ body.nvui:has(:is(#mOver.nvsp,#nvePg).show)::after{content:"";position:fixed;ins
 #nvpc .rw{display:flex;align-items:center;width:100%;min-height:44px;margin:0 0 4px;border-radius:10px;background:#FBF6EA;transition:background-color .12s ease-out}
 #nvpc .rw .t{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 4px 6px 10px}
 #nvpc .rw b{min-width:0;font:700 14px/19px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-#nvpc .rw i{flex:none;width:24px;height:24px;box-sizing:border-box;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:inset 0 0 0 2px #2E78AE;color:#2E78AE;font:800 13px/24px 'Avenir Next','Hiragino Sans',system-ui,sans-serif}
+#nvpc .rw i{flex:none;width:24px;height:24px;box-sizing:border-box;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:inset 0 0 0 2px #2E78AE;color:#245C86;font:800 13px/24px 'Avenir Next','Hiragino Sans',system-ui,sans-serif}
 #nvpc .rw i.sg{background:#2E78AE;color:#fff;box-shadow:none}
 #nvpc .rw i.ty{box-shadow:none;background:#DCE8F2}
-#nvpc .rw .ph{flex:none;margin-left:auto;padding-right:8px;display:flex;align-items:center;gap:3px;font:700 12px/16px 'Hiragino Sans',system-ui,sans-serif;color:#5B7EA0}
+#nvpc .rw .ph{flex:none;margin-left:auto;padding-right:8px;display:flex;align-items:center;gap:3px;font:700 12px/16px 'Hiragino Sans',system-ui,sans-serif;color:#3F6689}
 #nvpc .rw .ro-handle{flex:none;width:36px;height:44px;display:flex;align-items:center;justify-content:center;color:#8FA9C0;cursor:grab;touch-action:none}
 #nvpc .rw.on{background:#DCE8F2}
-#nvpc .rw.nd,#nvpc .rw.nd .t,#nvpc .rw.nd .ro-handle{min-height:30px;height:30px}#nvpc .rw.nd{background:none}#nvpc .rw.nd .t{padding-top:0;padding-bottom:0}#nvpc .rw.nd b{font-weight:500;font-size:12px;color:#5B7EA0}#nvpc .rw.nd i{width:10px;height:10px;margin:0 7px;border-radius:5px;background:#B7CBDB;box-shadow:none}
+#nvpc .rw.nd,#nvpc .rw.nd .t,#nvpc .rw.nd .ro-handle{min-height:30px;height:30px}#nvpc .rw.nd{background:none}#nvpc .rw.nd .t{padding-top:0;padding-bottom:0}#nvpc .rw.nd b{font-weight:500;font-size:12px;color:#3F6689}#nvpc .rw.nd i{width:10px;height:10px;margin:0 7px;border-radius:5px;background:#B7CBDB;box-shadow:none}
 #nvpc .rw.ro-lift{position:relative;z-index:2;box-shadow:0 6px 18px rgba(8,28,48,.28)}#nvpc .rw.ro-shift{transition:transform .16s ease-out}
 #nvpc .rw.on i.sg,#nvpc .rw.on i{background:#2E78AE;color:#fff;box-shadow:none}
 #nvpc .hd:not(:has(.bk)){grid-template-columns:minmax(0,1fr)}   /* 共有リンクで見る人には「もどる」が無い */
 #nvpc .ib{display:inline-block}
-#nvpc .no{margin:0;padding:6px 2px;font:500 13px/21px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+#nvpc .no{margin:0;padding:6px 2px;font:500 13px/21px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 #nvpc .bk:active,#nvpc .in:active,#nvpc .lab button:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){
 #nvpc :is(.in,.bk,.rw,.lab button):hover{background:#fff}#nvpc .rw.on:hover{background:#DCE8F2}
@@ -2513,8 +2512,8 @@ body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
 :is(#nv,#nvm) .nvt{flex:none;width:52px;height:52px;border-radius:12px;background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 :is(#nv,#nvm) .nvt span{font:700 12px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
 :is(#nv,#nvm) .nvb{display:flex;flex-direction:column;gap:8px;padding:0 16px 8px}
-:is(#nv,#nvm) .nvt,:is(#nv,#nvm) .nvr,:is(#nv,#nvm) .nvbig,:is(#nv,#nvm) .nvprim,:is(#nv,#nvm) .nvft,:is(#nv,#nvm) .nvfab,:is(#nv,#nvm) .nvdel,:is(#nv,#nvm) .nvxb,:is(#nv,#nvm) .nvsortby,:is(#nv,#nvm) .nvlk,:is(#nv,#nvm) .nvsr{transition:transform .12s ease-out,background-color .12s ease-out}
-:is(#nv,#nvm) .nvt:active,:is(#nv,#nvm) .nvr:active,:is(#nv,#nvm) .nvbig:active,:is(#nv,#nvm) .nvprim:active,:is(#nv,#nvm) .nvft:active,:is(#nv,#nvm) .nvfab:active,:is(#nv,#nvm) .nvdel:active,:is(#nv,#nvm) .nvxb:active,:is(#nv,#nvm) .nvsortby:active{transform:scale(.97)}
+:is(#nv,#nvm) .nvt,:is(#nv,#nvm) .nvr,:is(#nv,#nvm) .nvbig,:is(#nv,#nvm) .nvprim,:is(#nv,#nvm) .nvft,:is(#nv,#nvm) .nvfab,:is(#nv,#nvm) .nvsortby,:is(#nv,#nvm) .nvlk,:is(#nv,#nvm) .nvsr{transition:transform .12s ease-out,background-color .12s ease-out}
+:is(#nv,#nvm) .nvt:active,:is(#nv,#nvm) .nvr:active,:is(#nv,#nvm) .nvbig:active,:is(#nv,#nvm) .nvprim:active,:is(#nv,#nvm) .nvft:active,:is(#nv,#nvm) .nvfab:active,:is(#nv,#nvm) .nvsortby:active{transform:scale(.97)}
 :is(#nv,#nvm) .nvlk:active,:is(#nv,#nvm) button.nvsr:active{background-color:#F3E9D6}
 /* 入口 */
 #nv #nvEntry.on{display:flex;flex-direction:column}
@@ -2525,29 +2524,29 @@ body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
 #nv .nvenm{position:absolute;left:0;right:0;top:0;height:100%}#nv .nvenm[data-open]{cursor:pointer}
 #nv .nvenm .nvmp::after{content:'';position:absolute;z-index:1;left:0;right:0;top:0;height:128px;background:linear-gradient(rgb(var(--g)) 20px,rgba(var(--g),.8) 66px,rgba(var(--g),0));pointer-events:none}   /* 題の字の後ろだけ、地図を地の色へなだらかに消す。ルートの線はその上に描く */
 #nv .nvenm svg{z-index:2}
-#nv .nvenm canvas{opacity:0;transition:opacity .4s ease-out}#nv .nvenm canvas.on{opacity:1}#nv .nvenm canvas.now{transition:none}
+#nv :is(.nvenm,.nvth) canvas{opacity:0;transition:opacity .4s ease-out}#nv :is(.nvenm,.nvth) canvas.on{opacity:1}#nv :is(.nvenm,.nvth) canvas.now{transition:none}
 #nv .nven .nvh{position:relative;background:none;pointer-events:none;margin-bottom:104px}#nv .nven .nvh button{pointer-events:auto}
 #nv .nven:not(.shiro) .nvlogo :is(path,circle){fill:#FFF9EE}#nv .nven .nvlg small,#nv .nven .nvlg small em{color:var(--on)}
 #nv .nvensrc{position:absolute;right:12px;bottom:calc(var(--srcb) + 7px);z-index:2;font:500 10px/12px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:var(--on);opacity:.8;pointer-events:none}
 #nv .nvens{position:relative;z-index:3;flex:none;display:flex;flex-direction:column;gap:14px;padding:16px 16px max(16px,calc(8px + var(--sab)));border-radius:24px 24px 0 0;background:#F7EEDC;box-shadow:0 -6px 20px rgba(12,40,66,.26)}
 #nv .nvens>*{flex:none}
 #nv .nvgo{display:flex;align-items:center;gap:12px;padding:0 2px}#nv .nvgo .t{flex:1;min-width:0;display:block}
-#nv .nvgo small{display:flex;align-items:center;gap:5px;font:700 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
+#nv .nvgo small{display:flex;align-items:center;gap:5px;font:700 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#245C86}
 #nv .nvgo b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:2px 0;font:700 19px/1.37 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;letter-spacing:-.01em;color:#163042;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;line-height:round(1.37em,1px)}
-#nv .nvgo .s{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#476888}
+#nv .nvgo .s{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 #nv .nvgo .go{flex:none;width:52px;height:52px;border-radius:26px;background:#E9603B;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(180,60,30,.35);transition:transform .12s ease-out}#nv .nvgo:active .go,#nv .nvenm:active~.nvens .go{transform:scale(.92)}
 #nv .nven2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 #nv .nven .nvbig{flex-direction:column;justify-content:center;gap:8px;height:128px;min-height:0;padding:0 4px}#nv .nven .nvbi{width:68px;height:68px;border-radius:34px}#nv .nven .nvbi svg{width:72%;height:72%}
 #nv .nven .nvbt{flex:none;width:100%;text-align:center}#nv .nven .nvbig b{font-size:19px;line-height:26px}
-#nv .nvfab{display:flex;align-items:center;gap:12px;height:52px;padding:0 14px 0 9px;border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.14)}#nv .nvfab img{flex:none;width:34px;height:34px;border-radius:8px}#nv .nvfab b{flex:1;min-width:0;font:700 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
+#nv .nvfab{display:flex;align-items:center;gap:12px;height:52px;padding:0 14px 0 9px;border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.14)}#nv .nvfab img{flex:none;width:34px;height:34px;border-radius:8px}#nv .nvfab b{flex:1;min-width:0;font:700 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#245C86}
 @media (max-height:640px){#nv .nvens{gap:12px;padding-top:14px}#nv .nven .nvbig{height:104px;gap:5px}#nv .nven .nvbi{width:56px;height:56px;border-radius:28px}#nv .nvens .nvntc .t small{display:none}}   /* 背の低い iPhone：地図が見える高さを残す。お知らせは題だけ */
 @media (max-width:339px){#nv .nvfab{gap:10px;padding-right:10px}#nv .nvfab b{font-size:13px;letter-spacing:-.02em}#nv .nvens .nvntc{gap:8px}#nv .nvens .nvntc .t b{font-size:14px;letter-spacing:-.03em}}
-@media (prefers-reduced-motion:reduce){#nv .nvenm canvas{transition:none}}
+@media (prefers-reduced-motion:reduce){#nv :is(.nvenm,.nvth) canvas{transition:none}}
 :is(#nv,#nvm) .nvhe{align-items:flex-start}
 :is(#nv,#nvm) .nvlg{flex:1;min-width:0;display:flex;align-items:flex-start;gap:8px;padding-top:4px}
 :is(#nv,#nvm) .nvlg .lgb{flex:0 1 auto;min-width:0;display:flex;flex-direction:column}
 :is(#nv,#nvm) .nvlogo{width:240px;max-width:100%;height:auto}
-:is(#nv,#nvm) .nvlg small{font:700 11px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;letter-spacing:.06em;margin-top:2px;white-space:nowrap}
+:is(#nv,#nvm) .nvlg small{font:700 11px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689;letter-spacing:.06em;margin-top:2px;white-space:nowrap}
 :is(#nv,#nvm) .nvlg small em{font-style:normal;color:#2E78AE;margin-left:.6em;letter-spacing:.06em}
 :is(#nv,#nvm) .nvbig{flex:0 1 176px;min-height:132px;width:100%;border-radius:20px;background:#FBF6EA;color:#163042;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;align-items:center;gap:16px;padding:0 14px 0 20px}
 :is(#nv,#nvm) .nvbig.on{background:#2E78AE;color:#fff}
@@ -2557,7 +2556,7 @@ body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
 :is(#nv,#nvm) .nvbig b{display:block;white-space:nowrap;overflow:hidden;font:700 26px/34px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 :is(#nv,#nvm) .nvbig small{display:block;white-space:nowrap;overflow:hidden;font:500 14px/21px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;margin-top:4px;opacity:.9}
 :is(#nv,#nvm) .nvbig.on .nvcv{color:#fff}
-#nv .nvlibbig{flex:none;min-height:112px;margin:16px 0 4px;cursor:pointer;gap:12px;padding:0 10px 0 16px}   /* v337：マップを見るの「近くのマップを探す」 */
+#nv .nvlibbig{flex:none;min-height:112px;margin:12px 0 4px;cursor:pointer;gap:12px;padding:0 10px 0 16px}   /* v337：マップを見るの「近くのマップを探す」 */
 #nv .nvlibbig b{font-size:clamp(16px,5.4vw,22px);line-height:30px;white-space:nowrap}
 #nv .nvlibbig .nvbi{width:56px;height:56px;border-radius:28px}
 :is(#nv,#nvm) .nvbi{--ko:#2E78AE}:is(#nv,#nvm) .nvbig.on .nvbi{--ko:#fff}.nvbi .kf{fill:var(--ko,#fff)}.nvbi .ks{stroke:var(--ko,#fff)}   /* v338：絵の白抜きは丸の地の色 */
@@ -2567,25 +2566,32 @@ body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
 /* 一覧 */
 :is(#nv,#nvm) .nvhd{flex:none;display:flex;align-items:flex-end;justify-content:space-between;min-height:26px}
 #nv .nvb>.nvhd:not(:first-child){margin-top:8px}   /* v350：見出しは下の札の仲間に見えるように、上を下の2倍あける */
-:is(#nv,#nvm) .nvhd h2{margin:0;display:flex;align-items:center;gap:6px;padding:0 4px 6px;font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
-:is(#nv,#nvm) .nvhd h2 .cnt{font:700 13px/18px 'Avenir Next','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;margin-left:2px}
-:is(#nv,#nvm) .nvsm{height:44px;display:flex;align-items:flex-end;gap:2px;padding:0 0 6px 12px;color:#2E78AE;font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+:is(#nv,#nvm) .nvhd h2{margin:0;display:flex;align-items:center;gap:6px;padding:0 4px 6px;font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#245C86}
+:is(#nv,#nvm) .nvhd h2 .cnt{font:700 13px/18px 'Avenir Next','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689;margin-left:2px}
+:is(#nv,#nvm) .nvsm{height:44px;display:flex;align-items:flex-end;gap:2px;padding:0 0 6px 12px;color:#245C86;font:700 15px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 :is(#nv,#nvm) .nvsm .nvcv{color:#2E78AE}
-:is(#nv,#nvm) .nvcv{flex:none;width:20px;height:20px;color:#5B7EA0}
-:is(#nv,#nvm) .nvr{flex:none;position:relative;height:76px;border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;align-items:center;gap:12px;padding:0 12px 0 10px}
-:is(#nv,#nvm) .nvth{flex:none;width:56px;height:56px;border-radius:6px;overflow:hidden;display:block;object-fit:cover}
-:is(#nv,#nvm) .nvth svg{width:56px;height:56px}
+:is(#nv,#nvm) .nvcv{flex:none;width:20px;height:20px;color:#3F6689}
+:is(#nv,#nvm) .nvr{flex:none;position:relative;min-height:var(--rh,84px);border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;align-items:center;overflow:hidden}
+:is(#nv,#nvm) .nvr>.nvcv{margin-right:10px}
+:is(#nv,#nvm) .nvth{flex:none;position:relative;width:56px;height:56px;border-radius:8px;overflow:hidden;display:block}:is(#nv,#nvm) .nvth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+:is(#nv,#nvm) .nvr>:is(.nvth,.nvic){align-self:stretch;width:var(--rw,92px);height:auto;border-radius:0}   /* v355：絵は行の左いっぱい */
 :is(#nv,#nvm) .nvic{flex:none;width:56px;height:56px;border-radius:28px;background:#E1ECF4;color:#2E78AE;display:flex;align-items:center;justify-content:center}
-:is(#nv,#nvm) .nvtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-:is(#nv,#nvm) .nvtx>small:first-child{font:700 12px/16px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}
+:is(#nv,#nvm) .nvtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:4px 4px 4px 12px}
+:is(#nv,#nvm) .nvtx>small:first-child{font:700 12px/16px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#245C86}
 :is(#nv,#nvm) .nvtx b{font:700 17px/23px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :is(#nv,#nvm) .nvtx small{display:flex;align-items:center;gap:6px;min-width:0}
-:is(#nv,#nvm) .nvtx small span{font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-#nv .nvtx b.b2{font-size:14px;line-height:17px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+:is(#nv,#nvm) .nvtx small span{font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#nv .nvnw{white-space:nowrap}
+#nv .nvr.n2 .nvtx{gap:1px;padding-block:3px}#nv .nvr.n2 .nvst{margin-top:1px}
+#nv .tight .nvtx{gap:1px;padding-block:2px}#nv .tight .nvst{margin-top:1px}#nv .tight .nvst .pt{line-height:18px}#nv .tight .nvtg{height:18px;line-height:18px}
+#nv .nvthi{background:#DCE9F3;color:#2E78AE;display:flex;align-items:center;justify-content:center}
+#nv .nvst{display:flex;align-items:center;gap:7px;margin-top:2px;white-space:nowrap}#nv .nvst .pt{font:700 13px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#B93F1B;font-feature-settings:"tnum"}
+#nv .nvpg{flex:none;width:44px;height:6px;border-radius:3px;background:#E4D9C2;overflow:hidden}#nv .nvpg i{display:block;height:100%;border-radius:3px;background:#E9603B}
+#nv .nvtx b.b2{font-size:var(--nb,15px);line-height:1.2;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 #nv .nvtx small span.w2{white-space:normal;line-height:14px;margin-right:-6px}#nv .nvtx small span.w2 i{display:inline-flex;max-width:100%;font-style:normal;white-space:nowrap}#nv .nvtx small span.w2 u{min-width:0;overflow:hidden;text-overflow:ellipsis;text-decoration:none}   /* v349：_nvFit */
-:is(#nv,#nvm) .nvtg{flex:none;white-space:nowrap;height:20px;padding:0 7px;border-radius:10px;background:#EDE3CE;color:#7A6A4E;font:700 12px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-style:normal}
-:is(#nv,#nvm) .nvtg.me{background:#E1ECF4;color:#2E78AE}
-#nv .nvtg.ed{background:#DCE9F3;color:#2E78AE}
+:is(#nv,#nvm) .nvtg{flex:none;white-space:nowrap;height:20px;padding:0 7px;border-radius:10px;background:#EDE3CE;color:#66573C;font:700 12px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-style:normal}
+:is(#nv,#nvm) .nvtg.me{background:#E1ECF4;color:#245C86}
+#nv .nvtg.ed{background:#DCE9F3;color:#245C86}
 #nv .nvntc{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 10px 10px 12px;border-radius:16px;box-shadow:0 2px 8px rgba(20,50,80,.12)}
 #nv .nvntc.bl{background:#DCE9F3}
 #nv .nvntc.rd{background:#F6DED8}
@@ -2594,27 +2600,23 @@ body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
 #nv .nvntc .t{flex:1;min-width:0}
 #nv .nvntc .t b{display:block;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
 #nv .nvntc .t small{display:block;font:500 13px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3A4D6B}
-#nv .nvntc button{flex:none;height:44px;padding:0 12px;border:0;border-radius:12px;background:#FFFDF8;color:#2E78AE;box-shadow:0 1px 4px rgba(20,50,80,.14);font:700 15px/1 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nv .nvntc button{flex:none;height:44px;padding:0 12px;border:0;border-radius:12px;background:#FFFDF8;color:#245C86;box-shadow:0 1px 4px rgba(20,50,80,.14);font:700 15px/1 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #nv .nvntc.rd button{color:#C0392B}
 #nv .nvlibs{display:flex;align-items:center;gap:12px}
-#nv .nvlibs .n{flex:1;font:700 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+#nv .nvlibs .n{flex:1;font:700 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 #nv .nvlibs .nvseg{flex:none;width:204px}
-#nv .nvthi{background:#2E78AE;color:#F7EEDC;display:flex!important;align-items:center;justify-content:center}
-#nv .nvthi svg{width:26px;height:26px;flex:none}
 #nv .nvnote.sm{font-size:13px;line-height:20px}
-#nv .nvsub2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border:0;border-radius:16px;background:#DCE9F3;color:#2E78AE;font:700 17px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nv .nvsub2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border:0;border-radius:16px;background:#DCE9F3;color:#245C86;font:700 17px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #nv .nvsub2 b{font-weight:700}
-:is(#nv,#nvm) .nvnote{flex:none;margin:0;padding:6px 4px;font:500 14px/1.7 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+:is(#nv,#nvm) .nvnote{flex:none;margin:0;padding:6px 4px;font:500 14px/1.7 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 :is(#nv,#nvm) .nvprim{flex:none;height:64px;border-radius:16px;background:#2E78AE;color:#fff;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;align-items:center;justify-content:center;gap:10px;font:700 19px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 :is(#nv,#nvm) .nvft2{flex:none;display:flex;gap:8px}
-:is(#nv,#nvm) .nvft{flex:1 1 0;min-width:0;height:52px;border-radius:14px;background:#FBF6EA;color:#2E78AE;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+:is(#nv,#nvm) .nvft{flex:1 1 0;min-width:0;height:52px;border-radius:14px;background:#FBF6EA;color:#245C86;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 :is(#nv,#nvm) .nvft b{font:700 12px/15px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap}
-:is(#nv,#nvm) .nvdel,:is(#nv,#nvm) .nvxb{flex:none;width:56px;height:56px;border-radius:12px;background:#F3E9D6;color:#8A5A3C;box-shadow:0 2px 8px rgba(20,50,80,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 12px/14px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
-:is(#nv,#nvm) .nvxb{width:60px;color:#7A6A4E;font-size:11px;line-height:13px}
-:is(#nv,#nvm) .nvxb .nvnw{font-style:normal}
-@media (max-width:359px){:is(#nv,#nvm) .nvbig{gap:12px;padding-left:16px}:is(#nv,#nvm) .nvbig:not(.nvlibbig) .nvbi{width:52px;height:52px;border-radius:26px}:is(#nv,#nvm) .nvr{gap:8px}:is(#nv,#nvm) .nvr .nvth{width:48px;height:48px}:is(#nv,#nvm) .nvxb{width:44px}:is(#nv,#nvm) .nvxb .nvnw{display:none}}   /* v337：狭い画面は名前の幅を空ける */
+:is(#nv,#nvm) .nvmore{flex:none;align-self:stretch;width:44px;color:#3F6689;display:flex;align-items:center;justify-content:center}
+@media (max-width:359px){:is(#nv,#nvm) .nvbig{gap:12px;padding-left:16px}:is(#nv,#nvm) .nvbig:not(.nvlibbig) .nvbi{width:52px;height:52px;border-radius:26px}#nv .nvtx{padding-left:10px}#nv .nvpg{display:none}}   /* v337：狭い画面は名前の幅を空ける */
 :is(#nv,#nvm) .nvsort{flex:none;height:50px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-:is(#nv,#nvm) .nvsortby{flex:none;height:44px;padding:0 12px;border-radius:12px;background:#E1ECF4;color:#2E78AE;font:700 14px/44px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;white-space:nowrap}
+:is(#nv,#nvm) .nvsortby{flex:none;height:44px;padding:0 12px;border-radius:12px;background:#E1ECF4;color:#245C86;font:700 14px/44px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;white-space:nowrap}
 :is(#nv,#nvm,#mOver,#nvePg) .nvseg{display:flex;gap:4px;padding:3px;border-radius:12px;background:#EDE3CE;height:50px}
 :is(#nv,#nvm) .nvsort .nvseg{width:208px}
 :is(#nv,#nvm,#mOver,#nvePg) .nvseg button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:9px;font:700 13px/16px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap;text-align:center}
@@ -2625,22 +2627,26 @@ body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
 :is(#nv,#nvm) .nvlk{width:100%;height:60px;display:flex;align-items:center;gap:8px;padding:0 12px 0 16px}
 :is(#nv,#nvm) .nvlk+.nvlk,:is(#nv,#nvm) .nvsr+.nvsr,:is(#nv,#nvm) .nvab+.nvlk{box-shadow:inset 0 1px 0 #EDE3CE}
 :is(#nv,#nvm) .nvlk .t,:is(#nv,#nvm) .nvsr .t{flex:1;min-width:0}
-:is(#nv,#nvm) .nvlk b{display:block;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
-:is(#nv,#nvm) .nvlk.lead b{color:#2E78AE}
-:is(#nv,#nvm) .nvlk small,:is(#nv,#nvm) .nvsr .t small{display:block;font:500 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:is(#nv,#nvm) .nvpill{flex:none;align-self:flex-start;height:24px;padding:0 12px;border-radius:12px;background:#2E78AE;color:#fff;font:700 13px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;letter-spacing:.06em;margin-top:6px}
+:is(#nv,#nvm) .nvlk b{display:block;font:700 17px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+:is(#nv,#nvm) .nvlk.lead b{color:#245C86}
+:is(#nv,#nvm) .nvlk small,:is(#nv,#nvm) .nvsr .t small{display:block;font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nv .nvgrp{flex:none;margin:10px 4px -2px;font:700 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#245C86}
+#nv .nvhwt{min-height:0;padding:12px 16px 10px}#nv .nvhow4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 14px 14px}
+#nv .nvhow4 button{height:64px;border-radius:12px;background:#DCE9F3;color:#245C86;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:700 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;transition:transform .12s ease-out}#nv .nvhow4 button:active{transform:scale(.97)}#nv .nvhow4+.nvlk{box-shadow:inset 0 1px 0 #EDE3CE}
+#nv .nvtip{flex:none;display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:12px 14px;border-radius:16px;background:#DCE9F3;color:#245C86;font:700 13px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+:is(#nv,#nvePg) .nvhws{flex:none}
 :is(#nv,#nvm) .nvsr{width:100%;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px}
 :is(#nv,#nvm) .nvsr.sc{height:94px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px}
-:is(#nv,#nvm) .nvsr>b,:is(#nv,#nvm) .nvsr .t b{display:block;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
-:is(#nv,#nvm) .nvsr>b small{display:inline;font:500 12px/17px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;margin-left:8px}
+:is(#nv,#nvm) .nvsr>b,:is(#nv,#nvm) .nvsr .t b{display:block;font:700 17px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
+:is(#nv,#nvm) .nvsr>b small{display:inline;font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689;margin-left:8px}
 :is(#nv,#nvm,#mOver,#nvePg) .nvsw{flex:none;width:52px;height:32px;border-radius:16px;background:#D9CDB4;position:relative;transition:background-color .15s ease-out}
 :is(#nv,#nvm,#mOver,#nvePg) .nvsw::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s ease-out}
 :is(#nv,#nvm,#mOver,#nvePg) .nvsw.on{background:#2E78AE}:is(#nv,#nvm,#mOver,#nvePg) .nvsw.on::after{left:23px}
-:is(#nv,#nvm) .nvab{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font:500 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0}
+:is(#nv,#nvm) .nvab{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font:500 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
 :is(#nv,#nvm) .nvab b{font:700 15px/20px 'Avenir Next','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
 :is(#nv,#nvm) .nvdoc{flex:none;border-radius:16px;background:#FBF6EA;box-shadow:0 2px 8px rgba(20,50,80,.22);padding:16px;font:500 15px/1.8 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;-webkit-user-select:text;user-select:text}
-:is(#nv,#nvm) .nvdoc h3{margin:16px 0 4px;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#2E78AE}:is(#nv,#nvm) .nvdoc h3:first-child{margin-top:0}
-:is(#nv,#nvm) .nvdoc ul{margin:0;padding-left:1.2em}:is(#nv,#nvm) .nvdoc p{margin:0}
+:is(#nv,#nvm) .nvdoc h3{margin:16px 0 4px;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#245C86}:is(#nv,#nvm) .nvdoc h3:first-child{margin-top:0}
+:is(#nv,#nvm) .nvdoc ul{margin:0;padding-left:1.2em}:is(#nv,#nvm) .nvdoc p{margin:0}:is(#nv,#nvm) .nvdoc b{white-space:nowrap}
 @media (hover:hover) and (pointer:fine){:is(#nv,#nvm) .nvr:hover,:is(#nv,#nvm) .nvlk:hover,:is(#nv,#nvm) button.nvsr:hover{background-color:#F7EEDC}}
 /* v346：横向きのスマホ（NVM_LAND_MQ と同じ条件）。縦が短いので、窓・頁・一覧の中身は左右2つの列（.nvcols。分けるのは _nvCols）、下の高低差と道具は1本の帯に並べて、地図を広く残す */
 body.nvui{line-break:strict}   /* v351：小さい「ァ」や「ー」を行の頭に置かない（「フ／ァイル」と割れていた） */
@@ -2753,11 +2759,11 @@ body.nv #nvLeftCap{display:block;position:fixed;left:0;top:0;bottom:0;width:12px
 #nv .nvenm .nvmp::before{content:'';position:absolute;z-index:1;left:0;top:0;bottom:0;width:44px;background:linear-gradient(90deg,rgb(var(--g)),rgba(var(--g),0));pointer-events:none}   /* ノッチの側は Safari が地の色で塗るので、地図の端をなだらかに消してつなぐ */
 @media (max-height:312px){#nv .nvens{gap:8px;padding-block:8px}#nv .nvgo b{font-size:17px;line-height:22px;margin:1px 0}#nv .nvgo .s{font-size:13px;line-height:18px}#nv .nvgo .go{width:46px;height:46px}#nv .nvens>.nven2{flex-basis:80px;min-height:80px;max-height:104px}#nv .nven .nvbig{gap:2px}#nv .nven .nvbi{width:44px;height:44px}#nv .nven .nvbig b{font-size:17px;line-height:22px}#nv .nvfab{height:44px}#nv .nvfab img{width:30px;height:30px}}   /* Safari の横向き（タブの帯が出ると、中身は高さ280ほど） */
 /* 一覧：行を2つずつ */
-#nv .nvhd{min-height:0}#nv .nvlibbig{min-height:76px;margin:4px 0 0}#nv .nvlibbig .nvbi{width:52px;height:52px;border-radius:26px}#nv .nvlibbig b{font-size:19px;line-height:25px}
-#nv .nvr{height:68px}#nv .nvnote{padding:2px 4px}
+#nv .nvhd{min-height:0;height:32px;align-items:center}#nv .nvhd h2{padding-bottom:0}#nv .nvhd .nvsm{align-items:center;padding-bottom:0}#nv .nvb>.nvhd:not(:first-child),#nv .nvco>.nvhd:not(:first-child){margin-top:2px}#nv .nvlibbig{min-height:76px;margin:4px 0 0}#nv .nvlibbig .nvbi{width:52px;height:52px;border-radius:26px}#nv .nvlibbig b{font-size:19px;line-height:25px}
+#nv .nvnote{padding:2px 4px}
 #nv :is(#nvSaved,#nvOwn,#nvLib) .nvb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px}
 #nv :is(#nvSaved,#nvOwn,#nvLib) .nvb>:not(.nvr){grid-column:1/-1}
-#nv .nvlk,#nv .nvsr,#nv .nvsr.sc{min-height:0;height:50px}#nv .nvsr.sc{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:0 6px 0 16px}#nv .nvsr.sc>b{flex:none;font-size:15px}#nv .nvsr.sc>b small{display:none}#nv .nvsr.sc .nvseg{flex:1;max-width:216px;height:42px}#nv .nvsr .t small{white-space:nowrap}#nv .nvab{height:36px}#nv .nvpill{margin-top:0}
+#nv .nvlk,#nv .nvsr,#nv .nvsr.sc{min-height:0;height:50px}#nv .nvsr.sc{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:0 6px 0 16px}#nv .nvsr.sc>b{flex:none;font-size:15px}#nv .nvsr.sc>b small{display:none}#nv .nvsr.sc .nvseg{flex:1;max-width:216px;height:42px}#nv .nvsr .t small{white-space:nowrap}#nv .nvab{height:36px}#nv .nvgrp{margin-top:0}
 #nv .nvco{gap:6px}
 }
 @media (orientation:landscape) and (max-height:500px) and (max-width:620px){#nv :is(#nvSaved,#nvOwn,#nvLib) .nvb{grid-template-columns:minmax(0,1fr)}#nv .nvlibbig b{font-size:17px;line-height:23px}}
@@ -2812,7 +2818,7 @@ body.nvmap #nvm .nvm-info{top:8px;right:calc(68px + env(safe-area-inset-right,0p
 #nvm .nvmsh[data-page=set] .nvmsb{gap:4px}#nvm .nvmsh[data-page=set] :is(.nvseg,.nvmtw button){height:44px}
 :is(#nv .nvsr.sc,#nvm .nvmsh[data-page=set]) .nvseg{padding:0;gap:0}:is(#nv .nvsr.sc,#nvm .nvmsh[data-page=set]) .nvseg button{border:3px solid transparent;background-clip:padding-box;border-radius:12px;box-shadow:none}   /* 押せる所は 44、色の付く所は前と同じ大きさ */
 #nv .nvsr.sc{min-height:0;height:50px;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:0 6px 0 16px}#nv .nvsr.sc>b{flex:none;font-size:14px;line-height:18px}#nv .nvsr.sc>b small{display:none}#nv .nvsr.sc .nvseg{flex:1;max-width:204px;height:44px}
-#nv .nvlk,#nv .nvsr:not(.sc){min-height:0;height:50px}#nv .nvpill{margin-top:0}#nv .nvab{height:36px}
+#nv .nvlk,#nv .nvsr:not(.sc){min-height:0;height:50px}#nv .nvgrp{margin-top:0}#nv .nvab{height:36px}
 }
 @media (orientation:portrait) and (max-width:340px) and (max-height:700px){
 #nvm .nvmlk{gap:9px;padding-left:10px;padding-right:10px}#nvm .nvmlk .t b{font-size:14px;line-height:18px}#nvm .nvmlk .t small{font-size:11px;line-height:14px}#nvm .nvmic{width:30px;height:30px}#nvm .nvmlk{min-height:44px}
@@ -2828,7 +2834,7 @@ body.nvmap #nvm .nvm-info{top:8px;right:calc(68px + env(safe-area-inset-right,0p
 #nv .nvh{padding:24px 24px 12px}#nv .nvb{padding:0 24px 24px}
 #nv .nvs:not(#nvEntry) .nvb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 #nv .nvs:not(#nvEntry) .nvb>*{grid-column:1/-1}#nv .nvs:not(#nvEntry) .nvb>.nvr{grid-column:auto;margin:0}
-#nv .nvs:not(#nvEntry) .nvb>.nvpill{justify-self:start;margin-top:8px}
+
 /* 下から出ていた窓は、画面の真ん中に */
 :is(#newCourseSheet.nv2,#nvask .sh,#nva2 .sh){inset:0;margin:auto;width:480px;max-width:calc(100% - 32px);height:fit-content;max-height:calc(100% - 32px);overflow-y:auto;box-sizing:border-box;border-radius:20px;padding:20px;box-shadow:0 8px 32px rgba(8,28,48,.3)}
 #newCourseSheet.nv2 .ncs-dh,#nvask .sh::before,#nva2 .sh::before{display:none}
@@ -3775,6 +3781,9 @@ const DM_CONTOUR = {top: 1200, base: 50, steps: 12};   // v273：等高線を標
 const DM_SHADE = {url: 'https://cyberjapandata.gsi.go.jp/xyz/hillshademap/{z}/{x}/{y}.png', up: 2, max: 14, smooth: 4, flat: 180, waitMs: 700, thumbMs: 4000, cache: 60,
   aizome: {s: [12, 40, 74], sa: 0.30, h: [156, 202, 236], ha: 0.12}, kinari: {s: [150, 118, 74], sa: 0.20, h: [255, 255, 255], ha: 0.30}, plain: {s: [96, 104, 84], sa: 0.16, h: [255, 255, 255], ha: 0.30}};
 const DM_CONTOUR_INK = {v: 0.8};   // v342：等高線の濃さ（1 が v341 までの色）。依頼者 2026-12-28「やはり等高線も入れろ 多少前よりは薄くして」。線の数と太さは前と同じ
+/* v355：藍の町・白の町の線を静かにする（依頼者 2026-12-30「2.おすすめで」）。ルートが主役に見えるように、地図の細い線だけを引く。国道・県道・建物・地名・山の影は前のまま。標準の地図（OSM）と入口・一覧の小さい絵は変わらない。
+   near＝このズームから先は「寄った所」。それより広い所は wide。ct＝等高線の濃さ（DM_CONTOUR_INK に掛ける）、ctz＝このズームまでは 50m ごとの線だけ描く、rv・rw＝川の線の濃さと太さ、bank＝岸の線（ftCode 52xx）を描くか、rd0・rd1＝細い道・中くらいの道の濃さ、rdw＝細い道の太さ、rmin＝道の線のいちばん細い太さ px */
+const DM_CALM = {near: 16, wide: {ct: 0.55, ctz: 14, rv: 0.5, rw: 0.7, bank: false, rd0: 0.5, rd1: 0.8, rdw: 0.85, rmin: 0.5}, close: {ct: 0.5, ctz: 14, rv: 0.55, rw: 0.7, bank: false, rd0: 0.78, rd1: 0.92, rdw: 0.9, rmin: 0.6}};
 const _dmContourCache = {};
 function _dmContourCols(C){   // その見た目の steps 段の色（低い所＝contour → 高い所＝contourHi）
   const key = C.contour + C.contourHi; if (_dmContourCache[key]) return _dmContourCache[key];
@@ -5252,7 +5261,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v354';
+const APP_VERSION = 'v355';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -12476,7 +12485,7 @@ async function _dmShade(coords, st){
   g.putImageData(D, 0, 0); return {c, m, sc: sc / U};
 }
 async function _dmDrawTile(cv, coords, st, waitMs, late){   // 1マス（256px）を描く。データが空のマス（海）は水の色。取れなかったマス（圏外）は透明＝下地の地図が見える（_dmBaseSync）
-  const DM_COL = _dmCol(st), z = coords.z, lt = coords.lt, dpr = coords.px || Math.min(3, window.devicePixelRatio || 1), g = cv.getContext('2d');
+  const DM_COL = _dmCol(st), z = coords.z, CM = z >= DM_CALM.near ? DM_CALM.close : DM_CALM.wide, lt = coords.lt, dpr = coords.px || Math.min(3, window.devicePixelRatio || 1), g = cv.getContext('2d');
   const sz = Math.min(z, DM_SRC_MAX_Z), sc = Math.pow(2, z - sz);   // 元のデータの段階と、その1枚がこのズームで何マス分か
   const K = Math.min(sc, 4) * dpr * Math.pow(2, Math.min(0, z - 16) * 0.5);   // 線の太さの倍率（縮めると細く・z18 より先は太くしない）
   const KM = Math.min(sc, 4) * dpr * Math.pow(2, Math.min(0, z - 16) * DM_ROAD_SHRINK);   // 太い道の倍率（縮めたときの細り方を小さく）
@@ -12504,7 +12513,7 @@ async function _dmDrawTile(cv, coords, st, waitMs, late){   // 1マス（256px�
   const each = (layer, gt, fn) => got.forEach(t => t.f.forEach(f => { if (f.layer === layer && (!gt || f.gt === gt)) fn(t, f); }));
   if (!lt) { const cols = _dmContourCols(DM_COL), bins = cols.map(() => []);   // v273：標高の段ごとにまとめて描く（色を替えるのは最大 steps 回）
     each('contour', 2, (t, f) => bins[_dmContourStep(f.props.alti)].push([t, f]));
-    bins.forEach((L, i) => { if (!L.length) return; g.strokeStyle = _dmMix(DM_COL.ground, cols[i], DM_CONTOUR_INK.v); L.forEach(([t, f]) => { g.lineWidth = Math.max(0.6 * dpr, 0.8 * K * ((Number(f.props.alti) % 50 === 0) ? 1.7 : 1)); path(t, f); g.stroke(); }); }); }
+    bins.forEach((L, i) => { if (!L.length) return; g.strokeStyle = _dmMix(DM_COL.ground, cols[i], DM_CONTOUR_INK.v * CM.ct); L.forEach(([t, f]) => { if (z <= CM.ctz && Number(f.props.alti) % 50) return; g.lineWidth = Math.max(0.6 * dpr, 0.8 * K * ((Number(f.props.alti) % 50 === 0) ? 1.7 : 1)); path(t, f); g.stroke(); }); }); }
   if (sh) { const u = sh.sc * dpr; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(sh.c, -u, -u, sh.m * u, sh.m * u); }   // 影は等高線の上に重ねる（下に敷くと、暗い谷で線だけが浮いて前より濃く見える）
   g.fillStyle = g.strokeStyle = lt ? _dmMix(DM_COL.ground, DM_COL.water, ENTRY_MAP.water) : DM_COL.water; g.lineWidth = 1;
   ['waterarea', 'lake'].forEach(l => each(l, 3, (t, f) => { path(t, f); g.fill('evenodd'); seam(t, f); }));   // v342：広い水面は四角く分かれて届くので、継ぎ目を埋める
@@ -12513,14 +12522,14 @@ async function _dmDrawTile(cv, coords, st, waitMs, late){   // 1マス（256px�
     R.forEach((L, k) => { g.strokeStyle = _dmMix(DM_COL.ground, DM_COL.road, ENTRY_MAP.v[k]); g.lineWidth = ENTRY_MAP.w[k] * dpr / lt; L.forEach(q => { path(q[0], q[1]); g.stroke(); }); });
     return;
   }
-  g.strokeStyle = DM_COL.river; g.lineWidth = Math.max(0.8 * dpr, 1.5 * K); each('river', 2, (t, f) => { path(t, f); g.stroke(); });
+  g.strokeStyle = _dmMix(DM_COL.ground, DM_COL.river, CM.rv); g.lineWidth = Math.max(0.8 * dpr, 1.5 * K) * CM.rw; each('river', 2, (t, f) => { if (!CM.bank && String(f.props.ftCode).startsWith('52')) return; path(t, f); g.stroke(); });
   if (z >= DM_BLD_MIN_Z) { g.fillStyle = DM_COL.bld; each('building', 3, (t, f) => { path(t, f); g.fill('evenodd'); }); }
   const rw = f => { const r = Number(f.props.rnkWidth), w = (r >= 4 ? 6.4 : r === 3 ? 4.8 : r === 2 ? 3.6 : r === 1 ? 2.6 : 1.8) * 0.75; return Math.max(w, DM_ROAD_W[f.props.rdCtg] || 0); };   // 道幅の区分（スマホで強すぎないよう 0.75 倍）と道の種類の太いほう
   const rk = f => (DM_ROAD_W[f.props.rdCtg] ? KM : K);   // v267：国道・高速・県道は縮めても細くしすぎない
   const roads = []; each('road', 2, (t, f) => { if (Number(f.props.ftCode) >= 2700) roads.push([t, f]); });   // v346：27xx＝道の真ん中の線だけ。22xx（道の両側の縁）まで道として太く描いていて、道が二重三重に見えていた
   roads.sort((a, b) => rw(a[1]) - rw(b[1]));
   if (DM_COL.roadCase) { roads.forEach(([t, f]) => { if (rw(f) < 2.7) return; g.strokeStyle = (DM_ROAD_W[f.props.rdCtg] && DM_COL.roadMainCase) || DM_COL.roadCase; g.lineWidth = Math.max(1.2 * dpr, (rw(f) + 1.4) * rk(f)); path(t, f); g.stroke(); }); }   // 広い道だけ縁
-  g.strokeStyle = DM_COL.road; roads.forEach(([t, f]) => { g.lineWidth = Math.max(0.7 * dpr, rw(f) * rk(f)); path(t, f); g.stroke(); });
+  roads.forEach(([t, f]) => { const w = rw(f), main = !!DM_ROAD_W[f.props.rdCtg], thin = !main && w < 2.7; g.strokeStyle = main ? DM_COL.road : _dmMix(DM_COL.ground, DM_COL.road, thin ? CM.rd0 : CM.rd1); g.lineWidth = Math.max((main ? 0.7 : CM.rmin) * dpr, w * rk(f) * (thin ? CM.rdw : 1)); path(t, f); g.stroke(); });
   each('railway', 2, (t, f) => { g.strokeStyle = DM_COL.rail; g.lineWidth = Math.max(1 * dpr, 2.4 * K); path(t, f); g.stroke(); g.strokeStyle = DM_COL.ground; g.lineWidth = Math.max(0.5 * dpr, 1.1 * K); g.setLineDash([5 * K, 5 * K]); path(t, f); g.stroke(); g.setLineDash([]); });
   if (z >= DM_NAME_MIN_Z && !coords.nn) await _dmDrawNames(g, coords, DM_COL, dpr);   // v266：地名
   if (sh === undefined) shade.then(o => { if (!o) return; const t = document.createElement('canvas'); t.width = cv.width; t.height = cv.height; return _dmDrawTile(t, coords, st, 0, o).then(() => { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); }); }).catch(() => {});   // 影が届いたら、別の紙に描いてから一度に差し替える
@@ -14531,7 +14540,7 @@ function _fdc(c){ return (document.body && document.body.classList.contains('fd'
 function _fdApply(){ const on = _dmMarks(); if (on) _fdBuild(); document.body.classList.toggle('fd', on); }
 function _evC(){
   return _dmMarks()
-    ? {line:'#2E78AE', fill:'#B9D2E8', fillOp:0.75, grid:'#E4D6BA', axis:'#9DB8D2', sub:'#5B7EA0', mid:'#E8A83A', steep: NEW_UI ? '#D7261E' : '#E9603B'}   // v332：新しい画面は帯と同じ赤
+    ? {line:'#2E78AE', fill:'#B9D2E8', fillOp:0.75, grid:'#E4D6BA', axis:'#9DB8D2', sub:'#3F6689', mid:'#E8A83A', steep: NEW_UI ? '#D7261E' : '#E9603B'}   // v332：新しい画面は帯と同じ赤
     : {line:COLOR.brand, fill:COLOR.brand, fillOp:0.18, grid:'#E8DDD0', axis:'#C0A882', sub:COLOR.sub, mid:GRADE_COL.mid, steep:GRADE_COL.steep};
 }
 function _gradeCol(c){ const k = _evC(); return c === 'steep' ? k.steep : c === 'mid' ? k.mid : '#231C14'; }
@@ -14748,7 +14757,7 @@ function _drawElevBand() {
 
 /* v306：新しいデザインの高低差の図（見本 v279土台 の evChart と同じ）。線を坂の色で塗り分け（やや急 4%〜 山吹・急 8%〜 赤。2026-12-12 オーナー「急はもっと目立つ赤にしろ」）、
    面は薄い青、目盛りは数だけ、スポットは塗った番号の丸（S・番号・G）を図の上に並べ、点線で下ろす。開いたときは格子と距離の目盛り。 */
-const NVM_EV = {line: '#2E78AE', area: '#D3E4F1', grid: '#E2D5BC', sub: '#5B7EA0', mid: '#E8A83A', steep: '#D7261E', steepArea: '#F6C4BE', mk: '#2E78AE', here: '#163042'};
+const NVM_EV = {line: '#2E78AE', area: '#D3E4F1', grid: '#E2D5BC', sub: '#3F6689', mid: '#E8A83A', steep: '#D7261E', steepArea: '#F6C4BE', mk: '#2E78AE', here: '#163042'};
 function _nvmNiceGrid(mn, mx, n){ const st = [5, 10, 20, 25, 50, 100, 200].find(v => (mx - mn) / v <= n) || 200; const lo = Math.floor(mn / st) * st, hi = Math.ceil(mx / st) * st; const g = []; for (let v = lo; v <= hi + .1; v += st) g.push(v); return {lo, hi, g}; }
 /* 開いた図の距離の目盛り（km）。4km までは 0.5km ごと、その先は 1km ごと。v348：字どうしが 8px 以上あくように、入りきらない長さでは 2・5・10km ごとにし、
    右端の全長の字にかかる数は出さない（前は 4.5km で「44.5km」と読め、10km を超えると必ず重なった）。iW＝図の幅、fs＝字の大きさ */
@@ -14999,7 +15008,7 @@ function _showUndoToast(msg, onUndo, ms) {
   const old = document.getElementById('undoToast'); if (old) { clearTimeout(old._timer); old.remove(); }   // 前のタイマーが新しい方を消さないように（v136）
   const t = document.createElement('div'); t.id = 'undoToast'; t.setAttribute('role', 'status');
   const sp = document.createElement('span'), k = NEW_UI && /^([^]*[」を]を?)([^」を]+)$/.exec(msg); sp.textContent = k ? '' : msg;
-  if (k) [k[1], k[2]].forEach(x => { const u = document.createElement('span'); u.className = 'bk'; u.textContent = x; sp.append(u); });   // v350：「削除しま／した」と割れない
+  if (k) sp.innerHTML = [k[1], k[2]].map(x => '<span class="bk">' + _nvNm(x) + '</span>').join('<wbr>');   // v350：「削除しま／した」と割れない。v355：長い名前は語の切れ目で
   const b  = document.createElement('button'); b.type = 'button'; b.className = 'tap'; b.textContent = '元に戻す';
   if (NEW_UI) { b.textContent = '元にもどす'; t.classList.add('nv'); }   // v327：見本 5-2
   b.onclick = () => { clearTimeout(t._timer); t.remove(); onUndo(); };
@@ -15175,6 +15184,9 @@ function _nvIll(k, px){ return '<svg width="' + px + '" height="' + px + '" view
 const NV_ICON = {"minna": "<path d=\"M12 15.5c-2.3-2.4-4-4.6-4-6.8a4 4 0 0 1 8 0c0 2.2-1.7 4.4-4 6.8z\"/><circle cx=\"12\" cy=\"8.7\" r=\"1.3\"/><circle cx=\"4.8\" cy=\"15\" r=\"1.7\"/><path d=\"M1.8 21.5a3 3 0 0 1 6 0\"/><circle cx=\"19.2\" cy=\"15\" r=\"1.7\"/><path d=\"M16.2 21.5a3 3 0 0 1 6 0\"/>", "back": "<path d=\"M5 12l14 0\"/><path d=\"M5 12l6 6\"/><path d=\"M5 12l6 -6\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/>", "map": "<path d=\"M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z\"/><path d=\"M9 4v13\"/><path d=\"M15 7v13\"/>", "pen": "<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\"/><path d=\"M13.5 6.5l4 4\"/>", "chev": "<path d=\"M9 6l6 6-6 6\"/>", "plus": "<path d=\"M12 5v14\"/><path d=\"M5 12h14\"/>", "up": "<path d=\"M12 15V4\"/><path d=\"M8 8l4-4 4 4\"/><path d=\"M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3\"/>", "down": "<path d=\"M12 4v11\"/><path d=\"M8 11l4 4 4-4\"/><path d=\"M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3\"/>", "people": "<circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M15.5 14.2c3 .2 5.5 2.6 5.5 5.8\"/>", "bookmark": "<path d=\"M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z\"/>", "trash": "<path d=\"M4 7h16\"/><path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12\"/><path d=\"M9 7V4h6v3\"/>", "x": "<path d=\"M6 6l12 12\"/><path d=\"M18 6L6 18\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "restore": "<path d=\"M3 12a9 9 0 1 0 3-6.7\"/><path d=\"M3 4v5h5\"/><path d=\"M12 8v4l3 2\"/>"};
 const NV_LOGO = '<svg class="nvlogo" viewBox="61 79 9221 866" role="img" aria-label="Footpath Map Maker"><path fill="#163042" d="M491 157Q498 168 503.5 186.5Q509 205 509 225Q509 264 492.5 280.5Q476 297 448 297H238V410H457Q465 421 470.5 439.0Q476 457 476 477Q476 515 459.5 531.5Q443 548 415 548H240V759Q229 762 205.5 765.0Q182 768 159 768Q136 768 118.5 764.5Q101 761 89.0 752.0Q77 743 71.0 727.0Q65 711 65 685V250Q65 207 90.0 182.0Q115 157 158 157Z"/><g fill="#2E78AE" transform="translate(531.0 83.0) scale(1.0000)"><path d="M502.59999999999997 437.16607999999997Q502.59999999999997 499.16607999999997 487.4 547.66608Q472.2 596.16608 444.6 629.16608Q417.0 662.16608 378.6 679.16608Q340.2 696.16608 293.0 696.16608Q245.8 696.16608 207.4 678.16608Q169.0 660.16608 141.39999999999998 626.66608Q113.79999999999998 593.16608 98.6 545.16608Q83.39999999999999 497.16607999999997 83.39999999999999 437.16607999999997Q83.39999999999999 378.16607999999997 98.6 330.16607999999997Q113.79999999999998 282.16607999999997 141.39999999999998 248.66607999999997Q169.0 215.16607999999997 207.4 197.16607999999997Q245.8 179.16607999999997 293.0 179.16607999999997Q340.2 179.16607999999997 378.6 197.66607999999997Q417.0 216.16607999999997 444.6 249.66607999999997Q472.2 283.16607999999997 487.4 331.16607999999997Q502.59999999999997 379.16607999999997 502.59999999999997 437.16607999999997Z"/><circle cx="408.5" cy="147.8" r="54.0"/><circle cx="308.2" cy="109.8" r="40.9"/><circle cx="214.9" cy="133.8" r="37.6"/><circle cx="144.3" cy="202.0" r="34.3"/><circle cx="98.8" cy="292.9" r="31.1"/><path d="M1005.2 437.16607999999997Q1005.2 499.16607999999997 990.0 547.66608Q974.8000000000001 596.16608 947.2 629.16608Q919.6000000000001 662.16608 881.2 679.16608Q842.8000000000001 696.16608 795.6 696.16608Q748.4000000000001 696.16608 710.0 678.16608Q671.6 660.16608 644.0 626.66608Q616.4000000000001 593.16608 601.2 545.16608Q586.0 497.16607999999997 586.0 437.16607999999997Q586.0 378.16607999999997 601.2 330.16607999999997Q616.4000000000001 282.16607999999997 644.0 248.66607999999997Q671.6 215.16607999999997 710.0 197.16607999999997Q748.4000000000001 179.16607999999997 795.6 179.16607999999997Q842.8000000000001 179.16607999999997 881.2 197.66607999999997Q919.6000000000001 216.16607999999997 947.2 249.66607999999997Q974.8000000000001 283.16607999999997 990.0 331.16607999999997Q1005.2 379.16607999999997 1005.2 437.16607999999997Z"/><circle cx="680.1" cy="147.8" r="54.0"/><circle cx="780.4" cy="109.8" r="40.9"/><circle cx="873.7" cy="133.8" r="37.6"/><circle cx="944.3" cy="202.0" r="34.3"/><circle cx="989.8" cy="292.9" r="31.1"/></g><path fill="#163042" d="M1842 596Q1842 622 1858.5 633.0Q1875 644 1905 644Q1920 644 1936.0 641.5Q1952 639 1964 635Q1973 646 1979.5 659.5Q1986 673 1986 692Q1986 730 1957.5 754.0Q1929 778 1857 778Q1769 778 1721.5 738.0Q1674 698 1674 608V180Q1685 177 1705.5 173.5Q1726 170 1749 170Q1793 170 1817.5 185.5Q1842 201 1842 251V315H1973Q1979 326 1984.5 342.5Q1990 359 1990 379Q1990 414 1974.5 429.5Q1959 445 1933 445H1842Z"/><path fill="#163042" d="M2295 262Q2355 262 2406.5 277.5Q2458 293 2495.0 325.0Q2532 357 2553.0 405.5Q2574 454 2574 521Q2574 585 2556.0 633.0Q2538 681 2505.0 713.5Q2472 746 2425.5 762.0Q2379 778 2322 778Q2279 778 2242 765V931Q2232 934 2210.0 937.5Q2188 941 2165 941Q2143 941 2125.5 938.0Q2108 935 2096.0 926.0Q2084 917 2078.0 901.5Q2072 886 2072 861V381Q2072 354 2083.5 337.0Q2095 320 2115 306Q2146 286 2192.0 274.0Q2238 262 2295 262ZM2297 644Q2400 644 2400 521Q2400 457 2374.5 426.0Q2349 395 2301 395Q2282 395 2267.0 399.5Q2252 404 2241 410V630Q2253 636 2267.0 640.0Q2281 644 2297 644Z"/><path fill="#163042" d="M2867 655Q2884 655 2904.5 651.5Q2925 648 2935 642V562L2863 568Q2835 570 2817.0 580.0Q2799 590 2799 610Q2799 630 2814.5 642.5Q2830 655 2867 655ZM2859 262Q2913 262 2957.5 273.0Q3002 284 3033.5 306.5Q3065 329 3082.0 363.5Q3099 398 3099 445V669Q3099 695 3084.5 711.5Q3070 728 3050 740Q2985 779 2867 779Q2814 779 2771.5 769.0Q2729 759 2698.5 739.0Q2668 719 2651.5 688.0Q2635 657 2635 616Q2635 547 2676.0 510.0Q2717 473 2803 464L2934 450V443Q2934 414 2908.5 401.5Q2883 389 2835 389Q2797 389 2761.0 397.0Q2725 405 2696 417Q2683 408 2674.0 389.5Q2665 371 2665 351Q2665 325 2677.5 309.5Q2690 294 2716 283Q2745 272 2784.5 267.0Q2824 262 2859 262Z"/><path fill="#163042" d="M3373 596Q3373 622 3389.5 633.0Q3406 644 3436 644Q3451 644 3467.0 641.5Q3483 639 3495 635Q3504 646 3510.5 659.5Q3517 673 3517 692Q3517 730 3488.5 754.0Q3460 778 3388 778Q3300 778 3252.5 738.0Q3205 698 3205 608V180Q3216 177 3236.5 173.5Q3257 170 3280 170Q3324 170 3348.5 185.5Q3373 201 3373 251V315H3504Q3510 326 3515.5 342.5Q3521 359 3521 379Q3521 414 3505.5 429.5Q3490 445 3464 445H3373Z"/><path fill="#163042" d="M4083 762Q4073 765 4051.5 768.0Q4030 771 4007 771Q3985 771 3967.5 768.0Q3950 765 3938.0 756.0Q3926 747 3919.5 731.5Q3913 716 3913 691V469Q3913 428 3892.5 411.5Q3872 395 3842 395Q3822 395 3804.0 400.0Q3786 405 3775 412V762Q3765 765 3743.5 768.0Q3722 771 3699 771Q3677 771 3659.5 768.0Q3642 765 3630.0 756.0Q3618 747 3611.5 731.5Q3605 716 3605 691V111Q3616 109 3637.5 105.5Q3659 102 3681 102Q3703 102 3720.5 105.0Q3738 108 3750.0 117.0Q3762 126 3768.5 141.5Q3775 157 3775 182V280Q3788 275 3814.5 268.5Q3841 262 3873 262Q3972 262 4027.5 311.5Q4083 361 4083 459Z"/><path fill="#163042" d="M4820 614Q4807 625 4786.5 631.5Q4766 638 4739 638Q4703 638 4679.5 629.0Q4656 620 4649 598Q4621 510 4603.0 455.5Q4585 401 4575 360H4570Q4567 419 4565.5 467.5Q4564 516 4563.5 562.0Q4563 608 4561.5 655.0Q4560 702 4557 759Q4544 764 4523.0 767.5Q4502 771 4481 771Q4437 771 4412.5 757.0Q4388 743 4388 706L4417 196Q4425 183 4452.0 168.0Q4479 153 4528 153Q4581 153 4611.0 169.5Q4641 186 4655 223Q4664 247 4674.5 278.0Q4685 309 4695.5 342.0Q4706 375 4716.0 407.5Q4726 440 4734 466H4739Q4763 382 4787.0 303.5Q4811 225 4831 172Q4846 164 4869.5 158.5Q4893 153 4922 153Q4971 153 5002.0 167.5Q5033 182 5038 209Q5042 229 5046.5 270.5Q5051 312 5056.0 364.0Q5061 416 5066.0 474.0Q5071 532 5075.5 585.5Q5080 639 5083.0 683.5Q5086 728 5087 752Q5070 762 5051.5 766.5Q5033 771 5004 771Q4966 771 4940.0 758.0Q4914 745 4912 707Q4906 598 4904.5 511.0Q4903 424 4900 365H4895Q4885 404 4866.0 463.0Q4847 522 4820 614Z"/><path fill="#163042" d="M5393 655Q5410 655 5430.5 651.5Q5451 648 5461 642V562L5389 568Q5361 570 5343.0 580.0Q5325 590 5325 610Q5325 630 5340.5 642.5Q5356 655 5393 655ZM5385 262Q5439 262 5483.5 273.0Q5528 284 5559.5 306.5Q5591 329 5608.0 363.5Q5625 398 5625 445V669Q5625 695 5610.5 711.5Q5596 728 5576 740Q5511 779 5393 779Q5340 779 5297.5 769.0Q5255 759 5224.5 739.0Q5194 719 5177.5 688.0Q5161 657 5161 616Q5161 547 5202.0 510.0Q5243 473 5329 464L5460 450V443Q5460 414 5434.5 401.5Q5409 389 5361 389Q5323 389 5287.0 397.0Q5251 405 5222 417Q5209 408 5200.0 389.5Q5191 371 5191 351Q5191 325 5203.5 309.5Q5216 294 5242 283Q5271 272 5310.5 267.0Q5350 262 5385 262Z"/><path fill="#163042" d="M5952 262Q6012 262 6063.5 277.5Q6115 293 6152.0 325.0Q6189 357 6210.0 405.5Q6231 454 6231 521Q6231 585 6213.0 633.0Q6195 681 6162.0 713.5Q6129 746 6082.5 762.0Q6036 778 5979 778Q5936 778 5899 765V931Q5889 934 5867.0 937.5Q5845 941 5822 941Q5800 941 5782.5 938.0Q5765 935 5753.0 926.0Q5741 917 5735.0 901.5Q5729 886 5729 861V381Q5729 354 5740.5 337.0Q5752 320 5772 306Q5803 286 5849.0 274.0Q5895 262 5952 262ZM5954 644Q6057 644 6057 521Q6057 457 6031.5 426.0Q6006 395 5958 395Q5939 395 5924.0 399.5Q5909 404 5898 410V630Q5910 636 5924.0 640.0Q5938 644 5954 644Z"/><path fill="#163042" d="M6946 614Q6933 625 6912.5 631.5Q6892 638 6865 638Q6829 638 6805.5 629.0Q6782 620 6775 598Q6747 510 6729.0 455.5Q6711 401 6701 360H6696Q6693 419 6691.5 467.5Q6690 516 6689.5 562.0Q6689 608 6687.5 655.0Q6686 702 6683 759Q6670 764 6649.0 767.5Q6628 771 6607 771Q6563 771 6538.5 757.0Q6514 743 6514 706L6543 196Q6551 183 6578.0 168.0Q6605 153 6654 153Q6707 153 6737.0 169.5Q6767 186 6781 223Q6790 247 6800.5 278.0Q6811 309 6821.5 342.0Q6832 375 6842.0 407.5Q6852 440 6860 466H6865Q6889 382 6913.0 303.5Q6937 225 6957 172Q6972 164 6995.5 158.5Q7019 153 7048 153Q7097 153 7128.0 167.5Q7159 182 7164 209Q7168 229 7172.5 270.5Q7177 312 7182.0 364.0Q7187 416 7192.0 474.0Q7197 532 7201.5 585.5Q7206 639 7209.0 683.5Q7212 728 7213 752Q7196 762 7177.5 766.5Q7159 771 7130 771Q7092 771 7066.0 758.0Q7040 745 7038 707Q7032 598 7030.5 511.0Q7029 424 7026 365H7021Q7011 404 6992.0 463.0Q6973 522 6946 614Z"/><path fill="#163042" d="M7519 655Q7536 655 7556.5 651.5Q7577 648 7587 642V562L7515 568Q7487 570 7469.0 580.0Q7451 590 7451 610Q7451 630 7466.5 642.5Q7482 655 7519 655ZM7511 262Q7565 262 7609.5 273.0Q7654 284 7685.5 306.5Q7717 329 7734.0 363.5Q7751 398 7751 445V669Q7751 695 7736.5 711.5Q7722 728 7702 740Q7637 779 7519 779Q7466 779 7423.5 769.0Q7381 759 7350.5 739.0Q7320 719 7303.5 688.0Q7287 657 7287 616Q7287 547 7328.0 510.0Q7369 473 7455 464L7586 450V443Q7586 414 7560.5 401.5Q7535 389 7487 389Q7449 389 7413.0 397.0Q7377 405 7348 417Q7335 408 7326.0 389.5Q7317 371 7317 351Q7317 325 7329.5 309.5Q7342 294 7368 283Q7397 272 7436.5 267.0Q7476 262 7511 262Z"/><path fill="#163042" d="M8330 675Q8325 722 8302.5 747.0Q8280 772 8237 772Q8205 772 8180.0 756.5Q8155 741 8126 704L8027 580V762Q8016 764 7994.5 767.5Q7973 771 7951 771Q7929 771 7911.5 768.0Q7894 765 7882.0 756.0Q7870 747 7863.5 731.5Q7857 716 7857 691V112Q7868 109 7889.5 105.5Q7911 102 7933 102Q7955 102 7972.5 105.0Q7990 108 8002.0 117.0Q8014 126 8020.5 141.5Q8027 157 8027 182V446L8199 270Q8251 270 8282.5 293.0Q8314 316 8314 351Q8314 366 8309.0 378.5Q8304 391 8293.5 404.0Q8283 417 8266.5 431.5Q8250 446 8228 465L8170 515Z"/><path fill="#163042" d="M8645 779Q8586 779 8535.5 762.5Q8485 746 8447.5 713.0Q8410 680 8388.5 630.0Q8367 580 8367 513Q8367 447 8388.5 399.5Q8410 352 8445.0 321.5Q8480 291 8525.0 276.5Q8570 262 8617 262Q8670 262 8713.5 278.0Q8757 294 8788.5 322.0Q8820 350 8837.5 389.0Q8855 428 8855 474Q8855 508 8836.0 526.0Q8817 544 8783 549L8536 586Q8547 619 8581.0 635.5Q8615 652 8659 652Q8700 652 8736.5 641.5Q8773 631 8796 617Q8812 627 8823.0 645.0Q8834 663 8834 683Q8834 728 8792 750Q8760 767 8720.0 773.0Q8680 779 8645 779ZM8617 386Q8593 386 8575.5 394.0Q8558 402 8547.0 414.5Q8536 427 8530.5 442.5Q8525 458 8524 474L8695 446Q8692 426 8673.0 406.0Q8654 386 8617 386Z"/><path fill="#163042" d="M9107 762Q9097 765 9075.5 768.0Q9054 771 9031 771Q9009 771 8991.5 768.0Q8974 765 8962.0 756.0Q8950 747 8943.5 731.5Q8937 716 8937 691V391Q8937 368 8945.5 351.5Q8954 335 8970 322Q8986 309 9009.5 298.5Q9033 288 9060.0 280.0Q9087 272 9116.0 267.5Q9145 263 9174 263Q9222 263 9250.0 281.5Q9278 300 9278 342Q9278 356 9274.0 369.5Q9270 383 9264 394Q9243 394 9221.0 396.0Q9199 398 9178.0 402.0Q9157 406 9138.5 410.5Q9120 415 9107 421Z"/></svg>';
 const NV_LIB_FILL_STEP = 3;   // v338：みんなのマップの縮図を、この数だけ読めるごとに描き直す
+/* v355：一覧の1行（依頼者 2026-12-30「1.案1で」＝方向1）。w＝左の絵の幅 px（sw＝幅360未満のスマホ、pcw＝PC・タブレット）／h＝行の高さ（lo＝「マップを見る」「マップを作る」の頁。1画面に入れる、low＝画面の高さが shy より低いスマホのその頁、land＝横向き）／pad＝絵の中の余白／art＝絵の線：rw ルート・hw その縁・end 出発とゴールの丸。描き方は入口の地図と同じ（_nvArt） */
+const NV_ROW = {w: 92, sw: 76, pcw: 128, h: 108, lo: 84, low: 76, land: 68, shy: 700, pad: 12, art: {rw: 3, hw: 5.4, dot: 0, end: 3.8, gap: 0, u: 1}};
+const NV_TH_JOBS = 2;   // v355：一覧の絵を同時に描く数（iPhone は、画面の絵に使えるメモリが少ない）
 const NV_SAVED_ROWS = 2, NV_OWN_ROWS = 6, NV_LIB_ROWS = 2, NV_LIB_ROWS_EMPTY = 4;   // 一覧に出す行の数（見本のとおり）
 const _NV_SCR = {entry: 'nvEntry', set: 'nvSet', view: 'nvView', saved: 'nvSaved', make: 'nvMake', own: 'nvOwn', doc: 'nvDoc', lib: 'nvLib'};
 const _NV_UP  = {set: 'entry', doc: 'set', saved: 'view', own: 'make', view: 'entry', make: 'entry', lib: 'view'};   // もどる先（設定は開いた画面へ）
@@ -15209,7 +15221,8 @@ function _nvRender(){
   const top = el.scrollTop;
   _nvMemo = new Map();
   try { el.innerHTML = fn(); } catch(e) { el.innerHTML = _nvHead('マップ') + '<div class="nvb"><p class="nvnote">表示できませんでした。開き直してください。</p></div>'; }
-  _nvThSoon();   // v333：縮図のマップ
+  { const [w, h] = _nvRowSz(); el.style.setProperty('--rw', w + 'px'); el.style.setProperty('--rh', h + 'px'); el.style.setProperty('--nb', (h > 100 ? 17 : h > 80 ? 15 : 14) + 'px'); el.classList.toggle('tight', h < 80); }   // v355：一覧の行の大きさ
+  _nvThScan();   // v333：縮図のマップ
   if (_nvCur === 'set' || ((_nvCur === 'view' || _nvCur === 'make') && innerWidth > 620)) _nvCols(el.querySelector('.nvb'));   // v346：横向きは2列
   _nvFit(el);   // v337：行の名前・距離を幅に入れる
   if (_nvCur === 'entry') _nvEntryMap();   // v354
@@ -15219,15 +15232,17 @@ function _nvRender(){
   if (typeof _fillPhotoImgs === 'function') _fillPhotoImgs(el);
 }
 function _nvWide(el){ const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width > el.getBoundingClientRect().width + 0.01; }   // v349：字が箱より広いか。scrollWidth は整数なので、1px 未満のはみ出し（それでも「…」になる）を見逃す
+function _nvB2(el){ const r = el.closest('.nvr'); if (r) r.classList.add('n2'); el._nvT = el.textContent; el.innerHTML = _nvNm(el._nvT); el.classList.add('b2'); el.style.fontSize = ''; if (el.scrollHeight > el.clientHeight + 1) el.style.fontSize = '14px'; }   // 名前を語の切れ目で2行に。それでも入らなければ字を小さく
 function _nvFit(root){   // v337：行の名前（b）・距離（small span）が箱に入りきらないときだけ字を縮める。下限は NV_FIT_MIN
   if (!root) return;
   root.querySelectorAll('.nvr .nvtx b, .nvr .nvtx small span, .nvbig .nvbt b, .nvbig .nvbt small, .nvgo .s').forEach(el => {
     el.style.fontSize = ''; if (el.classList.contains('w2') || el.classList.contains('b2')) { el.classList.remove('w2', 'b2'); el.textContent = el._nvT; }
     if (!_nvWide(el)) return;
-    const big = !!el.closest('.nvbig'), min = el.tagName === 'B' ? (big ? NV_FIT_MIN.bigB : NV_FIT_MIN.b) : (big ? NV_FIT_MIN.bigS : NV_FIT_MIN.s); let fs = parseFloat(getComputedStyle(el).fontSize);
+    const row = el.tagName === 'B' && el.closest('.nvr');
+    const big = !!el.closest('.nvbig'), min = el.tagName === 'B' ? (big ? NV_FIT_MIN.bigB : row && row.querySelector('.nvic') ? NV_FIT_MIN.ic : row && row.offsetHeight >= NV_ROW.h - 4 && innerWidth >= 340 ? NV_FIT_MIN.hi : NV_FIT_MIN.b) : (big ? NV_FIT_MIN.bigS : NV_FIT_MIN.s); let fs = parseFloat(getComputedStyle(el).fontSize);
     while (_nvWide(el) && fs > min) { fs = Math.max(min, fs - 0.5); el.style.fontSize = fs + 'px'; }
     if (el.closest('.nvgo') && _nvWide(el)) { el.textContent = el.textContent.replace(/・約[^・]+/, ''); el.style.fontSize = ''; if (_nvWide(el)) el.style.fontSize = min + 'px'; }   // v352：続きの札は、数字の途中で切らずに時間を外す（全部の数は開くと出る）
-    if (el.tagName === 'B' && el.closest('.nvtx') && !el.children.length && _nvWide(el)) { el._nvT = el.textContent; el.innerHTML = _nvNm(el._nvT); el.classList.add('b2'); el.style.fontSize = ''; return; }   // v352：長い名前は、いちばん小さい字でも入らなければ語の切れ目で2行に（前は「…」で切れた）
+    if (el.tagName === 'B' && el.closest('.nvtx') && !el.children.length && _nvWide(el)) { _nvB2(el); return; }   // v352：長い名前は、いちばん小さい字でも入らなければ語の切れ目で2行に（前は「…」で切れた）
     if (el.tagName !== 'SPAN' || el.closest('.nvgo') || !_nvWide(el)) return;
     /* v349：いちばん小さくしても入らなければ「・」のあとで2行に（切らない・数字の途中で割らない）。
        それでも3行になる長い地名・名前（みんなのマップ）は、そこだけを「…」で縮める。4行になる物は、前と同じ1行の「…」 */
@@ -15240,12 +15255,11 @@ function _nvFit(root){   // v337：行の名前（b）・距離（small span）�
       const na = [...el.children].find(x => !num(x.textContent)), c = na ? Array.from(na.firstChild.textContent) : [];
       while (c.length > 1 && san()) { c.pop(); na.firstChild.textContent = c.join('') + '…'; }
     }
-    if (san() && a.length > 2 && el.closest('.nvr').querySelector('.nvdel') && /^\d+か所$/.test(a[a.length - 1])) put(a.slice(0, -1).map((t, i, l) => i === l.length - 1 ? t.replace(/・$/, '') : t));   // v350：削除の札の分だけ狭い行は、か所を省いて2行に
     if (san(44)) { el.classList.remove('w2'); el.textContent = el._nvT; }
   });
   root.querySelectorAll('.nvgo b').forEach(el => { el.style.fontSize = ''; let fs = parseFloat(getComputedStyle(el).fontSize); while (el.scrollHeight > el.clientHeight + 1 && fs > NV_FIT_MIN.go) { fs -= 1; el.style.fontSize = fs + 'px'; } });   // v354：入口の名前は2行まで。入らなければ字を縮める
 }
-window.addEventListener('resize', () => { if (NEW_UI && typeof _nvCur !== 'undefined') _nvFit(document.getElementById(_NV_SCR[_nvCur])); });
+window.addEventListener('resize', () => { if (!NEW_UI || typeof _nvCur === 'undefined') return; const el = document.getElementById(_NV_SCR[_nvCur]); if (el && el.offsetWidth && el.style.getPropertyValue('--rw') !== _nvRowSz()[0] + 'px') _nvRender(); else _nvFit(el); });   // v355：絵の幅が変わる幅なら、行ごと描き直す
 function _nvNav(go){
   if (go === 'back') { _nvGo(_nvCur === 'set' ? _nvFrom : (_NV_UP[_nvCur] || 'entry')); return; }
   if ((go === 'view' || go === 'make') && _nvCur === 'entry') { try { localStorage.setItem(LS.entryChoice, go); } catch(_) {} }
@@ -15273,12 +15287,10 @@ function _nvClick(e){
     case 'import':  { const fi = document.getElementById('nvFile'); if (fi) { fi.value = ''; fi.click(); } return; }
     case 'backup':  exportAllCourses(); return;
     case 'copy':    _nvCopy(); return;
-    case 'del':     _nvDel(d.id); return;
+    case 'more':    _nvMore(d.id); return;   // v355
     case 'a2hs':    openA2hs(); return;
-    case 'howto':   _nvDocKey = 'howto'; _nvGo('doc'); return;   // v350
+    case 'howto':   _nvDocKey = 'howto'; if (NV_HOW[v]) _nvHowK = v; _nvGo('doc'); return;   // v350・v355
     case 'privacy': case 'terms': _nvDocKey = d.act; _nvGo('doc'); return;
-    case 'dm':      _dmPick(v); _nvRender(); return;
-    case 'lbl':     _nvmSize(Number(v)); _nvRender(); return;   // v350：マップの設定の「表示の大きさ」と同じ動き（前は名前だけ大きくなり、印はそのままだった）
     case 'spd':     setWalkSpeed(Number(v)); _nvRender(); return;
     case 'guide':   try { if (_nvGuideOn()) localStorage.removeItem(LS.nextGuide); else localStorage.setItem(LS.nextGuide, '1'); } catch(_) {} _nvRender(); return;
     case 'sort':    _nvSortBy = _nvSortBy === 'date' ? 'name' : 'date'; _nvRender(); return;
@@ -15369,29 +15381,31 @@ function _nvLast(){
 const NV_TH_MAX = 40;
 const _nvThCache = new Map();
 function _nvMerc(lat, lng, z){ const n = 256 * Math.pow(2, z), s = Math.sin(Math.max(-85, Math.min(85, lat)) * Math.PI / 180); return [(lng + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; }
-function _nvThTile(st, z, x, y, lt){   // lt：入口の地図（v354）。絵に置くときの倍率
-  if (st === 'off') return new Promise(r => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => r(im); im.onerror = () => r(null); im.src = 'https://' + 'abc'[(x + y) % 3] + '.tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png'; });   // v346：地図の画面と同じ標準の地図（CARTO をやめた）
-  const d = Math.min(3, window.devicePixelRatio || 1), cv = document.createElement('canvas'); cv.width = cv.height = Math.round(256 * (lt ? Math.min(6, d * lt) : d));
-  return _dmDrawTile(cv, {x: x, y: y, z: z, lt: lt, px: lt && cv.width / 256}, st, DM_SHADE.thumbMs).then(r => r === false ? null : cv, () => null);   // 縮図は影が届くまで待つ（後から描き直せない）
+function _nvThTile(st, z, x, y, lt){   // lt：絵に置くときの倍率（入口の地図 v354・一覧の絵 v355）
+  const d = Math.min(3, window.devicePixelRatio || 1), cv = document.createElement('canvas'); cv.width = cv.height = Math.round(256 * Math.min(6, d * lt));
+  return _dmDrawTile(cv, {x: x, y: y, z: z, lt: lt, px: cv.width / 256}, st, DM_SHADE.thumbMs).then(r => r === false ? null : cv, () => null);   // 縮図は影が届くまで待つ（後から描き直せない）
 }
+function _nvThKey(cv){ const D = cv.dataset; return [cv.width * cv.height > 1e6 ? 1 : 0, D.st, D.z, D.x0, D.y0, D.f, D.w, D.h, cv.width].join('|'); }
+function _nvThHit(cv){ const hit = !cv._nvth && _nvThCache.get(_nvThKey(cv)); if (!hit) return false; cv._nvth = 1; cv.getContext('2d').drawImage(hit, 0, 0); cv.classList.add('on', 'now'); return true; }   // 覚えている絵なら、すぐ描く（一覧を描き直したときにちらつかない）
 async function _nvThFill(cv){
-  if (cv._nvth) return; cv._nvth = 1;
-  const D = cv.dataset, z = +D.z, x0 = +D.x0, y0 = +D.y0, f = +D.f, w = +D.w, h = +D.h, st = D.st, lt = D.lt ? f : 0, key = [D.lt, st, z, D.x0, D.y0, D.f, w, h, cv.width].join('|');
+  if (cv._nvth || _nvThHit(cv)) return; cv._nvth = 1;
+  const D = cv.dataset, z = +D.z, x0 = +D.x0, y0 = +D.y0, f = +D.f, w = +D.w, h = +D.h, st = D.st, key = _nvThKey(cv);
   const g = cv.getContext('2d'); if (!g) return;
-  const hit = _nvThCache.get(key); if (hit) { g.drawImage(hit, 0, 0); cv.classList.add('on', 'now'); return; }
   const off = document.createElement('canvas'); off.width = cv.width; off.height = cv.height; const og = off.getContext('2d'), k = cv.width / w, N = Math.pow(2, z);
   const tx0 = Math.floor(x0 / 256), ty0 = Math.floor(y0 / 256), tx1 = Math.floor((x0 + w / f) / 256), ty1 = Math.floor((y0 + h / f) / 256);
-  if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > (lt ? ENTRY_MAP.tiles : 16)) return;
+  if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > ENTRY_MAP.tiles) return;
   const jobs = []; let miss = 0;
   for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) { if (ty < 0 || ty >= N) continue;
-    jobs.push(_nvThTile(st, z, ((tx % N) + N) % N, ty, lt).then(t => { if (!t) { miss++; return; } og.drawImage(t, (tx * 256 - x0) * f * k, (ty * 256 - y0) * f * k, 256 * f * k + .5, 256 * f * k + .5); if (t.getContext) t.width = 0; }, () => { miss++; })); }   // v354：描き終えたマスの絵はすぐ手放す（iPhone は画面の絵に使えるメモリが少ない）
+    jobs.push(_nvThTile(st, z, ((tx % N) + N) % N, ty, f).then(t => { if (!t) { miss++; return; } og.drawImage(t, (tx * 256 - x0) * f * k, (ty * 256 - y0) * f * k, 256 * f * k + .5, 256 * f * k + .5); if (t.getContext) t.width = 0; }, () => { miss++; })); }   // v354：描き終えたマスの絵はすぐ手放す（iPhone は画面の絵に使えるメモリが少ない）
   await Promise.all(jobs);
   g.drawImage(off, 0, 0); cv.classList.add('on'); if (miss) return;   // v354：圏外などで欠けた絵は覚えない（次に開いたときに読み直す）
-  if (lt) [..._nvThCache.keys()].filter(q => q[0] === '1').slice(0, -1).forEach(q => _nvThCache.delete(q));   // 入口の絵は大きいので、2枚まで
+  if (key[0] === '1') [..._nvThCache.keys()].filter(q => q[0] === '1').slice(0, -1).forEach(q => _nvThCache.delete(q));   // 入口の絵は大きいので、2枚まで
   _nvThCache.set(key, off); while (_nvThCache.size > NV_TH_MAX) _nvThCache.delete(_nvThCache.keys().next().value);
 }
+let _nvThQ = [], _nvThN = 0;   // v355：絵を描く順番待ち・いま描いている数
+function _nvThRun(){ while (_nvThN < NV_TH_JOBS && _nvThQ.length) { const cv = _nvThQ.shift(); if (!cv.isConnected || cv._nvth) continue; _nvThN++; _nvThFill(cv).catch(() => {}).then(() => { _nvThN--; _nvThRun(); }); } }
 let _nvThT = null;
-function _nvThScan(){ document.querySelectorAll('canvas.nvmapc').forEach(cv => { if (!cv._nvth) _nvThFill(cv).catch(() => {}); }); }
+function _nvThScan(){ _nvThQ = [...document.querySelectorAll('canvas.nvmapc')].filter(cv => !cv._nvth && !_nvThHit(cv)); _nvThRun(); }
 function _nvThSoon(){ clearTimeout(_nvThT); _nvThT = setTimeout(_nvThScan, 60); }
 function _nvPts(c){   // コースの線 co・歩く順のスポット N・点で描くスポット W・絵に収める点 all
   const co = _nvCoords(c);
@@ -15401,49 +15415,25 @@ function _nvPts(c){   // コースの線 co・歩く順のスポット N・点�
   if (!all.length && c && Array.isArray(c.ll) && isFinite(c.ll[0]) && isFinite(c.ll[1])) all = [[+c.ll[0], +c.ll[1]]];   // みんなのマップの1行（線は無く、真ん中だけ）
   return {co, N, W, all};
 }
-function _nvRouteSvg(c, w, h, pad, small, fitH){   // fitH：コースを収める高さ（箱の形が変わっても切れないよう、絵は h で大きめに描いて真ん中を見せる）
-  const st = (typeof _dmStyle === 'string') ? _dmStyle : 'aizome';
-  const col = st === 'kinari' ? {g: '#F7EEDC', r: '#E9603B', d: '#2E78AE', hl: '#FFFFFF'} : st === 'off' ? {g: '#E4E8D4', r: '#D23C2C', d: '#2E78AE', hl: '#FFFFFF'} : {g: '#2E78AE', r: '#E9603B', d: '#F7EEDC', hl: '#F7EEDC'};
-  const {co, N, W, all} = _nvPts(c);
-  let body = '', map = '';
-  if (all.length) {
-    const M = q => _nvMerc(q[0], q[1], 0), P = all.map(M);
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    P.forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
-    const sw = x1 - x0, sh = y1 - y0;
-    let zf = (sw > 1e-12 || sh > 1e-12) ? Math.log2(Math.min((w - 2 * pad) / Math.max(sw, 1e-12), ((fitH || h) - 2 * pad) / Math.max(sh, 1e-12))) : 14;
-    zf = Math.max(3, Math.min(zf, small ? 15 : 16.4));
-    const z = Math.min(16, Math.floor(zf)), f = Math.pow(2, zf - z), K = Math.pow(2, z);
-    const ox = (x0 + x1) / 2 * K - w / 2 / f, oy = (y0 + y1) / 2 * K - h / 2 / f;
-    const X = p => ((p[0] * K - ox) * f).toFixed(1), Y = p => ((p[1] * K - oy) * f).toFixed(1);
-    const d = Math.min(3, window.devicePixelRatio || 1);
-    map = '<canvas class="nvmapc" width="' + Math.round(w * d) + '" height="' + Math.round(h * d) + '" data-z="' + z + '" data-x0="' + ox.toFixed(2) + '" data-y0="' + oy.toFixed(2) + '" data-f="' + f.toFixed(5) + '" data-w="' + w + '" data-h="' + h + '" data-st="' + st + '"></canvas>';
-    if (co.length >= 2) {
-      const step = Math.max(1, Math.floor(co.length / (small ? 80 : 400)));
-      let dd = ''; for (let i = 0; i < co.length; i += step) { const p = M(co[i]); dd += (dd ? 'L' : 'M') + X(p) + ' ' + Y(p); }
-      { const p = M(co[co.length - 1]); dd += 'L' + X(p) + ' ' + Y(p); }
-      body += '<path d="' + dd + '" fill="none" stroke="' + col.hl + '" stroke-opacity=".85" stroke-width="' + (small ? 4.4 : 7) + '" stroke-linecap="round" stroke-linejoin="round"/>'
-        + '<path d="' + dd + '" fill="none" stroke="' + col.r + '" stroke-width="' + (small ? 2.4 : 4) + '" stroke-linecap="round" stroke-linejoin="round"/>';
-    }
-    if (!small) W.forEach(x => { const p = M([x.lat, x.lng]); body += '<circle cx="' + X(p) + '" cy="' + Y(p) + '" r="' + (N.length ? 5 : 7) + '" fill="' + (N.length ? col.d : col.r) + '" stroke="' + col.hl + '" stroke-width="' + (N.length ? 1.5 : 2.5) + '"/>'; });   // v351：ルートがまだ無いときは、道の色に紛れない朱で
-    else if (co.length < 2 && (W.length || all.length === 1)) (W.length ? W.map(x => [x.lat, x.lng]) : all).slice(0, 12).forEach(q => { const p = M(q); body += '<circle cx="' + X(p) + '" cy="' + Y(p) + '" r="' + (W.length > 1 ? 3.2 : 4) + '" fill="' + col.r + '" stroke="' + col.hl + '" stroke-width="1.5"/>'; });
-  }
-  return '<span class="nvmp" style="background:' + col.g + '">' + map + '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + body + '</svg></span>';
+function _nvThumb(c, w, h){   // v355：マップの小さい絵（一覧の行の左・見る画面の札）。作る人が選んだ表紙の絵があれば、それを出す
+  if (!c || !c.icon && !_nvPts(c).all.length) return '<span class="nvth nvthi">' + _nvI('map', 26) + '</span>';   // 場所がまだ無い・分からないマップ。関係のない土地の絵は出さない
+  return '<span class="nvth">' + (c.icon ? '<img ' + _photoAttr(c.icon) + ' alt="" loading="lazy">' : _nvArt(c, w || 56, h || 56, Array(4).fill(w ? NV_ROW.pad : 8), NV_ROW.art)) + '</span>';
 }
-function _nvThumb(c){
-  if (c && c.icon) return '<img class="nvth" ' + _photoAttr(c.icon) + ' alt="" loading="lazy">';   // 作る人が選んだ表紙の絵
-  return '<span class="nvth">' + _nvRouteSvg(c, 56, 56, 6, true) + '</span>';
+function _nvRowSz(){   // 一覧の1行の [絵の幅, 行の高さ]
+  const R = NV_ROW; if (!matchMedia(NVM_PHONE_MQ).matches) return [R.pcw, R.h];
+  return [innerWidth < 360 ? R.sw : R.w, matchMedia(NVM_LAND_MQ).matches ? R.land : _nvCur === 'view' || _nvCur === 'make' ? (innerHeight < R.shy ? R.low : R.lo) : R.h];
 }
 function _nvHead(title){ return '<div class="nvh"><button type="button" class="nvt" data-go="back">' + _nvI('back', 24) + '<span>もどる</span></button><h1 class="nvpt">' + title + '</h1></div>'; }
 function _nvHd(text, count, icon, go){
   return '<div class="nvhd"><h2>' + (icon ? _nvI(icon, 18) : '') + text + (count != null ? '<span class="cnt">' + count + '</span>' : '') + '</h2>'
     + (go ? '<button type="button" class="nvsm" data-go="' + go + '">すべて見る' + _nvChev() + '</button>' : '') + '</div>';
 }
-function _nvRow(c, how, tag, tagCls, sub, right){
-  return '<div class="nvr" role="button" tabindex="0" data-open="' + escHtml(String(c.id)) + '" data-how="' + how + '">' + _nvThumb(c)
-    + '<span class="nvtx"><b>' + escHtml(c.name || '（名前なし）') + '</b><small>' + (tag ? '<em class="nvtg' + (tagCls ? ' ' + tagCls : '') + '">' + tag + '</em>' : '')
-    + '<span>' + escHtml(sub) + '</span></small></span>' + (right || _nvChev()) + '</div>';
+function _nvRow(c, how, tag, tagCls, sub, right, prog){   // v355：prog＝スタンプの進み具合を出す（1つでも押していれば）
+  const s = prog ? _nvStamps(c) : null, p = s && s.done && s.total ? '<i class="nvpg"><i style="width:' + Math.round(s.done / s.total * 100) + '%"></i></i><span class="pt">スタンプ ' + s.done + '/' + s.total + '</span>' : '';
+  return '<div class="nvr" role="button" tabindex="0" data-open="' + escHtml(String(c.id)) + '" data-how="' + how + '">' + _nvThumb(c, ..._nvRowSz())
+    + '<span class="nvtx"><b>' + escHtml(c.name || '（名前なし）') + '</b><small><span>' + escHtml(sub) + '</span></small>' + _nvStat((tag ? '<em class="nvtg' + (tagCls ? ' ' + tagCls : '') + '">' + tag + '</em>' : '') + p) + '</span>' + (right || _nvChev()) + '</div>';
 }
+function _nvStat(h){ return h ? '<span class="nvst">' + h + '</span>' : ''; }
 function _nvSeg(act, items, cur){
   return '<div class="nvseg" role="radiogroup">' + items.map(it => { const on = String(it[0]) === String(cur);
     return '<button type="button" role="radio" aria-checked="' + on + '"' + (on ? ' class="on"' : '') + ' data-act="' + act + '" data-v="' + it[0] + '">' + (it[2] ? '<span>' + it[1] + '</span><small>' + it[2] + '</small>' : it[1]) + '</button>'; }).join('') + '</div>';
@@ -15451,8 +15441,9 @@ function _nvSeg(act, items, cur){
 function _nvLk(act, t, sub, lead){ return '<button type="button" class="nvlk' + (lead ? ' lead' : '') + '" data-act="' + act + '"><span class="t"><b>' + t + '</b><small>' + sub + '</small></span>' + _nvChev() + '</button>'; }
 function _nvTagMine(c){ return _nvIsSample(c) ? ['見本', ''] : _nvMine(c) ? ['自分', 'me'] : ['みんな', '']; }
 function _nvViewSub(c){ const s = _nvSum(c); return (s.ok ? _nvKm(s) + '・約' + _nvFmtMin(_nvMin(s)) + '・' : '') + s.spots + 'か所'; }
-function _nvOwnSub(c, short){ const s = _nvSum(c); const a = [_nvDate(c.savedAt)]; if (s.ok) a.push(_nvKm(s)); if (!short) a.push(s.spots + 'か所'); return a.filter(Boolean).join('・'); }
-function _nvDelBtn(c){ return '<button type="button" class="nvdel" data-act="del" data-id="' + escHtml(String(c.id)) + '">' + _nvI('trash', 20) + '削除</button>'; }
+function _nvOwnSub(c){ const s = _nvSum(c); return [_nvDate(c.savedAt), s.ok ? _nvKm(s) : '', s.spots + 'か所'].filter(Boolean).join('・'); }
+function _nvMoreBtn(c){ return '<button type="button" class="nvmore" data-act="more" data-id="' + escHtml(String(c.id)) + '" aria-label="' + escHtml((c.name || '名前なし') + 'の削除など') + '">' + _nvI('dots', 22) + '</button>'; }   // v355：前は行ごとに「削除」の札
+function _nvMidTop(list){ const m = c => { const s = _nvStamps(c); return s.done > 0 && s.done < s.total; }; return list.filter(m).concat(list.filter(c => !m(c))); }   // v355：歩いている途中のマップを上に
 function _nvOwnTag(c){ return _nvPublished(c) ? ['公開中', 'me'] : ['下書き', '']; }
 
 /* ── 入口（v354：案1。依頼者 2026-12-29「最初の画面は案１で」）── 上いっぱいに前に開いたマップ、下の窓に続きから・見る・作る */
@@ -15479,9 +15470,9 @@ function _nvEntryHtml(){
   return h + '</div></div>';
 }
 /* 入口の地図の絵：コースを box（左・上・右・下の空き）の中に収めて、w×h に描く。p が無ければ見本のマップの辺りを、ルートなしで */
-function _nvEntryArt(p, w, h, box){
-  const E = ENTRY_MAP, st = _nvEntrySt(), hl = st === 'kinari' ? '#FFFFFF' : '#FFF9EE', b0 = E.home;
-  const q0 = p ? _nvPts(p.c) : {co: [], N: [], W: [], all: []}, co = q0.co, all = q0.all.length ? q0.all : [[b0[0], b0[1]], [b0[2], b0[3]]], P = all.map(q => _nvMerc(q[0], q[1], 0));
+function _nvArt(c, w, h, box, o){   // 地図の絵：山の影・川・道を薄く描いた上に、ルートを1本。c＝マップ（無ければ見本の場所）、box＝コースを収めない縁 [左, 上, 右, 下]、o＝線の太さ（無ければ入口の太さ）
+  const E = Object.assign({}, ENTRY_MAP, o), st = _nvEntrySt(), hl = st === 'kinari' ? '#FFFFFF' : '#FFF9EE', b0 = E.home;
+  const q0 = c ? _nvPts(c) : {co: [], N: [], W: [], all: []}, co = q0.co, all = q0.all.length ? q0.all : [[b0[0], b0[1]], [b0[2], b0[3]]], P = all.map(q => _nvMerc(q[0], q[1], 0));
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; P.forEach(q => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
   const bw = Math.max(40, w - box[0] - box[2]), bh = Math.max(40, h - box[1] - box[3]), sw = x1 - x0, sh = y1 - y0;
   const zf = Math.max(3, Math.min(E.zMax, sw > 1e-9 || sh > 1e-9 ? Math.log2(Math.min(bw / Math.max(sw, 1e-12), bh / Math.max(sh, 1e-12))) : E.one));
@@ -15489,7 +15480,7 @@ function _nvEntryArt(p, w, h, box){
   const K = Math.pow(2, z), ox = (x0 + x1) / 2 * K - (box[0] + bw / 2) / f, oy = (y0 + y1) / 2 * K - (box[1] + bh / 2) / f, XY = q => { const m = _nvMerc(q[0], q[1], 0); return [(m[0] * K - ox) * f, (m[1] * K - oy) * f]; };
   const T = q => q[0].toFixed(1) + ' ' + q[1].toFixed(1), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], dot = (q, r, c) => '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + r.toFixed(2) + '" fill="' + c + '"/>';
   const L = []; co.map(XY).forEach((q, i, a) => { const k = L[L.length - 1]; if (!k || i === a.length - 1 || Math.hypot(q[0] - k[0], q[1] - k[1]) > 1.6) L.push(q); });
-  const u = Math.max(1, Math.min(1.5, Math.min(w, h) / 640)) * Math.max(.75, Math.min(1, bh / 180)), end = E.end * u, gap = E.gap * u;   // 線と丸の太さ：PC・タブレットは太く、コースを小さく収めたときは細く
+  const u = E.u || Math.max(1, Math.min(1.5, Math.min(w, h) / 640)) * Math.max(.75, Math.min(1, bh / 180)), end = E.end * u, gap = E.gap * u;   // 線と丸の太さ：PC・タブレットは太く、コースを小さく収めたときは細く
   let body = '';
   if (L.length > 1) {
     let d = 'M' + T(L[0]);   // 角を少し丸める。折り返しの先（行って戻る道）は丸めない
@@ -15500,11 +15491,11 @@ function _nvEntryArt(p, w, h, box){
       const s = XY([x.lat, x.lng]), r = _hasRole(x); let q = s, m = Infinity;
       for (let i = 1; i < L.length; i++) { const a = L[i - 1], u = L[i][0] - a[0], v = L[i][1] - a[1], n = u * u + v * v, t = n ? Math.max(0, Math.min(1, ((s[0] - a[0]) * u + (s[1] - a[1]) * v) / n)) : 0, e = [a[0] + u * t, a[1] + v * t], k = Math.hypot(e[0] - s[0], e[1] - s[1]); if (k < m) { m = k; q = e; } }
       if (S.some(t => Math.hypot(t[0] - q[0], t[1] - q[1]) < (t[2] ? gap + 3 : gap))) return;
-      S.push([q[0], q[1], r]); body += r ? dot(q, end, hl) + dot(q, end * .6, '#163042') : dot(q, E.dot * u, hl);
+      S.push([q[0], q[1], r]); body += r ? dot(q, end, hl) + dot(q, end * .6, '#163042') : E.dot ? dot(q, E.dot * u, hl) : '';
     });
-  } else (q0.W.length ? q0.W.map(x => [x.lat, x.lng]) : []).forEach(q => { body += dot(XY(q), end * 1.15, hl) + dot(XY(q), end * .75, '#E9603B'); });   // ルートがまだ無いマップは、置いたスポットを朱の丸で
+  } else (q0.W.length ? q0.W.map(x => [x.lat, x.lng]) : q0.all.length === 1 ? q0.all : []).forEach(q => { body += dot(XY(q), end * 1.15, hl) + dot(XY(q), end * .75, '#E9603B'); });   // ルートがまだ無いマップは、置いたスポットを朱の丸で
   const D = Math.min(3, window.devicePixelRatio || 1, Math.sqrt(E.px / (w * h)));
-  return '<span class="nvmp"><canvas class="nvmapc" width="' + Math.round(w * D) + '" height="' + Math.round(h * D) + '" data-lt="1" data-z="' + z + '" data-x0="' + ox.toFixed(2) + '" data-y0="' + oy.toFixed(2) + '" data-f="' + f.toFixed(5) + '" data-w="' + w + '" data-h="' + h + '" data-st="' + st + '"></canvas>'
+  return '<span class="nvmp" style="background:' + _dmCol(st).ground + '"><canvas class="nvmapc" width="' + Math.round(w * D) + '" height="' + Math.round(h * D) + '" data-z="' + z + '" data-x0="' + ox.toFixed(2) + '" data-y0="' + oy.toFixed(2) + '" data-f="' + f.toFixed(5) + '" data-w="' + w + '" data-h="' + h + '" data-st="' + st + '"></canvas>'
     + '<svg viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + body + '</svg></span>';
 }
 function _nvEntryMap(){   // 下の窓（横向きと PC は右の窓）と上の字を測り、残った所にコースが収まるように地図を敷く
@@ -15514,24 +15505,21 @@ function _nvEntryMap(){   // 下の窓（横向きと PC は右の窓）と上�
   const x1 = side ? s.left - a.left : w, y0 = hd.bottom - a.top, y1 = side ? a.height : s.top - a.top, mx = Math.max(26, Math.min(96, x1 * .14)), my = Math.max(16, Math.min(72, (y1 - y0) * .08));
   const key = [w, h, Math.round(x1), Math.round(y0), Math.round(y1)].join(); if (m.dataset.k === key) return;
   m.dataset.k = key; m.style.height = h + 'px'; en.style.setProperty('--srcb', Math.round(a.height - (flo ? a.height : s.top - a.top)) + 'px');
-  m.innerHTML = _nvEntryArt(_nvEntryPick(), w, h, [mx, y0 + my, w - x1 + mx, h - y1 + my]);
+  { const p = _nvEntryPick(); m.innerHTML = _nvArt(p && p.c, w, h, [mx, y0 + my, w - x1 + mx, h - y1 + my]); }
   _nvThFill(m.querySelector('canvas')).catch(() => {});
 }
 /* ── 設定 ── */
-function _nvSetHtml(){
-  let h = _nvHead('設定') + '<div class="nvb">';
-  h += '<div class="nvsec">' + _nvLk('howto', 'アプリの使い方', 'はじめての人へ、順に説明します', true)
-    + (!_a2Can() ? '' : _nvLk('a2hs', 'ホーム画面に追加', 'アプリのように、ひと押しで開けます')) + '</div>';
-  h += '<span class="nvpill">マップの見た目</span><div class="nvsec">'
-    + '<div class="nvsr sc"><b>マップの見た目</b>' + _nvSeg('dm', [['aizome', '藍の町'], ['kinari', '白の町'], ['off', '標準']], _dmStyle || 'aizome') + '</div>'
-    + '<div class="nvsr sc"><b>表示の大きさ<small>スポットの印と名前</small></b>' + _nvSeg('lbl', [[0, '標準'], [1, '大'], [2, '特大']], Math.min(_labelSizeIdx, 2)) + '</div></div>';
-  const ng = _nvGuideOn();
-  h += '<span class="nvpill">歩くとき</span><div class="nvsec">'
+function _nvSetHtml(){   // v355：使い方は4つの入口。マップの見た目と表示の大きさは、マップの「設定」だけに（依頼者 2026-12-30「3.おすすめで」）
+  const ng = _nvGuideOn(), G = t => '<h2 class="nvgrp">' + t + '</h2>';
+  return _nvHead('設定') + '<div class="nvb"><div class="nvsec"><div class="nvsr nvhwt"><span class="t"><b>アプリの使い方</b><small>読みたい所を押してください</small></span></div>'
+    + '<div class="nvhow4">' + Object.keys(NV_HOW).map(q => '<button type="button" data-act="howto" data-v="' + q + '">' + _nvI(NV_HOW[q][1], 22) + NV_HOW[q][0] + '</button>').join('') + '</div>'
+    + (!_a2Can() ? '' : _nvLk('a2hs', 'ホーム画面に追加', 'アプリのように、ひと押しで開けます')) + '</div>'
+    + G('歩くとき') + '<div class="nvsec">'
     + '<div class="nvsr sc"><b>歩く速さ<small>所要時間の目安</small></b>' + _nvSeg('spd', [[0, 'ゆっくり', '時速' + WALK_SPEEDS[0] + 'km'], [1, 'ふつう', '時速' + WALK_SPEEDS[1] + 'km'], [2, 'はやめ', '時速' + WALK_SPEEDS[2] + 'km']], _walkSpeedIdx) + '</div>'
-    + '<button type="button" class="nvsr" role="switch" aria-checked="' + ng + '" data-act="guide"><span class="t"><b>次のスポットを案内する</b><small>マップの下に次の行き先を出す</small></span><i class="nvsw' + (ng ? ' on' : '') + '"></i></button></div>';
-  h += '<span class="nvpill">アプリについて</span><div class="nvsec"><div class="nvab"><span>バージョン</span><b>' + APP_VERSION + '</b></div>'
-    + _nvLk('privacy', 'プライバシーポリシー', '位置・写真・保存したマップの扱い') + _nvLk('terms', 'ご利用にあたって', 'マップの出典') + '</div>';
-  return h + '</div>';
+    + '<button type="button" class="nvsr" role="switch" aria-checked="' + ng + '" data-act="guide"><span class="t"><b>次のスポットを案内する</b><small>マップの下に次の行き先を出す</small></span><i class="nvsw' + (ng ? ' on' : '') + '"></i></button></div>'
+    + G('アプリについて') + '<div class="nvsec"><div class="nvab"><span>バージョン</span><b>' + APP_VERSION + '</b></div>'
+    + _nvLk('privacy', 'プライバシーポリシー', '位置・写真・保存したマップの扱い') + _nvLk('terms', 'ご利用にあたって', 'マップの出典') + '</div>'
+    + '<p class="nvtip">' + _nvI('map', 22) + '<span>マップの見た目と<wbr>表示の大きさは、<wbr>マップを開いて<wbr>「設定」から<wbr>変えます</span></p></div>';
 }
 const _NV_DOCS = {   // 文は案（5-8）。公開の前にオーナーが読んで決める
   privacy: ['プライバシーポリシー',
@@ -15541,10 +15529,11 @@ const _NV_DOCS = {   // 文は案（5-8）。公開の前にオーナーが読�
   terms: ['ご利用にあたって',
     '<h3>マップの出典</h3><ul><li>マップの絵：国土地理院ベクトルタイル・陰影起伏図（加工して作成）、© OpenStreetMap 協力者</li><li>ルートの計算：OSRM（OpenStreetMap のデータ）</li><li>書き足した細い道：国土地理院ベクトルタイル提供実験をもとに作成</li><li>まわりの施設：OpenStreetMap・国土数値情報</li><li>スポットの説明：ウィキペディア（CC BY-SA 4.0）・文化遺産オンライン（CC BY 4.0）・地域の解説集</li></ul>']
 };
-function _nvHowDoc(){   // v350：入口の設定から開く「アプリの使い方」。見る人の分を先に、作る人の分は作る画面の「使い方」と同じ文
-  return ['アプリの使い方', '<h3>マップを見る・歩く</h3><p>入口の <b>「マップを見る」</b> から、保存したマップと、みんなが公開したマップを開けます。</p><ul><li>スポットを押すと、写真と説明が見られます</li><li><b>「歩きはじめる」</b> を押すと、次のスポットまでの道のりが下に出ます</li><li>スポットに ' + VISIT_RADIUS_M + 'm まで近づくと、スタンプが押されます（位置情報を許可したとき）</li><li>右の列の <b>「記録」</b> に、スタンプ・見つけたもの・わたしの写真が残ります</li><li>電波の弱い所を歩くときは、出かける前に、マップの設定の <b>「圏外でも見られるようにする」</b> をオンにします</li></ul>' + _nveHowBody()];
-}
-function _nvDocHtml(){ const d = _nvDocKey === 'howto' ? _nvHowDoc() : _NV_DOCS[_nvDocKey] || ['', '']; return _nvHead(d[0]) + '<div class="nvb"><div class="nvdoc">' + d[1] + '</div></div>'; }
+/* v355：使い方を「見る・歩く・作る・配る」の4つに分け、読みたい所だけ開く（前は1枚の長い頁）。入口の設定の「アプリの使い方」と、作る画面の「使い方」で同じ文を使う */
+const NV_HOW = {see: ['見る', 'eye'], walk: ['歩く', 'walk'], make: ['作る', 'pen'], give: ['配る', 'share']};
+let _nvHowK = 'see';   // いま開いている所
+function _nvHowSeg(at){ return '<div class="nvseg nvhws" role="radiogroup">' + Object.keys(NV_HOW).map(q => { const on = q === _nvHowK; return '<button type="button" role="radio" aria-checked="' + on + '"' + (on ? ' class="on"' : '') + ' ' + at + ' data-v="' + q + '">' + NV_HOW[q][0] + '</button>'; }).join('') + '</div>'; }
+function _nvDocHtml(){ const how = _nvDocKey === 'howto', d = how ? ['アプリの使い方', _nveHowBody(_nvHowK)] : _NV_DOCS[_nvDocKey] || ['', '']; return _nvHead(d[0]) + '<div class="nvb">' + (how ? _nvHowSeg('data-act="howto"') : '') + '<div class="nvdoc">' + d[1] + '</div></div>'; }
 /* ── v303：見る画面（スマホ・新しい画面）。地図の上の札（もどる・圏外・設定・記録・情報・すべて・北を上・現在地）、
    下の板（高低差の帯＋次の行）、設定のシート（2-17）、表紙（1-2）。見た目と位置は見本のまま。中の動きは今の関数を呼ぶだけ ── */
 Object.assign(NV_ICON, {"stamp": "<path d=\"M21 17.85h-18c0 -4.05 1.421 -4.05 3.79 -4.05c5.21 0 1.21 -4.59 1.21 -6.8a4 4 0 1 1 8 0c0 2.21 -4 6.8 1.21 6.8c2.369 0 3.79 0 3.79 4.05z\"/><path d=\"M5 21h14\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v6\"/><circle cx=\"12\" cy=\"7.6\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/>", "pts": "<path d=\"M8.5 20s-5-4.5-5-9a5 5 0 0 1 10 0c0 4.5-5 9-5 9z\"/><circle cx=\"8.5\" cy=\"11\" r=\"1.7\" fill=\"currentColor\"/><path d=\"M18 21s-3.4-3-3.4-6.1a3.4 3.4 0 0 1 6.8 0c0 3.1-3.4 6.1-3.4 6.1z\"/><circle cx=\"18\" cy=\"14.9\" r=\"1.2\" fill=\"currentColor\"/>", "follow": "<path d=\"M3 11l19 -9l-9 19l-2 -8z\"/>", "walk": "<circle cx=\"13\" cy=\"4.5\" r=\"1.8\"/><path d=\"M10 21l2-6 3 3v3\"/><path d=\"M8 11l3-3 3 1 2 3\"/><path d=\"M11 8l-1 5\"/>", "compass": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15.5 8.5l-2 5-5 2 2-5z\"/>", "cloud": "<path d=\"M7 18h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 18z\"/><path d=\"M12 11v5\"/><path d=\"M9.8 13.8L12 16l2.2-2.2\"/>", "chevl": "<path d=\"M15 6l-6 6 6 6\"/>", "lkn": "<circle cx=\"12\" cy=\"12\" r=\"8.6\"/><path d=\"M10.2 9.6l2.4-1.7v8.2\"/>", "lks": "<circle cx=\"5\" cy=\"18\" r=\"2.4\"/><circle cx=\"19\" cy=\"6\" r=\"2.4\"/><path d=\"M8.2 17.2c5.6-1 1.6-9.2 7.4-10.4\" stroke-width=\"3.4\"/>", "list": "<path d=\"M9 6h11\"/><path d=\"M9 12h11\"/><path d=\"M9 18h11\"/><circle cx=\"4.5\" cy=\"6\" r=\"1\" fill=\"currentColor\"/><circle cx=\"4.5\" cy=\"12\" r=\"1\" fill=\"currentColor\"/><circle cx=\"4.5\" cy=\"18\" r=\"1\" fill=\"currentColor\"/>", "pin": "<path d=\"M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/>", "home": "<path d=\"M4 11l8-7 8 7\"/><path d=\"M6 10v10h12V10\"/>", "shield": "<path d=\"M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z\"/>", "doc": "<path d=\"M6 3h12v18H6z\"/><path d=\"M9 8h6\"/><path d=\"M9 12h6\"/><path d=\"M9 16h4\"/>", "cu": "<path d=\"M6 15l6-6 6 6\"/>", "cd": "<path d=\"M6 9l6 6 6-6\"/>"});
@@ -15765,13 +15754,21 @@ function _nveBackHtml(){
 }
 /* v325：使い方。作る人（見本 1-1）は作る画面の設定から、歩く人（1-9）は見る画面の設定から。文は今の画面の名前と動きに合わせた（地図を覆う案内や吹き出しは出さない） */
 function _nveHowHtml(){
-  return _nvePgHd('使い方') + '<div class="nvhw">' + _nveHowBody() + '</div>'
+  return _nvePgHd('使い方') + _nvHowSeg('data-pg="how"') + '<div class="nvhw">' + _nveHowBody(_nvHowK) + '</div>'
     + '<button type="button" class="nvsp-done" data-pg="hwgo">' + _nvI('map', 22) + 'マップにもどって作る</button>';
 }
-function _nveHowBody(){   // v350：入口の設定の「アプリの使い方」と同じ文を使う（前は、入口の方だけ前の画面の説明のままだった）
-  const B = t => '<b>「' + t + '」</b>';
-  return '<h3>マップの作り方</h3><p>歩くマップを作り、写真と説明をつけて、歩く人に渡すまでを順番にご案内します。</p>'
-    + '<h3>1. マップを作る</h3><p>入口の ' + B('マップを作る') + ' → ' + B('新しいマップを作る') + ' を押します。名前（例：波賀町の棚田マップ）を入れると、マップの画面になります。</p>'
+function _nveHowBody(q){   // v350：入口の設定の「アプリの使い方」と、作る画面の「使い方」の文。v355：q＝NV_HOW のどれか
+  const B = t => '<b>「' + t + '」</b>', phone = matchMedia(NVM_PHONE_MQ).matches;
+  if (q === 'see') return '<h3>マップを開く</h3><p>入口の ' + B('マップを見る') + ' から、保存したマップと、みんなが公開したマップを開けます。</p>'
+    + '<h3>マップの画面</h3><ul><li>スポットを押すと、写真と説明が見られます</li><li>右の列の ' + B('設定') + ' で、マップの見た目（藍の町・白の町・標準）と表示の大きさを変えられます</li><li>' + B('情報') + ' に、アクセス・トイレ・歩く人の心得と、スポットの一覧があります</li><li>' + B('すべて') + ' を押すたびに、出すスポットが変わります（すべて → スポット → ルート）</li>'
+    + (phone ? '<li>' + B('番号') + ' を押すたびに、番号だけ・1区間ずつ・名前の一覧が切り替わります</li>' : '') + '</ul>'
+    + '<h3>マップを一覧から消す</h3><p>一覧の行の右にある「…」を押して、削除します。すぐあとなら、下に出る ' + B('元にもどす') + ' でもどせます。</p>';
+  if (q === 'walk') return '<h3>歩きはじめる</h3><p>マップを開いて ' + B('歩きはじめる') + ' を押すと、次のスポットまでの道のりが下に出ます。位置情報を聞かれたら、許可してください。現在地はどこにも送りません。</p>'
+    + '<h3>スタンプ</h3><p>スポットに ' + VISIT_RADIUS_M + 'm まで近づくと、スタンプが押されます。</p>'
+    + '<h3>記録</h3><p>右の列の ' + B('記録') + ' に、押したスタンプ・見つけたもの・わたしの写真が残ります。どれもこの端末にだけ残ります。</p>'
+    + '<h3>電波の弱い所を歩くとき</h3><p>出かける前に、マップの設定の ' + B('圏外でも見られるようにする') + ' をオンにします。</p>';
+  if (q === 'give') return '<h3>歩く人に渡す</h3><p>マップができたら、作る画面の右上の ' + B('公開') + ' で、渡し方を選びます。</p><ul><li><b>みんなのマップに公開</b>…アプリの一覧に並び、だれでも見られます。出す前に、載る内容と確かめの6行を見ます。登録はいりません</li><li><b>リンクで渡す</b>…LINEやメールで送る・QRコード</li><li><b>画像・印刷・GPX</b>…チラシの画像、A4 の印刷用シート、ほかの地図アプリ</li></ul>';
+  return '<h3>1. マップを作る</h3><p>入口の ' + B('マップを作る') + ' → ' + B('新しいマップを作る') + ' を押します。名前（例：波賀町の棚田マップ）を入れると、マップの画面になります。</p>'
     + '<p>つづけて、歩く所を明るい枠に入れて ' + B('この範囲にする') + ' を押すと、ふつうの地図に無い細い道をまとめて足せます。足した道は、ルートが通ります。私道や通れない道は、押すと外せます。あとからでも、メニューの ' + B('歩く範囲と細い道') + ' で決められます。</p>'
     + '<h3>2. スポットを置く</h3><p>下の帯の ' + B('スポット') + ' を選んでいるときに、マップを<b>長押し</b>すると、そこに仮のスポット（半分透けた印）が出て、窓が開きます。押しただけでは出ません。</p>'
     + '<ul><li>窓のいちばん上の ' + B('ルートに入れる') + ' で決めます（最初はオフ）。オン＝歩く順番に入る（番号が付く）、オフ＝立ち寄り先（歩く順番には入らない）</li><li>種類を選ぶと ' + B('スポットの詳細') + ' になります。右上の ' + B('置く') + ' を押すか、名前・説明・写真のどれかを入れると、スポットが置かれます。そのまま続けて入力できます</li><li>種類が決まらないときは ' + B('種類を選ばずに進む') + ' でも進めます</li><li>種類を選ばずに窓を閉じたときや、置かずにもどったときは、仮のスポットは消えます</li><li>あとからでも、スポットを押して ' + B('ルートに入れる') + ' を切り替えられます</li></ul>'
@@ -15781,9 +15778,7 @@ function _nveHowBody(){   // v350：入口の設定の「アプリの使い方�
     + '<ul><li><b>ルート調整</b>…線をつまんで通したい道へ動かす</li><li><b>線を描く</b>…指でなぞってそのとおりに引く</li><li><b>道を足す</b>…細い道を押すと、次の分かれ道まで引く。なぞっても引ける。引いた道は長く押すと消せる</li></ul>'
     + '<p>線の上の道の点を押すと、分かれ道・注意の案内を付けられます。</p>'
     + '<h3>5. マップの情報を書く</h3><p>メニューの ' + B('マップの情報') + B('歩く人の心得') + ' から、アクセス・トイレ・駐車場・見どころを書けます。' + B('まわりの施設を探す') + ' で探して置くと、トイレや駐車場は自動で書き込まれます。</p>'
-    + '<h3>6. 保存</h3><p>直したところは、この端末に自動で保存されます。一覧にもどるときに ' + B('保存してもどる') + ' か ' + B('開いたときの状態に戻す') + '（新しく作ったマップでは ' + B('作る前に戻す') + '）を選べます。まちがえたときは、右の列の ' + B('取り消し') + ' でもどせます。</p>'
-    + '<h3>7. 歩く人に渡す</h3><p>右上の ' + B('公開') + ' で、まず渡し方を選びます。</p>'
-    + '<ul><li><b>みんなのマップに公開</b>…アプリの一覧に並び、だれでも見られます。出す前に、載る内容と確かめの6行を見ます。登録はいりません</li><li><b>リンクで渡す</b>…LINEやメールで送る・QRコード</li><li><b>画像・印刷・GPX</b>…チラシの画像、A4 の印刷用シート、ほかの地図アプリ</li></ul>';
+    + '<h3>6. 保存</h3><p>直したところは、この端末に自動で保存されます。一覧にもどるときに ' + B('保存してもどる') + ' か ' + B('開いたときの状態に戻す') + '（新しく作ったマップでは ' + B('作る前に戻す') + '）を選べます。まちがえたときは、右の列の ' + B('取り消し') + ' でもどせます。</p>';
 }
 function _nveHowVHtml(){
   const R2 = (ic, t, d) => '<div class="nvhw-r"><i class="ic">' + _nvI(ic, 22) + '</i><span class="t"><b>' + t + '</b><small>' + d + '</small></span></div>';
@@ -16234,6 +16229,7 @@ function _nvePgClick(e){
   else if (a === 'rauto' || a === 'rstr') { const i = Number(v), sec = _routeSections()[i]; if (sec && !!sec.straight !== (a === 'rstr')) _nveGAsk(sec.vps, a === 'rstr' ? 'まっすぐにする' : '道なりにする').then(ok => { if (!ok) return; if (a === 'rstr') fixSectionStraight(i); else fixSectionAuto(i); _nvePgRe(); }); }
   else if (a === 'rall') _nveGAsk(vps, '引き直す').then(ok => { if (ok) { fixAllRoutes(); _nvePgRe(); } });
   else if (a === 'hwgo') { _nvePgRet = null; _nvePgClose(true); }   // v325
+  else if (a === 'how') { _nvHowK = v; _nvePgRe(); const pg = document.getElementById('nvePg'); if (pg) pg.scrollTop = 0; }   // v355
   else if (a === 'pbhow') { _nvePub.how = v; _nvePgRe(); }
   else if (a === 'pbtolink' || a === 'pbtofile') { _nvePub = {step: 2, how: a === 'pbtolink' ? 'link' : 'file'}; _nvePgRe(); }
   else if (a === 'pbstep') { const n = Number(v); if (n < _nvePub.step) { _nvePub.step = n; if (n === 1) _nvePub.done = false; _nvePgRe(); } }
@@ -16865,6 +16861,8 @@ function _nvmSpots(){   // 歩く順（往復で2回通るスポットは1回）
 /* v351：名前を語の切れ目で折る（v352：文節が先）（印は wbr、折る所は CSS の .nvnm）。1字の語（の・跡・①）は前の語につなげる。語を分けられないブラウザでは今までどおり */
 let _nvWordSeg = null; try { _nvWordSeg = new Intl.Segmenter('ja', {granularity: 'word'}); } catch(_) {}
 function _nvNm(t){
+  const m = /^(.+?)\s*([（\x28][^（）\x28\x29]{1,10}[）\x29])$/.exec(t);   // v355：名前の終わりのかっこは割らない（前は「（裏道／コース）」）
+  if (m) return _nvNm(m[1]) + '<wbr><span class="nvnw">' + escHtml(m[2]) + '</span>';
   if (!_nvWordSeg || t.length < 5) return escHtml(t);
   const cut = t => { const o = []; for (const x of _nvWordSeg.segment(t)) { const k = o.length - 1; if (k >= 0 && (x.segment.length < 2 || o[k].length < 2)) o[k] += x.segment; else o.push(x.segment); } return o; };
   return _nvPhr(t).flatMap(x => x.length > 6 ? cut(x) : [x]).map(escHtml).join('<wbr>');   // v352：文節で折り、長い文節だけ語で折る（前は「二つの大森／神社へ」）
@@ -17191,7 +17189,7 @@ function _nvmOpen(page){
 /* v346：横向きのスマホで、窓・頁・一覧の中身を左右2つの列に分けて1画面に収める。縦では何もしない（1列のまま）。
    box の題の行（NVC_TOP）はそのまま上に残す。right を渡すと、その部品だけを右へ（設定・メニューなど、順番どおりでは入りきらない窓）。
    渡さなければ順番のまま（左の続きが右）、2つの高さが一番そろう所で分ける。見出しは次の部品と離さない。1列で入りきるなら分けない */
-const NVC_TOP = '.nvmhd,.nvmsph,.nvsp-hd,.nvpb-st,.nvh,.nvntc,.nvmsh[data-page=rec] .nvmsb>.nvseg', NVC_LAB = '.nvmlab,.nvsp-lab,.nvhd,.nvpill,.nvmpnote:first-child';
+const NVC_TOP = '.nvmhd,.nvmsph,.nvsp-hd,.nvpb-st,.nvh,.nvntc,.nvmsh[data-page=rec] .nvmsb>.nvseg', NVC_LAB = '.nvmlab,.nvsp-lab,.nvhd,.nvgrp,.nvmpnote:first-child';
 const NVC_RIGHT = {   // 窓ごとに右へ置く部品（題の行の次を 0 と数えた番号 i と、部品 e）
   emenu: (e, i) => i === 2 || i === 3 || i > 5,
   set: e => e.matches('.nvsec'),
@@ -17350,7 +17348,7 @@ function _nvmClick(e){
     case 'edel':   _nveDelete(); return;
     case 'theme':  _nvmClose(); _nvePgRet = 'set'; _nvePgOpen('theme'); return;   // v321：見本 3-16
     case 'base':   _nvmClose(); _nvePgRet = 'set'; _nvePgOpen('base'); return;    // v321：見本 3-17
-    case 'howto':  _nvmClose(); _nvePgRet = 'set'; _nvePgOpen(document.body.classList.contains('nvedit') ? 'howto' : 'howtov'); return;   // v325：見本 1-1・1-9
+    case 'howto':  _nvmClose(); _nvePgRet = 'set'; _nvHowK = 'make'; _nvePgOpen(document.body.classList.contains('nvedit') ? 'howto' : 'howtov'); return;   // v325：見本 1-1・1-9
     case 'brevert': _nveRevertAsk(); return;   // v332：もう一度確かめる
     case 'more':   _nvmOpen('info'); return;
     case 'gretake': _goalImg = null; _goalFile = null; break;
@@ -17397,14 +17395,14 @@ function _nvLoadLib(){
 function _nvViewHtml(){
   _nvLoadLib();
   const all = getCourses().filter(c => c && c.name && Array.isArray(c.wps));
-  const saved = _nvSorted(all.filter(c => !_nvIsSample(c))), sample = all.find(_nvIsSample);
+  const saved = _nvMidTop(_nvSorted(all.filter(c => !_nvIsSample(c)))), sample = all.find(_nvIsSample);
   let h = _nvHead('マップを見る') + '<div class="nvb">' + _nvNotices();   // v329
   if (saved.length) {
     h += _nvHd('保存したマップ', saved.length, 'bookmark', 'saved');   // すべて見るの先に絞り込みがあるので、いつも出す
-    saved.slice(0, NV_SAVED_ROWS).forEach(c => { const t = _nvTagMine(c); h += _nvRow(c, 'view', t[0], t[1], _nvViewSub(c)); });
+    saved.slice(0, NV_SAVED_ROWS).forEach(c => { const t = _nvTagMine(c); h += _nvRow(c, 'view', t[0], t[1], _nvViewSub(c), '', true); });
   } else if (sample) {
     h += _nvHd('見本のマップ');
-    h += _nvRow(sample, 'view', '', '', _nvViewSub(sample), '<button type="button" class="nvxb" data-act="del" data-id="' + escHtml(String(sample.id)) + '">' + _nvI('x', 18) + '<span><i class="nvnw">見本を</i>削除</span></button>');
+    const t = _nvTagMine(sample); h += _nvRow(sample, 'view', t[0], t[1], _nvViewSub(sample), _nvMoreBtn(sample), true);
   }
   h += _nvHd('みんなのマップの新着', null, 'people');
   const L = _nvLibState;
@@ -17423,19 +17421,17 @@ function _nvSortRow(segItems, cur){
   return '<div class="nvsort"><button type="button" class="nvsortby" data-act="sort">' + (_nvSortBy === 'name' ? '名前の順' : '更新した順') + ' ▾</button>' + _nvSeg('filt', segItems, cur) + '</div>';
 }
 function _nvSavedHtml(){
-  const all = _nvSorted(getCourses().filter(c => c && c.name && Array.isArray(c.wps)));
+  const all = _nvMidTop(_nvSorted(getCourses().filter(c => c && c.name && Array.isArray(c.wps))));
   const f = _nvSavedF, list = all.filter(c => f === 'all' || (f === 'me' ? (_nvMine(c) && !_nvIsSample(c)) : (!_nvMine(c) || _nvIsSample(c))));
   let h = _nvHead('保存したマップ') + '<div class="nvb">' + _nvSortRow([['all', 'すべて'], ['me', '自分'], ['other', 'みんな']], f);
-  list.forEach(c => { const t = _nvTagMine(c); h += _nvRow(c, 'view', t[0], t[1], _nvViewSub(c), _nvDelBtn(c)); });   // v350：保存したマップも、ここから消せる（前は消す所が無かった）
+  list.forEach(c => { const t = _nvTagMine(c); h += _nvRow(c, 'view', t[0], t[1], _nvViewSub(c), _nvMoreBtn(c), true); });   // v350：保存したマップも、ここから消せる（前は消す所が無かった）
   if (!list.length) h += '<p class="nvnote">ここに出るマップはありません</p>';
   return h + '</div>';
 }
 /* ── v328：みんなのマップ（見本 5-1）。近い順＝今いる所から（位置情報を許していなければ、いまの地図の真ん中から）。全長は公開したときの道のり ── */
 let _nvLibAllSt = null, _nvLibSortK = 'near', _nvLibRef = null;   // 一覧（null＝読み込み中・'err'）／並べ方／近さを測る所 {lat, lng, here}
 function _nvLibTh(e){   // v337：みんなのマップの1行の絵（中身を読めていれば線つき、場所だけなら真ん中の地図）
-  if (e && e._co) return '<span class="nvth">' + _nvRouteSvg(e._co, 56, 56, 6, true) + '</span>';
-  if (e && Array.isArray(e.ll)) return '<span class="nvth">' + _nvRouteSvg({ll: e.ll}, 56, 56, 6, true) + '</span>';
-  return '<span class="nvth nvthi">' + _nvI('map', 26) + '</span>';
+  return _nvThumb(e && (e._co || (Array.isArray(e.ll) ? {ll: e.ll} : null)), ..._nvRowSz());
 }
 async function _nvLibFill(list){   // v337：行の絵のために、中身を1回だけ読む（v338：場所だけ分かる行も読んで道順を描く）
   let n = 0, k = 0;
@@ -17502,7 +17498,7 @@ function _nvLibHtml(){
     const mine = _boxIsMine(e);
     const tag = mine ? '<em class="nvtg me">公開中</em>' : (e.allowEdit !== false ? '<em class="nvtg ed">直して使える</em>' : '');
     const sub = [typeof e.km === 'number' ? '全長 ' + e.km.toFixed(1) + 'km' : '', mine ? '自分が出した' : e.area, mine ? '' : _nvDate(e.at)].filter(Boolean).join('・');
-    h += '<div class="nvr" role="button" tabindex="0" data-act="lrow" data-i="' + i + '">' + _nvLibTh(e) + '<span class="nvtx"><b>' + escHtml(e.name || '（名前なし）') + '</b><small>' + tag + '<span>' + escHtml(sub) + '</span></small></span>' + _nvChev() + '</div>';
+    h += '<div class="nvr" role="button" tabindex="0" data-act="lrow" data-i="' + i + '">' + _nvLibTh(e) + '<span class="nvtx"><b>' + escHtml(e.name || '（名前なし）') + '</b><small><span>' + escHtml(sub) + '</span></small>' + _nvStat(tag) + '</span>' + _nvChev() + '</div>';
   });
   if (Array.isArray(L) && L.length) setTimeout(() => _nvLibFill(list), 0);   // v338：全部の一覧でも道順の縮図を描く
   if (_nvLibSortK === 'near' && _nvLibRef && !_nvLibRef.here && Array.isArray(L) && L.length) h += '<p class="nvnote sm">いまの地図の真ん中から近い順です（位置情報を許すと、今いる所から）</p>';
@@ -17537,7 +17533,7 @@ function _nvMakeHtml(){
       + rc + ' のマップ・写真も一緒に</span></small></span>' + _nvChev() + '</div>';   // v349：前に写した日は上の小さい字へ（下の行だと幅390で切れた）
   }
   h += _nvHd('自分のマップ', own.length, 'pen', own.length ? 'own' : null);   // 削除と絞り込みはすべて見るの先なので、1つでもあれば出す
-  own.slice(0, NV_OWN_ROWS).forEach(c => { const t = _nvOwnTag(c); h += _nvRow(c, 'make', t[0], t[1], _nvOwnSub(c), _nvDelBtn(c)); });   // v337：ここからも消せる
+  own.slice(0, NV_OWN_ROWS).forEach(c => { const t = _nvOwnTag(c); h += _nvRow(c, 'make', t[0], t[1], _nvOwnSub(c), _nvMoreBtn(c)); });   // v337：ここからも消せる
   if (!own.length) h += '<p class="nvnote">まだありません。下のボタンから作れます</p>';
   h += '<div class="nvbig on nvlibbig" role="button" tabindex="0" data-act="new"><i class="nvbi">' + _nvIll('newmap', 42) + '</i><span class="nvbt"><b>新しいマップを作る</b><small>スポットとコースを<wbr>設定して<wbr>マップを作る</small></span>' + _nvChev() + '</div>'   // v337：近くのマップを探すと同じ大きさの札
     + '<div class="nvft2"><button type="button" class="nvft" data-act="import">' + _nvI('up', 20) + '<b>読み込む</b></button>'
@@ -17547,7 +17543,7 @@ function _nvMakeHtml(){
 function _nvOwnHtml(){
   const f = _nvOwnF, list = _nvOwnList().filter(c => f === 'all' || (f === 'pub') === _nvPublished(c));
   let h = _nvHead('自分のマップ') + '<div class="nvb">' + _nvSortRow([['all', 'すべて'], ['pub', '公開中'], ['draft', '下書き']], f);
-  list.forEach(c => { const t = _nvOwnTag(c); h += _nvRow(c, 'make', t[0], t[1], _nvOwnSub(c, true), _nvDelBtn(c)); });
+  list.forEach(c => { const t = _nvOwnTag(c); h += _nvRow(c, 'make', t[0], t[1], _nvOwnSub(c), _nvMoreBtn(c)); });
   if (!list.length) h += '<p class="nvnote">ここに出るマップはありません</p>';
   return h + '</div>';
 }
@@ -17563,10 +17559,17 @@ function _nvOpen(c, how){
   if ((how === 'view') !== !!viewMode) { try { toggleViewMode(); } catch(_) {} }
   try { if (typeof _syncMobileMenu === 'function') _syncMobileMenu(); } catch(_) {}
 }
-function _nvDel(id, pre){   // v338：pre＝消す直前にすること（作る画面からは一覧へもどる）   // v337：2回確かめてから削除（依頼者 2026-12-12「作った自分のマップは消せるようしろ　二段階で確認して」）。公開中なら公開もやめる（5-9）
+function _nvMore(id){   // v355：行の「…」。いまは削除だけ（このあと、今までどおり2回確かめる）
+  const c = _nvFind(id); if (!c) return;
+  _nvAsk({t: c.name || '名前なし', d: _nvViewSub(c), ok: _nvIsSample(c) ? '見本のマップを削除' : 'このマップを削除', ic: 'trash', red: true, no: 'とじる'}).then(yes => {
+    if (!yes) return;
+    document.getElementById('nvask').classList.add('gap'); setTimeout(() => _nvDel(id, null, true), NV_ASK_GAP_MS);
+  });
+}
+function _nvDel(id, pre, hold){   // v338：pre＝消す直前にすること（作る画面からは一覧へもどる）   // v337：2回確かめてから削除（依頼者 2026-12-12「作った自分のマップは消せるようしろ　二段階で確認して」）。公開中なら公開もやめる（5-9）
   const c = _nvFind(id); if (!c) return;
   const pub = _boxOwnList().filter(e => e && String(e.cid) === String(c.id));
-  _nvAsk({t: '「' + (c.name || '名前なし') + '」を削除しますか？', d: pub.length ? 'このマップは公開中です。削除すると、みんなのマップの公開もやめます。' : 'この端末からマップが消えます。', ok: '削除する', ic: 'trash', red: true}).then(yes => {
+  _nvAsk({hold: hold, t: '「' + (c.name || '名前なし') + '」を削除しますか？', d: pub.length ? 'このマップは公開中です。削除すると、みんなのマップの公開もやめます。' : 'この端末からマップが消えます。', ok: '削除する', ic: 'trash', red: true}).then(yes => {
     if (!yes) return;
     document.getElementById('nvask').classList.add('gap');   // v350：次の確かめが出るまで、後ろを押せないようにする（素早く2回押すと、下にある別のマップが開いた）
     setTimeout(() => _nvAsk({hold: true, t: '本当に「' + (c.name || '名前なし') + '」を削除しますか？', d: pub.length ? '公開もやめます。送ったリンクも使えなくなります。' : '削除したあと少しの間だけ、下の「元にもどす」でもどせます。', ok: pub.length ? '削除して公開もやめる' : '削除する', ic: 'trash', red: true}).then(async yes2 => {
@@ -17616,7 +17619,7 @@ function _nvBkInit(){
   window.addEventListener('popstate', () => { if (!_nvBkOn || location.href.split('#')[0] !== _nvBkUrl.split('#')[0]) return; _nvBkOn = false; if (_nvBkHere()) { _nvBkGo(); setTimeout(_nvBkSync, 400); } });
 }
 let _nvAskDone = null;
-const NV_FIT_MIN = {b: 13, s: 11, bigB: 16, bigS: 12, go: 15};   // v338：bigB 18→16（幅320の「みんなのマップを見る」）。v337：行の名前・距離／大きな札の題・小さい文が入りきらないとき縮める下限（px）
+const NV_FIT_MIN = {b: 14, hi: 15, ic: 13, s: 11, bigB: 16, bigS: 12, go: 15};   // v338：bigB 18→16（幅320の「みんなのマップを見る」）。v337：行の名前・距離／大きな札の題・小さい文が入りきらないとき縮める下限（px）
 const NV_ASK_GAP_MS = 260;   // v337：1回目の確かめを閉じてから2回目を出すまで
 function _nvAsk(o){
   let sh = document.getElementById('nvask');
@@ -17626,7 +17629,7 @@ function _nvAsk(o){
   }
   if (_nvAskDone) _nvAskEnd(false);
   sh.querySelector('.sh').innerHTML = '<h2>' + escHtml(o.t) + '</h2><p>' + escHtml(o.d) + '</p>'
-    + '<button type="button" class="ok' + (o.red ? ' red' : '') + '" data-ask="ok">' + (o.ic ? _nvI(o.ic, 22) : '') + escHtml(o.ok) + '</button>' + (o.alt ? '<button type="button" class="alt" data-ask="alt">' + (o.altIc ? _nvI(o.altIc, 22) : '') + escHtml(o.alt) + '</button>' : '') + '<button type="button" class="no" data-ask="no">やめる</button>';   // v338：2つ目の答え（alt）
+    + '<button type="button" class="ok' + (o.red ? ' red' : '') + '" data-ask="ok">' + (o.ic ? _nvI(o.ic, 22) : '') + escHtml(o.ok) + '</button>' + (o.alt ? '<button type="button" class="alt" data-ask="alt">' + (o.altIc ? _nvI(o.altIc, 22) : '') + escHtml(o.alt) + '</button>' : '') + '<button type="button" class="no" data-ask="no">' + (o.no || 'やめる') + '</button>';   // v338：2つ目の答え（alt）
   sh.classList.add('show'); sh.classList.remove('gap');
   if (o.hold) { const ok = sh.querySelector('[data-ask="ok"]'); ok.disabled = true; setTimeout(() => { ok.disabled = false; }, NV_ASK_GAP_MS); }   // v350：続けて押した2回目の指で、次の確かめまで押されないように
   return new Promise(r => { _nvAskDone = r; });
