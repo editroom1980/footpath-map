@@ -110,6 +110,7 @@
 4. **ラベル（`bindTooltip`）をインラインで変えたら `tooltip.update()` を呼ぶ**。呼ばないと位置が古いままずれる。
 
 5. **保存画像の○内文字は `line-height` で中央寄せ**（flex中央寄せは html2canvas がずらす）。
+   html2canvas を呼ぶときは `ignoreElements: _h2cSkip` を必ず渡す（v352。あと読みの画像が写しにあると、iPhone の Safari 27 で終わらない）。
 
 6. **撮影用に変えた見た目は、必ず作り直して戻す**。
    `_captureMapCanvas()` の `finally` は `updateTooltip()` / `refreshIcons()` を呼んで**状態を作り直す**方式。
@@ -266,7 +267,7 @@ routeLine.setLatLngs(...)           ← 画面に出る赤い破線
 | 確認用リンク | `?view=<コースID>` | 自分の端末のみ（localStorage 参照） |
 | 埋め込み | `?course=…&embed=1` | `body.embed` でヘッダ・サイドバー・編集UIを全部隠し、地図＋帯だけにする。帯には コース名・距離・「大きな地図で開く」（`embed` を外したURL） |
 | 配る | `openShareSheet()` | 4つの出口（画像・印刷用シート・リンク・GPX）と「載る情報」を1枚に。出口は `shareExit()` が既存関数を呼ぶだけ（v123） |
-| 印刷用シート | `openPrintSheet()` | 地図画像＋凡例・縮尺・方位・見どころ・スポット一覧・QR。`@media print` で **A4横**に印刷 |
+| 印刷用シート | `openPrintSheet()` | 地図画像＋凡例・縮尺・方位・見どころ・スポット一覧・QR。`@media print` で **A4横**に印刷。v352：地図が縦長なら `.sh-body.tate`（横に2段）、入らない文は `_sheetHtml` が高さを見積もって `.sh-more` へ回す。スポットの並びは `_spotOrder`（スタンプの札と共通）。iPhone は紙が縦で段組みも効かないので、`@media print and (orientation:portrait)` に別の組み方がある |
 | QRコード | `LS.shareLinks` に覚えた共有リンクを描画 | ライブラリが無ければQR欄ごと出さない |
 | GPX 書き出し | `buildGpx()` | GPX1.1。`<trk>` は**実データ** `_lastRouteCoords`。なぞり端点(node)は除外 |
 | GPX 読み込み | `parseGpx()` | `<wpt>`→スポット（`<type>` から種別も復元）。**`<wpt>` があるときは軌跡を取り込まない**（スポットからのルートと二重になり距離が約3倍に狂うため）。`<wpt>` が無い（歩いた記録）ときだけ、始点/終点をスタート・ゴールにし軌跡を手描きの道にする |
@@ -458,6 +459,7 @@ CONSTANTS(904) → STATE(968) → STORAGE(1015) → 版のお知らせ(1021) →
 ## 曲がり角（v167）
 - `_tryRouter` が `steps=true` で取り、`co.cues = _cuesFromLegs(legs)` を座標配列に付けて返す。`getCachedRoute` のキャッシュ・ミス時だけ `_cueCache[key]` に入る（ヒット時は経路サーバを呼ばない＝v119 の不変条件）。
 - 道順に沿った一覧は `_routeCues()`：今の道順の区間キー（`_routesInUse`）の曲がり角を `_lastRouteCoords` の最寄り頂点（`CUE_SNAP_M` 以内）に寄せ、`_routeCum` の累積距離で並べる。`_cueList` に（座標参照＋`_cueVer`）でキャッシュ。
+- v352：線が脇道へ入って同じ所へ戻る角は `_cueSpur` が見分ける。往復 `CUE_SPUR_M`(30m) までは、角を過ぎたあとの向きを1回だけ（まっすぐなら出さない）。`CUE_SPUR_MAX_M`(80m) までは、出る向きを1件足す。経路サーバの向きをそのまま使うと、印の置き場所しだいで逆の向きを言う。
 - 出口は3つ：印刷用シート `_sheetCuesHtml`、歩く人の帯 `_nextCueInfo`（`renderNextBar` 内・分岐の案内が無いときだけ）、古いコース用 `fetchCuesNow`（編集画面のシートからだけ）。
 
 ## ルート調整（v169→v178）
@@ -603,6 +605,19 @@ CONSTANTS(904) → STATE(968) → STORAGE(1015) → 版のお知らせ(1021) →
 - 列の幅は CSS の `--nvmx`（300px）。地図の枠・札・窓・板はどれもこの変数で位置を決める。
 - 左の列（z-index 1090）は下の板（1100）より下に置き、板の影は `clip-path` で上だけに出す。2つを1枚の面に見せるため（つなぎ目の色は検査が画素で見る）。
 - `#nvpc .bk` は「もどる」のクラス。折りの印は、この中では `.ib` を使う。
+
+## 区間の作り・地名・公開・地の色（v352）
+- **区間は `_legsOf(W, V)` でだけ作る**。1つの区間＝`{a, b, vps, own, pairs}`。地図の線・一覧の小さい絵と距離・ルート調整・道なりの切り替えは、全部これを使う。前は所ごとに `routeWps()` を回していて、出発点へ戻る帰りの区間だけが抜けていた。
+- 帰りの区間の点は、`segAfter` に `'head:<スポットの id>'`（出発点から最初のスポットまで）・`'tail:<スポットの id>'`（最後のスポットから出発・ゴールまで）を入れる。数の id と決め打ちして比べない。
+- 地名はマスの絵を描くときに元の所へ描き（`_dmDrawNames`）、札と印の置き場所が決まるたびに `_dmNameShift(pt, cover, road)` がよけ直す。札・印の下になる名前は空いた所へ動かす。空いた所が無いとき、町や字の名前は元の所に残し、施設の名前は字が欠けるなら隠す。道順の線の下になるだけの名前は、空いた所があれば動かす。動かす幅は `DM_NAME_SHIFT`、マス（256px）の外へは出さない。動かす前の絵は `nm.bg` に控え、`_dmNameWipe` で戻す。
+- 往復で2本に見せている線をつかむときの区間は `_vpSide(ll, lat, lng)` が選ぶ（`_buildDisplayCoords` が進む向きの右へずらしているので、指が触れた側＝その向きの区間）。表示のずらし方を変えたら、ここも合わせる。
+- 歩いている進みは `_routeProgress`。同じ場所に行きと帰りの線があるときは、`_walkDir`（`ROUTE_DIR_M` 動くごとに決め直す向き）と線の向きを比べ、逆向きの線を `ROUTE_TURN_M` だけ遠い物として扱う。`_routeCandidates(lat, lng, true)` は逆向きの線を別の候補に分ける。スポットの並び（`_spotsAlongRoute`）は分けない。
+- 開いた直後の広さは `_fitCourseToScreen`。スマホの縦では、上のボタン 72px と、下の帯＋道具の高さ（CSS の `--nvp`）を空ける。名前の札は `_uiRects()` の箱（ボタンと帯）を避ける。
+- 短い文の折れは `_nvPh`（文節の塊に `<wbr>`、かっこは `.nvkb` でまとめる）。Safari は `word-break:keep-all` でも「「」の後ろと「」」の後ろで折るので、`nowrap` の塊が要る。
+- 地図の指の受け口に、2本目の指（`e.isPrimary === false`）が来たら、`_holdAbort()` と `_mkDragAbort()` で必ず元へ戻す。新しく引きずる物を足すときは、dragstart で `_mkDragFrom()` を呼ぶ。
+- 文字の板が出ている間の窓の位置は `_kbLay()`。画面の高さが `KB_MIN_H` より縮んだら、板が出たとみなす。
+- **公開は、`_pubPrepare()` を待ってから `_pubOut()`**。用意には番号（`_pubSeq`）を付け、後から終わった古い用意が、新しい中身を上書きしない。「出せた」は、端末の控え（`LS.boxOwn`）のいちばん新しい公開の番号が変わったことで見分ける。控えには必ず時刻 `ts` を入れる（「公開を新しくする」が出る条件）。
+- **iPhone の Safari は、時計の所・下の帯・文字の板の後ろの色を、html／body の地の色と、画面の端に付いた `position:fixed` の箱から取る。しかも、開いた瞬間の色を覚えて、あとから塗り替えても直らないことがある**。`html`・`body.nv`・`#s1`（元の決まりの `background-color` も）・頁の地は、全部 `#F7EEDC` にそろえる。時計の所は `_nvCapSync()` が塗る。全面に開く窓を足したら、この関数の `page` の条件にも足す。
 
 ## 指とマウスの受け方・まっすぐの区間（v351）
 - **長押しで窓を開く所は、開く前に必ず `_eatLift()` を呼ぶ**（指を離したあとに開くときは `_eatLift(true)`）。離した指の click が、開いた窓の札を押してしまうため。捨てるのは、指を離してから `LIFT_EAT_MS` の間の本物の click 1回だけで、次に指を置けば効く。
