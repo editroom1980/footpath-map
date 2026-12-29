@@ -13,7 +13,7 @@ const SW_VERSION = 'v1';
 const APP_CACHE  = 'fpb-app-' + SW_VERSION;   // アプリ本体（版ごとに作り直す）
 const TILE_CACHE = 'fpb-tiles-v1';            // 地図タイル（版をまたいで使い回す）
 const LIB_CACHE  = 'fpb-lib-v1';              // CDNライブラリ
-const TILE_MAX   = 1200;                     // 保存するタイルの上限（超えたら古い順に削除）
+const TILE_MAX   = 2400;                     // 保存するタイルの上限（超えたら古い順に削除）
 
 const TILE_HOSTS = [
   'tile.openstreetmap.org',
