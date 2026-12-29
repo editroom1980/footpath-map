@@ -1832,7 +1832,7 @@ body.nvui #mobileElevBand.expanded #mobileElevStatsRow{display:block!important;m
 #mobileElevStatsRow .nvmevleg i{width:10px;height:10px;border-radius:5px;flex:none}#mobileElevStatsRow .nvmevleg i+i,#mobileElevStatsRow .nvmevleg i:not(:first-child){margin-left:6px}
 #mobileElevStatsRow .nvmevleg span{margin-left:auto;color:#163042}
 @media (max-width:359px){#mobileElevStatsRow .nvmevleg{font-size:11px;letter-spacing:-.02em;gap:0 4px}#mobileElevStatsRow .nvmevleg i:not(:first-child){margin-left:3px!important}}
-@media (orientation:portrait) and (max-width:700px) and (max-height:700px){body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pub,.nvm-pts,.nvm-rec,.nvm-info,.nvehint){display:none}}   /* v350：縦の短いスマホでは、高低差をひらいている間、右の列のうち設定より下は休ませる（横向きと同じ。前は取り消し・やり直しと重なった） */
+@media (orientation:portrait) and (max-width:700px) and (max-height:700px){body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pub,.nvm-pts,.nvm-look,.nvm-rec,.nvm-info,.nvehint){display:none}}   /* v350：縦の短いスマホでは、高低差をひらいている間、右の列のうち設定より下は休ませる（横向きと同じ。前は取り消し・やり直しと重なった） */
 
 }
 #mobileElevChev .nvmop{display:none}
@@ -1857,7 +1857,6 @@ body.nvui #mobileElevBand.expanded #mobileElevChev .nvmop .c{display:inline-flex
 #nvm .nvm-rec{top:calc(var(--sat0) + 68px)}
 #nvm .nvm-info{top:calc(var(--sat0) + 128px)}
 #nvm .nvm-pts{top:calc(var(--sat0) + 196px)}
-#nvm .nvm-rot{top:calc(var(--sat0) + 256px)}
 #nvm .nvm-here{bottom:calc(max(var(--nvp,0px),var(--sab)) + 8px)}
 /* v313：作る画面（見本 1-7・1-8・3-4）。見る画面と同じ札で組み、今の版の上の帯・右の列・下の棚は隠す */
 body.nvedit #mobileTopBar,body.nvedit #mobileRbtns,body.nvedit #mobileShelf,body.nvedit #modeHint,body.nvedit #firstTip,body.nvedit #nextBar,body.nvedit #walkTip,body.nvedit #offlineBadge,body.nvedit #addWpDlg{display:none!important}
@@ -1877,7 +1876,7 @@ body.nvedit #nvm .nvm-pts{top:calc(var(--sat0) + 136px)}
 #nvm .nvm-redo{right:calc(128px + env(safe-area-inset-right,0px))}
 #nvm .nvm-undo{right:calc(188px + env(safe-area-inset-right,0px))}
 body.nvui #mobileElevBand.expanded #mobileElevSvg{height:110px!important}   /* ひらいた高低差は低めに。右の列のうち設定より下は休ませる（「とじる」と図の右端を隠さない） */
-body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pub,.nvm-pts,.nvm-rec,.nvm-info,.nvehint){display:none}
+body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pub,.nvm-pts,.nvm-look,.nvm-rec,.nvm-info,.nvehint){display:none}
 }
 #nvm .nvmt:disabled{color:#A9B6C0}
 #nvm .nvetb{position:fixed;left:0;right:0;bottom:0;z-index:1100;display:flex;gap:8px;padding:2px calc(8px + env(safe-area-inset-right,0px)) max(8px,calc(var(--sab) - 16px)) calc(8px + env(safe-area-inset-left,0px));background:#F7EEDC}
@@ -1933,6 +1932,7 @@ body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pub,.nvm-pts,.nvm-rec,.nvm
 #nvePg .nvhw ul{margin:4px 0 8px;padding-left:20px}
 #nvePg .nvhw-lead{margin:0;font:500 16px/28px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
 #nvePg .nvhw-r{display:flex;align-items:flex-start;gap:12px;padding:14px;background:#FBF6EA}
+#nvePg .nvhw-lead~.nvls .nvhw-r{padding:9px 14px}   /* v353：見る人の使い方は5行。iPhone の1画面に収める */
 #nvePg .nvhw-r+.nvhw-r{box-shadow:inset 0 1px 0 #EDE3CE}
 #nvePg .nvhw-r .ic{flex:none;width:40px;height:40px;border-radius:12px;background:#DCE9F3;color:#2E78AE;display:flex;align-items:center;justify-content:center}
 #nvePg .nvhw-r .t b{display:block;font:700 17px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
@@ -2137,6 +2137,41 @@ body.offline #nvm .nvmoff{display:flex}
 #nvm .nvmleg{position:fixed;z-index:1100;left:calc(8px + env(safe-area-inset-left,0px));right:calc(68px + env(safe-area-inset-right,0px));bottom:calc(max(var(--nvp,0px),var(--sab)) + 8px);max-width:none;max-height:none;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;opacity:.96;overflow:auto;background:#FBF6EA;border-radius:12px;box-shadow:0 2px 8px rgba(20,50,80,.22);padding:6px 10px;font:500 12px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
 #nvm .nvmleg[hidden]{display:none}
 #nvm .nvmleg{width:max-content;max-width:calc(100vw - 84px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));padding:4px 10px;border-radius:16px;font-size:12px;line-height:20px}#nvm .nvmleg::-webkit-scrollbar{display:none}#nvm .nvmleg .sh-legend{display:flex;flex-direction:row;margin:0;gap:12px;white-space:nowrap}#nvm .nvmleg .sh-lg{display:inline-flex;align-items:center;gap:4px;margin:0}#nvm .nvmleg .sh-lgm{transform:scale(.82);transform-origin:center}   /* v333：小さい札（依頼者「邪魔にならないところに」） */
+/* v353：広く見ている間の印（番号の丸・立ち寄り先の点）と、下の「1区間の札」「名前の一覧」 */
+.lkdim .leaflet-tile-pane .leaflet-tile{opacity:var(--lkd,.7)!important}
+.lk-n,.lk-d{position:relative;box-sizing:border-box;background:#E9603B;color:#FFF9EE;box-shadow:0 0 0 1.5px #FFF9EE,0 1px 4px 1px rgba(10,30,50,.35);cursor:pointer}
+.lk-n{height:calc(19px*var(--lkk,1));border-radius:calc(10px*var(--lkk,1));font:800 calc(11.5px*var(--lkk,1))/calc(19px*var(--lkk,1)) "Avenir Next","Futura","Hiragino Sans",sans-serif;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.lk-n.r{background:#163042}.lk-d{height:calc(11px*var(--lkk,1));border-radius:50%;background:#E8A83A}
+.lk-n::after,.lk-d::after{content:"";position:absolute;inset:-9px}   /* 指で押せる広さ */
+.lk-n.dim,.lk-d.dim{opacity:.5}
+.lk-n .wp-visited{right:-6px;top:-6px;width:11px;height:11px;font-size:8px;line-height:11px;box-shadow:0 0 0 1px #FFF9EE}
+#nvm .nvm-look{top:calc(var(--sat0) + 256px)}#nvm .nvm-rot{top:calc(var(--sat0) + 316px)}
+#nvm :is(.lkc,.lkl){display:none;position:fixed;z-index:1096;left:0;right:0;bottom:calc(var(--nvbh,0px) + var(--nvnh,0px));box-sizing:border-box;background:#F7EEDC;border-radius:16px 16px 0 0;box-shadow:0 -3px 12px rgba(0,0,0,.09);padding:8px calc(10px + env(safe-area-inset-right,0px)) 4px calc(10px + env(safe-area-inset-left,0px));color:#163042;touch-action:pan-y}
+#nvm :is(.lkc,.lkl).solo{padding-bottom:calc(8px + var(--sab))}
+body.lkcard #nvm .lkc{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:0 8px;align-items:center}
+body.lkcard #mobileElevBand{border-radius:0!important;box-shadow:none!important}body.lklist #mobileElevBand{display:none!important}
+#nvm .lkc .t{display:flex;align-items:center;gap:10px;min-width:0;min-height:50px;text-align:left;border-radius:12px}
+#nvm .lkc .t i{flex:none;width:calc(32px*var(--lkk,1));height:calc(32px*var(--lkk,1));border-radius:50%;background:#E9603B;color:#FFF9EE;font:800 calc(17px*var(--lkk,1))/calc(32px*var(--lkk,1)) "Avenir Next","Futura","Hiragino Sans",sans-serif;text-align:center;font-variant-numeric:tabular-nums}#nvm .lkc .t i.r,#nvm .lkl .g i.r{background:#163042!important}
+#nvm .lkc .t span{min-width:0;flex:1}
+#nvm .lkc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:700 calc(17px*var(--lkk,1))/calc(22px*var(--lkk,1)) 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}#nvm .lkc b.s{font-size:calc(14px*var(--lkk,1));line-height:calc(17px*var(--lkk,1))}
+#nvm .lkc small{display:block;font:500 calc(12.5px*var(--lkk,1))/calc(18px*var(--lkk,1)) 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#476888;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+#nvm .lkc .a{width:44px;height:44px;border-radius:12px;background:#FBF6EA;box-shadow:0 1px 4px rgba(20,50,80,.2);display:grid;place-items:center;color:#2E78AE;transition:transform .12s ease-out}#nvm .lkc .a:active{transform:scale(.95)}#nvm .lkc .a:disabled{color:#B9C4CC;box-shadow:none}
+#nvm .lkc p{position:relative;grid-column:1/-1;margin:4px 2px 2px;max-height:calc(42px*var(--lkk,1));overflow:hidden;font:500 calc(13.5px*var(--lkk,1))/calc(21px*var(--lkk,1)) 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer}
+#nvm .lkc p em{position:absolute;right:0;bottom:0;padding-left:36px;background:linear-gradient(90deg,rgba(247,238,220,0),#F7EEDC 28px);font:700 calc(13px*var(--lkk,1))/calc(21px*var(--lkk,1)) 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#246A9C}
+body.nvui:has(#mobileElevBand.expanded) #nvm .lkc{display:none}
+#nvm .lkl{padding-bottom:8px;max-height:max(120px,min(var(--lkh,999px),38dvh,calc(100dvh - var(--sat0) - var(--nvnh,0px) - 380px)))}
+body.lklist #nvm .lkl{display:flex;flex-direction:column}
+#nvm .lkl h3{flex:none;margin:0 2px 4px;font:700 14px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#nvm .lkl .g{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-auto-rows:minmax(var(--h),auto);gap:0 8px}
+#nvm .lkl .g button{display:flex;align-items:center;gap:7px;min-width:0;padding:5px 0;text-align:left;font:600 calc(12.5px*var(--lkk,1))/calc(15px*var(--lkk,1)) 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;border-radius:8px}#nvm .lkl .g button:active{background:#EFE3CC}
+#nvm .lkl .g i{position:relative;flex:none;box-sizing:border-box;min-width:calc(21px*var(--lkk,1));height:calc(21px*var(--lkk,1));border-radius:calc(11px*var(--lkk,1));background:#E9603B;color:#FFF9EE;font:800 calc(11.5px*var(--lkk,1))/calc(21px*var(--lkk,1)) "Avenir Next","Futura","Hiragino Sans",sans-serif;text-align:center;font-variant-numeric:tabular-nums}#nvm .lkl .g i.r{padding:0 5px}#nvm .lkl .g i.y{background:#E8A83A;min-width:13px;height:13px;margin:0 4px}
+#nvm .lkl .g i.ok::after{content:"✓";position:absolute;right:-5px;top:-4px;width:11px;height:11px;border-radius:50%;background:var(--ok);color:#fff;font:700 8px/11px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
+#nvm .lkc small.n .w,body.lkshort #nvm .lkc p{display:none}
+#nvm .lkl .g span{min-width:0;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#nvm .lkl .g span.s{font-size:calc(11.5px*var(--lkk,1));line-height:calc(14px*var(--lkk,1))}
+#nvm .lkl .g.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),rgba(0,0,0,.12));mask-image:linear-gradient(#000 calc(100% - 30px),rgba(0,0,0,.12))}   /* 下に続きがある間は、いちばん下の行を薄れさせる */
+@media (min-width:769px) and (min-height:501px){#nvm :is(.nvm-look,.lkc,.lkl){display:none!important}}
+@media (orientation:portrait) and (max-height:600px){body.nvmap #nvm .nvm-rec{top:calc(var(--sat0) + 64px)}body.nvmap #nvm .nvm-info{top:calc(var(--sat0) + 120px)}body.nvmap #nvm .nvm-pts{top:calc(var(--sat0) + 176px)}body.nvmap #nvm .nvm-look{top:calc(var(--sat0) + 232px)}body.nvmap #nvm .nvm-rot{right:auto;left:calc(8px + env(safe-area-inset-left,0px));top:calc(var(--sat0) + 68px)}
+#nvm .lkl{max-height:max(120px,min(var(--lkh,999px),calc(100dvh - var(--sat0) - var(--nvnh,0px) - 356px)))}}   /* 縦の短いスマホ：右の列を詰めて、現在地の札と重ねない */
 #nvm .nvmnx{display:none;position:fixed;z-index:1100;left:0;right:0;bottom:0;background:#F7EEDC;padding:0 calc(8px + env(safe-area-inset-right,0px)) calc(8px + var(--sab)) calc(8px + env(safe-area-inset-left,0px))}
 body.nvnext #nvm .nvmnx{display:block}
 #nvm .nvmnx.solo{padding-top:8px;border-radius:16px 16px 0 0;box-shadow:0 -3px 12px rgba(0,0,0,.07)}
@@ -2602,6 +2637,12 @@ body.nvedit #mobileElevBand:not(.expanded),body.nvnext #mobileElevBand:not(.expa
 #nvm .nvetb,#nvm .nvetb.solo,#nvm .nvmnx,#nvm .nvmnx.solo{left:auto;right:0;width:var(--nvtw);height:var(--nvbh,76px);padding:0 calc(8px + env(safe-area-inset-right,0px)) 0 4px;border-radius:0 16px 0 0;box-shadow:0 -3px 12px rgba(0,0,0,.07);align-items:center;gap:6px}
 #nvm .nvetb.solo,#nvm .nvmnx.solo{padding-left:8px;border-radius:16px 0 0 0;height:68px}
 body.nvnext #nvm .nvmnx{display:flex}
+/* v353：横向き。1区間の札は下の帯の右に並べる。一覧は下いっぱいに3〜4列 */
+#nvm .nvm-look{top:calc(var(--sat0) + 68px);right:calc(68px + env(safe-area-inset-right,0px))}#nvm .nvm-rot{top:calc(var(--sat0) + 8px)}
+body.lkcard #mobileElevBand:not(.expanded){right:var(--nvtw)!important;border-radius:16px 0 0 0!important;padding-bottom:8px!important;box-shadow:0 -3px 12px rgba(0,0,0,.07)!important}
+#nvm .lkc{left:auto;bottom:0;width:var(--nvtw);min-height:var(--nvbh,76px);border-radius:0 16px 0 0;padding:4px calc(8px + env(safe-area-inset-right,0px)) 4px 10px}#nvm .lkc p{display:none}
+#nvm .lkl{bottom:0;max-height:max(104px,calc(100dvh - 256px))}
+@media (max-height:362px){#nvm .lkl{max-height:max(104px,calc(100dvh - 204px))}body.lklist #nvm .nvmleg{display:none}}   /* 低い横向きの一覧は、説明の帯まで置くと番号が隠れる */
 #nvm .nvmnx>.nvmnr{flex:1;min-width:0;height:56px}
 #nvm .nvmnr b{white-space:normal;font-size:14px;line-height:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-break:strict}
 #nvm .nvetb .nvmt{height:56px}#nvm .nvetb .nvmt.mn{flex-basis:50px}#nvm .nvetb .nvmt span{font-size:clamp(11px,1.6vw,12px);letter-spacing:-.03em}
@@ -3857,6 +3898,11 @@ const STAMP_SEAL   = '#C2302A';                                                /
 const NVM_OFF_ROUTE_M = 40;   // v311：道からこれより離れたら「道から◯m ほど離れています」（見本 2-15）。位置の誤差より離れているときだけ
 const NVM_PHONE_MQ = '(max-width:768px), (orientation:landscape) and (max-height:500px)';   // v345：スマホの画面（縦・横向き）。CSS の同じ条件とそろえる。これ以外（PC・タブレット）では、窓を地図の左下に出す
 const NVM_LAND_MQ = '(orientation:landscape) and (max-height:500px)';   // v346：スマホの横向き。CSS の同じ条件とそろえる。窓・頁の中身を2列に分ける（_nvCols）
+const LOOK_NAMES = ['番号', '1区間', '一覧'];   // v353：広く見ている間の見え方（右の列の札。押すたびにこの順で切り替わる）
+const LOOK_ICONS = ['lkn', 'lks', 'list'];
+/* z＝この倍率より広い間だけ簡単な見え方（短いコースでは _lkFitZ が上げる）／zSeg＝1区間ずつ見ている間の境／segMin＝見ている区間の線を、短くてもこの px 以上に見せる（足りなければ segMax の倍率まで寄せる）／sizes＝設定の「表示の大きさ」（標準・大・特大）ごとの倍率／line・halo＝線と縁の太さ px／segLine・segHalo＝見ている区間／dim＝地図を薄める濃さ／base＝重なりを数える印の大きさ px／push＝近い番号どうしを離す上限 px
+   tri・triGap・triNear＝向きの三角の大きさ・間隔・近すぎて置かない距離 px／row＝一覧の1行の高さ px／colMin＝一覧の1列の最小の幅 px／listMin＝地図を大きく見せるために一覧を低くするときの下限 px */
+const LOOK = {z: 16, zSeg: 17, segMin: 110, segMax: 19, sizes: [1, 1.22, 1.45], line: 4.6, halo: 8.2, segLine: 6.4, segHalo: 10.4, ink: '#FFF9EE', dim: .7, base: 17, push: 12, tri: 3, triGap: 72, triNear: 26, row: 30, colMin: 168, listMin: 150};
 const NVM_SEE_MIN = 40;   // v345：窓の外に残った地図が、短い辺でこの px 以上あれば、その真ん中へ場所を出す（無ければ画面の真ん中）
 const NVPC_RCOL = 68;     // v351：PC の右の柱（設定・現在地 など）の幅。印をその下へ寄せない
 const NVM_STAMP_MS = 4000;   // v308：新しいデザインで「スタンプを押しました」の札を出しておく長さ（見本 2-6「4秒で次にもどる」）
@@ -3962,6 +4008,7 @@ const LS = {
   sampleId:    'fp_sample_id',
   coverSeen:   'fp_cover_seen',   // v303：表紙を出したマップ（2回目からは出さない）
   legendOn:    'fp_legend',       // v303：見る画面で凡例を出す（'1'＝出す）
+  lookMode:    'fp_look',         // v353：広く見ている間の見え方（0＝番号・1＝1区間ずつ・2＝一覧）
   labelsOff:   'fp_labels_off',   // v346：地名とスポット名を消している（'1'＝消す）。前は開き直すと戻っていた
   offMaps:     'fp_off_maps',     // v303：圏外用に地図を取っておいたマップ    // v302：見本のマップの id（一覧で「見本」と分けるため）
   photoGc:     'fp_photo_gc',     // v349：使われていない写真と、それを見つけた時刻（GC_WAIT_MS たったら消す）
@@ -4015,6 +4062,14 @@ let hitOverlays = [];      // per-segment hit overlays — prevents segment misa
 let viaVisible  = false;   // v169：手描きの道の点（node）も見せない（オーナー指示「点は存在するが見えないものに」）。調整点は _vpVisibleAt が決める
 let _ptLevel = 0;          // v241：ポイントの見せ方（0=すべて／1=コースに入っているものだけ／2=コースの線だけ）。表示だけ・保存しない・コースを開くと 0
 let _ptHideTypes = new Set();   // v241：種類ごとに隠す（ボタンの長押しで開く設定）。LS.ptHideTypes に端末ごとに覚える
+let _lkMode = 0;           // v353：広く見ている間の見え方（LOOK_NAMES の何番目。LS.lookMode に端末ごとに覚える）
+let _lkAt = 0;             // v353：1区間ずつ：いま見ている場所（_lkStops の何番目。0＝全体）。マップを開くと 0
+let _lkZ = 16;             // v353：この倍率より広い間は簡単な見え方。コース全体が大きく入る短いコースでは、全体が見えている間は簡単な見え方になるように上げる（_lkFitZ）
+let _lkZs = 0;             // v353：1区間ずつ：短い区間を大きく寄せたとき、この倍率より広い間は簡単な見え方のまま
+let _lkPick = {};          // v353：いま濃く見せる区間 {sel, prev（スポットの id）, a, b（出発からの道のり m）, k（変わったかを見る鍵）}
+let _lkWas = false, _lkShot = false, _lkT = null;   // v353：いま簡単な見え方か／画像にする間は使わない／描き直しをまとめる
+let _lkBack = null;        // v353：簡単な見え方でスポットの窓を開いたとき、開く前の地図の場所 [中心, 倍率]。とじたら戻す
+let _lkSegH = null, _lkSegL = null, _lkMemo = null; // v353：見ている区間の線（縁と線）と、切り出した形の控え
 let _liftEat = 0;          // v351：この時刻までの「押した」は、長押しの指を離しただけなので捨てる（_eatLift。離すまでは Infinity）
 let _ptGuardUntil = 0;     // v241：長押しで開いた直後は、指を離したときの「タップ」で外側を押したことにしない（この時刻まで）
 let _declT = null;         // v243：束ね直しをまとめて1回にするための待ち（_declutterSoon）
@@ -5046,6 +5101,7 @@ function initMap() {
   _initOneHandZoom();                     // 片手で拡大縮小：ダブルタップして押したまま上下（v206）
   _ptInit();                              // ポイントの表示ボタン：押すたびに切り替え・長押しで種類（v241）
   leafMap.on('movestart', hideCtxMenu);
+  leafMap.on('dragstart zoomstart', () => { _lkBack = null; });   // v353：指で動かした・拡大したら、とじても戻さない
   leafMap.on('zoomend', () => _scheduleViewUpdate(true));   // v173：拡大縮小したあとの描き直しは1回にまとめる
   leafMap.on('zoom', _dmBaseSync);   // v279：藍・白が描かれない広さ（DM_MIN_Z より縮めた）では下地を出す
   const _dsc = document.getElementById('iDesc');
@@ -5169,7 +5225,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v352';
+const APP_VERSION = 'v353';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -6339,6 +6395,7 @@ function buildWpMarker(wp) {
   m.on('dragend', () => { _mkDrag = null; const _s=_snapCustom(m.getLatLng().lat, m.getLatLng().lng); wp.lat=_s[0]; wp.lng=_s[1]; m.setLatLng(_s); clearCache(); scheduleRouting(); });
   m.on('click', e => {
     L.DomEvent.stopPropagation(e);
+    if (_lkTap(wp)) return;   // v353：1区間ずつ見ているときは、その番号までの区間へ
     if (wp._clusterN > 1) { openClusterPicker(wp); return; }   // 束ねた印：中身から選ぶ（v189。寄っても離れない位置だと開けなかった）
     if (viewMode) { showViewInfo(wp.id); return; }
     if (wp.type === 'node') {
@@ -6372,6 +6429,7 @@ function wpIcon(wp, sz, anc) {
       html:`<div style="width:${d}px;height:${d}px;border-radius:50%;background:#444;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.55);cursor:grab"></div>`,
       iconSize:[d,d], iconAnchor:[d/2,d/2]});
   }
+  if (_lkOn()) { if (_lkPick.sel !== wp.id) return _lkIcon(wp); const d = Math.round(32 * _lkK()); sz = [d, d]; anc = [d / 2, d / 2]; }   // v353：広く見ている間は番号と点だけ（見ている場所は絵のまま）
   const t = WT.find(x=>x.v===wp.type)||WT[0];
   const m = _markInner(wp, Math.round(sz[0] * 0.6));          // S/G・歩く順の数字・種類の絵（v155）
   /* v226：スタートとゴールが同じ場所にあると印が重なって片方しか見えない。
@@ -6520,9 +6578,9 @@ function _labelRect(cx, cy, w, h, dir, off, dx){
   return {x: cx - w/2 + (dx || 0), y: cy - off - h, w: w, h: h};              // top
 }
 function _rectsArea(a, b){ return Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y)); }
-function _labelRoutePts(pt, W, H){   // 画面の中の道順の点（約10pxおき）。名札が道順を隠す量を数えるため
+function _labelRoutePts(pt, W, H, line){   // 画面の中の道順の点（約10pxおき）。名札が道順を隠す量を数えるため
   const out = []; let a = null;
-  for (const c of (_routeLineBase ? _dispCoords(_routeLineBase) : [])) {
+  for (const c of (line !== undefined ? line || [] : _routeLineBase ? _dispCoords(_routeLineBase) : [])) {
     const b = pt(c);
     if (a && !(a.x < 0 && b.x < 0) && !(a.y < 0 && b.y < 0) && !(a.x > W && b.x > W) && !(a.y > H && b.y > H)) {
       const n = Math.min(80, Math.max(1, Math.ceil(a.distanceTo(b) / 10)));
@@ -6536,7 +6594,7 @@ function _labelRoutePts(pt, W, H){   // 画面の中の道順の点（約10pxお
    空きが無いと元の向きのままだった）。隠す量：ほかの印 40・ほかの名札 30・画面の外 60（字が切れて読めなくなるので、はみ出した分は二重に数える）・ボタンと帯の下は少しでも入れば 13、3割5分を超えたら急に重く（v352。端が触れるだけでも避けるが、札どうしが大きく重なるよりは選ぶ）・地図の地名 16（どれも隠す割合に掛ける）・道順の点 0.35 */
 function _uiRects(){   // v352：地図の上に出しているボタンと帯（地図の画面の px）。名前の札をその下に入れない。回しているときは見ない
   if (!NEW_UI || _rotOn) return []; const m = leafMap.getContainer().getBoundingClientRect();
-  return [...document.querySelectorAll('#nvm>button,#nvm>.nvmseg,#nvm>.nvetb,#mobileElevBand')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height).map(r => ({x: r.left - m.left, y: r.top - m.top, w: r.width, h: r.height}));
+  return [...document.querySelectorAll('#nvm>button,#nvm>.nvmseg,#nvm>.nvetb,#nvm>.nvmleg,#nvm>.lkc,#nvm>.lkl,#mobileElevBand')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height).map(r => ({x: r.left - m.left, y: r.top - m.top, w: r.width, h: r.height}));
 }
 function autoPlaceLabels(){
   if (!leafMap || _autoLabelBusy) return 0;
@@ -6551,7 +6609,7 @@ function autoPlaceLabels(){
     wps.forEach(wp => {
       if (!wp.marker || wp.type === 'node' || wp._clusterHidden) return;                     // 束ねて隠した印は名札も無い
       const p = pt([wp.lat, wp.lng]), R = _wpIconSize(wp)[1] / 2;
-      const io = (wp.marker.options.icon || {}).options || {}, sx = io.iconSize && io.iconAnchor ? io.iconSize[0] / 2 - io.iconAnchor[0] : 0, sy = sx ? io.iconSize[1] / 2 - io.iconAnchor[1] : 0;   // v352：出発と同じ所のゴールの印は斜めにずらして出している（wpIcon）ので、見えている所で数える
+      const io = (wp.marker.options.icon || {}).options || {}, sx = io.iconSize && io.iconAnchor ? io.iconSize[0] / 2 - io.iconAnchor[0] : 0, sy = io.iconSize && io.iconAnchor ? io.iconSize[1] / 2 - io.iconAnchor[1] : 0;   // v352：出発と同じ所のゴールの印は斜めにずらして出している（wpIcon）ので、見えている所で数える
       blockers.push({x: p.x + sx - R, y: p.y + sy - R, w: R * 2, h: R * 2, of: wp});
       const tt = wp.marker.getTooltip && wp.marker.getTooltip();
       const el = tt && tt.getElement && tt.getElement();
@@ -6564,7 +6622,7 @@ function autoPlaceLabels(){
       items.push({wp: wp, cx: p.x, cy: p.y, w: w, h: h, R: R, pri: pri(wp)});
     });
     vps.forEach(v => { if (v.guide && v.marker && _vpVisibleAt(v, z)) { const p = pt([v.lat, v.lng]); blockers.push({x: p.x - 12, y: p.y - 12, w: 24, h: 24}); } });   // 分岐・注意の案内の印も隠さない
-    const road = _labelRoutePts(pt, box.x, box.y), names = _dmNameRects(pt), ui = _uiRects();
+    const road = _labelRoutePts(pt, box.x, box.y), seg = _lkOn() ? _labelRoutePts(pt, box.x, box.y, _lkSegLL()) : [], names = _dmNameRects(pt), ui = _uiRects();
     const cover = () => blockers.map(b => ({x: b.x - 4, y: b.y - 4, w: b.w + 8, h: b.h + 8})).concat(placed.concat(items.map(it => it.rect)).map(b => ({x: b.x - 2, y: b.y - 2, w: b.w + 4, h: b.h + 4})));   // 印は、角の番号の丸まで
     if (!items.length) { _dmNameShift(pt, cover(), road); return 0; }
     items.sort((a, b) => a.pri - b.pri || a.cy - b.cy);            // 大事なもの（S・G・番号の若い順）から置く
@@ -6583,17 +6641,20 @@ function autoPlaceLabels(){
         names.forEach(b => { const k = _rectsArea(r, b); if (k) cost += 4 + 16 * k / (b.w * b.h); });   // 地図の地名（v351：1＋5 から。大きい字のとき、地名が半分だけ隠れて切れ端が残った）
         let n = 0; for (const q of road) if (q.x > r.x && q.x < r.x + r.w && q.y > r.y && q.y < r.y + r.h) n++;
         cost += Math.min(5, n * 0.35);
-        if (!top || cost < top.cost) top = {cost, dir, dx, rect: r};
+        if (seg.length) { let q = 0; for (const c of seg) if (c.x > r.x - 5 && c.x < r.x + r.w + 5 && c.y > r.y - 5 && c.y < r.y + r.h + 5) q++; cost += Math.min(40, q * 4); if (inside) ui.forEach(b => { const k = _rectsArea(r, b); if (k > 8) cost += 25; }); if (_rectsArea(r, {x: 0, y: 0, w: box.x, h: box.y}) < size * .99) cost += 25; }   // v353：見ている区間の線・ボタンの下・画面の外には置かない
+        const bad = seg.length && inside && (seg.some(c => c.x > r.x && c.x < r.x + r.w && c.y > r.y && c.y < r.y + r.h) || ui.some(b => _rectsArea(r, b) > 40) || _rectsArea(r, {x: 0, y: 0, w: box.x, h: box.y}) < size * .99);
+        if (!top || cost < top.cost) top = {cost, dir, dx, rect: r, bad};
       }
       return top;
     };
     items.forEach(it => { if (it.wp._autoDir) it.at = {dir: it.wp._autoDir, dx: it.wp._autoDx || 0}; });
-    for (let k = 0; k < 2; k++) items.forEach(it => { const t = best(it); it.rect = t.rect; it.at = {dir: t.dir, dx: t.dx}; });   // 2周目：あとから置いた名札を見て直す
+    for (let k = 0; k < 2; k++) items.forEach(it => { const t = best(it); it.rect = t.rect; it.bad = t.bad; it.at = {dir: t.dir, dx: t.dx}; });   // 2周目：あとから置いた名札を見て直す
     let moved = 0;
     items.forEach(it => {
       if (it.at.dir === (it.wp._autoDir || 'top') && it.at.dx === (it.wp._autoDx || 0)) return;
       it.wp._autoDir = it.at.dir; it.wp._autoDx = it.at.dx; moved++; updateTooltip(it.wp);
     });
+    items.forEach(it => { if (it.bad) { it.wp._labelHidden = true; _syncLabelVis(it.wp); it.rect = {x: -99, y: -99, w: 0, h: 0}; } });   // v353：1区間で、見ている線・ボタンに掛からない所が無いときは出さない（名前は下の札にある）
     _dmNameShift(pt, cover(), road);   // v352：残った地名は、地名のほうを動かす
     return moved;
   } finally { _autoLabelBusy = false; }
@@ -7123,12 +7184,15 @@ function _arrivedSpot() {
   _stampTargets().forEach(w => { const d = _distM([_walkPos.lat, _walkPos.lng], [w.lat, w.lng]); if (d <= bd) { bd = d; best = w; } });
   return best;
 }
+function _upFn() {   // v350：区間ののぼり（出発からの道のり a〜b の間。v353：1区間ずつの札でも使う）
+  const E = _elevData, D = E ? _calcElevDists(E.pts) : null;
+  return (a, b) => { let u = 0; if (D) for (let k = 1; k < E.elevs.length; k++) { const g = E.elevs[k] - E.elevs[k-1], w = D[k] - D[k-1]; if (g > 0 && w > 0) u += g * Math.max(0, Math.min(b, D[k]) - Math.max(a, D[k-1])) / w; } return u; };
+}
 /* 区間ごとの目安の分数（S→①、①→②…）。番号のついたコースポイントと出発・到着の間だけ（見どころは区間の単位にしない）。
    コース沿いの距離÷歩く速さ＋登り（所要時間と同じ計算。v350）。滞在は含めない（v138） */
 function _segmentMinutes() {
   const spots = _spotsAlongRoute().filter(sp => _hasRole(sp.wp) || _isNumbered(sp.wp));
-  const out = [], E = _elevData, D = E ? _calcElevDists(E.pts) : null;
-  const up = (a, b) => { let u = 0; if (D) for (let k = 1; k < E.elevs.length; k++) { const g = E.elevs[k] - E.elevs[k-1], w = D[k] - D[k-1]; if (g > 0 && w > 0) u += g * Math.max(0, Math.min(b, D[k]) - Math.max(a, D[k-1])) / w; } return u; };   // v350：区間ののぼり
+  const out = [], up = _upFn();
   for (let i = 1; i < spots.length; i++) {
     const d = spots[i].along - spots[i-1].along;
     if (d < 20) continue;                                  // 同じ場所（往復の重なり等）は飛ばす
@@ -8673,13 +8737,13 @@ function buildSegCoordsList() { return _routeLegs().map(l => ({wpId: l.id, coord
 // ── 往復（同じ道の行き帰り）で重なる区間だけ、表示上だけ左右に振り分ける（表示専用） ──
 // データ(_lastRouteCoords)・当たり判定(allCoordsオーバーレイ)は一切変更しない。往復が無ければ素の座標をそのまま返す。
 // 規則：道路と同じく「進行方向に対して常に右側」へ寄せる（右法線=(-dy,dx)）。行きと帰りが必ず反対側になり交差しない。破線・間隔も線幅と同縮尺、折返しは半円。
-function _routeWeight(){ const z=leafMap?leafMap.getZoom():16; return Math.max(2, Math.min(10, 3 + (z-16)*1.3)) * _themeK(); } // 拡大で線を太く（テーマの太さ倍率込み・v145）
+function _routeWeight(){ if (_lkOn()) return LOOK.line * _themeK(); const z=leafMap?leafMap.getZoom():16; return Math.max(2, Math.min(10, 3 + (z-16)*1.3)) * _themeK(); } // 拡大で線を太く（テーマの太さ倍率込み・v145）
 function _routeK(){ return _routeWeight()/3; }                          // 基準ズーム16を1とする倍率（破線・間隔も同縮尺）
 /* 破線の寸法。三角は「破線の切れ目の中央」に置くので、どちらもここの数字から決まる。 */
 function _dashPeriodPx(){ return (DASH_ON + DASH_OFF) * _routeK(); }        // 破線1本ぶんの長さ
 function _dashGapCenterPx(){ return (DASH_ON + DASH_OFF / 2) * _routeK(); } // 最初の切れ目の中央
 function _routeSolidAtZoom(){ return !!leafMap && leafMap.getZoom() < ROUTE_SOLID_Z; }   // 広域は実線（v169）
-function _routeDash(){ if (_themeSolid() || _routeSolidAtZoom()) return null; const k = _routeK(); return (DASH_ON*k).toFixed(1) + ',' + (DASH_OFF*k).toFixed(1); }   // 実線のテーマなら破線なし（v145）
+function _routeDash(){ if (_themeSolid() || _routeSolidAtZoom() || _lkOn()) return null; const k = _routeK(); return (DASH_ON*k).toFixed(1) + ',' + (DASH_OFF*k).toFixed(1); }   // 実線のテーマなら破線なし（v145）
 let _dispMemo = null;   // 往復ずらし表示の計算結果（v173）。{base, z, w, dbl, out}
 function _buildDisplayCoords(coords){
   if(!_dblOn || !coords || coords.length<3 || !leafMap) return coords;
@@ -8750,7 +8814,7 @@ const RA = {z: 15, tol: 26, sig: 10, beta: 5, step: 6, off: 2.6, sw: 5, turn: 2.
 const _raTile = new Map();                       // 読んだマス（'x/y' → 中身）
 let _ra = null, _raGr = null, _raBusy = false;   // _ra＝{base, key, out, P, Q}（今のルートの寄せた結果）／_raGr＝{key, G, grid}（道のつながりの使い回し）
 function _raOn(){ return !!leafMap && leafMap.getZoom() >= RA.z && (_dmPaint() !== 'off' ? !!_dmLayer : _baseMapId === 'carto'); }   // 地理院の淡色地図（標準の地図のとき）も同じ道の位置
-function _dispCoords(base){ return _buildDisplayCoords(_raCoords(base)); }
+function _dispCoords(base){ return _lkOn() ? _raCoords(base) : _buildDisplayCoords(_raCoords(base)); }   // v353：広く見ている間は、行きと帰りを1本に
 function _raNeed(co){   // 要るマス。長いルートは、画面に見えている所だけ
   const T = new Map(), add = (la, ln) => { const t = _gvTileXY(la, ln); [[0, 0], [.05, 0], [-.05, 0], [0, .05], [0, -.05]].forEach(d => { const x = Math.floor(t[0] + d[0]), y = Math.floor(t[1] + d[1]); T.set(x + '/' + y, [x, y]); }); };
   const go = f => { for (let i = 0; i + 1 < co.length; i++) { const a = co[i], b = co[i + 1], n = Math.max(1, Math.ceil(Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) / .002)); for (let k = 0; k <= n; k++) { const la = a[0] + (b[0] - a[0]) * k / n, ln = a[1] + (b[1] - a[1]) * k / n; if (!f || f(la, ln)) add(la, ln); } } };
@@ -8766,7 +8830,7 @@ function _raCoords(base){
   if (miss.length) return base;
   try {
     if (!_raGr || _raGr.key !== key) { const O = base[0], G = _gvBuild(O, T, have.map(k => ({t: T.get(k), f: _raTile.get(k)}))), grid = new _WaGrid(RA.cell); G.S.forEach(s => grid.add(G.N[s.a], G.N[s.b], s)); _raGr = {key, G, grid}; }
-    const r = _raMatch(_raGr.G, _raGr.grid, base, _raStraight()); _ra = {base, key, out: r.out, P: r.P, Q: r.Q};
+    const r = _raMatch(_raGr.G, _raGr.grid, base, _raStraight()); _ra = {base, key, out: r.out, P: r.P, Q: r.Q, K: r.K};
   } catch(_) { _ra = {base, key, out: base, P: [], Q: []}; }
   return _ra.out;
 }
@@ -8816,7 +8880,9 @@ function _raMatch(G, grid, co, M){   // 点ごとの候補の道（と「道の�
   const line = []; way.forEach(w => { w.via.forEach(n => line.push(G.N[n])); line.push(w.c.q); });
   const thin = L.LineUtil.simplify(line.map(q => L.point(q[0], q[1])), .4).map(q => G.ll([q.x, q.y]));
   const A = [], B = []; way.forEach((w, i) => { if (S[i]) { const u = P[i - 1], v = way[i - 1].c.q, n = Math.ceil(Math.hypot(P[i][0] - u[0], P[i][1] - u[1]) / RA.step); for (let k = 1; k < n; k++) { A.push([u[0] + (P[i][0] - u[0]) * k / n, u[1] + (P[i][1] - u[1]) * k / n]); B.push([v[0] + (w.c.q[0] - v[0]) * k / n, v[1] + (w.c.q[1] - v[1]) * k / n]); } } A.push(P[i]); B.push(w.c.q); });
-  return {out: _despikeSeg(thin), P: A.map(G.ll), Q: B.map(G.ll)};
+  const K = []; let p0 = 0, l0 = 0, q0 = null;   // v353：元の道のりと、寄せた線の上の道のりの対応（区間を切り出すため）
+  way.forEach((w, i) => { if (i) p0 += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); w.via.map(n => G.N[n]).concat([w.c.q]).forEach(q => { if (q0) l0 += Math.hypot(q[0] - q0[0], q[1] - q0[1]); q0 = q; }); K.push([p0, l0]); });
+  return {out: _despikeSeg(thin), P: A.map(G.ll), Q: B.map(G.ll), K};
 }
 /* 元の道順の上の場所 → 見えている線の上の場所（back なら逆）。線から離れた場所・寄せていないときは null */
 function _raAt(lat, lng, back, maxM){
@@ -8940,9 +9006,14 @@ function _buildDirMarks(disp){
 
 /* 赤い破線（切れ端に分けたもの）と、その間の三角を描き直す。
    線そのものを切り分けているので、破線の長さはどこでもそろう。 */
-function _drawRouteBody(disp){ _drawRouteBodyInner(disp); _dmRouteSync(disp); }   // v263：閲覧モードの地図のときは朱の点線を重ねる
+function _drawRouteBody(disp){ _drawRouteBodyInner(disp); _dmRouteSync(disp); _lkSegDraw(); }   // v263：閲覧モードの地図のときは朱の点線を重ねる
 function _drawRouteBodyInner(disp){
   if (routeDirs) { leafMap.removeLayer(routeDirs); routeDirs = null; }
+  if (_lkOn()) {   // v353：広く見ている間は、1本の線と、その上の小さな三角だけ
+    if (routeLine) routeLine.setLatLngs([disp]); const T = _lkTris(disp);
+    if (T.length) routeDirs = L.polygon(T, {stroke: false, fillColor: LOOK.ink, fillOpacity: 1, interactive: false, renderer: canvasRenderer}).addTo(leafMap);
+    return;
+  }
   if (_routeSolidAtZoom()) { if (routeLine) routeLine.setLatLngs([disp]); return; }   // 広域：切れ端に分けず、三角も置かない（v169）
   const r = _buildDirMarks(disp);
   if (routeLine) routeLine.setLatLngs(r.pieces.length ? r.pieces : [disp]);
@@ -8965,8 +9036,9 @@ function _applyViewUpdate(zoomed){
   try {
     if (zoomed) {
       _customScaleWeights();
+      const fl = _lkFlip();                                   // v353：簡単な見え方⇔いつもの見え方
       _redrawRouteOffset(); _raVps();                         // 往復ずらし表示をズームに追従して再計算
-      const k = _zoomK(); if (k !== _lastZoomK) { _lastZoomK = k; refreshIcons(); wps.forEach(w => updateTooltip(w)); }   // 広域のすっきり表示（v159）
+      const k = _zoomK(); if (k !== _lastZoomK || fl) { _lastZoomK = k; refreshIcons(); wps.forEach(w => updateTooltip(w)); }   // 広域のすっきり表示（v159）
       _declutter();
       if (typeof scheduleAutoLabels === 'function') scheduleAutoLabels();
     } else if (routeLine && _routeLineBase) {
@@ -10388,6 +10460,7 @@ async function _captureMapCanvas() {
   const mapEl = document.getElementById('map');
   if (_mapBearing) { resetMapBearing(); showToast('北を上に戻して画像にします'); await new Promise(r => setTimeout(r, 400)); }   // v278：回した地図はそのまま画像にできないので
   if (_ptActive()) showToast('ポイントの表示を切り替えているので、隠したポイントは地図の画像にも写りません');   // v241：画面と同じに写る
+  if (_lkOn()) { _lkShot = true; _lkRe(); await new Promise(r => setTimeout(r, 300)); }   // v353：画像と紙には、いつもの見え方で（印の絵と名前がある）
   try {
     // ── 編集要素を一時非表示（調整点・カスタム道路はマップ画像に映さない）──
     // 撮影後の復元は finally で「正しい状態を作り直す」方式（保存値の巻き戻しはしない）
@@ -10483,6 +10556,7 @@ async function _captureMapCanvas() {
     });
     return canvas;
   } finally {
+    if (_lkShot) { _lkShot = false; _lkRe(); }   // v353
     // ── 撮影用の一時変更を元に戻す ──
     // （v84修正）以前はここで try ブロック内の const を参照していたため、
     //   復元が一切実行されず「画像保存すると調整点が消えたままになる」不具合があった。
@@ -11512,6 +11586,7 @@ function _stickerKey(p){ return _isPhotoRef(p) ? 's2:' + p.slice(PHOTO_REF.lengt
 function _stickerOf(p){ return _stickerMem.get(_stickerKey(p)) || ''; }
 function _stickerSize(){ const base = isMobile() ? 46 : 40; const d = Math.round(base * (WP_SIZES[_wpSizeIdx] || WP_SIZES[0]) * _zoomK()); return [d, d]; }   // v168：シールも広域では小さく
 function _wpIconSize(wp){
+  if (_lkOn() && wp.type !== 'node') { const d = Math.round((_lkPick.sel === wp.id ? 40 : _isNumbered(wp) || _hasRole(wp) ? 19 : 11) * _lkK()); return [d, d]; }   // v353
   if (_dmMarks() && wp.type !== 'node' && !(_stickerOn() && wp.photos && wp.photos[0] && _stickerOf(wp.photos[0]))) { const z = _wpSize(), d = Math.round(z[0] + 4 + 4) * ((_isNumbered(wp) || _hasRole(wp)) ? 1 : 0.72); return [Math.round(d), Math.round(d)]; }   // v263：札（生成りの輪ぶん +4）。名前の帯の位置に使う
   return (_stickerOn() && wp.type !== 'node' && wp.photos && wp.photos[0] && _stickerOf(wp.photos[0])) ? _stickerSize() : _wpSize();
 }
@@ -11569,19 +11644,21 @@ function _declutter(){
   const vis = list.filter(w => { w._ptHidden = !_ptShown(w); if (w._ptHidden) show(w, false); return !w._ptHidden; });
   // 優先順：S・G → 歩く順の番号（小さい順）→ 種類だけの地点
   const numOf = new Map(); wps.filter(_isNumbered).forEach((w, i) => numOf.set(w, i + 1));   // v243：番号は1回だけ数える（並べ替えで比べるたびに全部を数え直していた）
-  const pri = w => _isStart(w) ? 0 : _isGoal(w) ? 1 : _isNumbered(w) ? 10 + (numOf.get(w) || 9999) : 100000;
+  const lk = _lkOn(), pk = w => lk && (w.id === _lkPick.sel || w.id === _lkPick.prev);   // v353：見ている区間の両端は、束ねて隠さない
+  const pri = w => pk(w) ? -1 : _isStart(w) ? 0 : _isGoal(w) ? 1 : _isNumbered(w) ? 10 + (numOf.get(w) || 9999) : 100000;
   const prv = new Map(vis.map(w => [w, pri(w)]));
-  const base = _wpSize()[0], stOn = _stickerOn(), stk = stOn ? _stickerSize()[0] : base;   // v243：大きさも1回だけ求める
+  const base = lk ? LOOK.base * _lkK() : _wpSize()[0], stOn = !lk && _stickerOn(), stk = stOn ? _stickerSize()[0] : base;   // v243：大きさも1回だけ求める
   const sizeOf = w => (stOn && w.photos && w.photos[0] && _stickerOf(w.photos[0])) ? stk : base;
   const leaders = [];
   vis.slice().sort((a, b) => prv.get(a) - prv.get(b)).forEach(w => {
     const pt = leafMap.latLngToLayerPoint([w.lat, w.lng]), sw = sizeOf(w);
-    const isSG = _hasRole(w);
-    const near = leaders.find(l => l.pt.distanceTo(pt) < ((l.size + sw) / 2) * DECL_OVERLAP);
+    const isSG = _hasRole(w) || pk(w);
+    const near = leaders.find(l => l.pt.distanceTo(pt) < ((l.size + sw) / 2) * DECL_OVERLAP && !(lk && _isNumbered(w) && _hasRole(l.w)));   // v353：番号は、S・G の印の中に入れない（番号が読めなくなる）
     if (near && !isSG) { near.n++; near.ids.push(w.id); show(w, false); }   // S・G は必ず出す。束ねた中身は覚えておく（v189）
     else leaders.push({w, pt, n: 1, size: sw, ids: [w.id]});
   });
   leaders.forEach(l => { if (l.n > 1) { l.w._clusterN = l.n; l.w._clusterIds = l.ids.slice(); l.w.marker.setIcon(wpIcon(l.w)); l.w.marker.setZIndexOffset(1500); } });
+  if (lk) _lkArrange(leaders);   // v353
   vps.forEach(vp => _applyVpVis(vp, z));
 }
 function _clusterStickers(){ _declutter(); }   // 旧名（呼び出し側は据え置き）
@@ -11594,7 +11671,8 @@ function _vpEditing(){ return mode === 'via' && !viewMode && !_drawActive && !_c
 function _vpVisibleAt(vp, z){ return _vpEditing() || !!(vp && vp.guide); }
 function _applyVpVis(vp, z){
   if (!vp || !vp.marker) return;
-  const on = _vpVisibleAt(vp, z == null ? leafMap.getZoom() : z) && (_ptLevel < 2 || _vpEditing());   // v241：「線だけ」のときは案内の印も隠す（ルート調整中の点は道具なので出す）
+  const on = _vpVisibleAt(vp, z == null ? leafMap.getZoom() : z) && (_ptLevel < 2 || _vpEditing()) && !(_lkOn() && vp.guide && vp.guide.kind !== 'caution');   // v353：広く見ている間は、曲がる向きの印を休ませる（注意の印は残す）
+    // v241：「線だけ」のときは案内の印も隠す（ルート調整中の点は道具なので出す）
   try { vp.marker.setOpacity(on ? 1 : 0); } catch(_) {}
   const el = vp.marker.getElement(); if (el) el.style.pointerEvents = on ? '' : 'none';
   try { const d = vp.marker.dragging; if (d) { if (_vpEditing()) d.enable(); else d.disable(); } } catch(_) {}   // v178：「ルート調整」の間だけつまめる
@@ -11603,13 +11681,171 @@ function _syncVpEdit(){   // 道具を変えたとき：調整点の見た目と
   vps.forEach(v => { _syncVpIcon(v); _applyVpVis(v); });
 }
 /* ラベル（名札）の表示／非表示：束ねて隠した印と、保存先が無くて隠した名札の両方を見る */
-function _labelAllowedAt(wp, z){ return z >= DECL_LABEL_ALL_Z; }   // 種類や番号で分けない（v168）
+function _labelAllowedAt(wp, z){ return _lkOn() ? _lkPick.sel === wp.id : z >= DECL_LABEL_ALL_Z; }   // v353：広く見ている間は、見ている場所の名前だけ   // 種類や番号で分けない（v168）
 function _syncLabelVis(wp){
   const tt = wp.marker && wp.marker.getTooltip && wp.marker.getTooltip(); const te = tt && tt.getElement && tt.getElement();
   if (!te) return;
   const v = (wp._clusterHidden || wp._labelHidden) ? 'none' : '', back = !v && te.style.display === 'none';
   te.style.display = v;
   if (back) { try { tt.update(); } catch(_) {} }   // v350：隠れている間は幅が0なので、出すときに位置を取り直す（前は、広い範囲から寄ると名札が自分や隣の印の上に乗っていた）
+}
+
+/* ===== 広く見ている間の見え方（v353・依頼者 2026-12-29「情報が増えると iPhone で非常に見づらい。ルートもよくわからなくなる」「案1、2と3を切り替えられるようにしろ」）=====
+   スマホの見る画面で、LOOK.z より広く見ている間は、印を番号の丸と点だけ・線を太い1本・地図を薄くする。近づけると、いつもの見え方（絵の印と名前）に戻る。
+   右の列の札（番号 → 1区間 → 一覧）で、名前の見せ方を選ぶ：
+     番号＝名前は出さない／1区間＝下の札で1つずつ進み、その区間だけ濃く見せる／一覧＝名前を下に並べる
+   ・表示だけを変える。wps/vps・道順・番号・保存データ・当たり判定には触らない。作る画面・PC・埋め込み・画像と紙は、いつもの見え方のまま
+   ・線は、藍・白の道へ寄せた線（_raCoords）をそのまま使う。行きと帰りは1本に重ねる */
+function _lkCan(){ return NEW_UI && viewMode && document.body.classList.contains('nvmap') && matchMedia(NVM_PHONE_MQ).matches; }
+function _lkOn(){ if (!leafMap || _lkShot || !_lkCan()) return false; return leafMap.getZoom() < Math.max(_followOn ? LOOK.z : _lkZ, _lkMode === 1 && _lkPick.sel != null ? Math.max(LOOK.zSeg, _lkZs, document.body.classList.contains('nvnext') ? LOOK.segMax + 1 : 0) : 0); }   // 歩いている間（追いかけ中）は LOOK.z のまま＝名前と絵を見せる
+function _lkStops(){   // 歩く順の場所と、出発からの道のり（m）。出発点へ戻るコースは、最後にもう一度出発点が入る
+  const L = _routeLegs(); if (!L.length) return [];
+  const rw = routeWps(), A = _wpAlongs(rw, _lastRouteDistM), at = new Map(rw.map((w, i) => [w.id, A[i]]));
+  return [{w: L[0].a, d: L[0].own ? 0 : at.get(L[0].a.id) || 0}].concat(L.map(l => ({w: l.b, d: String(l.id).startsWith('tail:') ? _lastRouteDistM : at.get(l.b.id)}))).filter(s => s.w.type !== 'node');
+}
+function _lkK(){ return LOOK.sizes[Math.min(_labelSizeIdx, 2)] || 1; }   // 設定の「表示の大きさ」（標準・大・特大）に合わせる倍率
+function _lkText(wp){   // 丸の中の字。束ねた番号は「8·9」「8–10」、4つ以上でとびとびなら「3·9…」
+  const r = _roleOf(wp); if (r) return r === 'both' ? 'S·G' : r === 'start' ? 'S' : 'G';
+  if (!_isNumbered(wp)) return '';
+  const N = (wp._clusterIds || [wp.id]).map(id => wps.find(w => w.id === id)).filter(w => w && _isNumbered(w)).map(courseNum).sort((a, b) => a - b), k = N.length;
+  return k > 2 && N[k - 1] - N[0] === k - 1 ? N[0] + '–' + N[k - 1] : k > 3 ? N[0] + '·' + N[1] + '…' : N.join('·') || String(courseNum(wp) || '');
+}
+function _lkIcon(wp){
+  const t = _lkText(wp), dim = _lkPick.sel != null && _lkPick.prev !== wp.id ? ' dim' : '', done = t && _visits && (wp._clusterIds || [wp.id]).map(id => wps.find(w => w.id === id)).filter(w => w && (_isNumbered(w) || _hasRole(w))).every(w => _visits[w.id]) ? '<span class="wp-visited">✓</span>' : '';
+  const K = _lkK(), w = Math.round((t ? Math.max(19, 12 + [...t].reduce((q, c) => q + (/[0-9]/.test(c) ? 7 : /[SG]/.test(c) ? 8 : 5), 0)) : 11) * K), h = Math.round((t ? 19 : 11) * K);
+  return L.divIcon({className: '', iconSize: [w, h], iconAnchor: [w / 2, h / 2], html: '<div class="' + (t ? 'lk-n' + (_hasRole(wp) ? ' r' : '') : 'lk-d') + dim + '" data-wtype="' + wp.type + '" style="width:' + w + 'px">' + t + done + '</div>'});
+}
+function _lkArrange(L0){   // 近い番号どうしを少しだけ離す（スポットの場所は変えず、見せる位置だけ。LOOK.push まで）
+  const B = L0.map(l => { const ic = wpIcon(l.w), z = ic.options.iconSize, sel = l.w.id === _lkPick.sel, no = _isNumbered(l.w) || _hasRole(l.w); return {w: l.w, ic, no, x: l.pt.x, y: l.pt.y, ox: l.pt.x, oy: l.pt.y, W: z[0] + 3, H: z[1] + 3, f: sel ? .02 : _hasRole(l.w) ? .25 : 1, z: sel ? 3000 : _hasRole(l.w) ? 2600 : no ? 2200 : 1000}; });
+  const M = B.filter(o => o.no);
+  for (let k = 0; k < 40; k++) for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) {
+    const a = M[i], b = M[j], dx = b.x - a.x, dy = b.y - a.y, px = (a.W + b.W) / 2 - Math.abs(dx), py = (a.H + b.H) / 2 - Math.abs(dy); if (px <= 0 || py <= 0) continue;
+    const t = (a.f + b.f) * 2, s = Math.sign(px < py ? dx : dy) || 1, p = Math.min(px, py), q = px < py ? 'x' : 'y'; a[q] -= s * p * a.f / t; b[q] += s * p * b.f / t;
+  }
+  B.forEach(o => { let dx = o.x - o.ox, dy = o.y - o.oy; const d = Math.hypot(dx, dy), P = LOOK.push * _lkK(), k = d > P ? P / d : 1, z = o.ic.options.iconSize;
+    if (d > .6) o.ic.options.iconAnchor = [Math.round(z[0] / 2 - dx * k), Math.round(z[1] / 2 - dy * k)];
+    const c = o.w.marker.options.icon.options, n = o.ic.options; if (c.html !== n.html || String(c.iconAnchor) !== String(n.iconAnchor) || String(c.iconSize) !== String(n.iconSize)) o.w.marker.setIcon(o.ic);   // 同じ物は作り直さない（押している途中の指を取りこぼさない）
+    o.w.marker.setZIndexOffset(o.z); });
+}
+function _lkTris(d){   // 線の上の向きの三角。同じ道を戻る所は、先に通る向きだけ。1区間を見ている間は、その区間の向きを先に置く
+  const g = _lkSegLL(), G = g && g.length > 1 ? g.map(c => leafMap.latLngToLayerPoint(c)) : null, A = G ? _lkTri1(g, null) : []; return A.concat(_lkTri1(d, G));
+}
+function _lkTri1(d, skip){   // skip＝先に置いた線（この上には置かない）
+  const P = d.map(c => leafMap.latLngToLayerPoint(c)), cum = [0], sz = leafMap.getSize(), keep = [], out = [], mk = wps.filter(w => w.type !== 'node' && !w._clusterHidden).map(w => leafMap.latLngToLayerPoint([w.lat, w.lng]));
+  for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + P[i].distanceTo(P[i - 1]));
+  const len = cum[cum.length - 1]; let k = 1, last = -LOOK.triGap / 2;
+  const at = x => { x = Math.max(0, Math.min(len, x)); while (k < cum.length - 1 && cum[k] < x) k++; while (k > 1 && cum[k - 1] > x) k--; const a = P[k - 1], b = P[k], t = (x - cum[k - 1]) / (cum[k] - cum[k - 1] || 1); return L.point(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t); };
+  const near = (q, R, n, lim) => { for (let i = 1; i < n && (lim == null || cum[i] < lim); i++) if (L.LineUtil.pointToSegmentDistance(q, R[i - 1], R[i]) < 5) return true; return false; };
+  for (let x = 10; x < len - 8 && out.length < DIR_MAX; x += 8) {
+    if (x - last < LOOK.triGap) continue;
+    const q = at(x), v = leafMap.layerPointToContainerPoint(q); if (v.x < -60 || v.y < -60 || v.x > sz.x + 60 || v.y > sz.y + 60) { last = x - LOOK.triGap + 8; continue; }
+    const a = at(x - 5), b = at(x + 5), l = a.distanceTo(b); if (l < 8 || mk.some(m => m.distanceTo(q) < 17 * _lkK()) || keep.some(m => m.distanceTo(q) < LOOK.triNear) || (skip && near(q, skip, skip.length)) || near(q, P, k, x - 14)) continue;   // 曲がり角・印の下・ほかの三角のそば・もう通った道の上には置かない
+    const ux = (b.x - a.x) / l, uy = (b.y - a.y) / l, s = LOOK.tri; keep.push(q); last = x;
+    out.push([[q.x + ux * s, q.y + uy * s], [q.x - ux * s * .7 - uy * s * .74, q.y - uy * s * .7 + ux * s * .74], [q.x - ux * s * .7 + uy * s * .74, q.y - uy * s * .7 - ux * s * .74]].map(p => { const g = leafMap.layerPointToLatLng(p); return [g.lat, g.lng]; }));
+  }
+  return out;
+}
+function _lkCut(c, f0, f1){   // 線の f0〜f1（全体を1とした割合）を切り出す
+  const cum = [0]; for (let i = 1; i < c.length; i++) cum.push(cum[i - 1] + haversine(c[i - 1][0], c[i - 1][1], c[i][0], c[i][1]));
+  const T = cum[cum.length - 1], a = f0 * T, b = f1 * T, out = [], at = x => { let i = 1; while (i < cum.length - 1 && cum[i] < x) i++; const t = Math.max(0, Math.min(1, (x - cum[i - 1]) / (cum[i] - cum[i - 1] || 1))); return [c[i - 1][0] + (c[i][0] - c[i - 1][0]) * t, c[i - 1][1] + (c[i][1] - c[i - 1][1]) * t]; };
+  out.push(at(a)); c.forEach((q, i) => { if (cum[i] > a && cum[i] < b) out.push([q[0], q[1]]); }); out.push(at(b)); return out;
+}
+function _lkSegLL(){   // 見ている区間の線（画面に出している線の上で切り出す）
+  const p = _lkPick, base = _routeLineBase, tot = _lastRouteDistM; if (_lkMode !== 1 || p.sel == null || !base || base.length < 2 || !(tot > 0) || !(p.b > p.a)) return null;
+  const d = _raCoords(base).map(q => Array.isArray(q) ? q : [q.lat, q.lng]), src = _raCoords(base); if (_lkMemo && _lkMemo.src === src && _lkMemo.k === p.k) return _lkMemo.out;
+  let f = [p.a / tot, p.b / tot];
+  if (src !== base && _ra && _ra.out === src && _ra.K && _ra.K.length > 1) { const K = _ra.K, E = K[K.length - 1]; f = f.map(x => { x *= E[0]; let i = 1; while (i < K.length - 1 && K[i][0] < x) i++; const t = Math.max(0, Math.min(1, (x - K[i - 1][0]) / (K[i][0] - K[i - 1][0] || 1))); return (K[i - 1][1] + (K[i][1] - K[i - 1][1]) * t) / (E[1] || 1); }); }
+  const out = _lkCut(d, f[0], f[1]); _lkMemo = {src, k: p.k, out}; return out;
+}
+function _lkSegDraw(){   // 見ている区間を濃く、ほかを薄く
+  [_lkSegH, _lkSegL].forEach(l => { if (l) try { leafMap.removeLayer(l); } catch(_) {} }); _lkSegH = _lkSegL = null;
+  const g = _lkOn() ? _lkSegLL() : null, K = _themeK(); if (!g || g.length < 2) return;
+  const on = _dmMarks(), A = on ? _dmRouteHalo : routeCasing, B = on ? _dmRouteDots : routeLine; if (A) A.setStyle({opacity: .4}); if (B) B.setStyle({opacity: .42});
+  const o = {lineCap: 'round', lineJoin: 'round', smoothFactor: 0, interactive: false, renderer: canvasRenderer}, col = on ? (_theme && _theme.route) || '#E9603B' : LINE_STYLE.color;
+  _lkSegH = L.polyline(g, Object.assign({color: on ? LOOK.ink : '#fff', weight: LOOK.segHalo + LOOK.segLine * (K - 1)}, o)).addTo(leafMap); _lkSegL = L.polyline(g, Object.assign({color: col, weight: LOOK.segLine * K}, o)).addTo(leafMap);
+  if (routeDirs) try { routeDirs.bringToFront(); } catch(_) {}
+}
+function _lkFlip(){   // 簡単な見え方に入った・出たとき（変わったら true）
+  const on = _lkOn(); if (on === _lkWas) return false; _lkWas = on; _dmBaseSync();
+  if (!on) { wps.forEach(w => { if (w.marker) w.marker.setZIndexOffset(1000); }); if (!_dmMarks() && routeCasing) routeCasing.setStyle({opacity: .95}); }
+  return true;
+}
+function _lkRe(){   // 印・名前・線を描き直す
+  if (_lkT) { cancelAnimationFrame(_lkT); _lkT = null; } if (!leafMap) return;
+  _lkFlip(); refreshIcons(); wps.forEach(w => updateTooltip(w)); _redrawRouteOffset(); scheduleAutoLabels();
+}
+function _lkSync(){ if (_lkOn() !== _lkWas) _lkRe(); }
+function _lkSoon(){ if (!_lkT) _lkT = requestAnimationFrame(() => { _lkT = null; _lkRe(); }); }
+function _lkShown(){ return _lkMode === 1 && _lkStops().length < 2 ? 0 : _lkMode; }   // いま札に出す見え方（ルートの無いマップで「1区間」のときは「番号」）
+function _lkSet(m){   // 見え方を替える（右の列の札）
+  _lkMode = m; _lsSet(LS.lookMode, String(m)); _lkAt = _lkZs = 0; _lkBar(); _nvmLayout(); _lkRe();
+  if (!_followOn) _fitCourseToScreen();   // 歩いている間は、いま居る所から動かさない
+}
+function _lkGo(i){   // 1区間ずつ：i 番目の場所へ（0＝全体）
+  const S = _lkStops(), n = Math.max(0, Math.min(S.length - 1, i)); if (S.length < 2) return;
+  _lkAt = n; _lkZs = 0; _lkBar(); _nvmLayout(); const g = _lkSegLL();
+  if (!n || !g) { _lkRe(); if (!n) _fitCourseToScreen(); return; }
+  const land = matchMedia(NVM_LAND_MQ).matches, h = parseFloat(getComputedStyle(document.body).getPropertyValue('--nvp')) || 0, b = L.latLngBounds(g).extend([S[n].w.lat, S[n].w.lng]), tl = land ? [30, 56] : [66, 100], br = land ? [130, h + 26] : [92, h + 34];
+  let len = 0, mz = 16; for (let k = 1; k < g.length; k++) len += haversine(g[k - 1][0], g[k - 1][1], g[k][0], g[k][1]);
+  while (mz < LOOK.segMax && len / (156543.03 * Math.cos(g[0][0] * Math.PI / 180) / Math.pow(2, mz)) < LOOK.segMin * _lkK()) mz++;   // 短い区間は、印に隠れない長さになるまで寄せる
+  const nz = Math.min(mz, leafMap.getBoundsZoom(b, false, L.point(tl[0] + br[0], tl[1] + br[1]))) + 1; _lkZs = Math.max(nz, leafMap.getZoom() + 1); _lkRe();   // 広い所へ戻るときも、動き終わるまでは簡単な見え方のまま（前は、動く間だけ絵の印と名前が出た）
+  leafMap.once('moveend', () => { if (_lkAt === n && leafMap.getZoom() < nz) _lkZs = nz; });
+  leafMap.fitBounds(b, {paddingTopLeft: tl, paddingBottomRight: br, maxZoom: mz});
+}
+function _lkFitZ(b, x, y){ _lkZ = Math.max(LOOK.z, Math.min(17, leafMap.getBoundsZoom(b, false, L.point(x, y))) + 1); }
+function _lkListFit(){   // 一覧：少し低くすれば地図を1段大きく見せられるなら、低くする（残りは中で上下に動かして見る）
+  const S = document.body.style; S.removeProperty('--lkh'); if (!document.body.classList.contains('lklist') || matchMedia(NVM_LAND_MQ).matches) return;
+  const h0 = document.querySelector('#nvm .lkl').offsetHeight, nh = parseFloat(S.getPropertyValue('--nvnh')) || 0, rt = L.latLngBounds(wps.filter(_onRouteOf).concat(vps).map(w => [w.lat, w.lng])); if (!rt.isValid()) return;
+  const Z = h => Math.min(17, leafMap.getBoundsZoom(rt, false, L.point(80, h + nh + 60))), z0 = Z(h0);
+  if (Z(LOOK.listMin) > z0) { let h = h0; while (h > LOOK.listMin && Z(h) === z0) h -= 6; S.setProperty('--lkh', Math.max(LOOK.listMin, h) + 'px'); }
+  _nvmLayout();
+}
+function _lkNudge(){   // 開いたとき：番号が右の列の札や下の帯の下に隠れるなら、余りの分だけ地図を上下にずらす
+  const U = _uiRects(), P = wps.filter(w => _hasRole(w) || _isNumbered(w)).map(w => leafMap.latLngToContainerPoint([w.lat, w.lng])); if (!P.length) return;
+  const W = leafMap.getSize(), B = U.filter(r => r.w < W.x / 3), foot = Math.min(W.y, ...U.filter(r => r.w >= W.x / 3).map(r => r.y)), y0 = Math.min(...P.map(p => p.y)), y1 = Math.max(...P.map(p => p.y));
+  const hit = d => P.filter(p => p.y + d > foot - 9 || B.some(r => p.x > r.x - 9 && p.x < r.x + r.w + 9 && p.y + d > r.y - 9 && p.y + d < r.y + r.h + 9)).length; let best = 0, n = hit(0);
+  for (let k = 8; n && k < 240; k += 8) for (const d of [k, -k]) if (y0 + d > 20 && y1 + d < foot - 20 && hit(d) < n) { n = hit(d); best = d; }
+  if (best) leafMap.panBy([0, -best], {animate: false});
+}
+function _lkShort(bh){   // 1区間：下の札が高くて「現在地」が右の列の札に重なる画面（小さい iPhone の「特大」など）では、札の説明を省く
+  const B = document.body.classList; B.remove('lkshort'); if (!B.contains('lkcard') || matchMedia(NVM_LAND_MQ).matches) return;
+  const q = x => document.querySelector('#nvm ' + x), nh = B.contains('nvnext') ? q('.nvmnx').offsetHeight : 0; if (innerHeight - bh - nh - q('.lkc').offsetHeight - 8 - q('.nvm-here').offsetHeight < q('.nvm-look').getBoundingClientRect().bottom + 6) B.add('lkshort');
+}
+function _lkMore(){ const g = document.querySelector('#nvm .lkl .g'); if (g) g.classList.toggle('more', g.scrollHeight - g.scrollTop - g.clientHeight > 4); }   // 一覧に続きがあるか
+function _lkTap(wp){   // 1区間ずつ：番号を押すと、そこまでの区間へ。見ている番号・黄の点は、いつものスポットの窓
+  if (!_lkOn() || !document.body.classList.contains('lkcard')) return false;
+  const S = _lkStops(); if (S[_lkAt] && S[_lkAt].w === wp) return false;
+  let i = S.findIndex(s => s.w === wp); if (i < 0) return false;
+  if (!i && _lkAt === S.length - 2 && S[S.length - 1].w === wp) i = S.length - 1;   // 出発点へ戻るコースの、最後の区間
+  _lkGo(i); return true;
+}
+function _lkBar(){   // 右の列の札・1区間の札・名前の一覧の中身を、今の様子に合わせる
+  const m = document.getElementById('nvm'), c = m && m.querySelector('.lkc'), l = m && m.querySelector('.lkl'); if (!l) return;
+  const B = document.body.classList, can = _lkCan() && !B.contains('nvpick') && wps.some(w => w.type !== 'node'), guide = B.contains('nvnext'), land = matchMedia(NVM_LAND_MQ).matches;
+  const S = can && _lkMode === 1 ? _lkStops() : [], ok = !!_routeWpAt && _routeWpAt.co === _lastRouteCoords && _lastRouteDistM > 0;   // ok＝道順がもう引けている
+  _lkAt = Math.max(0, Math.min(S.length - 1, _lkAt));
+  let i = _lkAt, nx = null; if (guide && S.length) { nx = nextSpotInfo(); if (nx) { i = S.reduce((b, s, k) => s.w === nx.wp && (b < 0 || Math.abs(s.d - nx.along) < Math.abs(S[b].d - nx.along)) ? k : b, -1); if (i > 0 && i !== _lkAt) { _lkAt = i; _lkZs = 0; } } }   // 案内中は次のスポットまで。位置がまだ分からない・使えないときは、自分で選んだ区間のまま
+  const p = i > 0 ? {sel: S[i].w.id, prev: S[i - 1].w.id, a: S[i - 1].d, b: S[i].d} : {}; p.k = [i, p.sel, p.a, p.b, ok].join('|');
+  const chg = p.k !== _lkPick.k; _lkPick = p; if (chg) _lkSoon();
+  document.body.style.setProperty('--lkk', _lkK());
+  const card = S.length > 1 && !(guide && (nx || land)), list = can && _lkMode === 2 && !(guide && land); B.toggle('lkcard', card); B.toggle('lklist', list);
+  { const b = m.querySelector('.nvm-look'), k = can ? _lkShown() : _lkMode; if (b.dataset.v !== String(k)) { b.dataset.v = k; b.innerHTML = _nvI(LOOK_ICONS[k], 24) + '<span>' + LOOK_NAMES[k] + '</span>'; b.setAttribute('aria-label', '見え方：' + LOOK_NAMES[k] + '（押すと切り替え）'); } }
+  const put = (e, h) => { if (e._k !== h) { e._k = h; e.innerHTML = h; } };
+  if (card) {
+    const s = S[i].w, d = i ? S[i].d - S[i - 1].d : 0, nm = _nvmSpName(s), ph = (s.photos || []).filter(Boolean).length, tx = (s.desc || '').trim().replace(/\s*\n\s*/g, ' '), up = i && ok ? _upFn()(S[i - 1].d, S[i].d) : 0;
+    const sub = !ok ? '' : i ? '前<span class="w">のスポット</span>から ' + _fmtDistM(d) + '・約' + Math.max(1, Math.round(d / 1000 / _walkSpeed() * 60 + up / 100 * CLIMB_MIN_PER_100M)) + '分' : '全体 ' + _nvmMeta(false).replace(/・\d+か所$/, '');
+    // 説明の「…」を1つに束ねるのは、Safari が「 のすぐ後ろで折るため
+    const n = _isGoal(s) && i ? 'G' : _isStart(s) ? 'S' : String(courseNum(s) || '');
+    put(c, '<button type="button" class="t" data-m="lkopen" data-v="' + escHtml(String(s.id)) + '"><i class="' + (_hasRole(s) ? 'r' : '') + '">' + n + '</i><span><b class="nvnm' + (nm.length > 13 ? ' s' : '') + '">' + _nvNm(nm.replace(/\s*\n\s*/g, ' ')) + '</b><small>' + (sub || '&nbsp;') + '</small></span></button>'
+      + '<button type="button" class="a" data-m="lkprev" aria-label="前の区間"' + (i ? '' : ' disabled') + '>' + _nvI('chevl', 22, 2.6) + '</button><button type="button" class="a" data-m="lknext" aria-label="次の区間"' + (i < S.length - 1 ? '' : ' disabled') + '>' + _nvI('chev', 22, 2.6) + '</button>'
+      + (tx || ph ? '<p data-m="lkopen" data-v="' + escHtml(String(s.id)) + '">' + (tx ? _nvPhr(tx.slice(0, 90)).map(x => /[「『（\x28]/.test(x) && x.length < 17 ? '<span class="nvkb">' + escHtml(x) + '</span>' : escHtml(x)).join('<wbr>') : '写真が' + ph + '枚あります') + '<em>くわしく</em></p>' : ''));
+    const q = c.querySelector('small'), k = q.textContent + '|' + c.offsetWidth + '|' + _lkK(); if (q._k !== k && c.offsetWidth) { q._k = k; q.className = q.style.fontSize = ''; if (q.scrollWidth > q.clientWidth + 1) q.className = 'n'; for (let f = 12.5 * _lkK(); f > 12.5 && q.scrollWidth > q.clientWidth + 1; f -= .5) q.style.fontSize = f + 'px'; }   // 入らない幅では「のスポット」を省き、まだ入らなければ字を縮める
+  }
+  if (list) {
+    const W = _nvmSpots().filter(_ptShown), A = W.filter(w => _hasRole(w) || _isNumbered(w)).concat(W.filter(w => !_hasRole(w) && !_isNumbered(w))), n = Math.max(_lkK() > 1.3 ? 1 : 2, Math.floor((innerWidth - 24) / LOOK.colMin / _lkK()));
+    put(l, '<h3>' + escHtml(ok ? _nvmMeta(false) : A.length + 'か所') + '</h3><div class="g" style="--c:' + n + ';--h:' + Math.round(LOOK.row * _lkK()) + 'px">' + A.map(w => { const t = _hasRole(w) || _isNumbered(w) ? _roleOf(w) === 'both' ? 'S·G' : _nvmNum(w) : '', nm = _nvmSpName(w).replace(/\s*\n\s*/g, ' ');
+      return '<button type="button" data-m="lkopen" data-v="' + escHtml(String(w.id)) + '"><i class="' + (_hasRole(w) ? 'r' : t ? '' : 'y') + (_visits[w.id] && t ? ' ok' : '') + '">' + t + '</i><span' + (nm.length > 11 ? ' class="s"' : '') + '>' + _nvNm(nm) + '</span></button>'; }).join('') + '</div>');
+  }
 }
 
 /* ===== ポイントの表示（v241・オーナー指示「表示されているポイントを非表示にするボタン」）=====
@@ -12346,7 +12582,7 @@ function _dmNameRects(pt){
 }
 const DM_DOT_SHRINK = {z: 16, per: 0.3, min: 0.3};     // v271→v272：広く映すほど点を小さく・間隔を狭く（z16 より寄ったら DM_DOT のまま。1段広くなるごとに 30% 小さく、最小 30%。オーナー「もっと点が細かくてもいい」「もっと細かく、密度を増やせ」）
 function _dmDotAt(z){ const f = Math.max(DM_DOT_SHRINK.min, 1 - Math.max(0, DM_DOT_SHRINK.z - z) * DM_DOT_SHRINK.per); return {halo: DM_DOT.halo * f, dot: DM_DOT.dot * f, step: +(DM_DOT.step * f).toFixed(2)}; }
-const DM_DOT = {halo: 10, dot: 6, step: 9};    // 道順の点（直径 px）と間隔。点のまわりに白の縁。v270：縁の直径＞間隔で縁どうしが重なり、1本の道につながって見える（前は 12・7・15。オーナー「見づらい、密度を上げてつながっている感じを」）
+const DM_DOT = {halo: 8.6, dot: 5, step: 7.6};    // 道順の点（直径 px）と間隔。v353：少し細く（前は 10・6・9。依頼者 2026-12-29「ルートの線をもう少しだけ細くしろ」）。点のまわりに白の縁。v270：縁の直径＞間隔で縁どうしが重なり、1本の道につながって見える（前は 12・7・15。オーナー「見づらい、密度を上げてつながっている感じを」）
 let _dmRouteHalo = null, _dmRouteDots = null;
 function _dmOn(){ return !!_dmLayer; }
 /* v279：藍・白のときは下地の地図（いつもの地図）を見せず、地図の地をその町の地の色で塗る。
@@ -12367,9 +12603,10 @@ function _dmBaseSync(){
   if (!leafMap) return;
   const hide = !!_dmLayer && !_dmNetFail && Math.round(leafMap.getZoom()) >= DM_MIN_Z;
   const set = (l, o) => { if (l && l.options.opacity !== o) l.setOpacity(o); };
-  set(_baseTileLayer, hide ? 0 : 1);
-  set(_labelTileLayer, hide ? 0 : (OVERLAY_ALPHAS[_overlayAlphaIdx] || OVERLAY_ALPHAS[1]));
-  leafMap.getContainer().style.backgroundColor = _dmLayer && Math.round(leafMap.getZoom()) >= DM_MIN_Z ? _dmCol().ground : '';   // v350：圏外で取れなかったマスも、灰色でなく地図の地の色
+  const dim = _lkOn() ? LOOK.dim : 1, box = leafMap.getContainer();   // v353：広く見ている間は、地図を少し薄くして線を目立たせる。層ごと透かすと、Safari では動かした後に上や左の端が切れるので、1マスずつ透かす（.lkdim）
+  box.classList.toggle('lkdim', dim < 1); box.style.setProperty('--lkd', dim); set(_baseTileLayer, hide ? 0 : 1); set(_dmLayer, 1);
+  set(_labelTileLayer, hide ? 0 : OVERLAY_ALPHAS[_overlayAlphaIdx] || OVERLAY_ALPHAS[1]);
+  leafMap.getContainer().style.backgroundColor = _dmLayer && Math.round(leafMap.getZoom()) >= DM_MIN_Z ? _dmCol().ground : dim < 1 ? '#FBF6EA' : '';   // v350：圏外で取れなかったマスも、灰色でなく地図の地の色
 }
 function _dmMarks(){ return _dmStyle !== 'off' && !document.body.classList.contains('embed'); }   // v263：札と名前の帯（オーナー指示で編集モードも。いつもの地図を選んだときだけ前の印）
 function _dmRouteSync(disp){       // 新しいデザインのときは今の線を見えなくして、表示用の座標で朱の点線を重ねる（当たり判定・データは触らない）
@@ -12383,18 +12620,20 @@ function _dmRouteSync(disp){       // 新しいデザインのときは今の線
     if (routeDirs) routeDirs.setStyle({opacity: 1, fillOpacity: 1, color: '#fff', fillColor: LINE_STYLE.color});
     return;
   }
-  const d = disp || _dispCoords(_routeLineBase);
+  const d = disp || _dispCoords(_routeLineBase), lk = _lkOn();
   if (routeLine) routeLine.setStyle({opacity: 0});
   if (routeCasing) routeCasing.setStyle({opacity: 0});
   if (routeDirs) {   // 向きの三角：編集では朱に生成りの縁で残す（道順の向きを確かめるため）。閲覧では点線だけ
-    if (viewMode) routeDirs.setStyle({opacity: 0, fillOpacity: 0});
+    if (lk) {} else if (viewMode) routeDirs.setStyle({opacity: 0, fillOpacity: 0});
     else { routeDirs.setStyle({opacity: 1, fillOpacity: 1, color: '#F7EEDC', fillColor: (_theme && _theme.route) || '#E9603B'}); }   // v321
   }
   const P = _dmDotAt(leafMap.getZoom());   // v271：縮尺に合わせた点の大きさと間隔
   const _dmCol = (_theme && _theme.route) || '#E9603B', _dmK = _themeK();   // v321：線の色・太さ（見本 3-16）
-  const st = {lineCap: 'round', lineJoin: 'round', smoothFactor: 0, interactive: false, renderer: canvasRenderer, dashArray: _themeSolid() ? null : '0,' + Math.round(P.step * _dmK), opacity: 1};
-  if (!_dmRouteHalo) _dmRouteHalo = L.polyline(d, Object.assign({}, st, {color: '#F7EEDC', weight: P.halo + P.dot * (_dmK - 1)})).addTo(leafMap); else { _dmRouteHalo.setStyle({weight: P.halo + P.dot * (_dmK - 1), dashArray: st.dashArray}); _dmRouteHalo.setLatLngs(d); }
-  if (!_dmRouteDots) _dmRouteDots = L.polyline(d, Object.assign({}, st, {color: _dmCol, weight: P.dot * _dmK})).addTo(leafMap); else { _dmRouteDots.setStyle({color: _dmCol, weight: P.dot * _dmK, dashArray: st.dashArray}); _dmRouteDots.setLatLngs(d); }
+  const st = {lineCap: 'round', lineJoin: 'round', smoothFactor: 0, interactive: false, renderer: canvasRenderer}, dash = _themeSolid() || lk ? null : '0,' + Math.round(P.step * _dmK);
+  const H = {color: lk ? LOOK.ink : '#F7EEDC', weight: lk ? LOOK.halo + LOOK.line * (_dmK - 1) : P.halo + P.dot * (_dmK - 1), dashArray: dash, opacity: 1}, D = {color: _dmCol, weight: (lk ? LOOK.line : P.dot) * _dmK, dashArray: dash, opacity: 1};   // v353：広く見ている間は、点でなく1本の線
+  if (!_dmRouteHalo) _dmRouteHalo = L.polyline(d, Object.assign({}, st, H)).addTo(leafMap); else { _dmRouteHalo.setStyle(H); _dmRouteHalo.setLatLngs(d); }
+  if (!_dmRouteDots) _dmRouteDots = L.polyline(d, Object.assign({}, st, D)).addTo(leafMap); else { _dmRouteDots.setStyle(D); _dmRouteDots.setLatLngs(d); }
+  if (routeDirs && lk) { try { routeDirs.bringToFront(); } catch(_) {} }
   if (routeDirs && !viewMode) { try { routeDirs.bringToFront(); } catch(_) {} }
 }
 function _dmBadgeIcon(wp, sz, anc, stamp){   // 札：生成りの丸・藍の縁・藍の絵。歩く順とスタート・ゴールは大きい札、立ち寄り先は小さい札で縁は山吹
@@ -14745,15 +14984,21 @@ function _fitCourseToScreen(data){
   if(pts.length>=2){
     const b=L.latLngBounds(pts); const ctr=b.getCenter();
     _resetBounds();                                                     // v350：位置を合わせてから範囲を付ける（先に付けると、地図を範囲の中へ戻す動きが残って、開いた場所がずれた）
-    const land = NEW_UI && matchMedia(NVM_LAND_MQ).matches, bh = land && (document.getElementById('mobileElevBand') || {}).offsetHeight || 76;   // v346：横向きは、下の高低差の帯と右の札の分を空ける（帯がまだ出ていなければ 76）
+    _lkListFit();   // v353
+    const land = NEW_UI && matchMedia(NVM_LAND_MQ).matches, bh = land && Math.max((document.getElementById('mobileElevBand') || {}).offsetHeight || 0, document.body.classList.contains('lklist') ? document.querySelector('#nvm .lkl').offsetHeight : 0) || 76;   // v346：横向きは、下の高低差の帯と右の札の分を空ける（帯がまだ出ていなければ 76）。v353：名前の一覧も
     const nvp = !land && NEW_UI && matchMedia(NVM_PHONE_MQ).matches && parseFloat(getComputedStyle(document.body).getPropertyValue('--nvp')) || 0;   // v352：縦の画面も、上のボタンと下の帯・道具の分を空ける（前は一番下のスポットが帯に隠れた）
-    let fb = b, L0 = 40, R0 = 40;
+    let fb = b, L0 = 40, R0 = 40, T0 = 72;
     if (nvp) {   // 大きさ（ズーム）は前と同じを保つ。全部を入れると1段小さくなる小さい iPhone では、歩く道が入るなら、道から離れたスポットを外す。横は、大きさが変わらなければ右のボタンの列も空ける
       const rt = L.latLngBounds(wps.filter(w => _onRouteOf(w)).concat(vps).map(w => [w.lat, w.lng])), Z = (q, x, y) => Math.min(17, leafMap.getBoundsZoom(q, false, L.point(x, y))), y = nvp + 94;
-      if (rt.isValid() && Z(b, 80, y) < Z(b, 80, 80) && Z(rt, 80, y) > Z(b, 80, y)) fb = rt;
-      if (Z(fb, 102, y) === Z(fb, 80, y)) { L0 = 26; R0 = 76; }
+      if (rt.isValid() && (viewMode ? Z(rt, 80, y) > Z(b, 80, y) || Z(rt, 80, y - 40) > Z(b, 80, y - 40) : Z(b, 80, y) < Z(b, 80, 80) && Z(rt, 80, y) > Z(b, 80, y))) fb = rt;   // v353：見る画面では、いつも歩く道の大きさに合わせる（道から遠いスポットに引っぱられて、ルートが小さくならないように）
+      const y2 = viewMode && Z(fb, 80, y - 40) > Z(fb, 80, y) ? y - 40 : y; if (y2 < y) T0 = 32;   // v353：上の空きを詰めれば1段大きく見せられるとき（もどる・設定の札は左右の角だけ）
+      if (Z(fb, 102, y2) === Z(fb, 80, y2)) { L0 = 26; R0 = 76; }
+      else if (viewMode && Z(fb, 78, y2) === Z(fb, 80, y2)) { L0 = 14; R0 = 64; }   // v353：左の余りを詰めて、右のボタンの列の下に出発点が隠れないように
     }
-    leafMap.fitBounds(fb, Object.assign({maxZoom:17, animate:false}, land ? {paddingTopLeft: [24, 22], paddingBottomRight: [130, bh + 18]} : nvp ? {paddingTopLeft: [L0, 72], paddingBottomRight: [R0, nvp + 22]} : {padding:[40,40]})); // コース全体を画面に収める
+    if (land && viewMode) { const rt = L.latLngBounds(wps.filter(_onRouteOf).concat(vps).map(w => [w.lat, w.lng])), Z = q => leafMap.getBoundsZoom(q, false, L.point(154, bh + 40)); if (rt.isValid() && Z(rt) > Z(b)) fb = rt; }   // v353：横向きも歩く道の大きさに合わせる
+    _lkFitZ(fb, land ? 154 : L0 + R0, land ? bh + 40 : T0 + nvp + 22);   // v353
+    leafMap.fitBounds(fb, Object.assign({maxZoom:17, animate:false}, land ? {paddingTopLeft: [24, 22], paddingBottomRight: [130, bh + 18]} : nvp ? {paddingTopLeft: [L0, T0], paddingBottomRight: [R0, nvp + 22]} : {padding:[40,40]})); // コース全体を画面に収める
+    _lkSync(); if (viewMode && (nvp || land)) _lkNudge();               // v353
     _setAnchor(ctr.lat, ctr.lng, true);                                 // 5kmパン範囲はコース中心基準
   } else if(pts.length===1){
     _resetBounds(); leafMap.setView(pts[0], 16, {animate:false});
@@ -14846,6 +15091,7 @@ function loadCourseData(data) {
     _custSet(_custOf(data));   // 手描きの道：このマップの分だけ（v346）
     try{ _renderCustom(); }catch(_){}
 
+    _lkAt = 0; _lkBar(); _nvmLayout();   // v353：下の札・一覧の高さを決めてから、広さを合わせる
     // 読込時は保存状態（中心・倍率）に依存せず、毎回コース全体を画面にフィット
     _fitCourseToScreen(data);
 
@@ -15216,7 +15462,7 @@ function _nvHowDoc(){   // v350：入口の設定から開く「アプリの使�
 function _nvDocHtml(){ const d = _nvDocKey === 'howto' ? _nvHowDoc() : _NV_DOCS[_nvDocKey] || ['', '']; return _nvHead(d[0]) + '<div class="nvb"><div class="nvdoc">' + d[1] + '</div></div>'; }
 /* ── v303：見る画面（スマホ・新しい画面）。地図の上の札（もどる・圏外・設定・記録・情報・すべて・北を上・現在地）、
    下の板（高低差の帯＋次の行）、設定のシート（2-17）、表紙（1-2）。見た目と位置は見本のまま。中の動きは今の関数を呼ぶだけ ── */
-Object.assign(NV_ICON, {"stamp": "<path d=\"M21 17.85h-18c0 -4.05 1.421 -4.05 3.79 -4.05c5.21 0 1.21 -4.59 1.21 -6.8a4 4 0 1 1 8 0c0 2.21 -4 6.8 1.21 6.8c2.369 0 3.79 0 3.79 4.05z\"/><path d=\"M5 21h14\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v6\"/><circle cx=\"12\" cy=\"7.6\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/>", "pts": "<path d=\"M8.5 20s-5-4.5-5-9a5 5 0 0 1 10 0c0 4.5-5 9-5 9z\"/><circle cx=\"8.5\" cy=\"11\" r=\"1.7\" fill=\"currentColor\"/><path d=\"M18 21s-3.4-3-3.4-6.1a3.4 3.4 0 0 1 6.8 0c0 3.1-3.4 6.1-3.4 6.1z\"/><circle cx=\"18\" cy=\"14.9\" r=\"1.2\" fill=\"currentColor\"/>", "follow": "<path d=\"M3 11l19 -9l-9 19l-2 -8z\"/>", "walk": "<circle cx=\"13\" cy=\"4.5\" r=\"1.8\"/><path d=\"M10 21l2-6 3 3v3\"/><path d=\"M8 11l3-3 3 1 2 3\"/><path d=\"M11 8l-1 5\"/>", "compass": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15.5 8.5l-2 5-5 2 2-5z\"/>", "cloud": "<path d=\"M7 18h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 18z\"/><path d=\"M12 11v5\"/><path d=\"M9.8 13.8L12 16l2.2-2.2\"/>", "list": "<path d=\"M9 6h11\"/><path d=\"M9 12h11\"/><path d=\"M9 18h11\"/><circle cx=\"4.5\" cy=\"6\" r=\"1\" fill=\"currentColor\"/><circle cx=\"4.5\" cy=\"12\" r=\"1\" fill=\"currentColor\"/><circle cx=\"4.5\" cy=\"18\" r=\"1\" fill=\"currentColor\"/>", "pin": "<path d=\"M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/>", "home": "<path d=\"M4 11l8-7 8 7\"/><path d=\"M6 10v10h12V10\"/>", "shield": "<path d=\"M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z\"/>", "doc": "<path d=\"M6 3h12v18H6z\"/><path d=\"M9 8h6\"/><path d=\"M9 12h6\"/><path d=\"M9 16h4\"/>", "cu": "<path d=\"M6 15l6-6 6 6\"/>", "cd": "<path d=\"M6 9l6 6 6-6\"/>"});
+Object.assign(NV_ICON, {"stamp": "<path d=\"M21 17.85h-18c0 -4.05 1.421 -4.05 3.79 -4.05c5.21 0 1.21 -4.59 1.21 -6.8a4 4 0 1 1 8 0c0 2.21 -4 6.8 1.21 6.8c2.369 0 3.79 0 3.79 4.05z\"/><path d=\"M5 21h14\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v6\"/><circle cx=\"12\" cy=\"7.6\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/>", "pts": "<path d=\"M8.5 20s-5-4.5-5-9a5 5 0 0 1 10 0c0 4.5-5 9-5 9z\"/><circle cx=\"8.5\" cy=\"11\" r=\"1.7\" fill=\"currentColor\"/><path d=\"M18 21s-3.4-3-3.4-6.1a3.4 3.4 0 0 1 6.8 0c0 3.1-3.4 6.1-3.4 6.1z\"/><circle cx=\"18\" cy=\"14.9\" r=\"1.2\" fill=\"currentColor\"/>", "follow": "<path d=\"M3 11l19 -9l-9 19l-2 -8z\"/>", "walk": "<circle cx=\"13\" cy=\"4.5\" r=\"1.8\"/><path d=\"M10 21l2-6 3 3v3\"/><path d=\"M8 11l3-3 3 1 2 3\"/><path d=\"M11 8l-1 5\"/>", "compass": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15.5 8.5l-2 5-5 2 2-5z\"/>", "cloud": "<path d=\"M7 18h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 18z\"/><path d=\"M12 11v5\"/><path d=\"M9.8 13.8L12 16l2.2-2.2\"/>", "chevl": "<path d=\"M15 6l-6 6 6 6\"/>", "lkn": "<circle cx=\"12\" cy=\"12\" r=\"8.6\"/><path d=\"M10.2 9.6l2.4-1.7v8.2\"/>", "lks": "<circle cx=\"5\" cy=\"18\" r=\"2.4\"/><circle cx=\"19\" cy=\"6\" r=\"2.4\"/><path d=\"M8.2 17.2c5.6-1 1.6-9.2 7.4-10.4\" stroke-width=\"3.4\"/>", "list": "<path d=\"M9 6h11\"/><path d=\"M9 12h11\"/><path d=\"M9 18h11\"/><circle cx=\"4.5\" cy=\"6\" r=\"1\" fill=\"currentColor\"/><circle cx=\"4.5\" cy=\"12\" r=\"1\" fill=\"currentColor\"/><circle cx=\"4.5\" cy=\"18\" r=\"1\" fill=\"currentColor\"/>", "pin": "<path d=\"M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/>", "home": "<path d=\"M4 11l8-7 8 7\"/><path d=\"M6 10v10h12V10\"/>", "shield": "<path d=\"M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z\"/>", "doc": "<path d=\"M6 3h12v18H6z\"/><path d=\"M9 8h6\"/><path d=\"M9 12h6\"/><path d=\"M9 16h4\"/>", "cu": "<path d=\"M6 15l6-6 6 6\"/>", "cd": "<path d=\"M6 9l6 6 6-6\"/>"});
 const NVM_LOOK = {"aizome": "data:image/jpeg;base64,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", "kinari": "data:image/jpeg;base64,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", "off": "data:image/jpeg;base64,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"};   // 設定の「マップの見た目」の小さな絵（見本の地図から切り出した 228×120）
 Object.assign(NV_ICON, {"send": "<path d=\"M12 15V4\"/><path d=\"M8 8l4-4 4 4\"/><path d=\"M5 13v6h14v-6\"/>", "route": "<circle cx=\"6\" cy=\"18\" r=\"2\"/><circle cx=\"18\" cy=\"6\" r=\"2\"/><path d=\"M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6\"/>"});   // v304
 Object.assign(NV_ICON, {"camera": "<path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "start": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M10 8.5l5 3.5-5 3.5z\" fill=\"currentColor\"/>"});   // v305
@@ -15257,12 +15503,14 @@ function _nvmInit(){
     + '<div class="nvmoff" role="status">' + _nvI('cloud', 20) + '<b>圏外</b></div>'
     + T('nvm-r nvm-set', 'gear', '設定', 'set') + T('nvm-r nvm-pub eo', 'share', '公開', 'pub') + T('nvm-r nvm-rec vo', 'stamp', '記録', 'rec') + T('nvm-r nvm-info vo', 'info', '情報', 'info')
     + T('nvm-r nvm-pts', 'pts', 'すべて', 'pts', ' aria-label="スポットの出し方（押すと切り替え・長押しで種類を選ぶ）"')
+    + T('nvm-r nvm-look vo', 'lkn', '番号', 'look')   // v353：広く見ている間の見え方
     + T('nvm-r nvm-rot vo', 'compass', '北を上', 'rot', ' hidden')
     + T('nvm-r nvm-here', 'follow', '現在地', 'here', ' aria-pressed="false"')
     + T('nvm-r nvm-undo eo', 'undo', '取り消し', 'undo') + T('nvm-r nvm-redo eo', 'redo', 'やり直し', 'redo')   // v313：作る画面だけ
     + '<div class="nvetb eo" role="toolbar" aria-label="道具">' + T('in', 'pin', 'スポット', 'tool', ' data-v="wp"') + T('in', 'route', '線を描く', 'tool', ' data-v="draw"') + T('in', 'via', 'ルート調整', 'tool', ' data-v="via"') + T('in', 'pen', '道を足す', 'tool', ' data-v="custom"') + T('in mn', 'dots', 'メニュー', 'menu') + '</div>'
     + '<div class="nvehint eo" role="status" hidden></div>'
     + '<div class="nvmleg" hidden></div>'
+    + '<div class="lkc vo" role="group" aria-label="1区間ずつ見る"></div><div class="lkl vo" role="group" aria-label="スポットの名前"></div>'   // v353
     + '<div class="nvmnx"><div class="nvmnr" role="button" tabindex="0" data-m="nexttap"><i class="nnum"></i><small>次</small><b></b><em></em><button type="button" class="stop" data-m="guideoff">やめる</button></div></div>'
     + '<div class="nvmsc" data-m="scrim"></div><div class="nvmsh" role="dialog" aria-modal="true" aria-label="シート"><i class="nvgrab"></i><div class="nvmsb"></div></div>';
   document.body.appendChild(el);
@@ -15272,6 +15520,7 @@ function _nvmInit(){
     if (b) b.title = '長押しでスポットを追加'; if (w) w.textContent = '地図を長押しして追加'; }
   _ptBindHold(el.querySelector('.nvm-pts'));   // 押すと切り替え・長押しで種類（今の版と同じ）
   _nvmDrag(el.querySelector('.nvmsh'));
+  { const v = Number(_lsGet(LS.lookMode)); if (LOOK_NAMES[v]) _lkMode = v; _onSwipe(el.querySelector('.lkc'), () => _lkGo(_lkAt + 1), () => _lkGo(_lkAt - 1)); el.querySelector('.lkl').addEventListener('scroll', _lkMore, {capture: true, passive: true}); }   // v353
   setInterval(_nveAutoSave, NVE_SAVE_MS);   // v314
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') _nveAutoSave(true); });
   window.addEventListener('pagehide', () => _nveAutoSave(true));
@@ -15280,7 +15529,7 @@ function _nvmInit(){
   if (ch && !ch.querySelector('.nvmop')) ch.insertAdjacentHTML('beforeend', '<span class="nvmop"><i class="o">' + _nvI('cu', 14) + 'ひらく</i><i class="c">' + _nvI('cd', 14) + 'とじる</i></span>');
   const s2 = document.getElementById('s2');
   if (s2 && window.MutationObserver) new MutationObserver(() => _nvmSync()).observe(s2, {attributes: true, attributeFilter: ['style']});
-  if (window.ResizeObserver) { const ro = new ResizeObserver(() => requestAnimationFrame(_nvmLayout)); const b = document.getElementById('mobileElevBand'); if (b) ro.observe(b); ro.observe(el.querySelector('.nvmnx')); ro.observe(el.querySelector('.nvetb')); }
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => requestAnimationFrame(_nvmLayout)); const b = document.getElementById('mobileElevBand'); if (b) ro.observe(b); ['.nvmnx', '.nvetb', '.lkc', '.lkl'].forEach(q => ro.observe(el.querySelector(q))); }
   window.addEventListener('resize', _nvmLayout);
   { const mq = matchMedia(NVM_LAND_MQ); if (mq.addEventListener) mq.addEventListener('change', _nvLandChange); }   // v346
 }
@@ -15457,7 +15706,8 @@ function _nveHowVHtml(){
     + R2('pin', 'スポットを押す', '写真と説明が見られます。')
     + R2('walk', 'マップを見ながら歩く', 'スポットに ' + VISIT_RADIUS_M + 'm まで近づくと、スタンプが押されます（位置情報を許可したとき）。設定の「次のスポットを案内する」をオンにすると、次の行き先が下に出ます。')
     + R2('stamp', '右の列の「記録」', '押したスタンプ、見つけたもの（植物・マンホールの蓋…）、自分で撮った写真。どれもこの端末にだけ残ります。')
-    + R2('info', '右の列の「情報」', 'アクセス・トイレ・歩く人の心得・スポットの一覧。') + '</div>'
+    + R2('info', '右の列の「情報」', 'アクセス・トイレ・歩く人の心得・スポットの一覧。')
+    + (matchMedia(NVM_PHONE_MQ).matches ? R2('lkn', '右の列の「番号」', '押すたびに、番号だけ・1区間ずつ・名前の一覧が切り替わります。') : '') + '</div>'
     + '<p class="nvsp-note">文字が小さいときは、設定の「表示の大きさ」で大きくできます。</p>';
 }
 /* v325：ホーム画面に追加（見本 1-3）と LINE などの中で開いたとき（1-5）。下から出るシート。文と動きは今の版の _a2Screen・_a2Go・_a2Strip・_a2Intent・_a2Copy */
@@ -16274,7 +16524,7 @@ function _nvmSync(){
   document.body.classList.toggle('nvmk', _nvOpenHow === 'make');
   const m = document.getElementById('nvm'); if (!m) return;
   if (md !== _nvmMd) { _nvmMd = md; _nvmClose(); _nveTypeId = null; if (_nveSpPend && editId !== _nveSpPend.id) _nveDropPend(); }   // v313：見る⇔作るを替えたら、開いていたシートは閉じる
-  _nvmSegSync();
+  _nvmSegSync(); _lkBar(); _lkSync();   // v353
   if (ed) { _nveSync(); return; }
   if (!on) { _nvmClose(); document.body.classList.remove('nvnext'); _nvmCone(); { const pk = document.getElementById('nvmPick'); if (pk) pk.remove(); document.body.classList.remove('nvpick'); } return; }   // v312：マップで選ぶの途中も片付ける
   m.dataset.dm = _dmCur();
@@ -16325,7 +16575,7 @@ function _nvmBox(){   // v345：PC の窓を置く所（地図の左上の角）
   const r = c.getBoundingClientRect(), b = document.body.style; b.setProperty('--nvmx', Math.round(r.left) + 'px'); b.setProperty('--nvmy', Math.round(r.top) + 'px');
 }
 function _nvmLayout(){
-  _nvpcSync();
+  _nvpcSync(); _lkBar();
   { const c = leafMap && leafMap.getContainer(), z = leafMap && leafMap._size; if (c && z && !matchMedia(NVM_PHONE_MQ).matches && (Math.abs(c.clientWidth - z.x) > 1 || Math.abs(c.clientHeight - z.y) > 1)) leafMap.invalidateSize({animate: false}); }   // v351：PC は地図の枠が下の板に合わせて変わる
   _nvmBox();
   const ed = document.body.classList.contains('nvedit');   // v313：作る画面は下の道具の帯の上に高低差
@@ -16334,15 +16584,19 @@ function _nvmLayout(){
   const b = document.getElementById('mobileElevBand'), nx = document.querySelector(ed ? '#nvm .nvetb' : '#nvm .nvmnx');
   const bandOn = !!b && getComputedStyle(b).display !== 'none'; if (bandOn) _nvmSumFit();
   if (bandOn) { const g = document.getElementById('mobileElevSvg'), v = g && g.viewBox.baseVal; if (v && v.width && g.clientWidth >= 40 && g.clientHeight >= 20 && (Math.abs(v.width - g.clientWidth) > 1 || Math.abs(v.height - g.clientHeight) > 1)) _drawElevHere(); }   // v346：帯の大きさが変わったとき（横向きで次のスポット・道具が横に並ぶ・ひらく）に描き直す（図の字が伸びたままにしない）
-  const nxOn = ed || document.body.classList.contains('nvnext');
-  if (nx) nx.classList.toggle('solo', nxOn && !bandOn);
+  _lkShort(bandOn ? b.offsetHeight : 0);
+  const nxOn = ed || document.body.classList.contains('nvnext'), lb = document.querySelector(document.body.classList.contains('lkcard') ? '#nvm .lkc' : document.body.classList.contains('lklist') ? '#nvm .lkl' : '#nvm .none'), lh = lb ? lb.offsetHeight : 0;   // v353：1区間の札・名前の一覧
+  if (nx) nx.classList.toggle('solo', nxOn && !bandOn && !lh);
+  if (lb) lb.classList.toggle('solo', !bandOn && !nxOn); _lkMore();
   const land = matchMedia(NVM_LAND_MQ).matches, bh = bandOn ? b.offsetHeight : 0;   // v346：横向きは高低差と道具（次の行）が横に並ぶので、高さは足さずに高い方
   document.body.style.setProperty('--nvbh', bh + 'px');
   const nh = (nxOn && nx) ? nx.offsetHeight : 0;
   document.body.style.setProperty('--nvnh', (land ? 0 : nh) + 'px');
-  document.body.style.setProperty('--nvp', (land ? Math.max(bh, nh) : bh + nh) + 'px');
+  document.body.style.setProperty('--nvp', (land ? Math.max(bh, nh, lh) : bh + nh + lh) + 'px');
+  _lkSync();   // v353
 }
 function _nvmElevHead(){
+  _lkBar();   // v353
   _nvmMetaSync();   // v347
   _nvpcSync();   // v351
   const el = document.querySelector('#mobileElevBand .nvmsum'); if (!el) return;
@@ -16375,7 +16629,7 @@ function _nvmNext(){
     if (o) { o.hidden = !far; if (far) o.textContent = '道から ' + (Math.round(off / 10) * 10) + 'm ほど離れています'; } }
   const show = document.body.classList.contains('nvmap') && _nvGuideOn() && _stampTargets().length > 0;
   const was = document.body.classList.contains('nvnext');
-  document.body.classList.toggle('nvnext', show);
+  document.body.classList.toggle('nvnext', show); _lkBar();   // v353：案内中は、次のスポットまでの区間を濃く
   if (show) {
     const here = _arrivedSpot(), info = nextSpotInfo();
     let wp = here || (info && info.wp) || null, sub;
@@ -16407,6 +16661,7 @@ function _nvmGuide(on){
   if (!on && _followOn) stopFollowMode(true);
   if (!on) showToast('次のスポットの案内をやめました');
   _nvmNext();
+  if (!on && _lkCan() && _lkMode === 1) _lkGo(_lkAt);   // v353：札に出ている区間を、地図でも見せる
 }
 function _nvmCompass(on){
   _nvmCmp = on ? 1 : 0;
@@ -16441,6 +16696,7 @@ function _nvmLegend(){
 function _nvmSize(i){
   setLabelSize(i);
   if (_wpSizeIdx !== i) { _wpSizeIdx = i; _saveIdxPref(LS.wpSize, i); refreshIcons(); wps.forEach(w => updateTooltip(w)); _syncSizeMenu(); scheduleAutoLabels(); }
+  if (_lkCan()) { _lkBar(); _nvmLayout(); _lkRe(); }   // v353
 }
 function _nvmCoverMaybe(){
   if (_nvmPage || !document.body.classList.contains('nvmap') || !wps.length) return;
@@ -16719,6 +16975,7 @@ function _nvmSpot(id, grp){
   const wp = wps.find(w => String(w.id) === String(id)); if (!wp) return;
   _viewInfoId = wp.id; _nvmSpotGrp = grp && grp.length > 1 ? grp : (grp === undefined ? null : _nvmSpotGrp); _nvpcSync();
   if (grp === undefined && _nvmSpotGrp && _nvmSpotGrp.map(String).indexOf(String(wp.id)) < 0) _nvmSpotGrp = null;
+  if (_nvmPage !== 'spot') _lkBack = _lkOn() && !_followOn ? [leafMap.getCenter(), leafMap.getZoom()] : null;   // v353：とじたら、開く前に見ていた所へ戻す
   if (_nvmPage === 'spot') _nvmRe(); else _nvmOpen('spot');   // v312：開いたままなら作り直すだけ（スクロールを保つ）
   const sh = document.querySelector('#nvm .nvmsh');
   if (sh && !sh._nvmSw) { sh._nvmSw = 1; _onSwipe(sh, () => { if (_nvmPage === 'spot') _viewInfoStep(1); }, () => { if (_nvmPage === 'spot') _viewInfoStep(-1); }); }
@@ -16895,7 +17152,7 @@ function _nvmRe(){
 }
 function _nvmClose(){
   const m = document.getElementById('nvm'); if (!m) return;
-  if (_nvmPage === 'spot') { _viewInfoId = null; _nvmSpotGrp = null; setTimeout(_nvpcSync, 0); }
+  if (_nvmPage === 'spot') { _viewInfoId = null; _nvmSpotGrp = null; setTimeout(_nvpcSync, 0); if (_lkBack && !_followOn) leafMap.setView(_lkBack[0], _lkBack[1]); _lkBack = null; }
   if (_nvmPage === 'guide') _nvmGuideVp = null;
   if (_nvmPage === 'find' && !_nvmPicking) _fEdit = null;
   let g = null; if (_nvmPage === 'vguide' && _nveG) { _nveGCap(); if (_nveGKey() !== _nveG.was) g = Object.assign({}, _nveG); _nveG = null; }
@@ -16954,6 +17211,10 @@ function _nvmClick(e){
     case 'rec':      if (_nvmPage === 'rec') _nvmClose(); else _nvmOpen('rec'); return;
     case 'info':     if (_nvmPage === 'info') _nvmClose(); else _nvmOpen('info'); return;
     case 'pts':      return;   // 押す・長押しは _ptBindHold
+    case 'look':     { const n = (_lkShown() + 1) % LOOK_NAMES.length; _lkSet(n === 1 && _lkStops().length < 2 ? 2 : n); return; }   // v353：ルートの無いマップに「1区間」は無い
+    case 'lkprev':   _lkGo(_lkAt - 1); return;
+    case 'lknext':   _lkGo(_lkAt + 1); return;
+    case 'lkopen':   { const w = wps.find(x => String(x.id) === v); if (w) { showViewInfo(w.id); setTimeout(() => _nvmSeePan(w), 60); } return; }
     case 'rot':      resetMapBearing(); return;
     case 'here':     toggleFollowMode(); return;
     case 'nexttap':  if (!e.target.closest('.stop')) nextBarTap(); return;
