@@ -2403,6 +2403,7 @@ body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
 :is(#nv,#nvm) .nvtx b{font:700 17px/23px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :is(#nv,#nvm) .nvtx small{display:flex;align-items:center;gap:6px;min-width:0}
 :is(#nv,#nvm) .nvtx small span{font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#5B7EA0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#nv .nvtx small span.w2{white-space:normal;line-height:14px;margin-right:-6px}#nv .nvtx small span.w2 i{display:inline-flex;max-width:100%;font-style:normal;white-space:nowrap}#nv .nvtx small span.w2 u{min-width:0;overflow:hidden;text-overflow:ellipsis;text-decoration:none}   /* v349：_nvFit */
 :is(#nv,#nvm) .nvtg{flex:none;height:20px;padding:0 7px;border-radius:10px;background:#EDE3CE;color:#7A6A4E;font:700 12px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;font-style:normal}
 :is(#nv,#nvm) .nvtg.me{background:#E1ECF4;color:#2E78AE}
 #nv .nvtg.ed{background:#DCE9F3;color:#2E78AE}
@@ -3803,6 +3804,7 @@ const LS = {
   legendOn:    'fp_legend',       // v303：見る画面で凡例を出す（'1'＝出す）
   labelsOff:   'fp_labels_off',   // v346：地名とスポット名を消している（'1'＝消す）。前は開き直すと戻っていた
   offMaps:     'fp_off_maps',     // v303：圏外用に地図を取っておいたマップ    // v302：見本のマップの id（一覧で「見本」と分けるため）
+  photoGc:     'fp_photo_gc',     // v349：使われていない写真と、それを見つけた時刻（GC_WAIT_MS たったら消す）
   myPhotos:    'fp_my_photos',     // v253：歩いた人が撮った写真の一覧（コースごと・この端末だけ）。写真そのものは IndexedDB
 };
 const LS_MAIN = Object.assign({}, LS);
@@ -3817,6 +3819,7 @@ const NV_TOAST_MS = 2500;          // v330：新しい画面の知らせを出�
 const NV_TOAST_SKIP = /^(保存しました|調整点を(足し|置き|削除し|1つ削除し)ました|調整点をスポットに変えました|端点を削除しました|手描きの道を(削除|直)しました|道を描きました|道を足すのを終了しました|動かしました|場所を直しました|スポットに変えました|元に戻しました|ポイントをすべて表示しました|案内を(外し|付け)ました|置きました|この区間を|逆回りにしました|出発点に戻る周回にしました|直前に手描きの道を取り消しました)/;
 const NV_UNDO_MS = 5000;   // v333：7秒→5秒           // v327：新しい画面の「元にもどす」を出しておく時間（見本 5-2・5-5）
 const DELETE_UNDO_MS = 10000;       // コースを削除したあと「元に戻す」を出しておく時間（v130）
+const GC_WAIT_MS = 24 * 3600 * 1000;   // v349：どのマップからも使われていない写真を、見つけてから消すまで置く時間（1日）
 let   _dblOn = true;         // 往復ずらし表示 ON/OFF（falseで完全に従来の見た目）
 let   _labelSizeIdx = 0;     // 名称ラベルの文字サイズ段階（0=標準/1=大/2=特大）。LABEL_SIZES の添字
 let   _wpSizeIdx    = 0;     // スポット○の大きさ段階（0=標準/1=大/2=特大）。WP_SIZES の添字
@@ -4245,7 +4248,8 @@ async function migratePhotosToIdb(){
   return {moved: moved, before: before, after: after};
 }
 // どのコースからも参照されていない写真を片づける（削除したコースの写真が残らないように）
-// 起動の頭で1回だけ呼ぶ。使っている間に呼ぶと、しまったばかりでまだマップが保存されていない写真も消す（v348）
+// 起動の頭で1回だけ呼ぶ（v348）。同じアプリの別の窓が、写真をしまっている途中・消したマップを「元にもどす」の途中かもしれないので、
+// 使われていないと分かった写真は時刻を控えるだけにし、GC_WAIT_MS たった後の起動でもまだ使われていなければ消す（v349）
 async function gcPhotos(){
   const keys = await _photoKeys();
   if (!keys || !keys.length) return 0;
@@ -4255,9 +4259,15 @@ async function gcPhotos(){
   getCourses().forEach(c => (c && c.vps || []).forEach(v => (v && v.guide && v.guide.photos || []).forEach(keep)));   // 分岐の写真（v141）
   Object.values(_allFinds()).forEach(list => (list || []).forEach(f => (f && f.photos || []).forEach(keep)));           // 発見の写真（v143）
   Object.values(_myAll()).forEach(list => (list || []).forEach(m => { if (m && m.id) { used.add(m.id); used.add('mt:' + m.id); } }));   // わたしの写真（v253）と小さい見本
-  let del = 0;
-  for (const k of keys) if (!used.has(k)) { await _photoDel(k); del++; }
-  return del;
+  let seen = {}; try { seen = JSON.parse(localStorage.getItem(LS.photoGc) || '{}') || {}; } catch(_) {}
+  const now = Date.now(), wait = {}, old = [];
+  for (const k of keys) if (!used.has(k)) {
+    const t = seen[k] > 0 && seen[k] <= now ? seen[k] : now;   // 時計が戻ったときは数え直す
+    if (now - t >= GC_WAIT_MS) old.push(k); else wait[k] = t;
+  }
+  try { if (Object.keys(wait).length) localStorage.setItem(LS.photoGc, JSON.stringify(wait)); else localStorage.removeItem(LS.photoGc); } catch(_) {}   // 控えられなければ消さないだけ
+  for (const k of old) await _photoDel(k);
+  return old.length;
 }
 // 一覧画面に保存領域の使用状況を出す（上限に近づいたら警告）
 function renderStorageInfo(){
@@ -4941,7 +4951,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v348';
+const APP_VERSION = 'v349';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -14211,6 +14221,7 @@ function deleteCourse(id) {
   const idx  = list.findIndex(c => c && c.id === id);
   if (idx < 0) return;
   _finalizeDelete();                                   // 前の「元に戻す」待ちがあれば確定
+  try { localStorage.removeItem(LS.photoGc); } catch(_) {}   // v349：前に控えた時刻を捨てる＝いま消すマップの写真は、ここから1日置く
   const course = list[idx];
   setCourses(list.filter(c => c.id !== id));
   renderCourseList();
@@ -14428,13 +14439,27 @@ function _nvRender(){
   el.scrollTop = top;
   if (typeof _fillPhotoImgs === 'function') _fillPhotoImgs(el);
 }
+function _nvWide(el){ const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width > el.getBoundingClientRect().width + 0.01; }   // v349：字が箱より広いか。scrollWidth は整数なので、1px 未満のはみ出し（それでも「…」になる）を見逃す
 function _nvFit(root){   // v337：行の名前（b）・距離（small span）が箱に入りきらないときだけ字を縮める。下限は NV_FIT_MIN
   if (!root) return;
   root.querySelectorAll('.nvr .nvtx b, .nvr .nvtx small span, .nvbig .nvbt b, .nvbig .nvbt small').forEach(el => {
-    el.style.fontSize = '';
-    if (el.scrollWidth <= el.clientWidth + 0.5) return;
+    el.style.fontSize = ''; if (el.classList.contains('w2')) { el.classList.remove('w2'); el.textContent = el._nvT; }
+    if (!_nvWide(el)) return;
     const big = !!el.closest('.nvbig'), min = el.tagName === 'B' ? (big ? NV_FIT_MIN.bigB : NV_FIT_MIN.b) : (big ? NV_FIT_MIN.bigS : NV_FIT_MIN.s); let fs = parseFloat(getComputedStyle(el).fontSize);
-    while (el.scrollWidth > el.clientWidth + 0.5 && fs > min) { fs = Math.max(min, fs - 0.5); el.style.fontSize = fs + 'px'; }
+    while (_nvWide(el) && fs > min) { fs = Math.max(min, fs - 0.5); el.style.fontSize = fs + 'px'; }
+    if (el.tagName !== 'SPAN' || !_nvWide(el)) return;
+    /* v349：いちばん小さくしても入らなければ「・」のあとで2行に（切らない・数字の途中で割らない）。
+       それでも3行になる長い地名・名前（みんなのマップ）は、そこだけを「…」で縮める。4行になる物は、前と同じ1行の「…」 */
+    const num = t => /^(全長 |約)?\d/.test(t), san = h => el.getBoundingClientRect().height > (h || 30), a = el.textContent.match(/[^・]+・?|・/g) || [];
+    el._nvT = el.textContent;   // 元の文（幅が変わったら組み直す）
+    const put = l => { el.innerHTML = l.map(t => '<i><u>' + escHtml(t.replace(/・$/, '')) + '</u>' + (/・$/.test(t) ? '・' : '') + '</i>').join(''); };
+    put(a); el.classList.add('w2'); el.style.fontSize = NV_FIT_MIN.s + 1 + 'px'; if (san()) el.style.fontSize = min + 'px';
+    if (san()) {
+      put(a.reduce((l, t) => { const k = l.length - 1; if (k >= 0 && !num(l[k]) && !num(t)) l[k] += t; else l.push(t); return l; }, []));
+      const na = [...el.children].find(x => !num(x.textContent)), c = na ? Array.from(na.firstChild.textContent) : [];
+      while (c.length > 1 && san()) { c.pop(); na.firstChild.textContent = c.join('') + '…'; }
+    }
+    if (san(44)) { el.classList.remove('w2'); el.textContent = el._nvT; }
   });
 }
 window.addEventListener('resize', () => { if (NEW_UI && typeof _nvCur !== 'undefined') _nvFit(document.getElementById(_NV_SCR[_nvCur])); });
@@ -16528,8 +16553,8 @@ function _nvMakeHtml(){
   const rc = _nvRootCount();
   if (rc) {   // 相手（試し版なら本番、本番なら試し版）にマップがあるときだけ：写す（copyFromRootApp。v339 で両向き）
     let at = ''; try { at = localStorage.getItem(LS.rootImportAt) || ''; } catch(_) {}
-    h += '<div class="nvr" role="button" tabindex="0" data-act="copy"><span class="nvic">' + _nvI('down', 26) + '</span><span class="nvtx"><small>' + (APP_CHANNEL === 'beta' ? '試し版' : '試し版から') + '</small><b>' + (APP_CHANNEL === 'beta' ? '今のアプリのマップを写す' : '試し版のマップを写す') + '</b><small><span>'
-      + rc + ' のマップ・写真も一緒に' + (at ? '・前に写した日 ' + _nvDate(at) : '') + '</span></small></span>' + _nvChev() + '</div>';
+    h += '<div class="nvr" role="button" tabindex="0" data-act="copy"><span class="nvic">' + _nvI('down', 26) + '</span><span class="nvtx"><small>' + (APP_CHANNEL === 'beta' ? '試し版' : '試し版から') + (at ? '・前回 ' + _nvDate(at) : '') + '</small><b>' + (APP_CHANNEL === 'beta' ? '今のアプリのマップを写す' : '試し版のマップを写す') + '</b><small><span>'
+      + rc + ' のマップ・写真も一緒に</span></small></span>' + _nvChev() + '</div>';   // v349：前に写した日は上の小さい字へ（下の行だと幅390で切れた）
   }
   h += _nvHd('自分のマップ', own.length, 'pen', own.length ? 'own' : null);   // 削除と絞り込みはすべて見るの先なので、1つでもあれば出す
   own.slice(0, NV_OWN_ROWS).forEach(c => { const t = _nvOwnTag(c); h += _nvRow(c, 'make', t[0], t[1], _nvOwnSub(c), '<button type="button" class="nvdel" data-act="del" data-id="' + escHtml(String(c.id)) + '">' + _nvI('trash', 20) + '削除</button>'); });   // v337：ここからも消せる
@@ -16875,6 +16900,7 @@ async function copyFromRootApp(){
   list = (Array.isArray(list) ? list : []).filter(c => c && c.id != null && c.name && Array.isArray(c.wps));
   if (!list.length) return {count: 0, added: 0, replaced: 0, photos: 0, saved: true};
   const ids = [..._rootPhotoRefs(list, new Set())];
+  try { localStorage.removeItem(LS.photoGc); } catch(_) {}   // v349：写す写真は同じ番号で入る。前に消した時の古い控えで消さない
   const got = await _rootIdbRead(ids);
   let photos = 0;
   for (const id of Object.keys(got)) { if (await _photoPut(id, got[id])) photos++; }

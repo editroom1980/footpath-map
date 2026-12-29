@@ -8561,14 +8561,16 @@ def fix348_checks(index_path):
                 p.evaluate("() => { document.querySelector('#undoToast button').click(); }"); p.wait_for_timeout(200)
                 q = {'tomari': len(held2), 'saichu': p.evaluate(AKERU, 9102), 'modosu': p.evaluate(AKERU, 9101)}
                 chk(C, f'v348（{eng}）：写真をしまう途中や「元にもどす」を待つ間に見本が届いても、写真が1枚も欠けない（前は片づけに消された）', q == {'tomari': 1, 'saichu': 6, 'modosu': 6}, str(q))
-                # 使われなくなった写真は、次に開いたときに片づく。使っている写真は残る
+                # 使われなくなった写真は、見つけてから1日置いて片づく（v349。前は次に開いたとき）。使っている写真は残る
                 n = p.evaluate("""async () => { setCourses(getCourses().filter(c => c.id !== 9101)); return (await _photoKeys()).length; }"""); p.reload(wait_until='domcontentloaded'); p.wait_for_function("() => document.querySelector('#nvEntry.on')")
+                p.wait_for_function("() => Object.keys(JSON.parse(localStorage.getItem(LS.photoGc) || '{}')).length >= 6"); mada = n - p.evaluate("async () => (await _photoKeys()).length")
+                p.evaluate("() => { const g = JSON.parse(localStorage.getItem(LS.photoGc)); for (const k in g) g[k] -= GC_WAIT_MS + 1000; localStorage.setItem(LS.photoGc, JSON.stringify(g)); }"); p.reload(wait_until='domcontentloaded'); p.wait_for_function("() => document.querySelector('#nvEntry.on')")
                 for _ in range(40):
                     k = p.evaluate("async () => (await _photoKeys()).length")
                     if k <= n - 6: break
                     p.wait_for_timeout(100)
-                q = {'hetta': n - k, 'nokori': p.evaluate(AKERU, 9102), 'mihon': p.evaluate("""async () => { const c = getCourses().find(_nvIsSample), a = c.wps.flatMap(w => w.photos || []); return a.length > 0 && (await Promise.all(a.map(_photoSrc))).every(x => /^data:/.test(x)); }""")}
-                chk(C, f'v348（{eng}）：消したマップの写真は次に開いたときに片づき、使っている写真と見本の写真は残る', q == {'hetta': 6, 'nokori': 6, 'mihon': True}, str(q))
+                q = {'mada': mada, 'hetta': n - k, 'nokori': p.evaluate(AKERU, 9102), 'mihon': p.evaluate("""async () => { const c = getCourses().find(_nvIsSample), a = c.wps.flatMap(w => w.photos || []); return a.length > 0 && (await Promise.all(a.map(_photoSrc))).every(x => /^data:/.test(x)); }""")}
+                chk(C, f'v348（{eng}）：消したマップの写真は、見つけてから1日置いて片づき（v349）、使っている写真と見本の写真は残る', q == {'mada': 0, 'hetta': 6, 'nokori': 6, 'mihon': True}, str(q))
                 # ⑥ 「わたしの写真」をスポットの写真にする間に足した写真が残る
                 q = p.evaluate("""async () => { const W = ms => new Promise(r => setTimeout(r, ms)), P = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
                     loadCourseData(getCourses().find(c => c.id === 9102)); await W(300); const id = await _myAddData(P, wps[0].id, true), get = _photoGet; _photoGet = async i => { await W(150); return get(i); };
@@ -8578,6 +8580,97 @@ def fix348_checks(index_path):
                 chk(C, f'v348（{eng}）の直しで JS の誤りが出ない', not errs, str(errs[:3])); br.close()
     except Exception as e:
         chk(C, 'v348 の直しの検査を最後まで流せる', False, str(e)[:600])
+    finally:
+        httpd.shutdown()
+
+
+def fix349_checks(index_path):
+    """v349：同じアプリの窓を2つ開いても写真が片づけに消されない（消したマップの「元にもどす」・読み込みの途中）・「マップを写す」の行と距離の行が途中で切れない。"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver
+    class _Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    socketserver.TCPServer.allow_reuse_address = True
+    C = 'v349 の直し'
+    try:
+        httpd = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(_Quiet, directory=REPO_DIR)); httpd.daemon_threads = True
+    except Exception as e:
+        chk(C, 'ローカル配信を起動できる', False, str(e)); return
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{httpd.server_address[1]}/' + ('beta/index.html' if IS_BETA else 'index.html')
+    HIRAKU = """async i => { for (const k in _photoMem) delete _photoMem[k]; const c = getCourses().find(c => c.id === i); return c ? (await Promise.all(c.wps[0].photos.map(_photoSrc))).filter(x => /^data:/.test(x)).length : -1; }"""
+    M = """const P = n => 'data:image/png;base64,' + btoa('shashin' + n), m = (i, k) => ({id: i, name: '窓のマップ' + i, wps: [{id: 1, type: 'spot', name: 'あ', lat: 35.1, lng: 134.5, photos: [0, 1, 2, 3, 4, 5].map(n => P(k + n))}], vps: []});"""
+    KAZU = "async () => (await _photoKeys()).length"
+    SHIRUSHI = "() => Object.values(JSON.parse(localStorage.getItem(LS.photoGc) || '{}'))"
+    ZURASU = "d => { const g = JSON.parse(localStorage.getItem(LS.photoGc) || '{}'); for (const k in g) g[k] += d; localStorage.setItem(LS.photoGc, JSON.stringify(g)); }"
+    try:
+        with sync_playwright() as pw:
+            for eng in ('chromium', 'webkit'):
+                br = getattr(pw, eng).launch(); errs = []; c = br.new_context(viewport={'width': 390, 'height': 844}, locale='ja-JP')
+                c.route(lambda u: '127.0.0.1' not in u and not u.startswith('data:') and not u.startswith('blob:') and 'cdnjs' not in u, lambda rt: rt.abort())
+                def mado():   # 同じ入れ物で窓を開く。起動の片づけが済むまで待つ
+                    p = c.new_page(); p.set_default_timeout(15000); p.on('pageerror', lambda e: errs.append(str(e))); p.on('dialog', lambda d: d.accept())
+                    p.goto(url + '?nosw=1', wait_until='domcontentloaded'); p.wait_for_function("() => typeof applyBackupData === 'function' && document.querySelector('#nvEntry.on') && localStorage.getItem(LS.sampleId) && !/data:image/.test(localStorage.getItem(LS.courses))"); p.wait_for_timeout(500); return p
+                a = mado(); q = {}
+                # ① 1つ目の窓で消す → 2つ目を開く → 1つ目で「元にもどす」
+                a.evaluate("async () => { window.__noAutoSave = true; " + M + " await applyBackupData({type: 'backup', courses: [m(9201, 10), m(9202, 20)]}); deleteCourse(9201); }")
+                b = mado(); q['shirushi'] = len(a.evaluate(SHIRUSHI)); a.evaluate("() => document.querySelector('#undoToast button').click()"); a.wait_for_timeout(200); q['modosu'] = a.evaluate(HIRAKU, 9201); b.close()
+                # ② 前に控えた時刻が古くても、消した直後の「元にもどす」は守る
+                a.evaluate("d => { const g = {}; getCourses().find(c => c.id === 9201).wps[0].photos.forEach(p => { g[p.slice(PHOTO_REF.length)] = Date.now() - d; }); localStorage.setItem(LS.photoGc, JSON.stringify(g)); deleteCourse(9201); }", 9e8)
+                b = mado(); a.evaluate("() => document.querySelector('#undoToast button').click()"); a.wait_for_timeout(200); q['furui'] = a.evaluate(HIRAKU, 9201); b.close()
+                # ③ 1つ目の窓で読み込んでいる途中に、2つ目を開く
+                a.evaluate("() => { " + M + " const put = _photoPut; _photoPut = async (id, v) => { const r = await put(id, v); await new Promise(z => setTimeout(z, 350)); return r; }; window.__go = applyBackupData({type: 'backup', courses: [m(9203, 30)]}).then(() => { _photoPut = put; window.__sunda = 1; }); }")
+                b = mado(); a.wait_for_function("() => window.__sunda"); q['saichu'] = a.evaluate(HIRAKU, 9203); b.close()
+                chk(C, f'v349（{eng}）：窓を2つ開いても、消したマップを「元にもどす」・読み込みの途中で、写真が1枚も欠けない（前は片づけに消された）', q == {'shirushi': 6, 'modosu': 6, 'furui': 6, 'saichu': 6}, str(q))
+                # ④ 使っている写真の控えは消える。使われていない写真は1日たつまで残り、たったら消える。時計が戻ったら数え直す
+                b = mado(); q = {'tsukau': len(b.evaluate(SHIRUSHI))}; n = b.evaluate(KAZU); b.evaluate("() => setCourses(getCourses().filter(c => c.id !== 9203))"); b.close()
+                for nm, d in (('sugu', None), ('asu', 864e5 * 2), ('23h', -864e5 * 2 - 36e5 * 23), ('25h', -36e5 * 2)):   # 控えた時刻をずらしてから開く（asu＝先の時刻になっている）
+                    if d is not None: a.evaluate(ZURASU, d)
+                    b = mado(); q[nm] = n - b.evaluate(KAZU); q[nm + '_s'] = len(b.evaluate(SHIRUSHI)); b.close()
+                    if nm == 'asu': q['naosu'] = a.evaluate("() => Object.values(JSON.parse(localStorage.getItem(LS.photoGc) || '{}')).every(t => t <= Date.now())"); a.evaluate(ZURASU, 864e5 * 2)
+                q['nokori'] = [a.evaluate(HIRAKU, i) for i in (9201, 9202)]
+                chk(C, f'v349（{eng}）：使われていない写真は、見つけてから1日たつまで残り、たったら消える。使っている写真は残る。時計が戻ったら数え直す', q == {'tsukau': 0, 'sugu': 0, 'sugu_s': 6, 'asu': 0, 'asu_s': 6, 'naosu': True, '23h': 0, '23h_s': 6, '25h': 6, '25h_s': 0, 'nokori': [6, 6]}, str(q))
+                # ⑤ 「マップを写す」の行（前に写した日が入っても）と、距離・時間の行
+                q = a.evaluate("""() => { localStorage.setItem(LS_PEER.courses, JSON.stringify(Array.from({length: 12}, (_, i) => ({id: i + 1, name: 'あ', wps: []})))); localStorage.removeItem(LS.rootImportAt); _nvGo('make');
+                    const e = () => [...document.querySelector('.on [data-act="copy"] .nvtx').children].map(x => x.textContent), o = {mae: e()}; localStorage.setItem(LS.rootImportAt, '2026-12-28T03:00:00.000Z'); _nvGo('make'); o.ato = e(); return o; }""")
+                H = '試し版' if IS_BETA else '試し版から'; T = '今のアプリのマップを写す' if IS_BETA else '試し版のマップを写す'
+                chk(C, f'v349（{eng}）：「マップを写す」の行は、前に写した日を上の小さい字に出す', q == {'mae': [H, T, '12 のマップ・写真も一緒に'], 'ato': [H + '・前回 12月28日', T, '12 のマップ・写真も一緒に']}, str(q))
+                bad = []
+                for w in (320, 360, 375, 390, 402, 430):   # 字の幅は、写しを広い所に置いて小数で測る（scrollWidth は整数なので、1px 未満のはみ出しで出る「…」を見逃す）
+                    a.set_viewport_size({'width': w, 'height': 844}); a.wait_for_timeout(80)
+                    bad += a.evaluate("""w => { const out = [], hiro = document.createElement('div'); hiro.style.cssText = 'position:fixed;left:0;top:0;width:3000px;visibility:hidden'; document.body.appendChild(hiro);
+                        const cut = (e, n) => { const W = e.getBoundingClientRect().width, w2 = e.classList.contains('w2'); (w2 ? [...e.children] : [e]).forEach(q => { const c = document.createElement('span'); c.textContent = q.textContent; c.style.cssText = 'display:inline-block;white-space:nowrap;font:' + getComputedStyle(e).font; hiro.appendChild(c); if (c.getBoundingClientRect().width > W + .02) out.push([w, n, q.textContent, c.getBoundingClientRect().width, W]); if (w2 && q.getBoundingClientRect().height > 20) out.push([w, n, 'wareru', q.textContent]); c.remove(); }); };
+                        _nvGo('make'); const c = document.querySelector('.on [data-act="copy"] .nvtx'); [c.children[0], c.querySelector('b'), c.querySelector('small span')].forEach(e => cut(e, 'utsusu')); if (getComputedStyle(c.querySelector('small span')).fontSize !== '13px' || c.children[0].getClientRects()[0].height > 17) out.push([w, 'chijimu']);
+                        const V = ['2.4km・約1時間1分・6か所', '10.9km・約3時間39分・12か所', '12.5km・約4時間35分・24か所', '38.3km・約12時間48分・108か所'], O = ['12月8日・2.4km・6か所', '9月30日・8.9km・9か所', '11月23日・21.1km・17か所'], keepV = _nvViewSub, keepO = _nvOwnSub;
+                        for (const [g, T] of [['view', V], ['saved', V], ['make', O], ['own', O]]) for (const t of T) { _nvViewSub = _nvOwnSub = () => t; _nvGo(g); const e = [...document.querySelectorAll('.on .nvr .nvtx small span')].filter(x => x.textContent === t)[0]; if (!e) { out.push([w, g, 'nashi']); continue; }
+                            cut(e, g); const r = e.closest('.nvr').getBoundingClientRect(), b = e.getBoundingClientRect(); if (b.bottom > r.bottom - 6 || b.height > 29 || r.height > 76 || parseFloat(getComputedStyle(e).fontSize) < 11) out.push([w, g, t, 'takasa', b.height, r.height]); }
+                        _nvViewSub = keepV; _nvOwnSub = keepO; hiro.remove(); return out; }""", w)
+                chk(C, f'v349（{eng}）：「マップを写す」の行と、距離・時間・か所の行が、幅 320〜430 のどれでも途中で切れず、2行までに収まり、数字の途中で割れない（前は幅390でも「…」で切れた）', not bad, str(bad[:4]))
+                # ⑥ みんなのマップと新着の行：長い地名・名前が入っても2行まで。縮めるのは地名・名前だけ（距離と日付は全部読める）。幅を変えて戻すと元の形
+                bad = []
+                LIB = """() => { const A = ['鳥取県八頭郡若桜町若桜', '兵庫県宍粟市波賀町飯見', '宍粟市山崎町川戸', 'あ'.repeat(40), '波賀町・一宮町・山崎町', '兵庫県宍粟市波賀町上野（道の駅はが）・皆木・有賀・小野', ''], L = [];
+                    A.forEach((area, i) => ['山内', '奥播磨夢倶楽部ウォーキング部会事務局'].forEach((by, j) => [null, [2.4, 12.8, 105.1][i % 3]].forEach(km => L.push(Object.assign({name: 'みんなの' + L.length, area, by, at: '2026-1' + (j + 1) + '-25', allowEdit: !j, ll: [35.1, 134.5]}, km ? {km} : {})))));
+                    _nvLibFill = async () => {}; window.__libL = L; }"""
+                MIRU = """([g, w]) => { const out = [], seen = [], one = () => document.querySelectorAll('.on .nvr').forEach(r => { if (!/lrow|libopen/.test(r.dataset.act || '')) return; const e = r.querySelector('small span'), R = r.getBoundingClientRect(), B = e.getBoundingClientRect(), T = r.querySelector('b').getBoundingClientRect(); seen.push(e.innerHTML + e.style.fontSize);
+                        if (R.height > 76 || B.height > 29 || B.bottom > R.bottom - 3 || T.top < R.top + 3) out.push([w, g, 'hami', e.textContent, B.height]);
+                        const moto = __libL.find(x => x.name === r.querySelector('b').textContent), t = e.textContent, d = _nvDate(moto.at); if (!t.includes(d) && !/自分が出した/.test(t)) out.push([w, g, 'hi', t]); if (g === 'lib' && moto.km && !t.includes('全長 ' + moto.km.toFixed(1) + 'km')) out.push([w, g, 'km', t]);
+                        if (e.classList.contains('w2')) [...e.children].forEach(i => { if (/^(全長 )?\\d+(\\.|月)/.test(i.textContent) && (i.firstChild.scrollWidth > i.firstChild.clientWidth || i.getBoundingClientRect().height > 20)) out.push([w, g, 'suji', t]); }); });
+                    if (g === 'lib') { _nvLibAllSt = _nvLibState = __libL; _nvGo('lib'); one(); } else for (let i = 0; i < __libL.length; i += 2) { _nvLibState = __libL.slice(i, i + 2); _nvGo('view'); one(); }
+                    if (seen.length !== __libL.length) out.push([w, g, 'kazu', seen.length]); return {out, seen}; }"""
+                a.evaluate(LIB); moto = {}
+                for w in (320, 360, 375, 390, 430):
+                    a.set_viewport_size({'width': w, 'height': 844}); a.wait_for_timeout(80)
+                    for g in ('view', 'lib'): q = a.evaluate(MIRU, [g, w]); bad += q['out']; moto[g, w] = q['seen']
+                for w in (320, 430, 320):   # 一覧を開いたまま幅だけ変える＝向きを変えたとき
+                    a.set_viewport_size({'width': w, 'height': 844}); a.wait_for_timeout(250)
+                    if a.evaluate("() => [...document.querySelectorAll('.on .nvr[data-act=\"lrow\"] small span')].map(e => e.innerHTML + e.style.fontSize)") != moto['lib', w]: bad.append([w, 'modoranai'])
+                chk(C, f'v349（{eng}）：みんなのマップと新着の行は、長い地名・名前でも2行までで札からはみ出さず、距離と日付が全部読める。幅を変えて戻しても同じ形', not bad, str(bad[:4]))
+                chk(C, f'v349（{eng}）の直しで JS の誤りが出ない', not errs, str(errs[:3])); br.close()
+    except Exception as e:
+        chk(C, 'v349 の直しの検査を最後まで流せる', False, str(e)[:600])
     finally:
         httpd.shutdown()
 
@@ -8603,6 +8696,7 @@ def main():
     fix346_checks(INDEX)         # v346：道に合わせる・地名を消す・横向きの収まり など（本番・試し版とも）
     fix347_checks(INDEX)         # v347：取り消しの保存・国道のなぞり・点線・高低差の番号・札の距離（本番・試し版とも）
     fix348_checks(INDEX)         # v348：距離の目盛りの重なり・待つ間に保存したマップが消えない（本番・試し版とも）
+    fix349_checks(INDEX)         # v349：窓2つの写真の片づけ・「マップを写す」の行の切れ（本番・試し版とも）
 
     # 結果出力
     cats = {}
