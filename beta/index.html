@@ -2108,7 +2108,7 @@ body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pts,.nvm-look,.nvm-rec,.nv
 :is(#mOver,#nvePg) .nvsp-ph #mPhotoStrip{flex:0 1 auto;min-width:0;display:flex;flex-wrap:nowrap;gap:8px;margin:0;overflow-x:auto}
 :is(#mOver,#nvePg) .nvsp-ph #mPhotoStrip:empty{display:none}
 :is(#mOver,#nvePg) .nvsp-ph .photo-thumb{width:64px;height:64px;border:0;border-radius:10px}
-:is(#mOver,#nvePg) .nvsp-ph .photo-del{top:3px;right:3px;width:22px;height:22px;font-size:11px}
+:is(#mOver,#nvePg) .nvsp-ph .photo-del{top:3px;right:3px;width:22px;height:22px;font-size:12px;font-weight:700;color:#fff;background:rgba(10,22,34,.72)}
 :is(#mOver,#nvePg) .nvsp-in .nvsp-soft{flex:1 1 auto;min-height:64px;border-radius:14px;background:#DCE9F3;color:#245C86;box-shadow:0 2px 6px rgba(20,50,80,.14);display:flex;align-items:center;justify-content:center;gap:8px;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;transition:transform .12s ease-out}
 :is(#mOver,#nvePg) .nvsp-soft.nvsp-find{min-height:52px}
 :is(#mOver,#nvePg) .nvsp-soft[hidden]{display:none}
@@ -2567,7 +2567,7 @@ body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
 :is(#nv,#nvm) .nvtx b{font:700 17px/23px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :is(#nv,#nvm) .nvtx small{display:flex;align-items:center;gap:6px;min-width:0}
 :is(#nv,#nvm) .nvtx small span{font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-#nv .nvnw{white-space:nowrap}
+:is(#nv,#nvm) .nvnw{white-space:nowrap}
 #nv .nvr.n2 .nvtx{gap:1px;padding-block:3px}#nv .nvr.n2 .nvst{margin-top:1px}
 #nv .tight .nvtx{gap:1px;padding-block:2px}#nv .tight .nvst{margin-top:1px}#nv .tight .nvst .pt{line-height:18px}#nv .tight .nvtg{height:18px;line-height:18px}
 #nv .nvthi{background:#DCE9F3;color:#2E78AE;display:flex;align-items:center;justify-content:center}
@@ -2901,7 +2901,7 @@ body.nvmap #nvm .nvm-pts{top:calc(var(--sat0) + 128px)}body.nvmap #nvm .nvm-look
 @media (orientation:portrait) and (max-height:640px){#nvm .nvmwin svg.ev{display:none}}   /* 低い画面は、地図に高さを回す（高低差は窓を引き上げると出る） */
 @media (orientation:portrait) and (max-height:600px){body.nvmap #nvm .nvm-pts{top:calc(var(--sat0) + 120px)}body.nvmap #nvm .nvm-look{top:calc(var(--sat0) + 176px)}body.nvmap #nvm .nvm-rot{right:calc(8px + env(safe-area-inset-right,0px));left:auto;top:calc(var(--sat0) + 232px)}}
 @media (orientation:portrait) and (max-height:700px){#nvm .nvmcell .sl{width:72px}#nvm .nvmrc{padding:8px 14px 10px;gap:6px 14px}#nvm .nvmrc .n b{font-size:34px;line-height:38px}#nvm .nvmev svg{height:120px}}
-@media (max-width:359px){#nvm .nvmwin .go{font-size:17px}#nvm .nvmsc2{gap:3px;padding:0 9px;font-size:11px}#nvm .nvmwin .mt{font-size:13px}#nvm .nvmsk{font-size:13px;padding:0 10px 0 8px;gap:4px}#nvm .nvmfr .fa{font-size:13px}#nvm .nvmnav{gap:6px}#nvm .nvmnav button{padding:0 7px;gap:3px}#nvm .nvmnav b{font-size:12px;line-height:15px}#nvm .nvmnav .ph{flex-basis:50px}}
+@media (max-width:359px){#nvm .nvmcell{padding-left:4px;padding-right:4px}#nvm .nvmcell p{font-size:12px;line-height:17px}#nvm .nvmwin .go{font-size:17px}#nvm .nvmsc2{gap:3px;padding:0 9px;font-size:11px}#nvm .nvmwin .mt{font-size:13px}#nvm .nvmsk{font-size:13px;padding:0 10px 0 8px;gap:4px}#nvm .nvmfr .fa{font-size:13px}#nvm .nvmnav{gap:6px}#nvm .nvmnav button{padding:0 7px;gap:3px}#nvm .nvmnav b{font-size:12px;line-height:15px}#nvm .nvmnav .ph{flex-basis:50px}}
 @media (orientation:landscape) and (max-height:500px){
 body.nvwin #nvm .nvmwin{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"hd st go" "mt st go";column-gap:10px;padding:8px calc(10px + env(safe-area-inset-right,0px)) calc(8px + var(--sab)) calc(14px + env(safe-area-inset-left,0px));border-radius:18px 18px 0 0}
 #nvm .nvmwin .nvgrab{top:4px;height:4px}
@@ -4113,10 +4113,14 @@ const NVM_STAMP_MS = 4000;   // v308：新しいデザインで「スタンプ�
 const STAMP_FX_MS  = 2600;                                                     // v250：押した瞬間の演出を出しておく長さ（押せばすぐ閉じる）
 const STAMP_BAD_KANJI = '落失死亡損敗苦病悪終';                                 // v250：スタンプの真ん中の一文字に使わない字
 // --- 地名ラベルの自動配置（重なりを避ける）---
-const LABEL_SPOTS  = [['top', 0, 0], ['top', .5, .8], ['top', -.5, .8], ['top', 1, 1], ['top', -1, 1], ['top', 'fit', 1], ['bottom', 0, 1.5], ['right', 0, 1.5], ['left', 0, 2], ['bottom', .5, 2.3], ['bottom', -.5, 2.3], ['bottom', 1, 2.5], ['bottom', -1, 2.5], ['bottom', 'fit', 2.5]];   // v350：試す置き方 [向き, 横のずらし（1＝右へ・-1＝左へ・fit＝画面に収まる所まで）, 好みの点（小さいほど先）]
+const LABEL_SPOTS  = [['top', 0, 0], ['top', .5, .8], ['top', -.5, .8], ['top', 1, 1], ['top', -1, 1], ['top', 'fit', 1], ['bottom', 0, 1.5], ['right', 0, 1.5], ['left', 0, 2], ['bottom', .5, 2.3], ['bottom', -.5, 2.3], ['bottom', 1, 2.5], ['bottom', -1, 2.5], ['bottom', 'fit', 2.5],
+  ['right', 0, 2.2, .6], ['right', 0, 2.2, -.6], ['left', 0, 2.6, .6], ['left', 0, 2.6, -.6], ['right', 0, 3, 1.1], ['right', 0, 3, -1.1], ['left', 0, 3.3, 1.1], ['left', 0, 3.3, -1.1], ['top', .25, .7], ['top', -.25, .7], ['top', .75, .9], ['top', -.75, .9], ['bottom', .25, 2.1], ['bottom', -.25, 2.1], ['bottom', .75, 2.4], ['bottom', -.75, 2.4]];
+const LABEL_FOLD = {min: 7, max: .74, pref: [6, 2.5], lh: 1.2, fit: [null, [14, 13], [19, 16]]};   // v361：「大・特大」で場所が足りないとき、長い名前を2行にする。min＝この字数から／max＝2行にした幅が1行のこの割合より広ければ折らない／pref＝好みの点（標準・大きい字）／fit＝それでも重なるとき、名札の字をそろえて小さくする段（大・特大。px）
+   // v350：試す置き方 [向き, 横のずらし（1＝右へ・-1＝左へ・fit＝画面に収まる所まで）, 好みの点（小さいほど先）]
 const LABEL_TT_PX  = 6;                                   // 地図の部品（Leaflet）が名札の外側に足す余白(px)。位置の計算で引く
 const DM_RETRY_MS = 15000;                                // v350：描けなかったマスを、次に描き直すまで
 const MAP_MSG_FAILS = 6;                                  // v350：地図の絵がこの枚数続けて来なければ「読み込めません」を出す
+const LABEL_AMBIG = 9;                                    // v361：名札が自分の印よりほかの印に近いときの点
 const LABEL_GAP_PX = 2;                                   // ラベル同士のすき間(px)
 // --- 現在地追従（歩きながら使う）---
 const FOLLOW_MIN_MOVE_M = 4;      // これ以上動いたときだけ地図を寄せる（小刻みな揺れで動かさない）
@@ -5457,7 +5461,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v360';
+const APP_VERSION = 'v361';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -6760,13 +6764,13 @@ function updateTooltip(wp) {
   if (wp.name && wp.name.trim()) {
     // 利用者が「上」以外を選んでいればそれを尊重。既定(上)のままなら自動配置に任せる
     const dir  = (!wp.labelDir || wp.labelDir === 'auto') ? (wp._autoDir || 'top') : wp.labelDir;
-    const offV = _labelOff(wp, dir) - LABEL_TT_PX, dx = (!wp.labelDir || wp.labelDir === 'auto') ? (wp._autoDx || 0) : 0;   // v350：置き方の計算（_labelRect）と同じ数で置く
+    const offV = _labelOff(wp, dir) - LABEL_TT_PX, _au = !wp.labelDir || wp.labelDir === 'auto', dx = _au ? (wp._autoDx || 0) : 0, dy = _au ? (wp._autoDy || 0) : 0, fold = _au && wp._autoFold ? _labelFold(wp.name) : null;   // v350：置き方の計算（_labelRect）と同じ数で置く
     const off  = dir==='top'    ? [dx,-offV] :
                  dir==='bottom' ? [dx, offV] :
-                 dir==='left'   ? [-offV, 0] : [offV, 0];
+                 dir==='left'   ? [-offV, dy] : [offV, dy];
     const cls  = `wp-tt wp-tt-${wp.type||'course'}`;
     // \nを<br>に変換してHTML表示（2行入力対応）
-    const html_content = wp.name.split('\n').map(l=>escHtml(l)).join('<br>');
+    const html_content = (fold || wp.name.split('\n')).map(l=>escHtml(l)).join('<br>');
     wp.marker.bindTooltip(html_content, {permanent:true, direction:dir, offset:off, className:cls, opacity:1});
     if (wp._clusterHidden || wp._labelHidden) { const _te = wp.marker.getTooltip()?.getElement?.(); if (_te) _te.style.display = 'none'; }   // 束ねて隠した印・保存先の無い名札は隠す（v142/v159）
     // ── インラインスタイルで背景色を強制設定 ──────────────────────────
@@ -6783,8 +6787,9 @@ function updateTooltip(wp) {
       _ttEl.style.setProperty('border-radius', _dm ? '999px' : '4px','important');
       _ttEl.style.setProperty('padding',    _dm ? '2px 9px' : '2px 7px','important');
       if (_dm) _ttEl.style.setProperty('font-weight', '700', 'important'); else _ttEl.style.removeProperty('font-weight');
-      _ttEl.style.setProperty('font-size',  _labelSize()+'px','important');
+      _ttEl.style.setProperty('font-size',  _labelPx()+'px','important');
       _ttEl.style.setProperty('white-space','nowrap','important');
+      if (fold) _labelFoldStyle(_ttEl);
       _ttEl.style.setProperty('box-shadow', '0 2px 6px rgba(0,0,0,.3)','important');
     }
     // インラインでフォント等を変更した後、Leafletに位置を再計算させる
@@ -6811,13 +6816,32 @@ function _labelOff(wp, dir){
   const R = _wpIconSize(wp)[1] / 2, more = wp._clusterN > 1;
   return Math.round(R + (dir === 'right' ? (more ? 13 : 7) : dir === 'bottom' ? (more ? 9 : 5) : 5));
 }
-// 指定の向きに置いたときのラベルの矩形（地図コンテナ座標）。dx＝上・下に置くときの横のずらし
-function _labelRect(cx, cy, w, h, dir, off, dx){
+/* v361：「大・特大」の長い名前を、文節の切れ目で2行に（案内中に名札どうしが重なって読めなかった）。1行で足りる所では1行のまま（autoPlaceLabels が選ぶ） */
+const _labelFoldMem = new Map(), _labelFoldBox = new Map();
+function _labelFold(t){   // → [1行目, 2行目]。折れない名前は null
+  if (_labelFoldMem.has(t)) return _labelFoldMem.get(t);
+  let r = null; const s = String(t || '').trim(), len = x => [...x].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? .55 : 1), 0);
+  if (NEW_UI && _nvWordSeg && s.length >= LABEL_FOLD.min && !/\n/.test(s)) {
+    const m = /^(.+?)\s*([（\x28][^（）\x28\x29]+[）\x29])$/.exec(s), P = m ? [m[1], m[2]] : _nvNm(s).split('<wbr>').map(x => { const d = document.createElement('i'); d.innerHTML = x; return d.textContent; });
+    for (let i = 1; i < P.length; i++) { const a = P.slice(0, i).join('').trim(), b = P.slice(i).join('').trim(), w = Math.max(len(a), len(b)); if (a && b && w <= len(s) * LABEL_FOLD.max && (!r || w < r.w)) r = {w, l: [a, b]}; }
+  }
+  if (_labelFoldMem.size > 500) _labelFoldMem.clear(); _labelFoldMem.set(t, r && r.l); return r && r.l;
+}
+function _labelFoldStyle(el){ el.style.setProperty('line-height', String(LABEL_FOLD.lh), 'important'); el.style.setProperty('text-align', 'center', 'important'); el.style.setProperty('padding', '4px 12px', 'important'); if (_dmMarks()) el.style.setProperty('border-radius', '18px', 'important'); }
+function _labelFoldSize(wp, el){   // 2行にしたときの大きさ（1回測って覚える）
+  const L = _labelFold(wp.name); if (!L) return null;
+  const k = wp.name + '|' + _labelPx() + '|' + (_dmMarks() ? 1 : 0); if (_labelFoldBox.has(k)) return _labelFoldBox.get(k);
+  const e = el.cloneNode(false); e.innerHTML = L.map(escHtml).join('<br>'); e.style.visibility = 'hidden'; e.style.display = ''; e.style.transform = 'none'; _labelFoldStyle(e); el.parentNode.appendChild(e);
+  const s = {w: e.offsetWidth, h: e.offsetHeight}; e.remove(); if (_labelFoldBox.size > 500) _labelFoldBox.clear(); if (s.w) _labelFoldBox.set(k, s); return s.w ? s : null;
+}
+// 指定の向きに置いたときのラベルの矩形（地図コンテナ座標）。dx＝上・下に置くときの横のずらし、dy＝左・右に置くときの縦のずらし（v361）
+function _labelRect(cx, cy, w, h, dir, off, dx, dy){
   if (dir === 'bottom') return {x: cx - w/2 + (dx || 0), y: cy + off,     w: w, h: h};
-  if (dir === 'left')   return {x: cx - off - w, y: cy - h/2, w: w, h: h};
-  if (dir === 'right')  return {x: cx + off, y: cy - h/2,     w: w, h: h};
+  if (dir === 'left')   return {x: cx - off - w, y: cy - h/2 + (dy || 0), w: w, h: h};
+  if (dir === 'right')  return {x: cx + off, y: cy - h/2 + (dy || 0),     w: w, h: h};
   return {x: cx - w/2 + (dx || 0), y: cy - off - h, w: w, h: h};              // top
 }
+function _rectsGap(a, b){ return Math.hypot(Math.max(0, a.x - b.x - b.w, b.x - a.x - a.w), Math.max(0, a.y - b.y - b.h, b.y - a.y - a.h)); }   // 2つの四角のすき間(px)
 function _rectsArea(a, b){ return Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y)); }
 function _labelRoutePts(pt, W, H, line){   // 画面の中の道順の点（約10pxおき）。名札が道順を隠す量を数えるため
   const out = []; let a = null;
@@ -6837,7 +6861,47 @@ function _uiRects(){   // v352：地図の上に出しているボタンと帯�
   if (!NEW_UI || _rotOn) return []; const m = leafMap.getContainer().getBoundingClientRect();
   return [...document.querySelectorAll('#nvm>button,#nvm>.nvmseg,#nvm>.nvewin,#nvm>.nvewin>.nvmt,#nvm>.nvmleg,#nvm>.lkc,#nvm>.lkl,#nvm>.nvmwin,#mobileElevBand')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height).map(r => ({x: r.left - m.left, y: r.top - m.top, w: r.width, h: r.height}));
 }
+function _labelOneSize(wp, el){   // いま2行の名札を、1行にしたときの大きさ
+  const e = el.cloneNode(false); e.innerHTML = wp.name.split('\n').map(escHtml).join('<br>'); e.style.visibility = 'hidden'; e.style.display = ''; e.style.transform = 'none'; e.style.removeProperty('line-height'); e.style.setProperty('padding', _dmMarks() ? '2px 9px' : '2px 7px', 'important'); el.parentNode.appendChild(e);
+  const s = {w: e.offsetWidth, h: e.offsetHeight}; e.remove(); return s;
+}
+/* v361：名札どうしの重なりを、全体でいちばん少なくなるように組み替える。①大事な物から1つずつ置く ②まだ重なる物は、そこへ置いたときに押しのけられる名札も一緒に動かしてみて、全体の点が下がる組だけ採る（前は1つずつしか動かさず、隣どうしが譲り合えば空くのに重なったままだった） */
+function _labelSolve(items, hit){
+  const n = items.length, near = items.map((a, i) => items.filter((b, j) => j !== i && a.sp.some(s => b.sp.some(t => _rectsArea(s.rect, t.rect) > 0))));
+  const pick = (it, skip) => { let top = null, c0 = 1e9; for (const s of it.sp) { let c = s.cost; if (c >= c0) continue; for (const o of near[it.i]) if (o.now && o !== skip) { c += hit(s.rect, o.now.rect); if (c >= c0) break; } if (c < c0) { c0 = c; top = s; } } return [top, c0]; };
+  const pair = (a, b) => a.now && b.now ? hit(a.now.rect, b.now.rect) : 0;
+  items.forEach((it, i) => { it.i = i; it.now = null; });
+  for (let k = 0; k < 4; k++) { let ch = 0; items.forEach(it => { const t = pick(it)[0]; if (t !== it.now) { it.now = t; ch++; } }); if (!ch) break; }
+  const sum = S => { let c = 0; S.forEach(it => { c += it.now.cost; near[it.i].forEach(o => { const h = pair(it, o); c += S.has(o) ? h / 2 : h; }); }); return c; };
+  for (let k = 0, left = 400; k < 3 && left > 0; k++) {
+    let ch = 0;
+    for (const it of items) {
+      if (left <= 0 || !near[it.i].some(o => pair(it, o))) continue;
+      const S = new Set([it].concat(near[it.i])), was = new Map([...S].map(o => [o, o.now])), c0 = sum(S); let top = null;
+      for (const s of it.sp) {
+        if (s.cost > c0 || --left < 0) continue;
+        S.forEach(o => { o.now = was.get(o); }); it.now = s;
+        near[it.i].filter(o => pair(it, o)).forEach(o => { o.now = pick(o)[0]; });
+        const c = sum(S); if (c < (top ? top.c : c0) - .5) top = {c, m: new Map([...S].map(o => [o, o.now]))};
+      }
+      S.forEach(o => { o.now = (top ? top.m : was).get(o); }); if (top) ch++;
+    }
+    if (!ch) break;
+  }
+}
+/* v361：「大・特大」で、2行にしても名札が重なる所では、名札の字を全部そろえて一段ずつ小さくする（一部だけ小さくしたり隠したりしない・v168「一律」）。
+   一度小さくしたら、縮尺・大きさ・マップが変わるまでそのまま（地図を動かすたびに大きさが変わると読みにくい） */
+let _labelFit = {k: '', px: 0, hit: 0};
+function _labelPx(){ return Math.min(_labelSize(), _labelFit.px || 99); }
 function autoPlaceLabels(){
+  if (!leafMap || _autoLabelBusy) return 0;
+  const st = NEW_UI && LABEL_FOLD.fit[_labelSizeIdx] || [], k = [currentCourseId, leafMap.getZoom(), _labelSizeIdx, _lkOn() ? 1 : 0].join('|');
+  if (_labelFit.k !== k) { const re = _labelFit.px; _labelFit = {k, px: 0, hit: 0}; if (re) wps.forEach(w => updateTooltip(w)); }
+  let m = _autoPlace();
+  for (const px of st) { if (!_labelFit.hit) break; if (px >= _labelPx()) continue; _labelFit.px = px; wps.forEach(w => updateTooltip(w)); m += _autoPlace(); }
+  return m;
+}
+function _autoPlace(){
   if (!leafMap || _autoLabelBusy) return 0;
   _autoLabelBusy = true;
   try {
@@ -6852,7 +6916,7 @@ function autoPlaceLabels(){
       const p = pt([wp.lat, wp.lng]), R = _wpIconSize(wp)[1] / 2;
       const io = (wp.marker.options.icon || {}).options || {}, sx = io.iconSize && io.iconAnchor ? io.iconSize[0] / 2 - io.iconAnchor[0] : 0, sy = io.iconSize && io.iconAnchor ? io.iconSize[1] / 2 - io.iconAnchor[1] : 0;   // v352：出発と同じ所のゴールの印は斜めにずらして出している（wpIcon）ので、見えている所で数える
       const lk = _lkOn() && io.iconSize, RX = Math.max(R, lk ? io.iconSize[0] / 2 : 0), RY = Math.max(R, lk ? io.iconSize[1] / 2 : 0);   // v358：番号だけの見え方では、選んだ印の大きい丸と「8·9」の横長の丸の分も
-      blockers.push({x: p.x + sx - RX, y: p.y + sy - RY, w: RX * 2, h: RY * 2, of: wp});
+      const ownB = {x: p.x + sx - RX, y: p.y + sy - RY, w: RX * 2, h: RY * 2, of: wp}; blockers.push(ownB);
       const tt = wp.marker.getTooltip && wp.marker.getTooltip();
       const el = tt && tt.getElement && tt.getElement();
       if (!el || !wp.name || !wp.name.trim()) return;
@@ -6861,40 +6925,49 @@ function autoPlaceLabels(){
       const w = el.offsetWidth, h = el.offsetHeight;   // 回しても変わらない大きさ
       if (!w) return;
       if (wp.labelDir && wp.labelDir !== 'auto') { placed.push(_labelRect(p.x, p.y, w, h, wp.labelDir, _labelOff(wp, wp.labelDir))); return; }   // 利用者が向きを選んだラベルは動かさない
-      items.push({wp: wp, cx: p.x, cy: p.y, w: w, h: h, R: R, pri: pri(wp)});
+      const one = wp._autoFold ? _labelOneSize(wp, el) : {w, h}, two = _labelSizeIdx > 0 || _lkCan() ? _labelFoldSize(wp, el) : null;
+      items.push({wp: wp, own: ownB, cx: p.x, cy: p.y, forms: two ? [one, Object.assign({fold: 1}, two)] : [one], R: R, pri: pri(wp)});
     });
     vps.forEach(v => { if (v.guide && v.marker && _vpVisibleAt(v, z)) { const p = pt([v.lat, v.lng]); blockers.push({x: p.x - 12, y: p.y - 12, w: 24, h: 24}); } });   // 分岐・注意の案内の印も隠さない
     const road = _labelRoutePts(pt, box.x, box.y), seg = _lkOn() ? _labelRoutePts(pt, box.x, box.y, _lkSegLL()) : [], names = _dmNameRects(pt), ui = _uiRects();
     const cover = () => blockers.map(b => ({x: b.x - 4, y: b.y - 4, w: b.w + 8, h: b.h + 8})).concat(placed.concat(items.map(it => it.rect)).map(b => ({x: b.x - 2, y: b.y - 2, w: b.w + 4, h: b.h + 4})));   // 印は、角の番号の丸まで
     if (!items.length) { _dmNameShift(pt, cover(), road); return 0; }
     items.sort((a, b) => a.pri - b.pri || a.cy - b.cy);            // 大事なもの（S・G・番号の若い順）から置く
-    const best = it => {
-      const inside = it.cx >= 0 && it.cy >= 0 && it.cx <= box.x && it.cy <= box.y, slide = Math.max(0, it.w / 2 - it.R);
-      let top = null;
-      for (const [dir, side, pref] of LABEL_SPOTS) {
-        const x0 = it.cx - it.w / 2, dx = side === 'fit' ? Math.round(Math.max(-slide, Math.min(slide, x0 < 6 ? 6 - x0 : Math.min(0, box.x - 6 - x0 - it.w)))) : Math.round(slide * side);
+    const hit = (r, b) => { const k = _rectsArea({x: r.x - LABEL_GAP_PX, y: r.y - LABEL_GAP_PX, w: r.w + LABEL_GAP_PX * 2, h: r.h + LABEL_GAP_PX * 2}, b); return k ? 9 + 38 * k / Math.min(r.w * r.h, b.w * b.h) : 0; };
+    const spots = it => {   // 置き方ごとの四角と、名札どうしのほかの点（v361：先に1回だけ数える）
+      const inside = it.cx >= 0 && it.cy >= 0 && it.cx <= box.x && it.cy <= box.y, out0 = [];
+      for (const F of it.forms) { const slide = Math.max(0, F.w / 2 - it.R); for (const [dir, side, pref, vy] of LABEL_SPOTS) {
+        const x0 = it.cx - F.w / 2, dy = vy ? Math.round(it.R * vy) : 0, dx = side === 'fit' ? Math.round(Math.max(-slide, Math.min(slide, x0 < 6 ? 6 - x0 : Math.min(0, box.x - 6 - x0 - F.w)))) : Math.round(slide * side);
         if (side && !dx) continue;
-        const r = _labelRect(it.cx, it.cy, it.w, it.h, dir, _labelOff(it.wp, dir), dx), size = r.w * r.h;
+        const r = _labelRect(it.cx, it.cy, F.w, F.h, dir, _labelOff(it.wp, dir), dx, dy), size = r.w * r.h;
         const g = {x: r.x - LABEL_GAP_PX, y: r.y - LABEL_GAP_PX, w: r.w + LABEL_GAP_PX * 2, h: r.h + LABEL_GAP_PX * 2};
-        let cost = pref - (it.at && it.at.dir === dir && it.at.dx === dx ? 0.8 : 0);   // いまの所を少しひいきする（少しの差で動かさない）
-        blockers.forEach(b => { if (b.of !== it.wp) { const k = _rectsArea(g, b); if (k) cost += 2 + 40 * k / (b.w * b.h); } });
-        placed.concat(items.filter(o => o !== it && o.rect).map(o => o.rect)).forEach(b => { const k = _rectsArea(g, b); if (k) cost += 6 + 30 * k / Math.min(size, b.w * b.h); });
+        let cost = pref + (F.fold ? LABEL_FOLD.pref[_labelSizeIdx ? 1 : 0] : 0) - (it.at && it.at.dir === dir && it.at.dx === dx && it.at.dy === dy && !it.at.fold === !F.fold ? 0.8 : 0);   // いまの所を少しひいきする（少しの差で動かさない）
+        const own = _rectsGap(r, it.own); let nr = 1e9;
+        blockers.forEach(b => { if (b.of !== it.wp) { const k = _rectsArea(g, b); if (k) cost += 2 + 40 * k / (b.w * b.h); if (b.of) nr = Math.min(nr, _rectsGap(r, b)); } });
+        if (nr < own - 1) cost += LABEL_AMBIG;   // v361：自分の印より、ほかの印に近い所＝どこの名前か分からない
+        placed.forEach(b => { cost += hit(r, b); });
         if (inside) { const cut = 1 - _rectsArea(r, {x: 6, y: 6, w: box.x - 12, h: box.y - 12}) / size; if (cut > .01) cost += 3 + 60 * cut; const out = 1 - _rectsArea(r, {x: 0, y: 0, w: box.x, h: box.y}) / size; if (out > .01) cost += 12 + 60 * out; ui.forEach(b => { const k = _rectsArea(r, b); if (k > 8) cost += 13 + 9 * k / size + 60 * Math.max(0, k / size - .35); }); }
         names.forEach(b => { const k = _rectsArea(r, b); if (k) cost += 4 + 16 * k / (b.w * b.h); });   // 地図の地名（v351：1＋5 から。大きい字のとき、地名が半分だけ隠れて切れ端が残った）
         let n = 0; for (const q of road) if (q.x > r.x && q.x < r.x + r.w && q.y > r.y && q.y < r.y + r.h) n++;
         cost += Math.min(5, n * 0.35);
         if (seg.length) { let q = 0; for (const c of seg) if (c.x > r.x - 5 && c.x < r.x + r.w + 5 && c.y > r.y - 5 && c.y < r.y + r.h + 5) q++; cost += Math.min(40, q * 4); if (inside) ui.forEach(b => { const k = _rectsArea(r, b); if (k > 8) cost += 25; }); if (_rectsArea(r, {x: 0, y: 0, w: box.x, h: box.y}) < size * .99) cost += 25; }   // v353：見ている区間の線・ボタンの下・画面の外には置かない
         const bad = seg.length && inside && (seg.some(c => c.x > r.x && c.x < r.x + r.w && c.y > r.y && c.y < r.y + r.h) || ui.some(b => _rectsArea(r, b) > 40) || _rectsArea(r, {x: 0, y: 0, w: box.x, h: box.y}) < size * .99);
-        if (!top || cost < top.cost) top = {cost, dir, dx, rect: r, bad};
-      }
-      return top;
+        out0.push({cost, dir, dx, dy, fold: F.fold, rect: r, bad});
+      } }
+      return out0;
     };
-    items.forEach(it => { if (it.wp._autoDir) it.at = {dir: it.wp._autoDir, dx: it.wp._autoDx || 0}; });
-    for (let k = 0; k < 2; k++) items.forEach(it => { const t = best(it); it.rect = t.rect; it.bad = t.bad; it.at = {dir: t.dir, dx: t.dx}; });   // 2周目：あとから置いた名札を見て直す
+    items.forEach(it => { if (it.wp._autoDir) it.at = {dir: it.wp._autoDir, dx: it.wp._autoDx || 0, dy: it.wp._autoDy || 0, fold: it.wp._autoFold}; it.sp = spots(it); });
+    _labelSolve(items, hit);
+    { const w = document.querySelector('#nvm>.nvmwin'), low = w && w.offsetHeight ? Math.min(box.y, w.getBoundingClientRect().top - leafMap.getContainer().getBoundingClientRect().top) : box.y, A = items.map(it => it.now.rect).concat(placed), seen = r => r.x < box.x && r.x + r.w > 0 && r.y < low && r.y + r.h > 0; let c = 0;   // 見えている所で重なっている名札の組と、一部が隠れる名札の数
+      A.forEach((a, i) => { for (let j = i + 1; j < A.length; j++) { const b = A[j], x = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), y = Math.min(a.y + a.h, b.y + b.h, low) - Math.max(a.y, b.y); if (x > 2 && y > 2 && seen(a) && seen(b)) c++; } });
+      items.forEach(it => { const r = it.now.rect; if (it.cx < 0 || it.cy < 0 || it.cx > box.x || it.cy > low || ui.some(b => it.cx > b.x && it.cx < b.x + b.w && it.cy > b.y && it.cy < b.y + b.h)) return; if (r.x < -3 || r.x + r.w > box.x + 3 || ui.some(b => Math.min(r.x + r.w, b.x + b.w) - Math.max(r.x, b.x) > 5 && Math.min(r.y + r.h, b.y + b.h) - Math.max(r.y, b.y) > 5)) c++; });   // 画面の端で切れる・ボタンの下に入る名札も
+      _labelFit.hit = c; }
+    { const i = _nvmOn() && document.body.classList.contains('nvnext') && _gdNow ? _gdNow.id : null; items.forEach(it => { const e = it.wp.marker.getTooltip() && it.wp.marker.getTooltip().getElement(); if (e) e.style.zIndex = i != null && it.wp.id === i ? '3' : ''; }); }   // v361：案内中の「次・今」の名札は、いちばん上に
     let moved = 0;
     items.forEach(it => {
-      if (it.at.dir === (it.wp._autoDir || 'top') && it.at.dx === (it.wp._autoDx || 0)) return;
-      it.wp._autoDir = it.at.dir; it.wp._autoDx = it.at.dx; moved++; updateTooltip(it.wp);
+      it.rect = it.now.rect; it.bad = it.now.bad; const n = it.now, w = it.wp;
+      if (n.dir === (w._autoDir || 'top') && n.dx === (w._autoDx || 0) && n.dy === (w._autoDy || 0) && !n.fold === !w._autoFold) return;
+      w._autoDir = n.dir; w._autoDx = n.dx; w._autoDy = n.dy; w._autoFold = n.fold; moved++; updateTooltip(it.wp);
     });
     items.forEach(it => { if (it.bad) { it.wp._labelHidden = true; _syncLabelVis(it.wp); it.rect = {x: -99, y: -99, w: 0, h: 0}; } });   // v353：1区間で、見ている線・ボタンに掛からない所が無いときは出さない（名前は下の札にある）
     _dmNameShift(pt, cover(), road);   // v352：残った地名は、地名のほうを動かす
@@ -11264,7 +11337,7 @@ async function openPrintSheet() {
     const ov = _ensureSheetOverlay();
     document.getElementById('printSheet').innerHTML = _sheetHtml(canvas.toDataURL('image/png'), width);
     _renderSheetQr();
-    ov.style.display = 'block'; _nvCapSync();
+    ov.style.display = 'block'; _nvCapSync(); _toastDone();
     ov.scrollTop = 0;
   } catch (e) {
     showToast('❌ 印刷用シートの作成に失敗: ' + e.message);
@@ -16215,7 +16288,7 @@ function _nvePubHtml(){
     const nph = sp.reduce((n, w) => n + (Array.isArray(w.photos) ? w.photos.length : 0), 0);
     if (P.by == null) { try { P.by = localStorage.getItem(LS.pubBy) || ''; } catch(_) { P.by = ''; } }
     if (P.edit == null) P.edit = !(c.noEdit === true);
-    return h + '<div class="nvpb-card"><i class="th">' + (ph ? '<img ' + _photoAttr(ph) + ' alt="">' : _courseThumbSvg()) + '</i><span class="t"><b>' + escHtml(c.name || courseInfo.name || '(名前なし)') + '</b><small>' + escHtml([c.area || '', sp.length + 'か所'].filter(Boolean).join('・')) + '</small></span></div>'
+    return h + '<div class="nvpb-card"><i class="th">' + (ph ? '<img ' + _photoAttr(ph) + ' alt="">' : _courseThumbSvg()) + '</i><span class="t"><b>' + escHtml(c.name || courseInfo.name || '(名前なし)') + '</b><small>' + escHtml([c.area || '', _nvSum(c).spots + 'か所'].filter(Boolean).join('・')) + '</small></span></div>'
       + '<p class="nvsp-lab">公開する人の名前　<small>任意</small></p><input id="nvePubBy" maxlength="24" placeholder="例：飯見自治会" value="' + escHtml(P.by) + '">'
       + '<p class="nvsp-lab">見た人にできること</p>' + _nvePgSeg('pbedit', [['0', '見るだけ'], ['1', '直して使える']], P.edit ? '1' : '0')
       + '<p class="nvsp-note">' + (nph ? '写真 ' + nph + '枚も一緒に出します。' : '') + '押した瞬間に、みんなのマップの一覧に並びます。</p>'
@@ -17284,7 +17357,7 @@ function _nvmCoverHtml(){
   try { th = _nvThumb(buildCurrentSaveData() || {wps: wps}); } catch(_) {}
   meta = _nvmMeta(false);   // 一覧と同じ式（道の計算が終わる前に開いても、一覧と同じ距離・時間になる）
   const desc = ((document.getElementById('iDesc') || {}).value || '').replace(/\s+/g, ' ').trim();
-  return '<div class="nvmcv">' + th + '<span class="t"><b>' + escHtml(courseInfo.name || 'マップ') + '</b><small data-meta="">' + meta + '</small></span></div>'
+  return '<div class="nvmcv">' + th + '<span class="t"><b class="nvnm">' + _nvNm(courseInfo.name || 'マップ') + '</b><small data-meta="">' + meta + '</small></span></div>'
     + (desc ? '<p class="nvmtx">' + escHtml(desc) + '</p>' : '')
     + '<button type="button" class="nvmsm" data-act="more">' + (desc ? 'つづきを読む' : 'マップの情報') + _nvChev() + '</button>'
     + '<button type="button" class="nvmb prim" data-act="walk">' + _nvI('walk', 22) + '歩きはじめる</button>'
@@ -17318,11 +17391,14 @@ function _nvmSpots(){   // 歩く順（往復で2回通るスポットは1回）
 /* v351：名前を語の切れ目で折る（v352：文節が先）（印は wbr、折る所は CSS の .nvnm）。1字の語（の・跡・①）は前の語につなげる。語を分けられないブラウザでは今までどおり */
 let _nvWordSeg = null; try { _nvWordSeg = new Intl.Segmenter('ja', {granularity: 'word'}); } catch(_) {}
 function _nvNm(t){
-  const m = /^(.+?)\s*([（\x28][^（）\x28\x29]{1,10}[）\x29])$/.exec(t);   // v355：名前の終わりのかっこは割らない（前は「（裏道／コース）」）
-  if (m) return _nvNm(m[1]) + '<wbr><span class="nvnw">' + escHtml(m[2]) + '</span>';
-  if (!_nvWordSeg || t.length < 5) return escHtml(t);
+  if (/\n/.test(t)) return t.split(/\s*\n\s*/).filter(Boolean).map(_nvNm).join(' ');   // v361：2行で付けた名前は、空白でつなぐ（前は「若桜駅若桜鉄道終点」とくっついた）
+  const m = /^(.*?)\s*([（\x28][^（）\x28\x29]{1,10}[）\x29])$/.exec(t);   // v355：名前の終わりのかっこは割らない（前は「（裏道／コース）」）
+  if (m) return (m[1] ? _nvNm(m[1]) + '<wbr>' : '') + '<span class="nvnw">' + escHtml(m[2]) + '</span>';
+  const B = t.split(/(?=[（\x28「『])/); if (B.length > 1) return B.map(_nvNm).join('<wbr>');   // v361：開くかっこの前で折る（長いかっこの「（」だけが行の終わりに残らない）
+  const kk = h => h.replace(/^([（\x28「『])(?:<wbr>)?(&#?\w+;|[^<&])/, '<span class="nvnw">$1$2</span>');   // v361：開くかっこと次の1字は離さない（Safari は「（」のすぐあとで折る）
+  if (!_nvWordSeg || t.length < 5) return kk(escHtml(t));
   const cut = t => { const o = []; for (const x of _nvWordSeg.segment(t)) { const k = o.length - 1; if (k >= 0 && (x.segment.length < 2 || o[k].length < 2)) o[k] += x.segment; else o.push(x.segment); } return o; };
-  return _nvPhr(t).flatMap(x => x.length > 6 ? cut(x) : [x]).map(escHtml).join('<wbr>');   // v352：文節で折り、長い文節だけ語で折る（前は「二つの大森／神社へ」）
+  return kk(_nvPhr(t).flatMap(x => x.length > 6 ? cut(x) : [x]).map(escHtml).join('<wbr>'));   // v352：文節で折り、長い文節だけ語で折る（前は「二つの大森／神社へ」）
 }
 /* v352：画面の短い文（案内・注記・確かめの窓・ボタン・題）を、文節の切れ目だけで折る（前は「並び／ます」「動か／して」「消えます。「／取り消し」」のように割れた）。
    文節の始まり＝かなのあとに来る漢字・カタカナ・英数字・開くかっこと、NV_PH_KANA の語。長い文（NV_PH_MAX 字より長い本文）と、手で切れ目を付けた所・1行に決めた所・行数を決めた所・並べる箱（flex・grid）は触らない。
@@ -17390,18 +17466,18 @@ function _nvmInfoHtml(){
   const sp = _nvmSpots(), shown = _nvmAllSp ? sp : sp.slice(0, NVM_SP_ROWS);
   const kind = w => ((WT.find(x => x.v === w.type) || {}).l) || 'スポット';
   const rows = shown.map(w => { const t = _nvmSpName(w), k = kind(w);   // 種類が名前と同じ（名前の無いスポット）なら種類は出さない
-    return '<button type="button" class="nvmlk" data-act="spot" data-v="' + escHtml(String(w.id)) + '"><i class="nnum">' + _nvmMark(w, 20) + '</i><span class="t"><b>'
-             + escHtml(t) + '</b>' + (k !== t ? '<small>' + escHtml(k) + '</small>' : '') + '</span>' + _nvChev() + '</button>'; }).join('');
+    return '<button type="button" class="nvmlk" data-act="spot" data-v="' + escHtml(String(w.id)) + '"><i class="nnum">' + _nvmMark(w, 20) + '</i><span class="t"><b class="nvnm">'
+             + _nvNm(t) + '</b>' + (k !== t ? '<small>' + escHtml(k) + '</small>' : '') + '</span>' + _nvChev() + '</button>'; }).join('');
   const mine = !!_nvFind(currentCourseId), shared = document.body.classList.contains('viewonly'), ph = matchMedia(NVM_PHONE_MQ).matches, vc = visitCount();   // v356：スマホは、下の窓を引き上げた形（名前が題・数とスタンプ・番号つきの高低差・説明…）
   if (ph) setTimeout(_nvmInfoEv, 0);
   return (ph ? '<div class="nvmhd nvmih"><h2><span class="nvnm">' + _nvNm(courseInfo.name || '名前のないマップ') + '</span></h2>' + _nvmTile('close', 'x', 'とじる') + '</div><div class="nvmis"><small data-meta="win">' + _nvmWinMeta() + '</small>' + (vc.total ? _nvmStampChip(vc) : '') + '</div><div class="nvmcard nvmev" hidden></div>'
       : _nvmHd('情報')
-    + '<div class="nvmcv sm">' + _nvmThumbHtml() + '<span class="t"><b>' + escHtml(courseInfo.name || 'マップ') + '</b><small data-meta="up">' + _nvmMeta(true) + '</small></span></div>')
+    + '<div class="nvmcv sm">' + _nvmThumbHtml() + '<span class="t"><b class="nvnm">' + _nvNm(courseInfo.name || 'マップ') + '</b><small data-meta="up">' + _nvmMeta(true) + '</small></span></div>')
     + (desc ? '<div class="nvmcard"><p class="nvmtx">' + escHtml(desc).replace(/\n/g, '<br>') + '</p></div>' : '')
     + (dl ? '<p class="nvmlab">アクセス・トイレなど</p><div class="nvmcard"><dl class="nvminfo">' + dl + '</dl></div>' : '')
     + '<p class="nvmlab">歩く人の心得</p><div class="nvmcard"><p class="nvmtx sub">このマップを歩く人へのお願いです。</p><div class="nvmkk">' + kk + '</div></div>'
     + '<p class="nvmlab">スポット</p><div class="nvsec">' + (_elevData && !ph ? _nvmLk('elev', 'route', '高低差の図を開く') : '') + rows
-    + (!_nvmAllSp && sp.length > NVM_SP_ROWS ? '<button type="button" class="nvmlk" data-act="allsp"><span class="t"><b>すべてのスポット（' + sp.length + 'か所）</b></span>' + _nvChev() + '</button>' : '') + '</div>'
+    + (!_nvmAllSp && sp.length > NVM_SP_ROWS ? '<button type="button" class="nvmlk" data-act="allsp"><span class="t"><b class="nvnm">すべての<wbr>スポット<wbr><span class="nvnw">（' + sp.length + 'か所）</span></b></span>' + _nvChev() + '</button>' : '') + '</div>'
     + ((!mine || shared) ? '<p class="nvmlab">保存・送る</p><div class="nvsec">' + (!mine ? _nvmLk('keep', 'bookmark', 'この端末に保存', '「保存したマップ」に入ります') : '')
        + (shared ? _nvmLk('send', 'send', '送る', 'このマップのリンクを送ります') : '') + '</div>' : '');
 }
@@ -18146,6 +18222,9 @@ async function _nvCopy(){
   renderCourseList();
   showToast(r.count + ' 件を写しました' + (r.photos ? '（写真 ' + r.photos + ' 枚）' : '') + (r.kept ? '。こちらで後から直した ' + r.kept + ' 件はそのまま' : ''), 3500);
 }
+async function _nvImpElse(name){   // v361
+  if (await _nvAsk({t: '読み込みました', d: '「' + name + '」は、ほかの人が作ったマップなので、「マップを見る」の「保存したマップ」に入れました。', ok: '保存したマップを見る', no: 'とじる', ic: 'bookmark'})) { _nvSavedF = 'all'; _nvGo('saved'); }
+}
 function _nvImport(input){   // 読み込む：バックアップ（全部のマップ）か、マップ1つ（JSON・GPX）かを中身で見分ける
   const f = input.files && input.files[0]; if (!f) return;
   if (/\.gpx$/i.test(f.name || '')) { importCourseFromFile(input); return; }
@@ -18468,7 +18547,8 @@ function importBackupFile(input) {
     if (!r.saved && lsAvail()) {
       alert('⚠️ 読み込みましたが、保存できませんでした（この端末の保存場所がいっぱいです）\n\n不要なマップを削除してから、もう一度お試しください。');
     } else {
-      showToast(NEW_UI ? r.added + r.replaced + '件のマップを読み込みました（新しく ' + r.added + '・上書き ' + r.replaced + '）' : '♻️ 復元しました（追加 ' + r.added + ' / 上書き ' + r.replaced + '）', NEW_UI ? 4000 : 0);
+      const els = NEW_UI ? data.courses.filter(c => c && c.id != null && c.name && Array.isArray(c.wps) && !_nvMine(c)).length : 0;   // v361：この画面に出ないマップの数
+      showToast(NEW_UI ? r.added + r.replaced + '件のマップを読み込みました（新しく ' + r.added + '・上書き ' + r.replaced + '）' + (els ? '。' + els + '件は「保存したマップ」にあります' : '') : '♻️ 復元しました（追加 ' + r.added + ' / 上書き ' + r.replaced + '）', NEW_UI ? (els ? 6000 : 4000) : 0);
     }
   };
   reader.readAsText(file);
@@ -19272,7 +19352,7 @@ function openPublishSheet(course){
   const pick = sh.querySelector('#pubPick'); if (pick) { pick.hidden = true; }
   sh.querySelector('#pubSwitch').hidden = getCourses().length < 2;
   sh.querySelector('#pubName').textContent = c.name || '(名称未設定)';
-  sh.querySelector('#pubArea').textContent = [c.area || '', (Array.isArray(c.wps) ? c.wps.filter(w => w && w.type !== 'node').length : 0) + ' か所'].filter(Boolean).join('・');
+  sh.querySelector('#pubArea').textContent = [c.area || '', _nvSum(c).spots + ' か所'].filter(Boolean).join('・');
   const ic = sh.querySelector('#pubIcon');
   const ph = c.icon || ((Array.isArray(c.wps) ? (c.wps.find(w => w && Array.isArray(w.photos) && w.photos[0]) || {}).photos : null) || [])[0];
   ic.innerHTML = ph ? '<img ' + _photoAttr(ph) + ' alt="">' : _courseThumbSvg(); _fillPhotoImgs(ic);
@@ -19399,7 +19479,7 @@ function _pubShowPicker(){   // v192：作ったコースの中から選ぶ
   box.hidden = !box.hidden;
   if (box.hidden) return;
   box.innerHTML = list.map(c => {
-    const n = Array.isArray(c.wps) ? c.wps.filter(w => w && w.type !== 'node').length : 0;
+    const n = _nvSum(c).spots;   // v361：一覧・表紙と同じ数え方（ルートのスポット）
     return '<button type="button" class="pb-pick-row tap' + (_pubCourse && c.id === _pubCourse.id ? ' on' : '') + '" data-id="' + escHtml(String(c.id)) + '">'
       + '<span class="pb-pick-n">' + escHtml(c.name || '(名称未設定)') + '</span><span class="pb-pick-s">' + escHtml([c.area || '', n + ' か所'].filter(Boolean).join('・')) + '</span></button>';
   }).join('');
@@ -19578,6 +19658,7 @@ function importCourseFromFile(input) {
       } else {
         const trkPts = ((data.customPaths || [])[0] || {}).pts || [];
         const extra = isGpx ? '（スポット' + data.wps.length + (trkPts.length ? '・軌跡' + trkPts.length + '点' : '') + '）' : '';
+        if (NEW_UI && !_nvMine(data)) { _nvImpElse(data.name); return; }   // v361：ほかの人のマップは「自分のマップ」には出ない。入った場所を言う（前は「読み込みました」と出るのに、画面は「まだありません」のままだった）
         showToast('📂 マップを読み込みました: ' + data.name + extra);
         // GPXには「調整点」が入らない＝道順は引き直しになる。黙って違う道順にしない。
         if (isGpx && !trkPts.length) {
@@ -19706,6 +19787,7 @@ function escHtml(s) {
 }
 
 /* 通知（トースト）は1つの箱に積む＝同時に出ても重ならない（C3・v140）。3つまで、古いものから消える */
+function _toastDone(){ if (NEW_UI) document.querySelectorAll('#toastBox .toast.busy').forEach(t => { clearTimeout(t._t); t.remove(); }); }   // v361：「…しています」「…中」の知らせを、終わったらすぐ消す（印刷用シートが開いたあとも数秒重なっていた）
 function showToast(msg, ms) {   // ms＝出しておく長さ（v255：長い知らせ用。無ければ 1.8秒）
   let box = document.getElementById('toastBox');
   if (!box) { box = document.createElement('div'); box.id = 'toastBox'; document.body.appendChild(box); }
@@ -19713,10 +19795,12 @@ function showToast(msg, ms) {   // ms＝出しておく長さ（v255：長い知
     msg = String(msg).replace(/（「?取り消し」?で戻せます）/, '');   // v333
     if (NV_TOAST_SKIP.test(msg)) return;
     box.classList.add('nv');
+    _toastDone();   // v361：「作成中」のあとに別の知らせが出たら、作成中は消す
     const same = [...box.querySelectorAll('.toast:not(.sticky)')].find(x => x.textContent === String(msg) && x.style.opacity !== '0');
     if (same) { clearTimeout(same._t); same._t = setTimeout(() => { same.style.opacity = '0'; setTimeout(() => same.remove(), 500); }, ms || NV_TOAST_MS); return; }
   }
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  if (NEW_UI && /(中|います)(…|\.\.\.)/.test(msg)) t.classList.add('busy');
   if (NEW_UI && /（/.test(msg)) { t.textContent = ''; String(msg).split(/(（[^（）]*）[。、！？]*)/).forEach(x => { if (!x) return; if (x[0] !== '（') { t.append(x); return; } const k = document.createElement('span'); k.className = 'bk'; k.textContent = x; t.append(k); }); }   // v346：「（」だけが行の終わりに残らない
   if (NEW_UI) [t, ...t.querySelectorAll('.bk')].forEach(e => [...e.childNodes].forEach(n => { if (n.nodeType !== 3) return; const p = n.textContent.replace(/([、。]|」[をにがはのと]?)/g, '$1\n').replace(/([^\n「])「/g, '$1\n「').split('\n'); if (p.length < 2) return; const f = document.createDocumentFragment(); p.forEach(x => { if (!x) return; const u = document.createElement('span'); u.className = 'bk'; u.textContent = x; f.append(u); }); n.replaceWith(f); }));   // v350：かっこ・句読点の所で折る（「このサイトの「／位置情報」と割れない）
   box.appendChild(t);
