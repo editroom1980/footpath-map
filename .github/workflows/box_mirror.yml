@@ -47,3 +47,16 @@ jobs:
           git commit -m "みんなの箱から写しました [skip ci]"
           git pull --rebase --autostash
           git push
+
+      # v365：GitHub への問い合わせが上限で断られたときに、アプリが代わりに読む控え。
+      # 写す仕事のあとに、最新の main から作り直す（ここで失敗しても、写したマップには影響しない）
+      - name: マップのファイルの控えを作り直す
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase
+          python3 tools/box_mirror.py --index
+          git add library/index.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "みんなのマップの控えを作り直しました [skip ci]"
+          git push

@@ -857,7 +857,7 @@ def static_checks(src):
         and '登録も合言葉もいりません' in src and 'LS.boxMine' in src)
     # --- v197: どこに上げても一覧に並ぶ（library フォルダと一番上の両方を見る）／日本語のファイル名も開ける ---
     chk('静的', '保存先は library フォルダと一番上の両方を読む。コースでない .json は飛ばす。日本語のファイル名も共有リンクで開ける',
-        'async function _libScanDir' in src and "_libScanDir(gh, 'library', out), _libScanDir(gh, '', out)" in src
+        'async function _libScanDir' in src and "_libScanDir(gh, 'library', out, idx), _libScanDir(gh, '', out, idx)" in src
         and 'const LIB_SKIP =' in src and 'LIB_SKIP.indexOf(f.name) < 0' in src and "s.charAt(0) === '.'" in src
         and "o.file.normalize('NFC') === key" in src
         and "return /\\.json$/i.test(s) ? dir + s : null;" in src and "/[:?#%<>\"|*]/.test(s)" in src)
@@ -10286,6 +10286,86 @@ def fix356_checks(index_path):
         httpd.shutdown()
 
 
+def fix365_checks(index_path):
+    """v365：GitHub への問い合わせが上限で断られても、みんなのマップを「0件」と出さない"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import mimetypes, urllib.parse, unicodedata, importlib.util
+    C = 'v365 みんなのマップの一覧'
+    HOST = 'https://editroom1980.github.io/footpath-map/'; nfc = lambda x: unicodedata.normalize('NFC', x)
+    try:
+        sp = importlib.util.spec_from_file_location('box_mirror365', os.path.join(REPO_DIR, 'tools', 'box_mirror.py')); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+        want = {nfc(f['path']): f['sha'] for f in m.index_files()}
+        with open(os.path.join(REPO_DIR, 'library', 'index.json'), encoding='utf-8') as f: have = {nfc(x['path']): x['sha'] for x in json.load(f)['files']}
+        lib = {k for k in want if k.startswith('library/')}
+        chk(C, '控え（library/index.json）が、いま置いてあるマップのファイルと合っている（写真の入れ物・設定のファイルは入れない）',
+            len(lib) >= 10 and set(want) == set(have) and all(want[k] == have[k] for k in lib) and not any('-photos' in k or k in ('box.json', 'version.json', 'library/index.json') for k in have), sorted(set(want) ^ set(have))[:5])
+        with open(os.path.join(REPO_DIR, '.github', 'workflows', 'box_mirror.yml'), encoding='utf-8') as f: y = f.read()
+        i1, i2 = y.find('run: python3 tools/box_mirror.py\n'), y.find('python3 tools/box_mirror.py --index')
+        chk(C, 'GitHub の仕組みは、写したマップを送り終えてから、別の段で控えを作り直す（控えの失敗でマップを失わない）', 0 < i1 < y.find('git push') < i2 < y.rfind('git push'), (i1, i2))
+    except Exception as e:
+        chk(C, '控えを確かめられる', False, str(e)[:300])
+    with sync_playwright() as pw:
+        try: b = pw.chromium.launch()
+        except Exception: return
+        def hiraku(api, idx=True, box='{"courses":[]}'):
+            """公開中の住所に見せかけて手元のファイルを出し、GitHub の返事だけを変える。[見る画面の文と行数, 一覧の件数・行数・文, 問い合わせの数, 頁, 変える所]"""
+            cx = b.new_context(viewport={'width': 390, 'height': 844}, locale='ja-JP', service_workers='block'); p = cx.new_page(); st = {'api': api, 'idx': idx, 'n': 0}; cors = {'access-control-allow-origin': '*'}
+            def h(r):
+                u = r.request.url
+                if u.startswith(HOST):
+                    f = urllib.parse.unquote(u[len(HOST):].split('?')[0].split('#')[0]); f = f + 'index.html' if not f or f.endswith('/') else f; fp = os.path.join(REPO_DIR, f)
+                    if f == 'library/index.json' and not st['idx']: return r.abort()
+                    return r.fulfill(path=fp, content_type=mimetypes.guess_type(fp)[0] or 'text/plain') if os.path.isfile(fp) else r.fulfill(status=404, body='x')
+                if 'api.github.com' in u:
+                    st['n'] += 1
+                    if st['api'] == '403': return r.fulfill(status=403, body='{"message":"API rate limit exceeded"}', headers=cors)
+                    d = os.path.join(REPO_DIR, u.split('/contents')[1].split('?')[0].strip('/'))
+                    return r.fulfill(status=200, content_type='application/json', headers=cors, body=json.dumps([{'type': 'file', 'name': x, 'sha': '0' * 40} for x in os.listdir(d) if os.path.isfile(os.path.join(d, x))]))
+                if 'textdb.dev' in u: return r.fulfill(status=200, body=box, headers=cors)
+                if 'cdnjs' in u: return r.continue_()
+                return r.abort()
+            cx.route('**/*', h); p.goto(HOST + ('beta/' if IS_BETA else '') + '?nosw=1', wait_until='domcontentloaded'); p.wait_for_selector('#nvEntry.on', timeout=20000); p.wait_for_timeout(300)
+            return p, st
+        MIRU = "() => { const L = _nvLibState; return Array.isArray(L) || L === 'err'; }"; ALL = "() => { const L = _nvLibAllSt; return Array.isArray(L) || L === 'err'; }"
+        def miru(p):
+            p.evaluate("() => _nvGo('view')"); p.wait_for_function(MIRU, timeout=20000); p.wait_for_timeout(150)
+            return p.evaluate("() => ({n: document.querySelectorAll('#nvView [data-act=libopen]').length, t: [...document.querySelectorAll('#nvView .nvnote')].map(e => e.textContent).join('/')})")
+        def zenbu(p):
+            p.locator('#nvView [data-act=lib]').click(); p.wait_for_function(ALL, timeout=20000); p.wait_for_timeout(150)
+            return p.evaluate("() => ({c: document.querySelector('#nvLib .n').textContent, n: document.querySelectorAll('#nvLib .nvr').length, t: [...document.querySelectorAll('#nvLib .nvnote:not(.sm)')].map(e => e.textContent).join('/'), s: [...document.querySelectorAll('#nvLib .nvnote.sm')].map(e => e.textContent).join('/'), names: _nvLibAllSt === 'err' ? [] : _nvLibAllSt.map(e => e.name.normalize('NFC')).sort()})")
+        def step(name, f):
+            try: ok, dt = f()
+            except Exception as e: ok, dt = False, str(e)[:400]
+            chk(C, name, ok, str(dt)[:500])
+        futsu = {}
+        def f1():
+            p, st = hiraku('ok'); v = miru(p); z = zenbu(p); futsu.update(z); n = st['n']; p.context.close(); return v['n'] >= 2 and z['n'] >= 5 and z['c'] == str(z['n']) + '件' and n == 2, (v, z, n)
+        step('ふだんは今までどおり並ぶ。見る画面と全部の一覧を続けて開いても、GitHub への問い合わせは2回だけ（前は4回）', f1)
+        def f2():
+            p, st = hiraku('403'); v = miru(p); z = zenbu(p); p.context.close(); return v['n'] >= 2 and not v['t'] and z['names'] == futsu.get('names') and not z['t'], (v, z)
+        step('GitHub に断られても、サイトに置いた控えから、同じマップが全部並ぶ（はじめて開いた端末でも）', f2)
+        YOMENAI = 'みんなのマップを読み込めませんでした'
+        def f3():
+            p, st = hiraku('403', idx=False); p.evaluate("() => { window.__k = 0; const f = _libLoad; _libLoad = () => { __k++; return f(); }; }"); v = miru(p); p.wait_for_timeout(900); k = p.evaluate("() => __k"); z = zenbu(p)
+            st.update(api='ok'); p.evaluate("() => _nvGo('entry')"); v2 = miru(p); p.context.close()
+            return YOMENAI in v['t'] and v['n'] == 0 and k == 1 and YOMENAI in z['t'] and z['c'] == '' and 'まだありません' not in v['t'] + z['t'] and v2['n'] >= 2, (v, k, z, v2)
+        step('控えも読めないときは「0件」ではなく「読み込めませんでした」と出し、読み直しを繰り返さない。画面を開き直すと読み直す', f3)
+        def f4():
+            p, st = hiraku('403', idx=False, box=json.dumps({'courses': [{'id': '20261230-aaaaaa', 'name': 'テストのマップ', 'area': '千種町', 'by': 'テスト', 'at': '2026-12-30', 'km': 3.7, 'll': [35.15, 134.55]}]})); v = miru(p); z = zenbu(p); c = p.evaluate("() => _libCache"); p.context.close()
+            return v['n'] == 1 and z['c'] == '1件' and '一部のマップを読み込めませんでした' in v['t'] and '一部のマップを読み込めませんでした' in z['s'] and c is None, (v, z, c)
+        step('一部しか読めなかったときは、読めた分とそのことを出し、控えにはしない', f4)
+        def f5():
+            p, st = hiraku('ok'); miru(p); st.update(api='403', idx=False); p.evaluate("() => { _libCache.at = 0; }"); z = zenbu(p); p.context.close(); return z['names'] == futsu.get('names') and not z['t'], z
+        step('一度読めたあとで読めなくなっても、前に読めた一覧を出す', f5)
+        def f6():
+            p, st = hiraku('403', idx=False); r = p.evaluate("async () => { await openLibrarySheet(); return document.getElementById('libNote').textContent; }"); p.context.close(); return YOMENAI in r, r
+        step('古い画面の一覧も、読めないときに「まだ1件も出ていません」と言わない', f6)
+        b.close()
+
+
 def fix364_checks(index_path):
     """v364：印のすぐ前の道に来たときもスタンプを押す・途中のスタンプが足りなくてもゴールを押す"""
     try:
@@ -10872,6 +10952,7 @@ def main():
     fix361_checks(INDEX)         # v361：名札の重なり・写真の✕・読み込み先・か所の数・名前の折れ・作成中の知らせ（本番・試し版とも）
     fix362_checks(INDEX)         # v362：進みの読み違い・行きと帰りの途中・高低差の読み直し・読み込み・圏外の札・小さい画面（本番・試し版とも）
     fix356_checks(INDEX)         # v356：見る画面の下の窓・スポットの窓・記録・現在地の印（本番・試し版とも）
+    fix365_checks(INDEX)         # v365：みんなのマップが「0件」と誤って出ない（本番・試し版とも）
     fix364_checks(INDEX)         # v364：印のすぐ前の道でもスタンプを押す・歩ききったらゴールを押す（本番・試し版とも）
     fix355_checks(INDEX)         # v355：一覧の行・設定と使い方・静かな地図の線（本番・試し版とも）
     fix354_checks(INDEX)         # v354：入口（最初の画面）の地図と下の窓（本番・試し版とも）

@@ -5488,7 +5488,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v364';
+const APP_VERSION = 'v365';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -15678,6 +15678,7 @@ function _nvInit(){
 function _nvGo(k){
   if (!_NV_SCR[k]) k = 'entry';
   _nvCur = k;
+  if (k === 'view' && (_nvLibState === 'err' || (_nvLibState && _nvLibState.part))) _nvLibState = null;   // v365：読めなかったみんなのマップは、開き直したときに読み直す
   Object.keys(_NV_SCR).forEach(n => { const el = document.getElementById(_NV_SCR[n]); if (el) el.classList.toggle('on', n === k); });
   _nvRender();
   const el = document.getElementById(_NV_SCR[k]); if (el) el.scrollTop = 0;
@@ -18059,11 +18060,11 @@ function _nvmClick(e){
 }
 /* ── マップを見る ── */
 function _nvLoadLib(){
-  if (_nvLibState === 'loading' || Array.isArray(_nvLibState)) return;
+  if (_nvLibState) return;   // v365：読めなかったとき（'err'）も、描き直すたびには読み直さない。画面を開き直したら読む（_nvGo）
   if (_libCache && Date.now() - _libCache.at < LIB_CACHE_MS) { _nvLibState = _libCache.list; return; }
   _nvLibState = 'loading';
-  Promise.resolve().then(() => _libLoad()).then(list => { _libCache = {at: Date.now(), list: list}; _nvLibState = Array.isArray(list) ? list : []; })
-    .catch(() => { _nvLibState = 'err'; }).then(() => { if (_nvCur === 'view') _nvRender(); });
+  Promise.resolve().then(() => _libLoad()).then(list => { _nvLibState = _libKeep(list); })
+    .catch(() => { _nvLibState = _libCache ? _libCache.list : 'err'; }).then(() => { if (_nvCur === 'view') _nvRender(); });
 }
 function _nvViewHtml(){
   _nvLoadLib();
@@ -18084,6 +18085,7 @@ function _nvViewHtml(){
       h += '<div class="nvr" role="button" tabindex="0" data-act="libopen" data-i="' + i + '">' + _nvLibTh(e) + '<span class="nvtx"><b>' + escHtml(e.name || '（名前なし）') + '</b><small><span>'
         + escHtml([_nvDate(e.at), e.area, e.by ? e.by + ' さん' : ''].filter(Boolean).join('・')) + '</span></small></span>' + _nvChev() + '</div>';
     });
+    h += _nvLibPart(L);
     setTimeout(() => _nvLibFill(L.slice(0, saved.length ? NV_LIB_ROWS : NV_LIB_ROWS_EMPTY)), 0);
   } else h += '<p class="nvnote">' + (L === 'err' ? 'みんなのマップを読み込めませんでした<br>電波の良い場所で開き直してください' : Array.isArray(L) ? '公開されたマップはまだありません' : '読み込んでいます…') + '</p>';
   const n = Array.isArray(L) ? L.length : 0;
@@ -18139,10 +18141,10 @@ async function _nvLibAll(){
   const fresh = _libCache && (Date.now() - _libCache.at < LIB_CACHE_MS);
   _nvLibAllSt = fresh ? _libCache.list : null; _nvRender();
   try {
-    const list = await _libLoad();
-    _lib = {courses: list}; _libCache = {at: Date.now(), list: list}; _nvLibAllSt = list;
+    const list = fresh ? _libCache.list : _libKeep(await _libLoad());   // v365：読んだばかりなら読み直さない（GitHub に問い合わせられる回数に限りがある）
+    _lib = {courses: list}; _nvLibAllSt = list;
     _boxMirror(list).then(n => { if (n) { _libCache = null; showToast(n + '件を保存しました。これで消えることはありません'); } });   // 今の版と同じ（作者の端末なら写す）
-  } catch(_) { if (!fresh) _nvLibAllSt = 'err'; }
+  } catch(_) { _nvLibAllSt = _libCache ? _libCache.list : 'err'; }
   if (_nvCur === 'lib') _nvRender();
 }
 function _nvLibSorted(){
@@ -18161,6 +18163,7 @@ function _nvLibOpenRow(e){
   }
   _libOpen(e);
 }
+const _nvLibPart = L => L && L.part ? '<p class="nvnote sm">一部のマップを読み込めませんでした。電波の良い場所で開き直してください。</p>' : '';   // v365
 function _nvLibHtml(){
   const L = _nvLibAllSt, list = _nvLibSorted();
   let h = _nvHead('みんなのマップ') + '<div class="nvb">'
@@ -18173,6 +18176,7 @@ function _nvLibHtml(){
     const sub = [typeof e.km === 'number' ? '全長 ' + e.km.toFixed(1) + 'km' : '', mine ? '自分が公開' : e.area, mine ? '' : _nvDate(e.at)].filter(Boolean).join('・');
     h += '<div class="nvr" role="button" tabindex="0" data-act="lrow" data-i="' + i + '">' + _nvLibTh(e) + '<span class="nvtx"><b>' + escHtml(e.name || '（名前なし）') + '</b><small><span>' + escHtml(sub) + '</span></small>' + _nvStat(tag) + '</span>' + _nvChev() + '</div>';
   });
+  h += _nvLibPart(L);
   if (Array.isArray(L) && L.length) setTimeout(() => _nvLibFill(list), 0);   // v338：全部の一覧でも道順の縮図を描く
   if (_nvLibSortK === 'near' && _nvLibRef && !_nvLibRef.here && Array.isArray(L) && L.length) h += '<p class="nvnote sm">今表示している地図の中央から近い順です。位置情報を許可すると、現在地から近い順になります。</p>';
   return h + '<button type="button" class="nvsub2" data-act="lpub">' + _nvI('plus', 22) + '<b>自分のマップを公開</b></button></div>';
@@ -18895,23 +18899,23 @@ async function openLibrarySheet(){
   const fresh = _libCache && (Date.now() - _libCache.at < LIB_CACHE_MS);   // v202：開いたばかりなら、まず前の一覧をすぐ出す
   _libRender(fresh ? _libCache.list : null);
   try {
-    const list = await _libLoad();
+    const list = _libKeep(await _libLoad());
     _lib = {courses: list};
-    _libCache = {at: Date.now(), list: list};
     _libRender(list);
     _boxMirror(list).then(n => { if (n) { _libCache = null; showToast(n + '件を保存しました。これで消えることはありません'); } });   // v203：作者の端末なら、その場で写す
-  } catch(_) { if (!fresh) _libRender([]); }
+  } catch(_) { _libRender(_libCache ? _libCache.list : 'err'); }
 }
 /* 一覧の読み方（v197）：保存先（GitHub）の **library フォルダと一番上の両方** のファイルを読む。
    ＝どこに上げてもコースは一覧に並ぶ。だめなら今までどおり library.json 1つを読む。 */
 async function _libLoad(){
   const out = [];
   const gh = _ghRepo();
+  const idx = gh ? _libIndex() : null;   // v365：GitHub に問い合わせられなかったときの控え（同時に取っておく＝圏外用にも残る）
   /* v202：箱・library フォルダ・一番上・library.json を **同時に** 読む（1つずつ待たない＝速い） */
   const res = await Promise.all([
     _boxList().catch(() => []),
     _boxDelSet().catch(() => ({})),   // v212：消した印（保存先に残っていても出さない）                                            // v199：みんなの箱（合言葉なし・すぐ反映）
-    gh ? Promise.all([_libScanDir(gh, 'library', out), _libScanDir(gh, '', out)]) : null,   // v197：上げる場所を間違えても出るように（順番は res[0]=箱 res[1]=消した印）
+    gh ? Promise.all([_libScanDir(gh, 'library', out, idx), _libScanDir(gh, '', out, idx)]) : null,   // v197：上げる場所を間違えても出るように（順番は res[0]=箱 res[1]=消した印）
     (async () => { try {
       const j = await (await fetch(_dataUrl(LIBRARY_URL) + '?t=' + Date.now(), {cache: 'no-store'})).json();
       (j && Array.isArray(j.courses) ? j.courses : []).forEach(c => { if (c && c.d && c.name) out.push(c); });
@@ -18926,6 +18930,10 @@ async function _libLoad(){
   _boxForget(Object.keys(moved));
   boxRows.forEach(e => { if (!moved[e.id]) out.push(e); });
   const list = _libPickNewest(out);   // v204：出し直したら新しいほうだけ
+  if (res[2] && res[2].indexOf(false) >= 0) {   // v365：マップのファイルの一覧を、GitHub からも控えからも読めなかった。空の一覧（0件）として出さない
+    if (!list.length) throw new Error('lib');
+    list.part = true;   // 読めたのは一部だけ
+  }
   list.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')) || String(b.ts || '').localeCompare(String(a.ts || '')));
   return list;
 }
@@ -18949,11 +18957,27 @@ function _libPick(list, keyOf){
 function _libPickNewest(rows){
   return _libPick(_libPick(rows || [], e => (e && e.cid) ? 'c:' + e.cid : ''), _libKey);
 }
-async function _libScanDir(gh, dir, out){
+/* v365：GitHub への問い合わせは、同じ回線から1時間に60回まで（大会の会場の Wi-Fi などで大勢が開くと届く）。
+   断られたときは、サイトに置いた控え（LIB_INDEX_URL）から同じ形の一覧を作る。どちらもだめなら null */
+async function _libIndex(){
+  try {
+    const r = await fetch(_dataUrl(LIB_INDEX_URL), {cache: 'no-store'}); if (!r.ok) return null;
+    const j = await r.json(); return j && Array.isArray(j.files) ? j.files.filter(f => f && typeof f.path === 'string') : null;
+  } catch(_) { return null; }
+}
+async function _libFiles(gh, dir, idx){
   try {
     const r = await fetch('https://api.github.com/repos/' + gh.user + '/' + gh.repo + '/contents' + (dir ? '/' + dir : '') + '?t=' + Date.now(), {cache:'no-store'});
-    if (!r.ok) return;
-    const files = (await r.json()).filter(f => f && f.type === 'file' && /\.json$/i.test(f.name || '')
+    if (r.ok) { const a = await r.json(); if (Array.isArray(a)) return a; }
+  } catch(_) {}
+  const a = await idx; if (!a) return null;
+  const pre = dir ? dir + '/' : '';
+  return a.filter(f => f.path.indexOf(pre) === 0 && f.path.indexOf('/', pre.length) < 0).map(f => ({type: 'file', name: f.path.slice(pre.length), sha: f.sha}));
+}
+async function _libScanDir(gh, dir, out, idx){   // 戻り値：ファイルの一覧を読めたか（v365）
+  try {
+    const all = await _libFiles(gh, dir, idx); if (!all) return false;
+    const files = all.filter(f => f && f.type === 'file' && /\.json$/i.test(f.name || '')
       && LIB_SKIP.indexOf(f.name) < 0 && !/-photos\.json$/i.test(f.name));   // v202：写真の入れ物は一覧に出さない（大きいので読まない）
     const got = await Promise.all(files.slice(0, 60).map(async f => {        // v202：1つずつ待たずに、まとめて取りに行く
       const path = (dir ? dir + '/' : '') + f.name;
@@ -18972,6 +18996,7 @@ async function _libScanDir(gh, dir, out){
         at: String(c.savedAt || '').slice(0, 10), allowEdit: c.noEdit !== true, file: g.path});
     });
   } catch(_) {}
+  return true;
 }
 /* ===== みんなの箱（v199） =====
    ・出す：中身を「箱の名前-ID」に置いてから、一覧に1行足す（合言葉なし・すぐ反映）
@@ -18979,6 +19004,10 @@ async function _libScanDir(gh, dir, out){
    ・箱は誰でも書けるので、自分が出したぶんは端末にも覚えておき、一覧から消えていても出す（自己修復） */
 let _boxCfgCache;   // undefined＝未確認 ／ null＝箱を使わない ／ それ以外＝箱の設定
 let _libCache = null;   // v202：みんなのマップ一覧の控え {at, list}
+function _libKeep(list){   // v365：全部読めた一覧だけを控える。一部しか読めなかったときは、前に読めた一覧があればそれを返す
+  if (!list.part) { _libCache = {at: Date.now(), list: list}; return list; }
+  return _libCache ? _libCache.list : list;
+}
 async function _boxCfg(){
   if (_boxCfgCache !== undefined) return _boxCfgCache;
   let cfg = BOX_DEFAULT;
@@ -19248,6 +19277,7 @@ function _ghRepo(){
 function _libRender(list){
   const box = document.getElementById('libList'), note = document.getElementById('libNote'); if (!box) return;
   if (list === null) { note.textContent = '読み込んでいます…'; box.innerHTML = ''; return; }
+  if (list === 'err') { note.textContent = 'みんなのマップを読み込めませんでした。電波の良い場所で開き直してください。'; box.innerHTML = ''; return; }   // v365
   if (!list.length) { note.innerHTML = 'まだ1件も出ていません。<br>下の「ここに自分のコースを出す」→「出す」を押すだけで、<b>すぐにここへ並びます</b>（登録も合言葉もいりません）。'; box.innerHTML = ''; return; }
   note.textContent = 'みんなが出したコースです。押すと、その場で歩く人の画面が開きます（写真つきで出されたものは写真も出ます）。';
   box.innerHTML = list.map((c, i) => '<div class="lb-item"><button type="button" class="lb-row tap" data-i="' + i + '">'
@@ -19659,7 +19689,8 @@ const BOX_MAX_ROWS = 300;   // 一覧に載せる上限
 const BOX_TIMEOUT = 12000;  // 箱とのやりとりの待ち時間
 const BOX_PH_TIMEOUT = 60000;   // 写真の送り書きだけは長く待つ（電波が細くても届くように・v207）
 const LIB_CACHE_MS = 60000; // みんなのマップ一覧を覚えておく時間（v202：2回目の表示を待たせない）
-const LIB_SKIP = ['box.json', 'library.json', 'manifest.json', 'package.json', 'package-lock.json', 'sample.json', 'version.json'];   // v197：一番上を見るとき、コースではないファイルは飛ばす
+const LIB_SKIP = ['box.json', 'library.json', 'manifest.json', 'package.json', 'package-lock.json', 'sample.json', 'version.json', 'index.json'];   // v197：一番上を見るとき、コースではないファイルは飛ばす
+const LIB_INDEX_URL = 'library/index.json';   // v365：マップのファイルの控え {files:[{path, sha}]}。GitHub に問い合わせられないときに使う（tools/box_mirror.py --index が作る）
 const LIBRARY_URL = 'library.json';   // みんなのマップ（v185）。アプリと同じ場所に置く1つのファイル。中身は {courses:[{name, area, by, at, d}]}
 const LINK_DATA_MAX = 60000;   // これを超えるリンクは長すぎるので勧めない（文字数）
 function _b64url(bytes){

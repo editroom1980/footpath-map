@@ -1,0 +1,108 @@
+{
+ "files": [
+  {
+   "path": "library/20260912-haga-machinami-tanada.json",
+   "sha": "091cb83096a393e8e7305d8556fa4353a7363956"
+  },
+  {
+   "path": "library/box-20260912-725ahv.json",
+   "sha": "20f148d9fc3f71c5d3ffde0100579803eb479c4b"
+  },
+  {
+   "path": "library/box-20260912-8kkx60.json",
+   "sha": "7af688c34601cb8f65a3cb7477d096698333aa33"
+  },
+  {
+   "path": "library/box-20260912-cys17d.json",
+   "sha": "013fc15a9ef978e5effc10a57a931a4b6a758480"
+  },
+  {
+   "path": "library/box-20260912-kvkjmx.json",
+   "sha": "1b44c419b5bb367e4ceabd90589e65a226728ecf"
+  },
+  {
+   "path": "library/box-20260912-mcoj6i.json",
+   "sha": "fb782cc7368d0a98910f56d07feedc4d414862e7"
+  },
+  {
+   "path": "library/box-20260912-mkmxu6.json",
+   "sha": "16e6cfcd755adb1b6f549e598a455b3ae0f3252e"
+  },
+  {
+   "path": "library/box-20260912-og0re6.json",
+   "sha": "71aadcaf1c38350acb746adc4292682d9fa1d597"
+  },
+  {
+   "path": "library/box-20260913-9576a1.json",
+   "sha": "59afe2484befa8e178075ef62f84a34dc5c93b9b"
+  },
+  {
+   "path": "library/box-20261003-d2f6tx.json",
+   "sha": "a678d97b71ae5a3b49eb6cee1875120a2f5ed242"
+  },
+  {
+   "path": "library/box-20261003-kxpoc0.json",
+   "sha": "ab5ba72446c496d148378bb1c5cd06a55c8d8d77"
+  },
+  {
+   "path": "library/box-20261003-om1h9t.json",
+   "sha": "e4992c59982f777389d68401c9b93822f184ad87"
+  },
+  {
+   "path": "library/box-20261004-7y5hxx.json",
+   "sha": "11e535ecc0f34e0e34a73aa8885e2bb1c84accb4"
+  },
+  {
+   "path": "library/box-20261004-fltgyi.json",
+   "sha": "1698fd0f83b2a07cb8eb57895c8fe34e2bd3380b"
+  },
+  {
+   "path": "library/box-20261005-63jver.json",
+   "sha": "16cfacd7687f5f2a584f5b08041811095a01f91a"
+  },
+  {
+   "path": "library/box-20261005-9pcum1.json",
+   "sha": "21f8b93ba2c09313dd048fc1fcef8da98bbe89bf"
+  },
+  {
+   "path": "library/box-20261115-eyyrjq.json",
+   "sha": "ad322bc159d2d5dffb519bc03b05127937dc65ad"
+  },
+  {
+   "path": "library/box-20261115-zdr4g1.json",
+   "sha": "6ec8961e3d55bdcaad4154f6895d45d7b8dab42f"
+  },
+  {
+   "path": "library/box-20261125-s0revt.json",
+   "sha": "a553a553fe318ce691e5fa483c01a1f47a6d3927"
+  },
+  {
+   "path": "library/box-20261229-7c8tuy.json",
+   "sha": "e2e5e9743613d69fa3c3a531e787966795f82db9"
+  },
+  {
+   "path": "library/box-20261229-n0t6h4.json",
+   "sha": "aef775a1378fdeac1c035c24d0bd669bd4ea953f"
+  },
+  {
+   "path": "library/box-20261229-ps3622.json",
+   "sha": "56d8bb7085215e04be0689f972b1657c3c35635c"
+  },
+  {
+   "path": "library/box-20261229-yc02ke.json",
+   "sha": "5f3f373bf78155ba0984cabd8182bb0b9166b044"
+  },
+  {
+   "path": "library/box-20261230-sj12di.json",
+   "sha": "379015e111b75408ece7b1c1eb9a5e2dc4ade961"
+  },
+  {
+   "path": "footpath_いいみ棚田おにぎりウォーク.json",
+   "sha": "611dacf166c997922ad663c845ffe0d8d13823c4"
+  },
+  {
+   "path": "footpath_千種町千草_岩野辺.json",
+   "sha": "7692865e504fe63d2433664072dd1b8f214f2e87"
+  }
+ ]
+}

@@ -505,6 +505,8 @@ CONSTANTS(904) → STATE(968) → STORAGE(1015) → 版のお知らせ(1021) →
 
 ## みんなのマップ（v185→v197）
 - 一覧：`_libLoad()` が ① 保存先が GitHub Pages なら `_libScanDir()` で **`library/` と一番上の両方**を GitHub の一覧 API で読み、中身は同じ場所（`library/<名>.json` / `<名>.json`）から取る ② だめなら `library.json`（`{courses:[…]}`）。
+  - v365：GitHub の一覧 API は、同じ回線から1時間60回まで。断られたときは `_libFiles()` が控え `library/index.json`（`LIB_INDEX_URL`。`{files:[{path, sha}]}`）から同じ形の一覧を作る。控えも読めなければ `_libLoad()` は失敗を投げる（**空の一覧を返さない**）。一部だけ読めた一覧には `part` が付き、`_libCache` には入れない（`_libKeep`）。
+  - 控えは `box_mirror.yml` が、写したマップを送り終えたあとの**別の段**で作り直す（`tools/box_mirror.py --index`）。写す段と一緒にしない＝控えの失敗でマップを失わない。
   - 1 件の形は 2 通り：アプリが作った `{name, area, by, at, allowEdit, d}`（`d`＝配るリンクの中身）と、**「書き出す」で作ったコースのファイルそのもの**（`{name, wps:[…]}`。`file:'<保存先での道>'` を持ち、`?course=<道>` で開く＝写真も出る）。
   - `LIB_SKIP`＝一番上にある**コースでない `.json`**（`version.json`・`package.json` など）。読みにいかない。
   - `_safeCourseFile()` が受けるのは**同じ場所の `.json` だけ**：`library/` の 1 階層だけ許し、`..`・`/`・`\`・`: ? # % < > " | *`・先頭の `.` を弾く。ファイル名の日本語は可（v197）。

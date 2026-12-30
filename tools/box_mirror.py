@@ -9,6 +9,8 @@
 ・書き込む先は library/box-<ID>.json だけ（ID は英数字とハイフンのみに直す）
 ・1回に写すのは MAX_PER_RUN 件まで／1件 MAX_BYTES まで（荒らし対策）
 ・箱の一覧は「書き戻す直前にもう一度読む」＝実行中に出された新しいコースを消さない
+・`--index` を付けると、写す仕事はせず library/index.json（マップのファイルの控え）だけを作り直す（v365）。
+  アプリは、GitHub への問い合わせが上限（同じ回線から1時間60回）で断られたときに、これを読む
 """
 import base64
 import hashlib
@@ -28,6 +30,9 @@ MAX_BYTES = 400 * 1024    # コース1件の中身の上限
 MAX_PH_PARTS = 40         # v242：写真を分けて置ける数の上限（アプリは約70万字ずつに分けて置く）
 MAX_PH_BYTES = 12 * 1024 * 1024   # v242：コース1件の写真の上限（荒らし対策）
 TIMEOUT = 20
+INDEX = os.path.join(LIB_DIR, 'index.json')   # v365：マップのファイルの控え
+INDEX_SKIP = {'box.json', 'library.json', 'manifest.json', 'package.json', 'package-lock.json', 'sample.json',
+              'version.json', 'index.json'}     # アプリの LIB_SKIP と同じ
 ID_OK = re.compile(r'^[A-Za-z0-9-]{4,40}$')
 
 
@@ -376,5 +381,33 @@ def main():
     return 0
 
 
+def index_files():
+    """library/ と一番上にあるマップのファイル [{path, sha}]。sha は GitHub が返すものと同じ計算（中身が変わったかを見分ける）"""
+    out = []
+    for pre, folder in (('library/', LIB_DIR), ('', ROOT)):
+        for name in sorted(os.listdir(folder)):
+            path = os.path.join(folder, name)
+            if (not name.lower().endswith('.json') or name.lower().endswith('-photos.json')
+                    or name in INDEX_SKIP or not os.path.isfile(path)):
+                continue
+            with open(path, 'rb') as f:
+                b = f.read()
+            out.append({'path': pre + name, 'sha': hashlib.sha1(b'blob %d\0' % len(b) + b).hexdigest()})
+    return out
+
+
+def write_index():
+    text = json.dumps({'files': index_files()}, ensure_ascii=False, indent=1) + '\n'
+    if os.path.exists(INDEX):
+        with open(INDEX, encoding='utf-8') as f:
+            if f.read() == text:
+                print('控えは今のままで合っています')
+                return 0
+    with open(INDEX, 'w', encoding='utf-8') as f:
+        f.write(text)
+    print('控えを作りました:', INDEX)
+    return 0
+
+
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(write_index() if '--index' in sys.argv[1:] else main())
