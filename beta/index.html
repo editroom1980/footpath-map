@@ -2910,7 +2910,7 @@ body.nvmap #nvm .nvm-pts{top:calc(var(--sat0) + 128px)}body.nvmap #nvm .nvm-look
 @media (orientation:portrait) and (max-height:640px){#nvm .nvmwin svg.ev{display:none}}   /* 低い画面は、地図に高さを回す（高低差は窓を引き上げると出る） */
 @media (orientation:portrait) and (max-height:600px){body.nvmap #nvm .nvm-pts{top:calc(var(--sat0) + 120px)}body.nvmap #nvm .nvm-look{top:calc(var(--sat0) + 176px)}body.nvmap #nvm .nvm-rot{right:calc(8px + env(safe-area-inset-right,0px));left:auto;top:calc(var(--sat0) + 232px)}}
 @media (orientation:portrait) and (max-height:700px){#nvm .nvmcell .sl{width:72px}#nvm .nvmrc{padding:8px 14px 10px;gap:6px 14px}#nvm .nvmrc .n b{font-size:34px;line-height:38px}#nvm .nvmev svg{height:120px}}
-@media (max-width:359px){#nvm .nvmcell{padding-left:3px;padding-right:3px}#nvm .nvmcell p{font-size:12px;line-height:17px}#nvm .nvmwin .go{font-size:17px}#nvm .nvmsc2{gap:3px;padding:0 9px;font-size:11px}#nvm .nvmwin .mt{font-size:13px}#nvm .nvmsk{font-size:13px;padding:0 10px 0 8px;gap:4px}#nvm .nvmfr .fa{font-size:13px}#nvm .nvmnav{gap:6px}#nvm .nvmnav button{padding:0 7px;gap:3px}#nvm .nvmnav b{font-size:12px;line-height:15px}#nvm .nvmnav .ph{flex-basis:50px}}
+@media (max-width:359px){#nvm .nvmcell{padding-left:3px;padding-right:3px}#nvm .nvmcell p{font-size:12px;line-height:17px}#nvm .nvmcell p span{-webkit-line-clamp:4}#nvm .nvmwin .go{font-size:17px}#nvm .nvmsc2{gap:3px;padding:0 9px;font-size:11px}#nvm .nvmwin .mt{font-size:13px}#nvm .nvmsk{font-size:13px;padding:0 10px 0 8px;gap:4px}#nvm .nvmfr .fa{font-size:13px}#nvm .nvmnav{gap:6px}#nvm .nvmnav button{padding:0 7px;gap:3px}#nvm .nvmnav b{font-size:12px;line-height:15px}#nvm .nvmnav .ph{flex-basis:50px}}
 @media (orientation:landscape) and (max-height:500px){
 body.nvwin #nvm .nvmwin{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"hd st go" "mt st go";column-gap:10px;padding:8px calc(10px + env(safe-area-inset-right,0px)) calc(8px + var(--sab)) calc(14px + env(safe-area-inset-left,0px));border-radius:18px 18px 0 0}
 #nvm .nvmwin .nvgrab{top:4px;height:4px}
@@ -3019,7 +3019,7 @@ body.nvedit #nvm .nvm-here{right:calc(8px + env(safe-area-inset-right,0px))}
 body.nvui:has(#mobileElevBand.expanded:not(.hidden-empty)) #nvm .nvewin{display:none}
 body.nvedit #mobileElevBand.expanded{border-radius:18px 18px 0 0!important}
 }
-@media (orientation:landscape) and (max-height:500px) and (max-width:699px){#nvm .nvmtw.m2 button{padding:0 10px}#nvm .nvmtw.m2 svg{display:none}#nvm .nvmtw.m2 b{font-size:13.5px;letter-spacing:-.02em}#nvm .nvetg.g4 .nvetc{font-size:11px;letter-spacing:-.04em}}
+@media (orientation:landscape) and (max-height:500px) and (max-width:699px){#nvm .nvmtw.m2 button{padding:0 10px}#nvm .nvmtw.m2 svg{display:none}#nvm .nvmtw.m2 b{font-size:13px;letter-spacing:-.02em}#nvm .nvetg.g4 .nvetc{font-size:11px;letter-spacing:-.04em}}
 @media (orientation:landscape) and (max-height:500px) and (max-width:620px){#nvm .nvewin{gap:5px;padding-left:calc(8px + env(safe-area-inset-left,0px));padding-right:calc(8px + env(safe-area-inset-right,0px))}#nvm .nvewin .nvetb,#nvm .nvewin .nvetb.solo{gap:4px}#nvm .nvewin>.nvmt{width:46px}#nvm .nvewin>.nvmt span,#nvm .nvewin .nvetb .nvmt span{font-size:11px;letter-spacing:-.05em}#nvm .nvewin .hd{padding-left:4px}#nvm .nvewin .hd b{font-size:14px;letter-spacing:-.02em}}
 @media (min-width:769px) and (min-height:501px){#nvm .nvm-menu{top:76px}#nvm .nvewin>.nvmt{position:fixed}}
 /* v362：背の低い画面でも、名前の欄が「置く」のすぐ上にいつも見えている（前は種類の下まで送らないと出なかった） */
