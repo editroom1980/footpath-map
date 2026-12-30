@@ -19,6 +19,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.request
 import zlib
 
@@ -385,8 +386,12 @@ def index_files():
     """library/ と一番上にあるマップのファイル [{path, sha}]。sha は GitHub が返すものと同じ計算（中身が変わったかを見分ける）"""
     out = []
     for pre, folder in (('library/', LIB_DIR), ('', ROOT)):
-        for name in sorted(os.listdir(folder)):
+        seen = set()
+        for name in sorted(os.listdir(folder), key=lambda n: (unicodedata.normalize('NFC', n), n != unicodedata.normalize('NFC', n))):
             path = os.path.join(folder, name)
+            if unicodedata.normalize('NFC', name) in seen:   # v366：濁点の書き方だけが違う同じ名前（Mac では1つ、GitHub では2つに見える）は1つにする
+                continue
+            seen.add(unicodedata.normalize('NFC', name))
             if (not name.lower().endswith('.json') or name.lower().endswith('-photos.json')
                     or name in INDEX_SKIP or not os.path.isfile(path)):
                 continue
@@ -400,7 +405,7 @@ def write_index():
     text = json.dumps({'files': index_files()}, ensure_ascii=False, indent=1) + '\n'
     if os.path.exists(INDEX):
         with open(INDEX, encoding='utf-8') as f:
-            if f.read() == text:
+            if unicodedata.normalize('NFC', f.read()) == unicodedata.normalize('NFC', text):   # 濁点の書き方だけの違いでは書き直さない
                 print('控えは今のままで合っています')
                 return 0
     with open(INDEX, 'w', encoding='utf-8') as f:

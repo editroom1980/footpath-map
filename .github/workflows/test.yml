@@ -1,44 +1,52 @@
 # push のたびに回帰テストを自動実行する。
 # 目的は「テストを流し忘れたまま公開」を防ぐこと。
 # 失敗しても公開（GitHub Pages）は止まらないが、赤い×と通知メールで気づける。
+# v366：1本で全部回すと20分の上限に掛かり、最後まで終わらなくなったので、本番・試し版をそれぞれ4組に分けて同時に回す。
+#   組分けは footpath_regression.py の --part（検査の数は減らしていない。全部の組で npm test と同じになる）。
+#   落ちた検査の名前と理由は、実行の頁の Annotations に出る（_gh）。
 name: 回帰テスト
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'kensa/**' ]   # kensa/〜 は、公開せずに検査だけを試すためのブランチ
   pull_request:
   workflow_dispatch:      # 手動でも実行できる
 
+permissions:
+  contents: read
+
 jobs:
   regression:
-    name: npm test（回帰テスト）
+    name: ${{ matrix.page }} ${{ matrix.part }}/4
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false    # 1つ落ちても、ほかの組は最後まで回す
+      matrix:
+        page: [ index.html, beta/index.html ]
+        part: [ 1, 2, 3, 4 ]
     steps:
       - name: ソースを取得
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Node を用意
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: テスト用の依存を入れる（leaflet / html2canvas）
         run: npm install
 
       - name: Python を用意
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
       - name: Playwright と画像比較ライブラリを入れる
         run: pip install playwright pillow
 
-      - name: Chromium を入れる
-        run: python -m playwright install --with-deps chromium
-
-      - name: WebKit を入れる（iPhone の Safari と同じエンジン・v146）
-        run: python -m playwright install --with-deps webkit
+      - name: Chromium と WebKit（iPhone の Safari と同じエンジン）を入れる
+        run: python -m playwright install --with-deps chromium webkit
 
       - name: 回帰テストを実行
-        run: npm test
+        run: python3 -u -W ignore footpath_regression.py ${{ matrix.page }} --part ${{ matrix.part }}/4

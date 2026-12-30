@@ -576,6 +576,7 @@ CONSTANTS(904) → STATE(968) → STORAGE(1015) → 版のお知らせ(1021) →
 ## スタンプラリー（v100→v250）
 - 押す仕組み：閲覧モードで位置が入ったとき（➤ 追いかける）、`VISIT_RADIUS_M`（10m・v251）以内の**コースに含まれるスポット**（`_courseSpots()`＝S・番号・G）に記録（`_visits`・この端末の `LS.visits` だけ）。次のスポット・到着・カードのフリックも `_courseSpots()`。作る人の画面で全部のスポットが要るところは `_allSpots()`。
 - v364：印のすぐ前の道（ルートの上で印にいちばん近い所。`_stampFoot`）に 10m まで近づいたときも押す。印がルートから `STAMP_OFF_M`（40m）より離れていれば、印のそばだけ。出発とゴールが隣り合うルートでは、途中のスタンプが半分になるか、ルートの中ほどを通って（`_walkMid`）終わりのほうに来るまで、ゴールを押さない。
+- v366：「着きました」「ゴールに着きました」も、印と `_stampFoot` の近い方まで `ARRIVE_M`（25m）で決める（`_spotDist`）。「次」は道のりで決めるので、印までの直線だけで見ると、着く手前で1つ先のスポットに変わる。「ここへ案内する」（`_guideArrive`・`_nvmGoTo`）は印までの距離のまま。
 - 見せ方（v250）：スタンプの絵は `_stampSvg`（枠 `STAMP_FRAMES`×色 `STAMP_INKS` を歩く順で回す・真ん中は `_stampKanji`）。押した瞬間 `_stampFx`（順番待ち `_stampFxQ`）、全部そろったら最後のあとに `_stampDoneFx`（完歩之印 `_stampSealSvg`・紙吹雪）。スタンプ帳 `openStampSheet`。記念の1枚は `_goalSeal`。
 - 演出は `.st-fx`／`.st-done` を body に足して出す（`close〜` 関数があるので画面を移ると消える）。検査で `_checkVisits` を呼んだら、後の検査の画面を覆わないよう `closeStampFx()`・`closeStampDone()` で片づける。
 

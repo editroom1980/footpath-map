@@ -80,6 +80,9 @@ def chk(cat, name, ok, detail=''):
 # 1) 静的チェック（ブラウザ不要）
 # ----------------------------------------------------------------------
 def static_checks(src):
+    # v366：書いた検査が、一覧（CHECKS）から漏れて黙って飛ばされていない
+    _nm = [n for n in globals() if n.endswith('_checks') and n != 'static_checks']; _on = [f.__name__ for f, _ in CHECKS]
+    chk('静的', '検査がすべて一覧に入っていて、組に分けても抜けも重なりも無い', sorted(_nm) == sorted(_on) and all(sorted(f.__name__ for n in range(k) for f in _part(n + 1, k)) == sorted(_on) for k in (2, 3, 4, 5)), sorted(set(_nm) ^ set(_on)))
     c = src.count('cdnjs')
     chk('静的', 'CDN参照は5つ（preconnect・leaflet css/js・html2canvas・QR）', c == 5, f'count={c}')
     chk('静的', 'CDNはすべて版を固定',
@@ -10422,6 +10425,18 @@ def fix364_checks(index_path):
         def bun():
             t = open(index_path if os.path.isabs(index_path) else os.path.join(REPO_DIR, index_path), encoding='utf-8').read(); n = t.count("か、そのすぐ前の道に ' + VISIT_RADIUS_M + 'm まで近づくと、"); return n == 2, n
         step('使い方の2か所に「スポットか、そのすぐ前の道に 10m まで近づくと」と書いてある', bun)
+        def tsugi():   # v366：印が道から離れたスポットの前を、道に沿って2mずつ歩く
+            T = [[0, 0, 0, 0, 'start'], [.002, 24 * X, .002, 0, ''], [.004, 35 * X, .004, 0, ''], [.006, 0, .006, 0, ''], [.008, 36 * X, .008, 0, 'goal']]; p = hiraku(T)
+            o = p.evaluate("""m => { const o = []; for (let y = 100; y <= 890; y += 2) { _onWalkerPos(35.17 + y * m, 134.54, 5); const h = _arrivedSpot(), n = nextSpotInfo(); o.push([y, h ? h.id : 0, n ? n.wp.id : 0]); } return o; }""", M); p.context.close()
+            at, bad = {2: .002 / M, 3: .004 / M, 4: .006 / M, 5: .008 / M}, []
+            for y, h, n in o:
+                for i, a in at.items():
+                    if y < a - 1 and n != i and h != i and (i == 2 or y > at[i - 1] + 26): bad.append([y, i, h, n])   # 着く前なのに、そのスポットが「次」でも「着きました」でもない
+                    if abs(y - a) <= 20 and h != i: bad.append([y, '着きましたが出ない', i, h])
+                    if y < a - 27 and h == i: bad.append([y, '着きましたが早い', i])
+                    if i == 5 and y < a - 27 and n == 0: bad.append([y, 'ゴールが早い'])
+            return len(o) > 300 and not bad and o[-1][2] == 0, bad[:8] or o[-1]
+        step('v366：印が道から24〜36m離れたスポットでも、着く手前で案内が1つ先のスポットに変わらず、前の道で「着きました」になる', tsugi)
         b.close()
     httpd.shutdown()
 
@@ -10918,46 +10933,86 @@ def fix362_checks(index_path):
     finally:
         httpd.shutdown(); httpd.server_close()
 
+# ブラウザを使う検査の一覧（上から順に回す）。検査を足したら、ここにも1行足す（足し忘れると、静的の検査が落ちる）。
+# 数字は、手元で5つ同時に回したときの秒数（v366 で計測）。GitHub で分けて回すとき（--part）に、どの組も同じくらいの長さにするために使う。合っていなくても、抜けや重なりは起きない
+CHECKS = [
+    (functional_checks, 129),
+    (offline_checks, 37),
+    (webkit_checks, 28),
+    (visual_checks, 16),
+    (root_switch_checks, 31),   # v339：本番も新しい画面（index.html のときだけ）
+    (beta_channel_checks, 24),   # v300：試し版の保存場所の分離（beta/index.html のときだけ）
+    (new_ui_checks, 26),   # v302：新しい入口と一覧（beta/index.html のときだけ）
+    (new_view_checks, 55),   # v303：新しい見る画面（beta/index.html のときだけ）
+    (new_make_checks, 121),   # v313：新しい作る画面（beta/index.html のときだけ）
+    (walk_area_checks, 55),   # v343：歩く範囲と細い道（本番・試し版とも）
+    (map_switch_checks, 59),   # v344：前のマップの物を持ち越さない・印刷用シート（本番・試し版とも）
+    (pc_sheet_checks, 120),   # v345：PC・横向きで窓と札が見える（本番・試し版とも）
+    (fix346_checks, 105),   # v346：道に合わせる・地名を消す・横向きの収まり など（本番・試し版とも）
+    (fix347_checks, 76),   # v347：取り消しの保存・国道のなぞり・点線・高低差の番号・札の距離（本番・試し版とも）
+    (fix348_checks, 47),   # v348：距離の目盛りの重なり・待つ間に保存したマップが消えない（本番・試し版とも）
+    (fix349_checks, 58),   # v349：窓2つの写真の片づけ・「マップを写す」の行の切れ（本番・試し版とも）
+    (fix350_checks, 51),   # v350：取り消しと写真・保存場所がいっぱい・名前の札の置き場所・使う人の言葉（本番・試し版とも）
+    (hold_lift_checks, 48),
+    (pull_and_back_checks, 61),   # v351：長押しの指を離しただけで窓の札が押されない（本番・試し版とも）
+    (pc_screen_checks, 100),   # v351：PC の地図の画面を、マウスとキーだけで通す（本番・試し版とも）
+    (fix350c_checks, 37),   # v350：まとめて消す・案内の文（本番・試し版とも）
+    (fix350d_checks, 45),   # v350：検品のあとの直し（本番・試し版とも）
+    (fix353_checks, 98),   # v353：広く見ている間の3つの見え方の切り替え（本番・試し版とも）
+    (fix357_checks, 47),   # v357：案内中の窓・歩いた所・道の向き・最近見たマップの圏外用（本番・試し版とも）
+    (fix358_checks, 161),   # v358：作る画面の下の窓・置く小さい窓・道の途中に足す・新しいマップの始め方（本番・試し版とも）
+    (fix361_checks, 60),   # v361：名札の重なり・写真の✕・読み込み先・か所の数・名前の折れ・作成中の知らせ（本番・試し版とも）
+    (fix362_checks, 170),   # v362：進みの読み違い・行きと帰りの途中・高低差の読み直し・読み込み・圏外の札・小さい画面（本番・試し版とも）
+    (fix356_checks, 80),   # v356：見る画面の下の窓・スポットの窓・記録・現在地の印（本番・試し版とも）
+    (fix365_checks, 46),   # v365：みんなのマップが「0件」と誤って出ない（本番・試し版とも）
+    (fix364_checks, 31),   # v364：印のすぐ前の道でもスタンプを押す・歩ききったらゴールを押す（本番・試し版とも）
+    (fix355_checks, 31),   # v355：一覧の行・設定と使い方・静かな地図の線（本番・試し版とも）
+    (fix354_checks, 44),   # v354：入口（最初の画面）の地図と下の窓（本番・試し版とも）
+    (fix352_checks, 71),   # v352：帰りの区間・札をよける地名・電波が戻ったときの読み直し ほか（本番・試し版とも）
+    (fix350b_checks, 44),   # v350 のつづき：写真・保存・ルート・歩く画面・画面の崩れ（本番・試し版とも）
+]
+
+def _part(n, k):
+    """CHECKS を k 組に分けたときの n 組目（1 から）。長い順に、いちばん空いている組へ入れる。どの検査も、必ずどれか1つの組に入る"""
+    box = [[0, []] for _ in range(k)]
+    for f, sec in sorted(CHECKS, key=lambda x: -x[1]):
+        b = min(box, key=lambda x: x[0]); b[0] += sec; b[1].append(f)
+    return [f for f, _ in CHECKS if f in box[n - 1][1]]
+
+def _gh(kind, title, text):
+    """GitHub の実行の頁に、合言葉なしでも読める知らせを出す（記録の全文は、入った人しか読めない）"""
+    if os.environ.get('GITHUB_ACTIONS') != 'true': return
+    e = lambda t: t.replace('%', '%25').replace('\r', '').replace('\n', '%0A')
+    print(f"::{kind} title={e(title).replace(':', '%3A').replace(',', '%2C')}::{e(text)}", flush=True)
+
 def main():
+    """python3 footpath_regression.py [index.html] [--part 1/4] [--only 検査の名前,…]
+    何も付けなければ全部回す。--part は GitHub で同時に回すための組分け（全部の組を回して、はじめて全部になる）"""
     if not os.path.exists(INDEX):
         print(f'対象が見つかりません: {INDEX}'); sys.exit(2)
-    print(f'対象: {INDEX}\n')
-    src = open(INDEX, encoding='utf-8').read()
-    static_checks(src)
-    functional_checks(INDEX)
-    offline_checks(INDEX)
-    webkit_checks(INDEX)
-    visual_checks(INDEX)
-    root_switch_checks(INDEX)    # v339：本番も新しい画面（index.html のときだけ）
-    beta_channel_checks(INDEX)   # v300：試し版の保存場所の分離（beta/index.html のときだけ）
-    new_ui_checks(INDEX)         # v302：新しい入口と一覧（beta/index.html のときだけ）
-    new_view_checks(INDEX)       # v303：新しい見る画面（beta/index.html のときだけ）
-    new_make_checks(INDEX)       # v313：新しい作る画面（beta/index.html のときだけ）
-    walk_area_checks(INDEX)      # v343：歩く範囲と細い道（本番・試し版とも）
-    map_switch_checks(INDEX)     # v344：前のマップの物を持ち越さない・印刷用シート（本番・試し版とも）
-    pc_sheet_checks(INDEX)       # v345：PC・横向きで窓と札が見える（本番・試し版とも）
-    fix346_checks(INDEX)         # v346：道に合わせる・地名を消す・横向きの収まり など（本番・試し版とも）
-    fix347_checks(INDEX)         # v347：取り消しの保存・国道のなぞり・点線・高低差の番号・札の距離（本番・試し版とも）
-    fix348_checks(INDEX)         # v348：距離の目盛りの重なり・待つ間に保存したマップが消えない（本番・試し版とも）
-    fix349_checks(INDEX)         # v349：窓2つの写真の片づけ・「マップを写す」の行の切れ（本番・試し版とも）
-    fix350_checks(INDEX)         # v350：取り消しと写真・保存場所がいっぱい・名前の札の置き場所・使う人の言葉（本番・試し版とも）
-    hold_lift_checks(INDEX)
-    pull_and_back_checks(INDEX)      # v351：長押しの指を離しただけで窓の札が押されない（本番・試し版とも）
-    pc_screen_checks(INDEX)      # v351：PC の地図の画面を、マウスとキーだけで通す（本番・試し版とも）
-    fix350c_checks(INDEX)        # v350：まとめて消す・案内の文（本番・試し版とも）
-    fix350d_checks(INDEX)        # v350：検品のあとの直し（本番・試し版とも）
-    fix353_checks(INDEX)         # v353：広く見ている間の3つの見え方の切り替え（本番・試し版とも）
-    fix357_checks(INDEX)         # v357：案内中の窓・歩いた所・道の向き・最近見たマップの圏外用（本番・試し版とも）
-    fix358_checks(INDEX)         # v358：作る画面の下の窓・置く小さい窓・道の途中に足す・新しいマップの始め方（本番・試し版とも）
-    fix361_checks(INDEX)         # v361：名札の重なり・写真の✕・読み込み先・か所の数・名前の折れ・作成中の知らせ（本番・試し版とも）
-    fix362_checks(INDEX)         # v362：進みの読み違い・行きと帰りの途中・高低差の読み直し・読み込み・圏外の札・小さい画面（本番・試し版とも）
-    fix356_checks(INDEX)         # v356：見る画面の下の窓・スポットの窓・記録・現在地の印（本番・試し版とも）
-    fix365_checks(INDEX)         # v365：みんなのマップが「0件」と誤って出ない（本番・試し版とも）
-    fix364_checks(INDEX)         # v364：印のすぐ前の道でもスタンプを押す・歩ききったらゴールを押す（本番・試し版とも）
-    fix355_checks(INDEX)         # v355：一覧の行・設定と使い方・静かな地図の線（本番・試し版とも）
-    fix354_checks(INDEX)         # v354：入口（最初の画面）の地図と下の窓（本番・試し版とも）
-    fix352_checks(INDEX)         # v352：帰りの区間・札をよける地名・電波が戻ったときの読み直し ほか（本番・試し版とも）
-    fix350b_checks(INDEX)        # v350 のつづき：写真・保存・ルート・歩く画面・画面の崩れ（本番・試し版とも）
+    av = sys.argv[2:]; opt = {av[i]: av[i + 1] for i in range(0, len(av) - 1, 2)}
+    if len(av) % 2 or set(opt) - {'--part', '--only'}:
+        print('使い方:', main.__doc__); sys.exit(2)
+    run, static, label = [f for f, _ in CHECKS], True, os.path.relpath(INDEX, REPO_DIR)
+    if '--part' in opt:
+        n, k = (int(x) for x in opt['--part'].split('/'))
+        if not 1 <= n <= k: print('組の番号が違います:', opt['--part']); sys.exit(2)
+        run, static, label = _part(n, k), n == 1, f'{label} {n}/{k}'
+    if '--only' in opt:
+        want = opt['--only'].split(','); lost = [w for w in want if w != 'static' and w not in [f.__name__ for f, _ in CHECKS]]
+        if lost: print('その名前の検査はありません:', lost); sys.exit(2)
+        run, static = [f for f in run if f.__name__ in want], static and 'static' in want
+    print(f'対象: {label}\n', flush=True)
+    t0 = time.time()
+    if static: static_checks(open(INDEX, encoding='utf-8').read())
+    for f in run:
+        t, n0 = time.time(), len(RESULTS)
+        try: f(INDEX)
+        except Exception:      # 1つが途中で止まっても、残りの検査は続ける（止まったことは FAIL として残す）
+            import traceback
+            chk('途中で止まった検査', f.__name__, False, traceback.format_exc()[-1500:])
+        print(f'  {f.__name__}  {len(RESULTS) - n0}項目 落ち{sum(not r[2] for r in RESULTS[n0:])}  {time.time() - t:.0f}秒', flush=True)
+    print()
 
     # 結果出力
     cats = {}
@@ -10974,6 +11029,8 @@ def main():
             print(line)
         print()
     total = len(RESULTS)
+    bad = [f'[{c}] {n} … {d[:600]}' for c, n, ok, d in RESULTS if not ok]
+    _gh('error' if bad else 'notice', f'{label}：{total}項目 落ち{nfail}（{time.time() - t0:.0f}秒）', '\n'.join(bad) or 'すべて通りました')
     print('='*48)
     if nfail == 0:
         print(f'結果: 全{total}項目 PASS ✓  出荷可')

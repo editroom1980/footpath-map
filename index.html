@@ -5488,7 +5488,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v365';
+const APP_VERSION = 'v366';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -7596,7 +7596,7 @@ function nextSpotInfo() {
   const all = _spotsAlongRoute(); let next = all.find(sp => sp.along > prog.along + NEXT_MIN_AHEAD_M), end = false;
   if (!next) {   // 先にスポットが無い＝ルートの終わり。v350：最後のスポットに着いていなければ、そこまでの距離を出す（前は、道から外れて遠くに居ても「ゴールに着きました」になった）
     next = all[all.length - 1]; end = true;
-    if (!next || haversine(_walkPos.lat, _walkPos.lng, next.wp.lat, next.wp.lng) <= ARRIVE_M + Math.min(_walkPos.acc || 0, ARRIVE_M)) return null;
+    if (!next || _spotDist(next.wp) <= ARRIVE_M + Math.min(_walkPos.acc || 0, ARRIVE_M)) return null;
   }
   const straight = end || prog.off > NEXT_OFFROUTE_M;
   const d = straight ? haversine(_walkPos.lat, _walkPos.lng, next.wp.lat, next.wp.lng) : (next.along - prog.along);
@@ -7606,11 +7606,18 @@ function nextSpotInfo() {
   return {wp: next.wp, label: _spotLabel(next.wp), distM: d, distText: (about ? '約' : '') + _fmtDistM(d), straight, dirText: _dirName(brg),
           min, along: next.along, rot: (_walkHeading == null) ? brg : ((brg - _walkHeading + 360) % 360)};
 }
+/* v366：現在地からスポットまで(m)。印そのものか、印のすぐ前の道（_stampFoot）の近い方。
+   前は印までの直線だけで「着きました」を決めていたので、印が道から離れていると、着く手前で案内が1つ先のスポットに変わった */
+function _spotDist(w) {
+  if (!_walkPos) return Infinity;
+  const p = [_walkPos.lat, _walkPos.lng], f = _stampTargets().indexOf(w) >= 0 ? _stampFoot(w) : null;
+  return Math.min(_distM(p, [w.lat, w.lng]), f ? _distM(p, f) : Infinity);
+}
 /* いま居る（ARRIVE_M 以内の）スポット。到着の表示に使う（v138） */
 function _arrivedSpot() {
   if (!_walkPos) return null;
   let best = null, bd = ARRIVE_M;
-  _stampTargets().forEach(w => { const d = _distM([_walkPos.lat, _walkPos.lng], [w.lat, w.lng]); if (d <= bd) { bd = d; best = w; } });
+  _stampTargets().forEach(w => { const d = _spotDist(w); if (d <= bd) { bd = d; best = w; } });
   return best;
 }
 function _upFn() {   // v350：区間ののぼり（出発からの道のり a〜b の間。v353：1区間ずつの札でも使う）

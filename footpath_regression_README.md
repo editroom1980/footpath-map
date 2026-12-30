@@ -2,6 +2,7 @@
 
 `npm test` で実行。静的チェック（文字列の有無）→ 機能チェック（Playwright Chromium・file://・390×812）→ オフライン（ローカル配信＋サービスワーカー）→ WebKit → 見た目（基準画像との比較）の順に走り、全項目 PASS で終了コード 0。
 
+- 分けて回す（v366）：`python3 footpath_regression.py index.html --part 1/4`（4組の1つ目）、`--only fix364_checks,static`（名前で）。GitHub では本番・試し版を4組ずつ同時に回す。検査の関数を足したら、`CHECKS` に1行足す（漏れると静的の検査が落ちる）
 - 静的：`static_checks()`。定数・関数・文言の存在を `src` から確かめる
 - 機能：`functional_checks()`。実コースを埋め込んだページで操作を再現し、DOM と状態を確かめる
 - オフライン：`offline_checks()`。`http.server` で配信し、サービスワーカーが働くこと・配布リンクが圏外で開くことを見る
