@@ -10592,10 +10592,12 @@ def fix361_checks(index_path):
                     if b != ['（9か所）', 1] or c != ['若桜駅 若桜鉄道終点']: return False, (a, b, c)
                     return a in (['千種町商店街案内図'], ['千種町商店街', '案内図'], ['千種町', '商店街案内図']), a
                 step('小さい iPhone の横向きで、情報のスポットの名前が「案内／図」のように割れない。2行で付けた名前は空白でつながる。「（9か所）」も割れない。開くかっこだけが行の終わりに残らない', ore)
-                def fuda320():
-                    p = hiraku(320, 568); p.evaluate("() => { wps[1].name = '上野貯木場跡\\n(森林鉄道終点)'; _nvmOpen('rec'); }"); p.wait_for_timeout(500)
-                    a = p.evaluate("() => { const e = [...document.querySelectorAll('#nvm .nvmcell .nvnm')].find(x => x.textContent.includes('貯木場')), r = document.createRange(); r.selectNodeContents(e); return [Math.max(...[...r.getClientRects()].map(q => q.right)), e.closest('p').getBoundingClientRect().right]; }"); p.context.close(); return a[0] <= a[1] + 1, a
-                step('幅320の記録の札で、かっこ付きの名前の終わりが切れない', fuda320)
+                def fuda320():   # 札の名前：終わりが切れない・語の途中で折れない（かっこを離さない部品が別の行にならない）
+                    p = hiraku(320, 568); p.evaluate("() => { ['上野貯木場跡\\n(森林鉄道終点)', '上野貯木場跡\\n（波賀メイプルスタジアム）', 'つなぐ棚田遺産\\n飯見の棚田'].forEach((t, i) => wps[i + 1].name = t); _nvmOpen('rec'); }"); p.wait_for_timeout(500)
+                    a = p.evaluate("""() => ['森林', 'メイプル', 'つなぐ'].map(k => { const e = [...document.querySelectorAll('#nvm .nvmcell .nvnm')].find(x => x.textContent.includes(k)), r = document.createRange(); r.selectNodeContents(e);
+                      const n = Math.max(...[...r.getClientRects()].map(q => q.right)) - e.closest('p').getBoundingClientRect().right, w = [...e.querySelectorAll('.nvnw')].filter(q => getComputedStyle(q).display !== 'inline').length;
+                      return [Math.round(n * 10) / 10, e.scrollHeight - e.clientHeight, w]; })"""); p.context.close(); return all(x[0] <= 1 and x[1] <= 1 and x[2] == 0 for x in a), a
+                step('幅320の記録の札で、長い名前の終わりが切れず、かっこのあとの語の途中で折れない', fuda320)
                 def shite():
                     p = hiraku(390, 664); a = p.evaluate("""async () => { const H = window.html2canvas; window.html2canvas = () => new Promise(r => setTimeout(() => r({width: 1, height: 1, toDataURL: () => 'data:image/gif;base64,R0lGODlhAQABAAAAACw='}), 300)); const T = () => [...document.querySelectorAll('#toastBox .toast')].filter(t => t.style.opacity !== '0').map(t => t.textContent).filter(t => /作成中/.test(t)).length;
                         const q = openPrintSheet(); await new Promise(r => setTimeout(r, 120)); const mae = T(); await q; const ato = T(), ov = document.getElementById('sheetOver').style.display; window.html2canvas = H; closePrintSheet(); showToast('写しています…'); showToast('3 件を写しました'); return [mae, ov, ato, [...document.querySelectorAll('#toastBox .toast')].map(t => t.textContent)]; }"""); p.context.close()

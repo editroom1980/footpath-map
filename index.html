@@ -2342,7 +2342,7 @@ body.nv #photoView .pv-nav[hidden]{display:none}body.nv #photoView .pv-hint{disp
 #nvm .nvnm{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 .nvph{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}   /* v352：文節の切れ目（wbr）でだけ折る（_nvPh） */
 .nvkb{white-space:nowrap}
-#nvm .nvmcell p span{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-break:strict}   /* v339：3列なので名前は2行まで */
+#nvm .nvmcell p span{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;line-break:strict}   /* v339：3列。v361：2行に入らない長い名前だけ3行（「…」で切らない） */
 #nvm .nvmcell .nnum{width:20px;height:20px;border-radius:10px;font-size:12px;line-height:20px;flex:none;position:absolute;left:6px;top:6px;margin:0}
 #nvm .nvmcell.todo .nnum{background:#E3E8E8;color:#3A4D6B}#nvm .nvmcell.todo p{color:#3A4D6B}
 #nvm .nvmdone{display:flex;align-items:center;gap:16px;padding:12px 16px}#nvm .nvmdone .seal{width:72px;height:72px;flex:none}#nvm .nvmdone .seal svg{width:100%;height:100%;display:block}
@@ -2567,7 +2567,7 @@ body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
 :is(#nv,#nvm) .nvtx b{font:700 17px/23px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :is(#nv,#nvm) .nvtx small{display:flex;align-items:center;gap:6px;min-width:0}
 :is(#nv,#nvm) .nvtx small span{font:500 13px/18px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-:is(#nv,#nvm) .nvnw{white-space:nowrap}
+:is(#nv,#nvm) .nvnw{white-space:nowrap}#nvm .nvmcell p .nvnw{display:inline;overflow:visible}
 #nv .nvr.n2 .nvtx{gap:1px;padding-block:3px}#nv .nvr.n2 .nvst{margin-top:1px}
 #nv .tight .nvtx{gap:1px;padding-block:2px}#nv .tight .nvst{margin-top:1px}#nv .tight .nvst .pt{line-height:18px}#nv .tight .nvtg{height:18px;line-height:18px}
 #nv .nvthi{background:#DCE9F3;color:#2E78AE;display:flex;align-items:center;justify-content:center}
@@ -2901,7 +2901,7 @@ body.nvmap #nvm .nvm-pts{top:calc(var(--sat0) + 128px)}body.nvmap #nvm .nvm-look
 @media (orientation:portrait) and (max-height:640px){#nvm .nvmwin svg.ev{display:none}}   /* 低い画面は、地図に高さを回す（高低差は窓を引き上げると出る） */
 @media (orientation:portrait) and (max-height:600px){body.nvmap #nvm .nvm-pts{top:calc(var(--sat0) + 120px)}body.nvmap #nvm .nvm-look{top:calc(var(--sat0) + 176px)}body.nvmap #nvm .nvm-rot{right:calc(8px + env(safe-area-inset-right,0px));left:auto;top:calc(var(--sat0) + 232px)}}
 @media (orientation:portrait) and (max-height:700px){#nvm .nvmcell .sl{width:72px}#nvm .nvmrc{padding:8px 14px 10px;gap:6px 14px}#nvm .nvmrc .n b{font-size:34px;line-height:38px}#nvm .nvmev svg{height:120px}}
-@media (max-width:359px){#nvm .nvmcell{padding-left:4px;padding-right:4px}#nvm .nvmcell p{font-size:12px;line-height:17px}#nvm .nvmwin .go{font-size:17px}#nvm .nvmsc2{gap:3px;padding:0 9px;font-size:11px}#nvm .nvmwin .mt{font-size:13px}#nvm .nvmsk{font-size:13px;padding:0 10px 0 8px;gap:4px}#nvm .nvmfr .fa{font-size:13px}#nvm .nvmnav{gap:6px}#nvm .nvmnav button{padding:0 7px;gap:3px}#nvm .nvmnav b{font-size:12px;line-height:15px}#nvm .nvmnav .ph{flex-basis:50px}}
+@media (max-width:359px){#nvm .nvmcell{padding-left:3px;padding-right:3px}#nvm .nvmcell p{font-size:12px;line-height:17px}#nvm .nvmwin .go{font-size:17px}#nvm .nvmsc2{gap:3px;padding:0 9px;font-size:11px}#nvm .nvmwin .mt{font-size:13px}#nvm .nvmsk{font-size:13px;padding:0 10px 0 8px;gap:4px}#nvm .nvmfr .fa{font-size:13px}#nvm .nvmnav{gap:6px}#nvm .nvmnav button{padding:0 7px;gap:3px}#nvm .nvmnav b{font-size:12px;line-height:15px}#nvm .nvmnav .ph{flex-basis:50px}}
 @media (orientation:landscape) and (max-height:500px){
 body.nvwin #nvm .nvmwin{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"hd st go" "mt st go";column-gap:10px;padding:8px calc(10px + env(safe-area-inset-right,0px)) calc(8px + var(--sab)) calc(14px + env(safe-area-inset-left,0px));border-radius:18px 18px 0 0}
 #nvm .nvmwin .nvgrab{top:4px;height:4px}
