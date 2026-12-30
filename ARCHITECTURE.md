@@ -400,6 +400,7 @@ CONSTANTS(904) → STATE(968) → STORAGE(1015) → 版のお知らせ(1021) →
 ## 広域のすっきり表示（v159）
 - `_declutter()`（zoomend・refreshIcons・表示切替から）：印を優先順に束ね（`_clusterN`／`_clusterHidden`）、調整点の表示を `_vpVisibleAt` で決める。`_clusterStickers` は同じ関数の旧名。
 - `autoPlaceLabels()`：束ねて隠した印の名札は対象外。`_labelAllowedAt(wp, z)` は v168 から **`z >= DECL_LABEL_ALL_Z`（15）だけ**（種類・番号で分けない）。4方向に置けなくても隠さない（v168・一律）。表示の反映は `_syncLabelVis`。
+- v362：進みは `_routeProgress()` が候補の列 `_walkH.L`（道のりと点）を持ち続けて決める。`_walkPos.along` を外から書き換えたときは `_walkPos = null` にしてから始める。名札の段は `autoPlaceLabels()` が `_autoPlace(true)`（置かずに数える）で比べ、マップ・縮尺・大きさが変わったときだけ決め直す。収まらない縮尺は `_lkBig` で番号だけの見え方に（歩いている間は `_labelBusy()` が、込み合うスポットに立ったときの画面で数える）
 - v361：`_autoPlace()` が候補（`LABEL_SPOTS`）と2行（`_labelFold`）から `_labelSolve()` で全体を組む。外側の `autoPlaceLabels()` は、大・特大で重なりが残るときだけ `_labelFit` を進め、全部の名札の字を同じ大きさに下げる。縮尺・大きさ・マップが変わると戻る。ほかの印のほうが近い置き方は `LABEL_AMBIG` で避ける。
 - `_wpSize()` は `ZOOM_SCALE` の倍率を含む（v168：z17=1／z16=.8／z15=.65／z14=.55／.45）。番号の小丸・「+n」・シール（`_stickerSize`）・調整点（`_vpIcon`）・手描きの道の点も同じ `_zoomK()`。ズームの段が変わったら `refreshIcons()`（調整点も含む）＋全 `updateTooltip()`。
 

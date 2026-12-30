@@ -979,7 +979,7 @@ def static_checks(src):
         '<button type="button" class="mob-elev-chev tap" id="mobileElevChev"' in src and 'onclick="_toggleElevBand()"' in src and 'function _toggleElevBand' in src and 'SCRUB_HOLD_START_MS' in src and 'if (_scrubGesture) { _scrubGesture = false; return; }' in src
         and 'const ZOOM_SCALE = [[17, 1], [16, .8], [15, .65], [14, .55], [0, .45]];' in src and '* _zoomK()); return [d, d]; }' in src
         and 'function _moreBadge(wp, px){' in src and src.count('_moreBadge(wp, sz[0])') == 2 and src.count('(isMobile() ? 18 : 13) * _zoomK())') == 2 and 'vps.forEach(v => _syncVpIcon(v));' in src
-        and 'const DECL_LABEL_ALL_Z = 15;' in src and 'function _labelAllowedAt(wp, z){ return _lkOn() ? _lkPick.sel === wp.id : z >= DECL_LABEL_ALL_Z; }' in src and 'DECL_LABEL_NUM_Z' not in src and (src.count("it.wp._labelHidden = true") == 1 and "if (it.bad) { it.wp._labelHidden = true;" in src and "const bad = seg.length && inside &&" in src and "seg = _lkOn() ? _labelRoutePts(" in src))
+        and 'const DECL_LABEL_ALL_Z = 15;' in src and 'function _labelAllowedAt(wp, z){ return _lkOn() ? _lkPick.sel === wp.id : z >= DECL_LABEL_ALL_Z; }' in src and 'DECL_LABEL_NUM_Z' not in src and (src.count("it.wp._labelHidden = true") == 1 and "if (it.bad) { it.wp._labelHidden = true;" in src and "const bad = seg.length && inside &&" in src and "seg = !dry && _lkOn() ? _labelRoutePts(" in src))
     # --- v167: 曲がり角の案内（Footpath のキューシートに倣う）---
     chk('静的', '曲がり角：経路サーバに steps を求め、曲がる所だけを区間ごとに覚え（保存データ cues）、印刷用シートの一覧と歩く人の帯（分岐の案内が無いとき）に出す。古いコースは編集画面でだけ裏で取りに行く',
         "'?overview=full&geometries=geojson&steps=true'" in src and 'function _cuesFromLegs' in src and 'function _routeCues' in src and 'function _sheetCuesHtml' in src and 'function _nextCueInfo' in src
@@ -1395,7 +1395,7 @@ def static_checks(src):
         and '#nextBar{display:none;position:absolute;left:calc(max(8px,env(safe-area-inset-left)) + 48px);right:calc(max(8px,env(safe-area-inset-right)) + 48px);top:max(var(--top-gap),var(--sat));' in src
         and '#nextBar{left:calc(max(8px,env(safe-area-inset-left)) + 48px);right:calc(max(8px,env(safe-area-inset-right)) + 48px);top:max(var(--top-gap),var(--sat));width:auto;max-width:440px;margin:0 auto}' in src)
     chk('静的', '往復コースでも進みを取り違えない（候補を束ね、前回の進みに近いものを選ぶ）',
-        'function _routeCandidates' in src and 'const ROUTE_AMBIG_M' in src and "_routeProgress(lat, lng, _walkPos ? _walkPos.along : null)" in src)
+        'function _routeCandidates' in src and 'const ROUTE_AMBIG_M' in src and "_routeProgress(lat, lng, _walkPos ? _walkPos.along : null, acc)" in src)
     # --- v132: 次のスポットまでの距離と向き（ロードマップ 段階2-1）---
     chk('静的', '歩く人の画面に「次のスポット」の帯がある', 'id="nextBar"' in src and 'function renderNextBar' in src and 'function nextSpotInfo' in src
         and 'body.viewing #nextBar:not([hidden]){display:flex}' in src and 'body.embed #nextBar{display:none!important}' in src)
@@ -1496,7 +1496,7 @@ def static_checks(src):
     chk('静的', 'ラベル自動配置 autoPlaceLabels 存在', 'function autoPlaceLabels' in src)
     chk('静的', 'まとめて実行する scheduleAutoLabels 存在', 'function scheduleAutoLabels' in src)
     chk('静的', '利用者が選んだ向きは尊重する',
-        "(!wp.labelDir || wp.labelDir === 'auto') ? (wp._autoDir || 'top') : wp.labelDir" in src)
+        "function _labelFixed(wp){ return !!wp.labelDir && wp.labelDir !== 'auto'; }" in src and "const _au = !_labelFixed(wp) || !!wp._autoFix, dir = _au ? (wp._autoDir || 'top') : wp.labelDir;" in src)
     # --- v104: ラベル位置に「自動」を足す ---
     chk('静的', 'ラベル位置に「自動」の選択肢がある', '<option value="auto">自動（おすすめ）</option>' in src)
     chk('静的', '新しいスポットの既定は「自動」', "labelDir:'top'" not in src and "labelDir: 'top'" not in src)
@@ -7704,7 +7704,7 @@ def new_make_checks(index_path):
             q['c1'] = pg.evaluate("() => { const n = wps.length; _nvePlace(leafMap.containerPointToLatLng([200, 300]), true); const w = wps[wps.length - 1]; const r = {n1: wps.length, op: w.marker.options.opacity, pend: !!_nveSpPend}; _nvmClose(); return Object.assign(r, {n0: n, n2: wps.length, pend2: !!_nveSpPend}); }")
             q['c2'] = pg.evaluate("() => { const n = wps.length; _nvePlace(leafMap.containerPointToLatLng([210, 310]), false); const r = {n1: wps.length}; _nvmClose(); return Object.assign(r, {n0: n, n2: wps.length}); }")
             chk(C, 'v338：長押しのスポットは仮（半分透け）。名前を入れずに窓を閉じると、ルートのオン・オフに関わらず消える',
-                q['c1']['n1'] == q['c1']['n0'] + 1 and q['c1']['op'] == 0.5 and q['c1']['pend'] and q['c1']['n2'] == q['c1']['n0'] and not q['c1']['pend2']
+                q['c1']['n1'] == q['c1']['n0'] + 1 and q['c1']['op'] == 0.78 and q['c1']['pend'] and q['c1']['n2'] == q['c1']['n0'] and not q['c1']['pend2']
                 and q['c2']['n1'] == q['c2']['n0'] + 1 and q['c2']['n2'] == q['c2']['n0'], str(q))
             n0 = pg.evaluate("() => wps.length")
             pg.evaluate("() => _nvePlace(leafMap.containerPointToLatLng([220, 320]), true)"); pg.wait_for_timeout(300)
@@ -10609,6 +10609,157 @@ def fix361_checks(index_path):
     finally:
         httpd.shutdown()
 
+def fix362_checks(index_path):
+    """v362：進みの読み違い・行きと帰りの途中・高低差の読み直し・長い名前の知らせ・二重の読み込み・絵文字・圏外の札・小さい画面と横向き"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver, json
+    class _Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    class _Srv(socketserver.ThreadingTCPServer):
+        daemon_threads = True
+        def handle_error(self, *a): pass
+    C = 'v362 残りの直し'
+    try:
+        httpd = _Srv(('127.0.0.1', 0), functools.partial(_Quiet, directory=REPO_DIR))
+    except Exception as e:
+        chk(C, 'ローカル配信を起動できる', False, str(e)); return
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{httpd.server_address[1]}/' + ('beta/index.html' if IS_BETA else 'index.html')
+    # 行って戻るルート（1→2→3。1と3は出発点のそば）と、わきの立ち寄り先
+    MOTO = """async () => { const W = (id, a, b, n, o) => Object.assign({id, type: 'spot', name: n, lat: 35.17 + a, lng: 134.54 + b, onRoute: true, photos: [], desc: '', role: '', labelDir: 'auto', fitBefore: true, fitAfter: true}, o || {});
+        window.__noAutoSave = true; _a2Can = () => false; descFillAll = async () => {}; window.__elv = 'ok'; _fetchElevs = async q => { if (window.__elv !== 'ok') throw new Error('圏外'); return q.map((x, i) => 200 + i % 9); };
+        fetchOSRM = async (k, pts) => { const a = pts[0], b = pts[pts.length - 1], c = []; for (let i = 0; i <= 20; i++) c.push([a.lat + (b.lat - a.lat) * i / 20, a.lng + (b.lng - a.lng) * i / 20]); segCache[k] = c; return c; };
+        await applyBackupData({type: 'backup', courses: [{id: 9621, name: '千種町 商店街から二つの大森神社へ', area: '宍粟市', wps: [W(1, 0, 0, '大通り広場'), W(2, .0045, 0, 'お塚さん'), W(3, .00002, .00002, '西蓮寺'), W(4, .001, .002, '展望の丘', {onRoute: false, type: 'spot'})], vps: []}]}); }"""
+    try:
+        with sync_playwright() as pw:
+            for eng in ('chromium', 'webkit'):
+                br = getattr(pw, eng).launch(); errs = []
+                def hiraku(W, H, how='view'):
+                    c = br.new_context(viewport={'width': W, 'height': H}, locale='ja-JP', service_workers='block', has_touch=True, is_mobile=True)
+                    c.route(lambda u: '127.0.0.1' not in u and not u.startswith('data:') and not u.startswith('blob:') and 'cdnjs' not in u, lambda rt: rt.abort())
+                    p = c.new_page(); p.set_default_timeout(8000); p.on('pageerror', lambda e: errs.append(str(e)[:160])); p.on('dialog', lambda d: d.accept()); p.goto(url + '?nosw=1', wait_until='domcontentloaded')
+                    p.wait_for_function("() => document.querySelector('#nvEntry.on') && localStorage.getItem(LS.sampleId) && !/data:image/.test(localStorage.getItem(LS.courses) || '')"); p.evaluate(MOTO)
+                    if how:
+                        p.evaluate("h => { _nvmPut('coverSeen', ['9621']); _nvOpen(_nvFind(9621), h); }", how); p.wait_for_function("() => wps.length === 4 && _lastRouteCoords && _lastRouteCoords.length > 30"); p.wait_for_timeout(500); p.evaluate("() => { try { _nvmClose(); } catch (_) {} }")
+                    return p
+                def step(name, fn):
+                    try: ok, dt = fn()
+                    except Exception as e: ok, dt = False, '止まった：' + str(e)[:200]
+                    chk(C, name + f'（{eng}）', ok, str(dt)[:700])
+                def susumi():
+                    p = hiraku(390, 664)
+                    a = p.evaluate("""() => { let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, gs = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(6.28318 * rnd()), c = _lastRouteCoords, cum = [0]; for (let i = 1; i < c.length; i++) cum[i] = cum[i - 1] + _distM(c[i - 1], c[i]); const T = cum[cum.length - 1];
+                        const at = t => { let i = 1; while (i < cum.length - 1 && cum[i] < t) i++; const f = (t - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1); return [c[i - 1][0] + (c[i][0] - c[i - 1][0]) * f, c[i - 1][1] + (c[i][1] - c[i - 1][1]) * f]; }, now0 = Date.now, o = []; let clk = now0(); Date.now = () => clk;
+                        try { for (const Y of [0, 6, 10]) { _walkPos = null; _walkDir = null; let mx = 0; for (let t = 0; t < T - 5; t += 2.4) { clk += 2000; const q = at(t); _onWalkerPos(q[0] + gs() * Y / 111320, q[1] + gs() * Y / 91000, 8); mx = Math.max(mx, Math.abs(_walkPos.along - t)); } o.push(Math.round(mx)); }
+                          _walkPos = null; _walkDir = null; for (let t = 0; t < 300; t += 2.4) { clk += 2000; const q = at(t); _onWalkerPos(q[0], q[1], 8); } clk += 300000; const q = at(700); _onWalkerPos(q[0], q[1], 8); clk += 2000; const r = at(703); _onWalkerPos(r[0], r[1], 8); clk += 2000; const u = at(709); _onWalkerPos(u[0], u[1], 8); o.push(Math.round(_walkPos.along)); } finally { Date.now = now0; } return [o, Math.round(T)]; }"""); p.context.close()
+                    return max(a[0][:3]) <= 120 and (abs(a[0][3] - 709) < 40 or abs(a[0][3] - (a[1] - 709)) < 40), a
+                step('同じ道を行って戻るルートで、位置が 10m ほど揺れ続けても、歩いた所の読み違いは折り返しのまわりだけ（120m まで）。画面を消していた間に進んだ分も分かる', susumi)
+                def tochu():
+                    p = hiraku(390, 664, 'make'); p.evaluate("() => { localStorage.setItem(LS.addWhere, 'mid'); _nvePlace(L.latLng(35.1722, 134.54001), false); }"); p.wait_for_timeout(500); p.locator('#nvm [data-act=eroute]').tap(); p.wait_for_timeout(700)
+                    G = "() => [[...document.querySelectorAll('#nvm .nvewh button')].map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')), routeWps().map(w => w.id === _nveTypeId ? 'い' : w.id)]"
+                    a = p.evaluate(G); p.locator('#nvm .nvewh button', has_text='帰りの途中').tap(); p.wait_for_timeout(600); b = p.evaluate(G); p.locator('#nvm .nvewh button', has_text='行きの途中').tap(); p.wait_for_timeout(500); c = p.evaluate(G); p.context.close()
+                    return a == [['最後に', '行きの途中*', '帰りの途中'], [1, 'い', 2, 3]] and b == [['最後に', '行きの途中', '帰りの途中*'], [1, 2, 'い', 3]] and c == a, (a, b, c)
+                step('行きと帰りが同じ道の途中にスポットを足すとき、「行きの途中」「帰りの途中」を選べて、選んだほうの順番に入る', tochu)
+                def koutei():
+                    p = hiraku(390, 664, 'make'); p.evaluate("() => { window.__elv = 'ng'; elevCache = {}; _elevData = null; _refreshElevChart(false); }"); p.wait_for_function("() => _elevFail"); p.wait_for_timeout(400); a = p.evaluate("() => document.querySelector('#nvm .nvewin .hd').innerText.replace(/\\s+/g, ' ')")
+                    p.evaluate("() => { window.__elv = 'ok'; }"); p.locator('#nvm .nvewin .hd').tap(); p.wait_for_function("() => _elevData && !_elevFail"); p.wait_for_timeout(500); b = p.evaluate("() => [document.querySelector('#nvm .nvewin .hd').innerText.replace(/\\s+/g, ' '), _elevExpanded]"); p.context.close()
+                    return '高低差を読み直す' in a and '読み直す' not in b[0] and b[1], (a, b)
+                step('作る画面で高低差を読めなかったことが、窓を開かなくても分かり、押すと読み直す', koutei)
+                def namae():
+                    p = hiraku(320, 568, None); NG = '波賀町の町並みと棚田をめぐるとても長い名前のフットパスのマップ'; F = lambda: {'name': 'm.json', 'mimeType': 'application/json', 'buffer': json.dumps({'name': NG, 'wps': [{'id': 1, 'type': 'spot', 'name': 'あ', 'lat': 35.17, 'lng': 134.54}], 'vps': [], 'origin': {'oid': 'yoso:1', 'by': 'よその人'}}).encode('utf-8')}
+                    n = lambda: p.evaluate("() => getCourses().filter(c => c.name.startsWith('波賀町の町並み')).length")
+                    p.evaluate("() => _nvGo('own')"); p.set_input_files('#nvFile', F()); p.wait_for_selector('#nvask.show'); p.wait_for_timeout(300)
+                    a = p.evaluate("""() => { const o = [], w = document.createTreeWalker(document.querySelector('#nvask p'), NodeFilter.SHOW_TEXT); let n, y = null; while (n = w.nextNode()) for (let i = 0; i < n.length; i++) { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); if (!b.width) continue; if (y === null || Math.abs(b.top - y) > 6) { o.push(''); y = b.top; } o[o.length - 1] += n.data[i]; } return [document.querySelector('#nvask h2').textContent, o]; }"""); c1 = n()
+                    p.locator('#nvask .sub, #nvask [data-ask=no], #nvask .no').first.tap(); p.wait_for_timeout(400); p.evaluate("() => { document.getElementById('nvFile').value = ''; }"); p.set_input_files('#nvFile', F()); p.wait_for_selector('#nvask.show'); b = p.evaluate("() => document.querySelector('#nvask h2').textContent"); c2 = n(); p.context.close()
+                    return a[0] == '読み込みました' and c1 == 1 and len(a[1][0]) >= 8 and all(len(x) >= 2 and x.strip()[-1] not in '「（' for x in a[1]) and b == 'もう入っています' and c2 == 1, (a, c1, b, c2)
+                step('とても長い名前のマップを読み込んでも、知らせの1行目が「だけにならない。同じほかの人のマップをもう一度読み込んでも2件に増えず、もう入っていると出る', namae)
+                def aruku():
+                    # 込み合うスポット（35m おき・長い名前）の中を歩く。名札が現在地・印・番号の丸を隠さない。置き場所が無いほど込めば番号だけになる
+                    o = []
+                    for sz in (0, 2):
+                        p = hiraku(390, 664)
+                        p.evaluate("""s => { const nm = ['大通り広場 栄々人来', '千種町商店街案内図', '工藤農機と切山時計店', '杉谷橋', '教福寺のオハツキイチョウ', '旅館 瀧長'], S = {crs: 1}; _guideTo = null;
+                            const d = {type: 'backup', courses: [{id: 9622, name: '込み合う町', area: '宍粟市', wps: nm.map((n, i) => ({id: i + 1, type: 'spot', name: n, lat: 35.17 + i * .00075, lng: 134.54 + (i % 2) * .0007, onRoute: true, photos: [], desc: '', role: i ? '' : 'start', labelDir: 'auto', fitBefore: true, fitAfter: true})), vps: []}]};
+                            return applyBackupData(d).then(() => { _nvmPut('coverSeen', ['9621', '9622']); _nvOpen(_nvFind(9622), 'view'); }); }""", sz)
+                        p.wait_for_function("() => wps.length === 6 && _lastRouteCoords && _lastRouteCoords.length > 30"); p.wait_for_timeout(400)
+                        p.evaluate("s => { try { _nvmClose(); } catch (_) {} setLabelSize(s); setWpSize(s); Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {watchPosition: (f) => { window.__pos = f; return 7; }, clearWatch() {}, getCurrentPosition() {}}}); _nvmGuide(true); }", sz)
+                        r = []
+                        for k in (0, 25, 50, 75, 95):
+                            p.evaluate("k => { const c = _lastRouteCoords[Math.floor((_lastRouteCoords.length - 1) * k / 100)]; window.__pos({coords: {latitude: c[0], longitude: c[1], accuracy: 8}, timestamp: Date.now()}); }", k); p.wait_for_timeout(900)
+                            r.append(p.evaluate("""() => { autoPlaceLabels(); const X = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)), ar = r => r.width * r.height, m = _gpsMarker._icon.getBoundingClientRect(), me = {left: (m.left + m.right) / 2 - 8, right: (m.left + m.right) / 2 + 8, top: (m.top + m.bottom) / 2 - 8, bottom: (m.top + m.bottom) / 2 + 8, width: 16, height: 16}; let hid = 0, no = 0, gp = 0, n = 0;
+                                const V = wps.filter(w => w.marker && w.marker._icon && !w._clusterHidden); V.forEach(t => { const e = t.marker.getTooltip() && t.marker.getTooltip().getElement(); if (!e || !e.isConnected || getComputedStyle(e).display === 'none') return; const r = e.getBoundingClientRect(); n++; if (X(r, me) > 20) gp++; V.forEach(v => { if (v === t) return; const b = (v.marker._icon.querySelector('.fd-bd') || v.marker._icon).getBoundingClientRect(), q = v.marker._icon.querySelector('.fd-num'); if (X(r, b) > ar(b) * .3) hid++; if (q && X(r, q.getBoundingClientRect()) > ar(q.getBoundingClientRect()) * .5) no++; }); }); const G = (a, b) => Math.hypot(Math.max(0, a.left - b.right, b.left - a.right), Math.max(0, a.top - b.bottom, b.top - a.bottom)), L = V.map(v => ({v, e: v.marker.getTooltip() && v.marker.getTooltip().getElement(), i: (v.marker._icon.querySelector('.fd-bd') || v.marker._icon).getBoundingClientRect()})).filter(l => l.e && l.e.isConnected && getComputedStyle(l.e).display !== 'none').map(l => ({...l, r: l.e.getBoundingClientRect()})); let sw = 0; L.forEach((a, i) => L.slice(i + 1).forEach(b => { if (G(a.r, b.i) < G(a.r, a.i) - 6 && G(b.r, a.i) < G(b.r, b.i) - 6) sw++; })); return [n, hid, no, gp, _lkOn() ? 1 : 0, sw]; }"""))
+                        o.append(r); p.context.close()
+                    return all(q[1] == 0 and q[2] == 0 and q[3] == 0 and q[5] == 0 and (q[0] >= 3 or q[4]) for r in o for q in r) and all(q[0] >= 3 for q in o[0]), o
+                step('歩いている間、「標準」でも「特大」でも、名札が現在地・ほかのスポットの印・番号を隠さず、2つの名札が入れ替わって見えない', aruku)
+                def goru():
+                    p = hiraku(390, 664)
+                    p.evaluate("() => { const W = (id, a, b, n, r) => ({id, type: 'spot', name: n, lat: 35.17 + a, lng: 134.54 + b, onRoute: true, photos: [], desc: '', role: r, labelDir: 'auto', fitBefore: true, fitAfter: true}); return applyBackupData({type: 'backup', courses: [{id: 9623, name: '一回り', area: '宍粟市', wps: [W(1, 0, 0, '大通り広場', 'both'), W(2, .003, 0, 'お塚さん', ''), W(3, .003, .003, '西蓮寺', '')], vps: []}]}).then(() => { _nvmPut('coverSeen', ['9621', '9623']); _nvOpen(_nvFind(9623), 'view'); }); }")
+                    p.wait_for_function("() => wps.length === 3 && _lastRouteCoords && _lastRouteCoords.length > 30"); p.wait_for_timeout(400)
+                    p.evaluate("() => { try { _nvmClose(); } catch (_) {} Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {watchPosition: (f) => { window.__pos = f; return 7; }, clearWatch() {}, getCurrentPosition() {}}}); _nvmGuide(true); }"); a = []
+                    for t in ("0", "T*.25", "T*.5", "T*.8", "T-120", "T-60"):
+                        p.evaluate("t => { const c = _lastRouteCoords, cum = [0]; for (let i = 1; i < c.length; i++) cum[i] = cum[i - 1] + _distM(c[i - 1], c[i]); const T = cum[cum.length - 1], q = eval(t); let i = 1; while (i < cum.length - 1 && cum[i] < q) i++; const f = (q - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1); window.__pos({coords: {latitude: c[i - 1][0] + (c[i][0] - c[i - 1][0]) * f, longitude: c[i - 1][1] + (c[i][1] - c[i - 1][1]) * f, accuracy: 8}, timestamp: Date.now()}); }", t); p.wait_for_timeout(500)
+                        a.append(p.evaluate("() => [_gdNow.num, _gdNow.name, _gdNow.far, _gdNow.left]"))
+                    kasa = p.evaluate("() => { document.querySelectorAll('.nvmstt').forEach(e => e.remove()); showToast('現在地を追いかけます'); _nvmStampToast(wps[1], 1); return [document.querySelectorAll('#toastBox .toast').length, !!document.querySelector('.nvmstt')]; }"); p.context.close()
+                    return a[0][0] == 'S' and a[-1][0] == 'G' and a[-1][2] and a[-1][2] == a[-1][3] and kasa == [0, True], (a, kasa)
+                step('出発とゴールが同じスポットのマップで、帰り着く手前では「G」と出て、「あと」と「ゴールまで」の数がそろう。スタンプの札が出るとき、先に出ていた知らせは消える', goru)
+                def kireru():
+                    o = []
+                    for W, H in ((320, 568), (360, 640), (568, 320)):
+                        p = hiraku(W, H)
+                        o += p.evaluate("""async () => { const o = [], w = wps[1]; for (const n of ['工藤農機と切山時計店', '山崎歴史民俗資料館', '上野貯木場跡\\n（波賀メイプルスタジアム）', 'カフェ&ギャラリー\u3000さんしょう']) { w.name = n; _nvmSpot(w.id); await new Promise(r => setTimeout(r, 60)); const b = document.querySelector('#nvm .nvmsph b'), R = [], t = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); let q; while (q = t.nextNode()) for (let i = 0; i < q.length; i++) { if (!q.data[i].trim()) continue; const g = document.createRange(); g.setStart(q, i); g.setEnd(q, i + 1); R.push(g.getBoundingClientRect().right); } if (Math.max(...R) > b.getBoundingClientRect().right + .5 || b.scrollHeight > b.clientHeight + 3) o.push(innerWidth + n); }
+                            _nvmOpen('cover'); await new Promise(r => setTimeout(r, 60)); const m = document.querySelector('#nvm .nvmcv small[data-meta]'); if (!m) o.push('札が無い'); else for (const b of m.querySelectorAll('.bk')) if (b.getClientRects().length > 1) o.push(innerWidth + b.textContent); if (m && !m.querySelector('.bk')) o.push('分けていない'); return o; }"""); p.context.close()
+                    return not o, o
+                step('小さい画面でも、スポットの窓の名前が「…」で切れない。最初の窓の「◯か所」が途中で折れない', kireru)
+                def joho():
+                    p = hiraku(568, 320); p.evaluate("() => _nvmOpen('info')"); p.wait_for_timeout(500)
+                    a = p.evaluate("() => [document.querySelectorAll('#nvm .nvmlk .t small').length, [...document.querySelectorAll('#nvm .nvmlk .t small')].filter(e => e.offsetWidth && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2)).map(e => e.textContent)]"); b = p.evaluate("""() => { const x = document.createElement('div'); x.className = 'nvsec'; x.innerHTML = _nvmLk('keep', 'bookmark', 'この端末に保存', '「保存したマップ」に入ります') + _nvmLk('send', 'send', '送る', 'このマップのリンクを送ります'); document.querySelector('#nvm .nvmlk').closest('.nvsec, .nvmsb').parentNode.appendChild(x); const r = [...x.querySelectorAll('small')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2).map(e => e.textContent); return r; }"""); p.context.close()
+                    return a[0] >= 2 and not a[1] and not b, (a, b)
+                step('小さい iPhone の横向きの「情報」で、「この端末に保存」「送る」の説明が「…」で切れない', joho)
+                def emoji():
+                    p = hiraku(390, 664); a = p.evaluate("() => ['📂 読み込みました', '📥 マップを読み込みました', '⚠️ 保存できませんでした', '✓ 書き出しました', '3か所を足しました'].map(t => { document.querySelectorAll('#toastBox .toast').forEach(e => e.remove()); showToast(t); const e = [...document.querySelectorAll('#toastBox .toast')].pop(); return e ? e.innerText.trim() : ''; })"); p.context.close()
+                    import re; return not any(re.search('[\U0001F300-\U0001FAFF\u2600-\u27BF]', x) for x in a) and a[-1].startswith('3か所') and sum(1 for x in a if x) >= 4, a
+                step('知らせの頭に絵文字が付かない（字はそのまま）', emoji)
+                def kengai():
+                    o = []
+                    for how in ('entry', 'lib'):
+                        p = hiraku(320, 568, None)
+                        if how == 'lib': p.evaluate("() => _nvGo('lib')")
+                        p.wait_for_timeout(300); p.evaluate("() => document.body.classList.add('offline')"); p.wait_for_timeout(200)
+                        o.append(p.evaluate("() => { const b = document.getElementById('offlineBadge'), s = document.querySelector('#nv .nvs.on'), t = s.querySelector('.nvpt, .nvhe .lgb small'), c = t ? getComputedStyle(t, '::after') : null; return [b ? getComputedStyle(b).display : 'none', c && c.content, t && t.getBoundingClientRect().right <= innerWidth]; }")); p.context.close()
+                    return all(x[0] == 'none' and '圏外' in (x[1] or '') and x[2] for x in o), o
+                step('電波の無いとき、題に重なる札は出ず、題の右に小さく「圏外」と出る（入口・一覧、幅320）', kengai)
+                def chiisai():
+                    p = hiraku(320, 568, 'make'); p.evaluate("() => { localStorage.setItem(LS.addWhere, 'mid'); _nvePlace(L.latLng(35.1722, 134.541), false); }"); p.wait_for_timeout(500); p.locator('#nvm [data-act=eroute]').tap(); p.wait_for_timeout(700)
+                    a = p.evaluate("() => { const i = document.querySelector('#nvm .nvmin'), r = i.getBoundingClientRect(), g = document.querySelector('#nvm .nvmsh .go .prim').getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [r.top >= 0 && r.bottom <= g.top + 1, h === i, i.autocomplete, /search/.test(i.name)]; }"); p.context.close()
+                    p = hiraku(568, 320, 'make'); o = []
+                    for q in ('emenu', 'eset', 'vset'):
+                        if q == 'vset': p.context.close(); p = hiraku(568, 320); p.evaluate("() => _nvmOpen('set')")
+                        else: p.evaluate("q => _nvmOpen(q === 'eset' ? 'set' : q)", q)
+                        p.wait_for_timeout(600); o += p.evaluate("() => [...document.querySelectorAll('#nvm .nvmsh .nvmlk small, #nvm .nvmsh .nvmtw button, #nvm .nvmsh .nvmtw button span')].filter(e => e.offsetWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)")
+                    p.context.close(); return a == [True, True, 'off', True] and not o, (a, o)
+                step('幅320の「スポットを置く」で、名前の欄が送らなくても見えている（連絡先の自動入力の印も付けてある）。横向き（568×320）のメニューと設定で、説明が「…」で切れない', chiisai)
+                def ookisa():
+                    p = hiraku(320, 568); o = []
+                    for s in (1, 2):
+                        p.evaluate("s => { _nvmSize(s); leafMap.setView([wps[1].lat, wps[1].lng], 17, {animate: false}); }", s); p.wait_for_timeout(600); o.append(p.evaluate("() => { const w = wps[1], t = w.marker.getTooltip().getElement(), n = document.querySelector('.fd-num'); return [parseFloat(getComputedStyle(t).fontSize), n ? parseFloat(getComputedStyle(n).fontSize) : 0]; }"))
+                    m = p.evaluate("() => [_nvmMark(wps[3], 20), _nvmMark(wps[0], 20)]"); p.context.close(); return o[1][0] >= o[0][0] + 2 and o[1][1] >= o[0][1] and '・' not in m[0] and '<svg' in m[0], (o, m)
+                step('幅320でも「特大」の名札は「大」より大きい。番号の無い立ち寄り先の丸に「・」だけが出ない', ookisa)
+                def yoko():
+                    p = hiraku(568, 320); p.evaluate("() => { wps[1].desc = 'お塚さんの話です。'.repeat(60); wps[2].desc = '西蓮寺の話です。'.repeat(60); _nvmSpot(wps[1].id); }"); p.wait_for_timeout(700)
+                    a = p.evaluate("() => { const t = document.querySelector('#nvm .nvmsph .nvmt.in'), r = t.getBoundingClientRect(), h = [.15, .5, .85].map(x => { const e = document.elementFromPoint(r.left + r.width * x, r.top + r.height / 2); return !!e && t.contains(e); }); const e = [...document.querySelectorAll('#nvm .nvco')].find(e => e.scrollHeight > e.clientHeight + 40); e.scrollTop = 9999; return [h, e.scrollTop > 40]; }")
+                    p.evaluate("() => _nvmSpot(wps[2].id)"); p.wait_for_timeout(400); b = p.evaluate("() => [...document.querySelectorAll('#nvm .nvco')].map(e => e.scrollTop)"); p.locator('#nvm .nvmsph .nvmt.in').tap(); p.wait_for_timeout(400); c1 = p.evaluate("() => _nvmPage"); p.context.close()
+                    p = hiraku(320, 568); p.evaluate("() => { courseInfo.distKm = 3; _nvmOpen('info'); const e = document.querySelector('#nvm .nvmis small'); e.innerHTML = '<span class=\"bk\">3.7km・</span><span class=\"bk nvph\">約1時間21分・</span><span class=\"bk nvph\">のぼり 58m</span>'; }"); p.wait_for_timeout(400); d = p.evaluate("() => document.querySelector('#nvm .nvmis small').getBoundingClientRect().height"); p.context.close()
+                    return a == [[True, True, True], True] and not any(b) and c1 is None and d <= 21, (a, b, c1, d)
+                step('横向きのスポットの窓で「とじる」が隠れずに押せて、別のスポットに替わると頭から出る。幅320の情報の数は1行', yoko)
+                chk(C, f'画面の誤りが出ない（{eng}）', not errs, errs[:3]); br.close()
+    except Exception as e:
+        chk(C, '確かめを最後まで流せる', False, str(e)[:200])
+    finally:
+        httpd.shutdown(); httpd.server_close()
+
 def main():
     if not os.path.exists(INDEX):
         print(f'対象が見つかりません: {INDEX}'); sys.exit(2)
@@ -10641,6 +10792,7 @@ def main():
     fix357_checks(INDEX)         # v357：案内中の窓・歩いた所・道の向き・最近見たマップの圏外用（本番・試し版とも）
     fix358_checks(INDEX)         # v358：作る画面の下の窓・置く小さい窓・道の途中に足す・新しいマップの始め方（本番・試し版とも）
     fix361_checks(INDEX)         # v361：名札の重なり・写真の✕・読み込み先・か所の数・名前の折れ・作成中の知らせ（本番・試し版とも）
+    fix362_checks(INDEX)         # v362：進みの読み違い・行きと帰りの途中・高低差の読み直し・読み込み・圏外の札・小さい画面（本番・試し版とも）
     fix356_checks(INDEX)         # v356：見る画面の下の窓・スポットの窓・記録・現在地の印（本番・試し版とも）
     fix355_checks(INDEX)         # v355：一覧の行・設定と使い方・静かな地図の線（本番・試し版とも）
     fix354_checks(INDEX)         # v354：入口（最初の画面）の地図と下の窓（本番・試し版とも）
