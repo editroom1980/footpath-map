@@ -10286,6 +10286,66 @@ def fix356_checks(index_path):
         httpd.shutdown()
 
 
+def fix364_checks(index_path):
+    """v364：印のすぐ前の道に来たときもスタンプを押す・途中のスタンプが足りなくてもゴールを押す"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver
+    class _Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    class _Srv(socketserver.ThreadingTCPServer):
+        daemon_threads = True
+        def handle_error(self, *a): pass
+    C = 'v364 スタンプの押され方'
+    try:
+        httpd = _Srv(('127.0.0.1', 0), functools.partial(_Quiet, directory=REPO_DIR))
+    except Exception as e:
+        chk(C, 'ローカル配信を起動できる', False, str(e)); return
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{httpd.server_address[1]}/' + ('beta/index.html' if IS_BETA else 'index.html')
+    # 印と道を離せるマップ。t＝[印の緯度, 印の経度, 道の緯度, 道の経度, 役]。道は「道の〜」どうしを結ぶまっすぐな線
+    MOTO = """async t => { const la = 35.17, lo = 134.54; window.__noAutoSave = true; window.__he = 'ok'; _a2Can = () => false; window.__sn = {};
+        fetchOSRM = async (k, pts) => { const g = q => __sn[q.lat.toFixed(6) + ',' + q.lng.toFixed(6)] || [q.lat, q.lng], a = g(pts[0]), b = g(pts[pts.length - 1]), c = []; for (let i = 0; i <= 20; i++) c.push([a[0] + (b[0] - a[0]) * i / 20, a[1] + (b[1] - a[1]) * i / 20]); segCache[k] = c; return c; };
+        _fetchElevs = async q => q.map((x, i) => 200 + i % 9); _stampFx = () => {}; _stampFxStep = () => {};
+        const w = t.map((q, i) => { __sn[(la + q[0]).toFixed(6) + ',' + (lo + q[1]).toFixed(6)] = [la + q[2], lo + q[3]]; return {id: i + 1, type: 'spot', name: '場所' + (i + 1), lat: la + q[0], lng: lo + q[1], onRoute: true, photos: [], desc: '', role: q[4], labelDir: 'auto', fitBefore: true, fitAfter: true, dwell: 0, tel: '', url: ''}; });
+        await applyBackupData({type: 'backup', courses: [{id: 9640, name: 'スタンプのテスト', area: '宍粟市', wps: w, vps: []}]}); _nvmPut('coverSeen', [9640, '9640']); const c = getCourses().find(x => String(x.name) === 'スタンプのテスト'); _nvOpen(c, 'view'); }"""
+    ARU = """([a, b, osu]) => { const c = _lastRouteCoords, L = []; for (let i = 1; i < c.length; i++) { const l = _distM(c[i-1], c[i]), n = Math.max(1, Math.round(l / 8)); for (let k = 0; k < n; k++) L.push([c[i-1][0] + (c[i][0] - c[i-1][0]) * k / n, c[i-1][1] + (c[i][1] - c[i-1][1]) * k / n]); } L.push(c[c.length - 1]);
+        L.slice(Math.floor(a * L.length), Math.ceil(b * L.length)).forEach(p => { if (osu) _checkVisits(p[0], p[1]); _onWalkerPos(p[0], p[1], 5); }); return Object.keys(_visits).map(Number).sort(); }"""
+    TATSU = "([a, b]) => { _checkVisits(35.17 + a, 134.54 + b); return Object.keys(_visits).map(Number).sort(); }"
+    M = 1 / 111320
+    with sync_playwright() as pw:
+        try: b = pw.chromium.launch()
+        except Exception: return
+        def hiraku(t):
+            p = b.new_context(viewport={'width': 390, 'height': 700}, locale='ja-JP', service_workers='block').new_page(); p.goto(url + '?nosw=1', wait_until='domcontentloaded'); p.wait_for_function("() => document.querySelector('#nvEntry.on') && localStorage.getItem(LS.sampleId)", timeout=20000)
+            p.evaluate(MOTO, t); p.wait_for_function("n => document.body.classList.contains('nvmap') && viewMode && wps.length === n && _lastRouteCoords && _lastRouteCoords.length > 40", arg=len(t), timeout=15000); p.wait_for_timeout(300); p.evaluate("() => { _visits = {}; }"); return p
+        def step(name, f):
+            try: ok, dt = f()
+            except Exception as e: ok, dt = False, str(e)[:400]
+            chk(C, name, ok, str(dt)[:500])
+        X = M / 0.8175   # 経度1m分（北緯35.17度）
+        def mae():
+            p = hiraku([[0, 0, 0, 0, 'start'], [.002, 18 * X, .002, 0, ''], [.004, 60 * X, .004, 0, ''], [.006, 0, .006, 0, 'goal']]); o = []
+            o.append(p.evaluate(TATSU, [.002 - 13 * M, 0])); o.append(p.evaluate(TATSU, [.002 - 8 * M, 0])); o.append(p.evaluate(TATSU, [.004, 0])); o.append(p.evaluate(TATSU, [.004, 55 * X])); p.context.close()
+            return o == [[], [2], [2], [2, 3]], o
+        step('印が道から18m離れたスポットは、すぐ前の道に10mまで近づくと押される（13m では押されない）。道から60m離れた印は、印のそばでだけ押される', mae)
+        def goal():
+            T = [[0, 0, 0, 0, 'start'], [.004, 0, .004, 0, ''], [.008, 0, .008, 0, ''], [.008, .006, .008, .006, ''], [0, 25 * X, 0, 25 * X, 'goal']]; p = hiraku(T); a = p.evaluate(ARU, [0, .03, True]); at = p.evaluate(TATSU, [0, 25 * X]); p.evaluate(ARU, [.03, .97, False]); z = p.evaluate(ARU, [.97, 1, True]); p.context.close()
+            return a == [1] and at == [1] and z == [1, 5], [a, at, z]
+        step('出発とゴールが隣り合うルート：歩き始めにはゴールを押さず、途中のスタンプが1つも無くても、歩ききればゴールを押す', goal)
+        def mukai():
+            T = [[0, -20 * X, 0, 0, 'start'], [.004, 0, .004, 0, ''], [.008, 0, .008, 0, ''], [.008, .006, .008, .006, ''], [0, 20 * X, 0, 0, 'goal']]; p = hiraku(T); a = p.evaluate(ARU, [0, .03, True]); z = p.evaluate(ARU, [.03, 1, True]); p.context.close()
+            return a == [1] and z == [1, 2, 3, 4, 5], [a, z]
+        step('出発とゴールの印が道の両側に40m離れていて、前の道が同じ場所でも、歩き始めにゴールを押さない', mukai)
+        def bun():
+            t = open(index_path if os.path.isabs(index_path) else os.path.join(REPO_DIR, index_path), encoding='utf-8').read(); n = t.count("か、そのすぐ前の道に ' + VISIT_RADIUS_M + 'm まで近づくと、"); return n == 2, n
+        step('使い方の2か所に「スポットか、そのすぐ前の道に 10m まで近づくと」と書いてある', bun)
+        b.close()
+    httpd.shutdown()
+
+
 def fix355_checks(index_path):
     """v355：静かな地図の線・小さい字の濃さ・一覧の行（大きい絵・進み具合・「…」）・設定と使い方の4つの入口"""
     try:
@@ -10812,6 +10872,7 @@ def main():
     fix361_checks(INDEX)         # v361：名札の重なり・写真の✕・読み込み先・か所の数・名前の折れ・作成中の知らせ（本番・試し版とも）
     fix362_checks(INDEX)         # v362：進みの読み違い・行きと帰りの途中・高低差の読み直し・読み込み・圏外の札・小さい画面（本番・試し版とも）
     fix356_checks(INDEX)         # v356：見る画面の下の窓・スポットの窓・記録・現在地の印（本番・試し版とも）
+    fix364_checks(INDEX)         # v364：印のすぐ前の道でもスタンプを押す・歩ききったらゴールを押す（本番・試し版とも）
     fix355_checks(INDEX)         # v355：一覧の行・設定と使い方・静かな地図の線（本番・試し版とも）
     fix354_checks(INDEX)         # v354：入口（最初の画面）の地図と下の窓（本番・試し版とも）
     fix352_checks(INDEX)         # v352：帰りの区間・札をよける地名・電波が戻ったときの読み直し ほか（本番・試し版とも）

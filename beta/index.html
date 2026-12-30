@@ -4112,6 +4112,7 @@ const NEXT_STALE_MS = 30000;               // これより古い位置は薄く�
 const CLIMB_MIN_PER_100M = 10;
 // --- スタンプラリー（歩いた人の記録。閲覧モードのときだけ働く）---
 const VISIT_RADIUS_M = 10;    // これだけ近づいたら「訪れた」とみなす(m)。v251：50→10（オーナー指示「スポットの10メートル以内」）
+const STAMP_OFF_M = 40;       // v364：印がルートからこれより離れていなければ、印のすぐ前の道に VISIT_RADIUS_M まで近づいたときもスタンプを押す(m)（依頼者「案1で」2026-12-30）
 const STAMP_INKS   = ['#C43E28', '#A8263A', '#2C7350', '#284C88', '#6A428C'];   // v250：スタンプのインク（朱・紅・緑・藍・紫。駅スタンプの5色に倣う）
 const STAMP_FRAMES = ['circle', 'hex', 'oct', 'rings'];                       // v250：枠（丸・六角・八角・四つ丸。同じく駅スタンプの4つの枠）
 const STAMP_SEAL   = '#C2302A';                                                // v250：完歩之印の朱
@@ -5487,7 +5488,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v363';
+const APP_VERSION = 'v364';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -7446,7 +7447,7 @@ function _applyViewLock() {
    NEXT_OFFROUTE_M 以上離れていれば直線）。向きは北=0の矢印＋方角の文字。コンパス許可後は矢印が体の向き基準 */
 function _walkReset(){   // v350：前のマップで歩いた位置・知らせを持ち込まない
   if (_followOn) stopFollowMode(true);
-  _walkPos = null; _walkDir = null; _guideTo = null; _goalToastShown = false; _guideShown = {}; _guideConfirmed = {};
+  _walkPos = null; _walkMid = false; _walkDir = null; _guideTo = null; _goalToastShown = false; _guideShown = {}; _guideConfirmed = {};
   if (_gpsMarker && leafMap) { try { leafMap.removeLayer(_gpsMarker); } catch(_) {} } _gpsMarker = null; if (NEW_UI) _nvmCone();
 }
 /* v357：案内中に歩いた所（出発からの道のりの区間）。地図の線と下の窓の高低差で、薄く見せる。
@@ -7500,6 +7501,7 @@ function _onWalkerPos(lat, lng, acc) {
   _walkTurn(lat, lng, acc);
   const prog = _routeProgress(lat, lng, _walkPos ? _walkPos.along : null, acc);
   _walkPos = {lat, lng, acc: acc || 0, along: prog.along, off: prog.off, at: Date.now()};
+  if (prog.off < NEXT_OFFROUTE_M && Math.abs(prog.along / (_lastRouteDistM || 1) - .5) < .2) _walkMid = true;   // v364
   if (_gdStep()) _scheduleViewUpdate();   // v357
   if (_guideTo != null) _guideArrive();   // v356
   renderNextBar(); if (NEW_UI) { _nvmCone(); _nvmFarSync(); }
@@ -7534,6 +7536,7 @@ function _routeCandidates(lat, lng, two, amb) {
 /* v362：進みの決め方。「いまここまで進んだ」の候補をいくつか持ち続け、位置が来るたびに
    ①道からどれだけ離れているか ②前の候補から、動いた分だけ前へ進んだか（戻る・飛ぶほど点が悪い）を足していき、いちばん良い候補を採る。
    前は1回ごとに1つに決めたので、位置が揺れると、行きと帰りが重なる道で隣の線に移ったまま戻らなかった */
+let _walkMid = false;   // v364：ルートの中ほどを歩いたか（出発とゴールが隣り合うルートで、ゴールのスタンプを押してよいかを決める）
 let _walkH = null;   // {c：道のり, L: [{along, s：点（小さいほど良い）}], lat, lng, at, t：いま採っている候補の道のり}
 function _routeProgress(lat, lng, lastAlong, acc) {
   const c = _lastRouteCoords, G = WALK_FIT, C = _routeCandidates(lat, lng, true, G.amb); if (!C.length) return {along: 0, off: Infinity};
@@ -7836,16 +7839,35 @@ function visitCount(){
   const t = _stampTargets();
   return { done: t.filter(w => _visits[w.id]).length, total: t.length };
 }
+/* v364：印のすぐ前の道（ルートの上で、印にいちばん近い所）[緯度, 経度]。印が道から10mより離れていると、「着きました」と出てもスタンプが押されなかった
+   （公開中のマップ7つの58か所のうち17か所）。ルートが無い・STAMP_OFF_M より離れているときは null */
+let _footC = null, _footM = {};
+function _stampFoot(w){
+  const c = _lastRouteCoords; if (!c || c.length < 2) return null;
+  if (_footC !== c) { _footC = c; _footM = {}; }
+  const k = w.lat + ',' + w.lng; if (k in _footM) return _footM[k];
+  const kx = 111320 * Math.cos(w.lat * Math.PI / 180), ky = 111320; let d = Infinity, p = null;
+  for (let i = 1; i < c.length; i++) {
+    const ax = (c[i-1][1] - w.lng) * kx, ay = (c[i-1][0] - w.lat) * ky, dx = (c[i][1] - c[i-1][1]) * kx, dy = (c[i][0] - c[i-1][0]) * ky;
+    const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1))), x = ax + dx * t, y = ay + dy * t, h = Math.hypot(x, y);
+    if (h < d) { d = h; p = [w.lat + y / ky, w.lng + x / kx]; }
+  }
+  return _footM[k] = d <= STAMP_OFF_M ? p : null;
+}
 // 現在地から近いスポットにスタンプを付ける（閲覧モードのときだけ）
 function _checkVisits(lat, lng){
   if (!viewMode) return 0;
   let got = 0;
   const v0 = visitCount(), was = v0.total > 0 && v0.done === v0.total;
   const tg = _stampTargets(), S = tg.find(_isStart), G = tg.find(_isGoal), mid = tg.filter(w => w !== S && w !== G);
-  const early = !!(S && G && S !== G) && _distM([S.lat, S.lng], [G.lat, G.lng]) <= VISIT_RADIUS_M * 3 && (mid.length ? mid.filter(w => _visits[w.id]).length < mid.length / 2 : !(_walkPos && _walkPos.along > _lastRouteDistM / 2));   // v350：出発とゴールが隣り合うルートで、歩き始めにゴールのスタンプまで押されていた
+  // v350：出発とゴールが隣り合うルートで、歩き始めにゴールのスタンプまで押されていた → 途中のスタンプが半分になるまで押さない
+  // v364：途中のスタンプが半分に届かないまま歩ききると、ゴールが押されなかった → ルートの中ほどを通って終わりのほうまで来ていれば押す
+  const near = !!(S && G && S !== G) && [[S.lat, S.lng], _stampFoot(S)].some(a => a && [[G.lat, G.lng], _stampFoot(G)].some(b => b && _distM(a, b) <= VISIT_RADIUS_M * 3));
+  const late = !!_walkPos && _walkPos.along > _lastRouteDistM * (_walkMid ? .6 : .5) && (_walkMid || !mid.length);
+  const early = near && !late && !(mid.length && mid.filter(w => _visits[w.id]).length >= mid.length / 2);
   tg.forEach(w => {
     if (_visits[w.id] || (early && w === G)) return;
-    if (_distM([lat, lng], [w.lat, w.lng]) > VISIT_RADIUS_M) return;
+    if (_distM([lat, lng], [w.lat, w.lng]) > VISIT_RADIUS_M) { const f = _stampFoot(w); if (!f || _distM([lat, lng], f) > VISIT_RADIUS_M) return; }   // v364：印のすぐ前の道でもよい
     _visits[w.id] = Date.now();
     got++;
     _stampFx(w);   // v250：押した瞬間（スタンプが落ちて紙に押される・何個目か）
@@ -7859,7 +7881,7 @@ function _checkVisits(lat, lng){
   return got;
 }
 function clearVisits(){
-  _visits = {}; _saveVisits(); refreshIcons(); renderStampBar();
+  _visits = {}; _walkMid = false; _saveVisits(); refreshIcons(); renderStampBar();
   if (_stampOpen()) _renderStampSheet(); if (NEW_UI) _nvmRecRe();
   if (typeof showToast === 'function') showToast('スタンプを消しました');
 }
@@ -16253,7 +16275,7 @@ function _nveHowBody(q){   // v350：入口の設定の「アプリの使い方�
     + (phone ? '<li>' + B('番号') + 'を押すたびに、スポットの表示が「番号」「1区間」「名前の一覧」の順に切り替わります。</li>' : '') + '</ul>'
     + '<h3>マップを削除する</h3><p>一覧で、マップの右にある「…」を押して削除します。削除した直後なら、画面の下の' + B('元にもどす') + 'でもどせます。</p>';
   if (q === 'walk') return '<h3>歩きはじめる</h3><p>マップを開いて' + B('歩きはじめる') + 'を押すと、次のスポットまでの道のりと、ゴールまでの残りの距離が画面の下に表示されます。歩き終わった道の線は薄くなります。位置情報の許可を求められたら、許可してください。現在地が外部に送られることはありません。</p><p>ルートから外れると、ルートまでの距離と方向が表示されます。</p><p>行きたいスポットを開いて' + B('ここへ案内する') + 'を押すと、そのスポットまで案内します。着いたあとは元の順番の案内にもどります。</p>'
-    + '<h3>スタンプ</h3><p>スポットに ' + VISIT_RADIUS_M + 'm まで近づくと、スタンプが押されます。</p>'
+    + '<h3>スタンプ</h3><p>スポットか、そのすぐ前の道に ' + VISIT_RADIUS_M + 'm まで近づくと、スタンプが押されます。</p>'
     + '<h3>記録</h3><p>画面右の' + B('記録') + 'で、押したスタンプ・見つけたもの・わたしの写真を見られます。どれもこの端末の中だけに保存されます。</p>'
     + '<h3>電波の弱い場所を歩くとき</h3><p>マップの見た目が藍の町か白の町なら、最近見た' + OFFLINE_RECENT_MAX + 'つのマップは自動で端末に保存され、電波がなくても開けます。出かける前に、マップの' + B('設定') + 'で' + B('圏外でも見られるようにする') + 'がオンになっていることを確認してください。</p>';
   if (q === 'give') return '<h3>マップを共有する</h3><p>マップができたら、マップを作る画面の右上の' + B('公開') + 'を押して、方法を選びます。</p><ul><li><b>みんなのマップに公開</b>…アプリの一覧に表示され、だれでも見られます。公開する前に、公開される内容と6つの確認項目が表示されます。会員登録はいりません。</li><li><b>リンクで共有</b>…LINEやメールで送れます。QRコードも表示できます。</li><li><b>画像・印刷・GPX</b>…チラシに使える画像、A4 の印刷用シート、ほかの地図アプリで開けるファイル（GPX）を作れます。</li></ul>';
@@ -16273,7 +16295,7 @@ function _nveHowVHtml(){
   const R2 = (ic, t, d) => '<div class="nvhw-r"><i class="ic">' + _nvI(ic, 22) + '</i><span class="t"><b>' + t + '</b><small>' + d + '</small></span></div>';
   return _nvePgHd('使い方') + '<p class="nvhw-lead">フットパスは、地域の人が案内する、歩くための道です。マップを見ながら、のんびり歩いてください。</p><div class="nvsec nvls">'
     + R2('pin', 'スポットを押す', '写真と説明が見られます。「ここへ案内する」を押すと、そのスポットまで案内します。')
-    + R2('walk', 'マップを見ながら歩く', 'スポットに ' + VISIT_RADIUS_M + 'm まで近づくと、スタンプが押されます（位置情報を許可したとき）。「歩きはじめる」を押すと、次のスポットが画面の下に表示されます。')
+    + R2('walk', 'マップを見ながら歩く', 'スポットか、そのすぐ前の道に ' + VISIT_RADIUS_M + 'm まで近づくと、スタンプが押されます（位置情報を許可したとき）。「歩きはじめる」を押すと、次のスポットが画面の下に表示されます。')
     + R2('stamp', '画面右の「記録」', '押したスタンプ、見つけたもの（植物・マンホールの蓋など）、わたしの写真を見られます。どれもこの端末の中だけに保存されます。')
     + (matchMedia(NVM_PHONE_MQ).matches ? R2('info', '画面の下のパネルを引き上げる', '高低差・アクセス・トイレ・歩く人の心得・スポットの一覧が表示されます。') : R2('info', '画面右の「情報」', 'アクセス・トイレ・歩く人の心得・スポットの一覧が表示されます。'))
     + (matchMedia(NVM_PHONE_MQ).matches ? R2('lkn', '画面右の「番号」', '押すたびに、スポットの表示が「番号」「1区間」「名前の一覧」の順に切り替わります。') : '') + '</div>'
