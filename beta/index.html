@@ -2753,12 +2753,12 @@ body.nv #nvLeftCap{display:block;position:fixed;left:0;top:0;bottom:0;width:12px
 /* 一覧：行を2つずつ */
 #nv .nvhd{min-height:0;height:32px;align-items:center}#nv .nvhd h2{padding-bottom:0}#nv .nvhd .nvsm{align-items:center;padding-bottom:0}#nv .nvb>.nvhd:not(:first-child),#nv .nvco>.nvhd:not(:first-child){margin-top:2px}#nv .nvlibbig{min-height:76px;margin:4px 0 0}#nv .nvlibbig .nvbi{width:52px;height:52px;border-radius:26px}#nv .nvlibbig b{font-size:19px;line-height:25px}
 #nv .nvnote{padding:2px 4px}
-#nv :is(#nvSaved,#nvOwn,#nvLib) .nvb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px}
-#nv :is(#nvSaved,#nvOwn,#nvLib) .nvb>:not(.nvr){grid-column:1/-1}
+#nv :is(#nvSaved,#nvOwn,#nvOth,#nvLib) .nvb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px}
+#nv :is(#nvSaved,#nvOwn,#nvOth,#nvLib) .nvb>:not(.nvr){grid-column:1/-1}
 #nv .nvlk,#nv .nvsr,#nv .nvsr.sc{min-height:0;height:50px}#nv .nvsr.sc{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:0 6px 0 16px}#nv .nvsr.sc>b{flex:none;font-size:15px}#nv .nvsr.sc>b small{display:none}#nv .nvsr.sc .nvseg{flex:1;max-width:216px;height:42px}#nv .nvsr .t small{white-space:nowrap}#nv .nvab{height:36px}#nv .nvgrp{margin-top:0}
 #nv .nvco{gap:6px}
 }
-@media (orientation:landscape) and (max-height:500px) and (max-width:620px){#nv :is(#nvSaved,#nvOwn,#nvLib) .nvb{grid-template-columns:minmax(0,1fr)}#nv .nvlibbig b{font-size:17px;line-height:23px}}
+@media (orientation:landscape) and (max-height:500px) and (max-width:620px){#nv :is(#nvSaved,#nvOwn,#nvOth,#nvLib) .nvb{grid-template-columns:minmax(0,1fr)}#nv .nvlibbig b{font-size:17px;line-height:23px}}
 @media (orientation:landscape) and (max-height:362px){   /* Safari の上の帯が出ているとき（高さ304〜344） */
 #nvm .nvmlk{min-height:38px;padding-top:2px;padding-bottom:2px}#nvm .nvmlk .t b{font-size:14px;line-height:18px}#nvm .nvmlk .t small{font-size:11px;line-height:14px}#nvm .nvmic{width:30px;height:30px}
 #nvm .nvmsb,#nvm .nvco{gap:5px}#nvm .nvmsh,#nvm .nvmsh:is(.spot,.pts,.find,.goal,.guide,.half,.full){padding-top:8px;padding-bottom:calc(6px + var(--sab));max-height:calc(100% - 4px)}#nvm .nvco{padding-bottom:4px;margin-bottom:-4px;max-height:calc(100dvh - 72px - var(--sab))}#nvm .nvmsh[data-page=rec] .nvco{max-height:calc(100dvh - 118px - var(--sab))}#nvm .nvmlab{line-height:16px}#nvm .nvetc{height:38px}#nvm :is(.nvmb,.nvmb.prim){height:46px}#nvm .nvmtw button{height:38px}#nvm .nvseg{height:40px}#nvm .nvmlook img{height:28px}#nvm .nvmlook b{height:26px;line-height:26px}
@@ -3048,7 +3048,7 @@ body.nvedit #mobileElevBand.expanded{border-radius:18px 18px 0 0!important}
 <!-- SCREEN 1 -->
 <div id="s1">
 <!-- v302：新しい入口と一覧（試し版）。中身は _nvRender() が描く。古い一覧（.s1-inner）は ?ui=old のときだけ見える -->
-<div id="nv"><i class="nvtopb" aria-hidden="true"></i><section class="nvs" id="nvEntry"></section><section class="nvs" id="nvSet"></section><section class="nvs" id="nvView"></section><section class="nvs" id="nvSaved"></section><section class="nvs" id="nvMake"></section><section class="nvs" id="nvOwn"></section><section class="nvs" id="nvDoc"></section><section class="nvs" id="nvLib"></section><input type="file" id="nvFile" accept=".json,.gpx,application/gpx+xml,application/json" hidden></div>
+<div id="nv"><i class="nvtopb" aria-hidden="true"></i><section class="nvs" id="nvEntry"></section><section class="nvs" id="nvSet"></section><section class="nvs" id="nvView"></section><section class="nvs" id="nvSaved"></section><section class="nvs" id="nvMake"></section><section class="nvs" id="nvOwn"></section><section class="nvs" id="nvOth"></section><section class="nvs" id="nvDoc"></section><section class="nvs" id="nvLib"></section><input type="file" id="nvFile" accept=".json,.gpx,application/gpx+xml,application/json" hidden></div>
 <div class="s1-inner">
   <div class="s1-header"><div class="s1-wordmark">Footpath <em>Mapmaker</em> <span class="s1-ver" id="s1Ver"></span></div></div>
   <div style="flex:1;overflow-y:auto;min-height:0">
@@ -4166,6 +4166,7 @@ const ROUTE_DIR_M       = 12;     // これだけ動いたら、歩いている�
 const ROUTE_TURN_M      = 200;    // 歩く向きと逆に進む線は、これだけ遠い物として扱う（v352。行って戻る道の折り返しで、行きの線を逆にたどらない）
 // --- GPX読み込み（歩いた記録・他アプリのルートを取り込む）---
 const GPX_MAX_TRKPTS = 2000;   // 手描きの道として取り込む点の上限（多すぎると重くなる）
+const GPX_NS = 'https://editroom1980.github.io/footpath-map/gpx';   // v368：GPX に作者の印を書くときの名前空間（開く住所ではない）
 const GPX_THIN_M     = 5;      // これより近い点は間引く(m)
 // --- コースの難易度（配布物で「どのくらい大変か」を伝える）---
 // 距離と登りの合計から3段階。上から順に当てはめ、どれにも入らなければ最後の段階。
@@ -5492,7 +5493,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v367';
+const APP_VERSION = 'v368';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -14706,7 +14707,7 @@ function _persistDerivedQuietly() {
     if (Object.keys(cues).length   && !same(c.cues,   cues))   { c.cues   = cues;   changed = true; }   // v167
     if (Object.keys(elevs).length  && !same(c.elevs,  elevs))  { c.elevs  = elevs;  changed = true; }
     const ok = changed ? setCourses(list) : false;
-    if (ok && NEW_UI && document.getElementById('s2').style.display === 'none' && ['entry', 'make', 'view', 'own', 'saved'].indexOf(_nvCur) >= 0) _nvRender();   // v350：一覧へもどったあとに標高が届いたら、時間を書き直す
+    if (ok && NEW_UI && document.getElementById('s2').style.display === 'none' && ['entry', 'make', 'view', 'own', 'oth', 'saved'].indexOf(_nvCur) >= 0) _nvRender();   // v350：一覧へもどったあとに標高が届いたら、時間を書き直す
     return ok;
   } catch(_) { return false; }
 }
@@ -15668,8 +15669,8 @@ const NV_LIB_FILL_STEP = 3;   // v338：みんなのマップの縮図を、こ�
 const NV_ROW = {w: 92, sw: 76, pcw: 128, h: 108, lo: 84, low: 76, land: 68, shy: 700, pad: 12, art: {rw: 3, hw: 5.4, dot: 0, end: 3.8, gap: 0, u: 1}};
 const NV_TH_JOBS = 2;   // v355：一覧の絵を同時に描く数（iPhone は、画面の絵に使えるメモリが少ない）
 const NV_SAVED_ROWS = 2, NV_OWN_ROWS = 6, NV_LIB_ROWS = 2, NV_LIB_ROWS_EMPTY = 4;   // 一覧に出す行の数（見本のとおり）
-const _NV_SCR = {entry: 'nvEntry', set: 'nvSet', view: 'nvView', saved: 'nvSaved', make: 'nvMake', own: 'nvOwn', doc: 'nvDoc', lib: 'nvLib'};
-const _NV_UP  = {set: 'entry', doc: 'set', saved: 'view', own: 'make', view: 'entry', make: 'entry', lib: 'view'};   // もどる先（設定は開いた画面へ）
+const _NV_SCR = {entry: 'nvEntry', set: 'nvSet', view: 'nvView', saved: 'nvSaved', make: 'nvMake', own: 'nvOwn', oth: 'nvOth', doc: 'nvDoc', lib: 'nvLib'};
+const _NV_UP  = {set: 'entry', doc: 'set', saved: 'view', own: 'make', oth: 'make', view: 'entry', make: 'entry', lib: 'view'};   // もどる先（設定は開いた画面へ）
 let _nvCur = 'entry';            // いま出している画面
 let _nvFrom = 'entry';           // 設定を開いた画面（もどる先）
 let _nvDocKey = '';              // 文の頁の中身
@@ -15697,7 +15698,7 @@ function _nvGo(k){
 }
 function _nvRender(){
   if (!NEW_UI) return;
-  const fn = {entry: _nvEntryHtml, set: _nvSetHtml, view: _nvViewHtml, saved: _nvSavedHtml, make: _nvMakeHtml, own: _nvOwnHtml, doc: _nvDocHtml, lib: _nvLibHtml}[_nvCur];
+  const fn = {entry: _nvEntryHtml, set: _nvSetHtml, view: _nvViewHtml, saved: _nvSavedHtml, make: _nvMakeHtml, own: _nvOwnHtml, oth: _nvOthHtml, doc: _nvDocHtml, lib: _nvLibHtml}[_nvCur];
   const el = document.getElementById(_NV_SCR[_nvCur]); if (!el || !fn) return;
   if (_nvCur === 'lib' && document.activeElement && document.activeElement.id === 'nvLibQ' && el.contains(document.activeElement)) { _nvLibUpd(); return; }   // v367
   const top = el.scrollTop;
@@ -15706,6 +15707,7 @@ function _nvRender(){
   { const [w, h] = _nvRowSz(); el.style.setProperty('--rw', w + 'px'); el.style.setProperty('--rh', h + 'px'); el.style.setProperty('--nb', (h > 100 ? 17 : h > 80 ? 15 : 14) + 'px'); el.classList.toggle('tight', h < 80); }   // v355：一覧の行の大きさ
   _nvThScan();   // v333：縮図のマップ
   if (_nvCur === 'set' || ((_nvCur === 'view' || _nvCur === 'make') && innerWidth > 620)) _nvCols(el.querySelector('.nvb'));   // v346：横向きは2列
+  if (_nvCur === 'make') _nvOthFit(el);   // v368
   _nvFit(el);   // v337：行の名前・距離を幅に入れる
   if (_nvCur === 'entry') _nvEntryMap();   // v354
   { const nv = document.getElementById('nv'); if (nv) nv.classList.toggle('enai', _nvCur === 'entry' && _nvEntrySt() === 'aizome'); } _nvCapSync();   // v354：時計の所も、入口の地図と同じ色に
@@ -15910,10 +15912,10 @@ function _nvHd(text, count, icon, go){
   return '<div class="nvhd"><h2>' + (icon ? _nvI(icon, 18) : '') + text + (count != null ? '<span class="cnt">' + count + '</span>' : '') + '</h2>'
     + (go ? '<button type="button" class="nvsm" data-go="' + go + '">すべて見る' + _nvChev() + '</button>' : '') + '</div>';
 }
-function _nvRow(c, how, tag, tagCls, sub, right, prog){   // v355：prog＝スタンプの進み具合を出す（1つでも押していれば）
+function _nvRow(c, how, tag, tagCls, sub, right, prog, by){   // v355：prog＝スタンプの進み具合を出す（1つでも押していれば）
   const s = prog ? _nvStamps(c) : null, p = s && s.done && s.total ? '<i class="nvpg"><i style="width:' + Math.round(s.done / s.total * 100) + '%"></i></i><span class="pt">スタンプ ' + s.done + '/' + s.total + '</span>' : '';
   return '<div class="nvr" role="button" tabindex="0" data-open="' + escHtml(String(c.id)) + '" data-how="' + how + '">' + _nvThumb(c, ..._nvRowSz())
-    + '<span class="nvtx"><b>' + escHtml(c.name || '（名前なし）') + '</b><small><span>' + escHtml(sub) + '</span></small>' + _nvStat((tag ? '<em class="nvtg' + (tagCls ? ' ' + tagCls : '') + '">' + tag + '</em>' : '') + p) + '</span>' + (right || _nvChev()) + '</div>';
+    + '<span class="nvtx"><b>' + escHtml(c.name || '（名前なし）') + '</b><small><span>' + escHtml(sub) + '</span></small>' + _nvStat((by ? '<span class="by">' + escHtml(by) + '</span>' : '') + (tag ? '<em class="nvtg' + (tagCls ? ' ' + tagCls : '') + '">' + tag + '</em>' : '') + p) + '</span>' + (right || _nvChev()) + '</div>';
 }
 function _nvStat(h){ return h ? '<span class="nvst">' + h + '</span>' : ''; }
 function _nvSeg(act, items, cur){
@@ -16285,6 +16287,7 @@ function _nveHowHtml(){
 function _nveHowBody(q){   // v350：入口の設定の「アプリの使い方」と、作る画面の「使い方」の文。v355：q＝NV_HOW のどれか
   const B = t => '<b>「' + t + '」</b>', phone = matchMedia(NVM_PHONE_MQ).matches;
   if (q === 'see') return '<h3>マップを開く</h3><p>最初の画面の' + B('マップを見る') + 'から、保存したマップと、ほかの人が公開したマップを開けます。</p>'
+    + '<h3>ほかの人のマップを編集する</h3><p>マップの情報にある' + B('この端末に保存') + 'を押すと、最初の画面の' + B('マップを作る') + 'から編集できます。編集しても、公開中のマップと作者の名前は変わりません。</p>'
     + '<h3>マップの画面</h3><ul><li>スポットを押すと、写真と説明が見られます。</li><li>画面右の' + B('設定') + 'で、マップの見た目（藍の町・白の町・標準）と表示の大きさを変えられます。</li><li>' + (phone ? '画面の下のパネルを引き上げると、高低差・アクセス・トイレ・歩く人の心得と、スポットの一覧が表示されます。' : B('情報') + 'を押すと、アクセス・トイレ・歩く人の心得と、スポットの一覧が表示されます。') + '</li><li>' + B('すべて') + 'を押すたびに、マップに表示する内容が「すべて」「スポット」「ルート」の順に切り替わります。</li>'
     + (phone ? '<li>' + B('番号') + 'を押すたびに、スポットの表示が「番号」「1区間」「名前の一覧」の順に切り替わります。</li>' : '') + '</ul>'
     + '<h3>マップを削除する</h3><p>一覧で、マップの右にある「…」を押して削除します。削除した直後なら、画面の下の' + B('元にもどす') + 'でもどせます。</p>';
@@ -17594,7 +17597,7 @@ function _nvmInfoHtml(){
     + '<p class="nvmlab">歩く人の心得</p><div class="nvmcard"><p class="nvmtx sub">このマップを歩く人へのお願いです。</p><div class="nvmkk">' + kk + '</div></div>'
     + '<p class="nvmlab">スポット</p><div class="nvsec">' + (_elevData && !ph ? _nvmLk('elev', 'route', '高低差のグラフを開く') : '') + rows
     + (!_nvmAllSp && sp.length > NVM_SP_ROWS ? '<button type="button" class="nvmlk" data-act="allsp"><span class="t"><b class="nvnm">すべての<wbr>スポット<wbr><span class="nvnw">（' + sp.length + 'か所）</span></b></span>' + _nvChev() + '</button>' : '') + '</div>'
-    + ((!mine || shared) ? '<p class="nvmlab">保存・共有</p><div class="nvsec">' + (!mine ? _nvmLk('keep', 'bookmark', 'この端末に保存', '「保存したマップ」に入ります') : '')
+    + ((!mine || shared) ? '<p class="nvmlab">保存・共有</p><div class="nvsec">' + (!mine ? _nvmLk('keep', 'bookmark', 'この端末に保存', '保存すると編集もできます') : '')
        + (shared ? _nvmLk('send', 'send', '送る', 'このマップのリンクを送ります') : '') + '</div>' : '');
 }
 /* v308：スタンプが押されたとき（見本 2-6）。左下に札を出して判を入れる。押すとそのスポットのカード、「記念写真を撮る」でカメラ。NVM_STAMP_MS で消える */
@@ -18249,6 +18252,19 @@ function _nvNotices(){
 }
 /* ── マップを作る ── */
 function _nvOwnList(){ return _nvSorted(getCourses().filter(c => c && c.name && Array.isArray(c.wps) && _nvMine(c) && !_nvIsSample(c))); }
+/* v368（依頼者 2027-01-01「直す」）：ほかの人のマップも、この端末に保存した物は「マップを作る」から編集できる（前は「編集もできる」と書いてあるのに、編集へ進む所が無かった）。
+   作者の印（origin）は残るので、作者の名前は変えられず、みんなのマップにも公開できない（v367）。「見るだけ」の物は出さない */
+function _nvOthList(){ return _nvSorted(getCourses().filter(c => c && c.name && Array.isArray(c.wps) && !_nvMine(c) && !_nvIsSample(c) && !c.noEdit)); }
+function _nvOthRow(c){ return _nvRow(c, 'make', '', '', _nvOwnSub(c), _nvMoreBtn(c), false, (c.origin || {}).by); }
+function _nvOthFit(el){   // 「マップを作る」が1画面に収まらない高さなら、ほかの人のマップの行を減らす（見出しと「すべて見る」は残す。自分のマップが無いときは1行は残す）
+  const a = [...el.querySelectorAll('.nvr[data-oth]')], min = _nvOwnList().length ? 0 : 1;
+  while (a.length > min && el.scrollHeight > el.clientHeight) a.pop().remove();
+}
+function _nvOthHtml(){
+  const list = _nvOthList();
+  return _nvHead('ほかの人のマップ') + '<div class="nvb"><p class="nvnote">この端末に保存したマップです。編集しても、公開中のマップと作者の名前は変わりません。</p>' + list.map(_nvOthRow).join('')
+    + (list.length ? '' : '<p class="nvnote">まだありません</p>') + '</div>';
+}
 function _nvRootCount(){
   try { const a = JSON.parse(localStorage.getItem(LS_PEER.courses) || '[]'); return Array.isArray(a) ? a.filter(c => c && c.name && Array.isArray(c.wps)).length : 0; } catch(_) { return 0; }
 }
@@ -18264,6 +18280,8 @@ function _nvMakeHtml(){
   h += _nvHd('自分のマップ', own.length, 'pen', own.length ? 'own' : null);   // 削除と絞り込みはすべて見るの先なので、1つでもあれば出す
   own.slice(0, NV_OWN_ROWS).forEach(c => { const t = _nvOwnTag(c); h += _nvRow(c, 'make', t[0], t[1], _nvOwnSub(c), _nvMoreBtn(c)); });   // v337：ここからも消せる
   if (!own.length) h += '<p class="nvnote">まだありません。下のボタンから作れます</p>';
+  const oth = _nvOthList();   // v368
+  if (oth.length) h += _nvHd('ほかの人のマップ', oth.length, 'people', 'oth') + oth.slice(0, NV_SAVED_ROWS).map(c => _nvOthRow(c).replace('<div class="nvr"', '<div class="nvr" data-oth')).join('');
   h += '<div class="nvbig on nvlibbig" role="button" tabindex="0" data-act="new"><i class="nvbi">' + _nvIll('newmap', 42) + '</i><span class="nvbt"><b>新しいマップを作る</b><small>スポットとルートを<wbr>設定して<wbr>マップを作る</small></span>' + _nvChev() + '</div>'   // v337：近くのマップを探すと同じ大きさの札
     + '<div class="nvft2"><button type="button" class="nvft" data-act="import">' + _nvI('up', 20) + '<b>マップを読み込む</b></button>'
     + '<button type="button" class="nvft" data-act="backup">' + _nvI('down', 20) + '<b>バックアップを作る</b></button></div>';
@@ -18380,7 +18398,7 @@ function _nvImpSig(c){   // v362：同じ中身のマップか（ルート・ス
   return JSON.stringify([c.name || '', c.area || '', c.desc || '', W.map(w => [n(w.lat), n(w.lng), w.type || '', w.name || '', w.desc || '', w.tel || '', w.url || '', w.onRoute !== false, (w.photos || []).length]), V.map(v => [n(v.lat), n(v.lng), v.segAfter, v.guide || 0]), (c.customPaths || []).map(p => (p.pts || []).map(q => [n(q[0]), n(q[1])]))]);
 }
 async function _nvImpElse(name, had){   // v361。had＝同じマップがもう入っている（v362）
-  if (await _nvAsk({t: had ? 'すでに保存されています' : '読み込みました', d: had ? '「' + name + '」は、「マップを見る」の「保存したマップ」に入っています。内容が同じなので、追加していません。' : '「' + name + '」は、ほかの人が作ったマップなので、「マップを見る」の「保存したマップ」に入れました。', ok: '保存したマップを見る', no: '閉じる', ic: 'bookmark'})) { _nvSavedF = 'all'; _nvGo('saved'); }
+  if (await _nvAsk({t: had ? 'すでに保存されています' : '読み込みました', d: had ? '「' + name + '」は、「マップを見る」の「保存したマップ」に入っています。内容が同じなので、追加していません。' : '「' + name + '」は、ほかの人が作ったマップなので、「マップを見る」の「保存したマップ」に入れました。「マップを作る」から編集もできます。', ok: '保存したマップを見る', no: '閉じる', ic: 'bookmark'})) { _nvSavedF = 'all'; _nvGo('saved'); }
 }
 function _nvImport(input){   // 読み込む：バックアップ（全部のマップ）か、マップ1つ（JSON・GPX）かを中身で見分ける
   const f = input.files && input.files[0]; if (!f) return;
@@ -18539,6 +18557,7 @@ function parseGpx(text, fallbackName){
   }
   if (wps.length < 2) return {error: '地点が2つ以上入っていないため、マップにできません'};
 
+  const oe = doc.getElementsByTagNameNS(GPX_NS, 'origin')[0], oid = oe && oe.getAttribute('oid');   // v368
   const name = _gpxText(root, 'name') || (fallbackName || '').replace(/\.gpx$/i, '') || '読み込んだコース';
   const lats = wps.map(w => w.lat), lngs = wps.map(w => w.lng);
   return {
@@ -18547,6 +18566,7 @@ function parseGpx(text, fallbackName){
     zoom: 16, wps: wps, vps: [],
     customPaths: line.length >= 2 ? [{ id: 'gpx' + Date.now(), pts: line }] : [],
     maxWpId: id, maxVpNum: 0, savedAt: new Date().toISOString(), version: APP_VERSION,
+    origin: oid ? {oid: oid, by: oe.getAttribute('by') || '', at: oe.getAttribute('at') || ''} : undefined,
   };
 }
 
@@ -18567,6 +18587,7 @@ function _gpxWptName(w) {
   return (t && t.l) || '地点';
 }
 function buildGpx() {
+  const org = courseInfo.origin && !_isMineOrigin(courseInfo.origin) ? courseInfo.origin : null;   // v368：ほかの人のマップは、作者の印も書く（前は GPX を通すと「自分のマップ」になり、作者の名前が外れた）
   const name   = courseInfo.name || 'フットパスコース';
   const desc   = (document.getElementById('iDesc') || {}).value || '';
   const coords = (typeof _lastRouteCoords !== 'undefined' && _lastRouteCoords && _lastRouteCoords.length > 1)
@@ -18587,7 +18608,9 @@ function buildGpx() {
     + '  <metadata>\n'
     + '    <name>' + _escXml(name) + '</name>\n'
     + (desc ? '    <desc>' + _escXml(desc) + '</desc>\n' : '')
+    + (org ? '    <author><name>' + _escXml(org.by || '') + '</name></author>\n' : '')
     + '    <time>' + new Date().toISOString() + '</time>\n'
+    + (org ? '    <extensions><fp:origin xmlns:fp="' + GPX_NS + '" oid="' + _escXml(org.oid) + '" by="' + _escXml(org.by || '') + '" at="' + _escXml(org.at || '') + '"/></extensions>\n' : '')
     + '  </metadata>\n'
     + (wpts ? wpts + '\n' : '')
     + '  <trk>\n'
@@ -19362,8 +19385,8 @@ async function importOpenedCourse(){
     if (my[k]) { my[nk] = my[k]; delete my[k]; localStorage.setItem(LS.myPhotos, JSON.stringify(my)); }
     if (currentCourseId != null && fd[String(currentCourseId)]) { fd[nk] = fd[String(currentCourseId)]; localStorage.setItem(LS.finds, JSON.stringify(fd)); }
   } catch(_) {}
-  showToast('「保存したマップ」に入れました。「マップを見る」から開けます');
-  setTimeout(() => { location.href = _appBaseUrl(); }, 1200);   // 編集できる画面（一覧）へ戻す（v302：試し版は試し版の一覧へ）
+  showToast(NEW_UI ? 'この端末に保存しました。「マップを作る」から編集できます' : '「保存したマップ」に入れました。「マップを見る」から開けます');
+  setTimeout(() => { location.href = _appBaseUrl(); }, 2600);   // v368：知らせを読み切れるまで待つ（前は 1.2 秒）。編集できる画面（一覧）へ戻す（v302：試し版は試し版の一覧へ）
 }
 /* 出した本人が、みんなのマップから自分のコースを消す（v212）。必ず確認してから。 */
 function _libAskDelete(entry){

@@ -10344,6 +10344,53 @@ def fix367_checks(index_path):
             finally: b.close()
     sv.shutdown()
 
+def fix368_checks(index_path):
+    """v368：この端末に保存したほかの人のマップを、「マップを作る」から編集できる（作者の名前と公開中のマップは変わらない）"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver
+    C = 'v368 ほかの人のマップの編集'
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    class S(socketserver.ThreadingTCPServer):
+        daemon_threads = True
+        def handle_error(self, *a): pass
+    sv = S(('127.0.0.1', 0), functools.partial(Q, directory=REPO_DIR)); threading.Thread(target=sv.serve_forever, daemon=True).start()
+    url = 'http://127.0.0.1:%d/%s?nosw=1' % (sv.server_address[1], os.path.relpath(os.path.abspath(index_path), REPO_DIR)); K = 'NPO法人奥播磨夢倶楽部'
+    with sync_playwright() as pw:
+        for eng in ('chromium', 'webkit'):
+            try: b = getattr(pw, eng).launch()
+            except Exception: continue
+            try:
+                for w in (320, 390, 1280):
+                    p = b.new_context(viewport={'width': w, 'height': 800}, locale='ja-JP', service_workers='block').new_page(); er = []; wr = []; p.on('pageerror', lambda e: er.append(str(e)[:200])); p.on('request', lambda r: wr.append(r.url[:80]) if r.method not in ('GET', 'OPTIONS', 'HEAD') else None)
+                    p.goto(url, wait_until='domcontentloaded'); p.wait_for_function("() => document.querySelector('#nvEntry.on')", timeout=40000)
+                    p.evaluate("""K => { const W = [{id: 1, type: 'view', name: 'あ', lat: 35, lng: 134.5, photos: []}, {id: 2, type: 'view', name: 'い', lat: 35.001, lng: 134.501, photos: []}], m = (id, name, x) => Object.assign({id, name, area: '', wps: W, vps: [], savedAt: '2027-01-0' + (id % 10) + 'T00:00:00Z'}, x), o = i => ({origin: {oid: 'dother:' + i, by: K, at: '2027-01-01'}});
+                        setCourses(getCourses().concat([m(881, '自分の道'), m(882, 'よその道1', o(1)), m(883, 'よその道2', o(2)), m(884, 'よその道3', o(3)), m(885, '見るだけの道', Object.assign({noEdit: true}, o(4)))])); _nvGo('entry'); }""", K)
+                    p.locator('#nvEntry [data-go=make]').click()
+                    G = "k => ({h: [...document.querySelectorAll(k + ' .nvhd h2')].map(x => x.textContent), r: [...document.querySelectorAll(k + ' .nvr[data-open] b')].map(x => x.textContent), by: [...document.querySelectorAll(k + ' .by')].map(x => x.textContent), ov: [...document.querySelectorAll(k + ' .nvr, ' + k + ' .nvhd')].some(x => x.scrollWidth > x.clientWidth + 1)})"
+                    a = p.evaluate(G, '#nvMake'); p.locator('#nvMake [data-go=oth]').click(); c = p.evaluate(G, '#nvOth'); p.locator('#nvOth [data-go=back]').click(); d = p.evaluate("() => _nvCur")
+                    chk(C, '%s 幅%d：「マップを作る」に、保存したほかの人のマップが作者の名前つきで出る。自分のマップとは分かれ、「見るだけ」の物は出ない。「すべて見る」で全部出て、もどると作る画面' % (eng, w),
+                        a['h'] == ['自分のマップ1', 'ほかの人のマップ3'] and a['r'] == ['自分の道', 'よその道3', 'よその道2'] and a['by'] == [K, K] and not a['ov'] and c['r'] == ['よその道3', 'よその道2', 'よその道1'] and not c['ov'] and d == 'make', str((a, c, d)))
+                    p.locator('#nvMake .nvr[data-open="883"] b').click(); p.wait_for_timeout(1200)
+                    o = p.evaluate("""async () => { const e = {edit: document.body.classList.contains('nvedit'), view: !!viewMode}; courseInfo.desc = '直した説明'; courseInfo.name = '直した道'; _markDirty(); await saveCourse(); const c = getCourses().find(x => x.id === 883);
+                        e.n = c.name; e.by = (c.origin || {}).by; e.oid = (c.origin || {}).oid; _nvePub = {step: 1, how: null}; _nvePgOpen('pub'); e.pub = !!document.querySelector('#nvePg [data-v=pub]'); e.t = document.querySelector('#nvePg').innerText; return e; }""")
+                    chk(C, '%s 幅%d：行を押すと編集の画面が開き、直して保存できる。作者の印は元のままで、みんなのマップへの公開は出ず、書き込みの通信も出ない' % (eng, w),
+                        o['edit'] and not o['view'] and o['n'] == '直した道' and o['by'] == K and o['oid'] == 'dother:2' and not o['pub'] and '作者：' + K in o['t'] and not wr and not er, str((o, wr, er))[:600])
+                    if w == 390:
+                        g = p.evaluate("""() => { const o = courseInfo.origin, x = buildGpx(), b = parseGpx(x, 'a.gpx'), ok = !new DOMParser().parseFromString(x, 'application/xml').getElementsByTagName('parsererror').length; courseInfo.origin = undefined; const y = buildGpx(), c = parseGpx(y, 'a.gpx'); courseInfo.origin = o;
+                            return {ok, name: b.name, by: (b.origin || {}).by, mine: _nvMine(b), au: /<author>/.test(y), own: _nvMine(c), skip: NV_TOAST_SKIP.test('この端末に保存しました。')}; }""")
+                        chk(C, '%s：GPX に書き出して読み込み直しても、ほかの人のマップの作者は元のまま。自分のマップには印を付けない。保存した知らせは止められない' % eng, g == {'ok': True, 'name': '直した道', 'by': K, 'mine': False, 'au': False, 'own': True, 'skip': False}, str(g))
+                        R = "h => { _nvGo('make'); const e = document.querySelector('#nvMake'); return [e.querySelectorAll('.nvr[data-oth]').length, !!e.querySelector('[data-go=oth]'), e.scrollHeight - e.clientHeight]; }"
+                        p.evaluate("() => { try { _nvePgClose(true); } catch(_) {} }"); p.goto(url, wait_until='domcontentloaded'); p.wait_for_function("() => document.querySelector('#nvEntry.on')", timeout=40000); z = []
+                        for h in (800, 560): p.set_viewport_size({'width': 390, 'height': h}); p.wait_for_timeout(80); z.append(p.evaluate(R))
+                        chk(C, '%s：低い画面では、ほかの人のマップの行だけを減らして1画面に収める。見出しと「すべて見る」は残る' % eng, z[0][0] == 2 and z[1][0] < 2 and all(x[1] and x[2] <= 0 for x in z), str(z))
+                    p.context.close()
+            finally: b.close()
+    sv.shutdown()
+
 def fix365_checks(index_path):
     """v365：GitHub への問い合わせが上限で断られても、みんなのマップを「0件」と出さない"""
     try:
@@ -10784,7 +10831,10 @@ def fix361_checks(index_path):
                     p = hiraku(390, 664, None); F = lambda name, org: {'name': 'm.json', 'mimeType': 'application/json', 'buffer': json.dumps(dict({'name': name, 'wps': [{'id': 1, 'type': 'spot', 'name': 'あ', 'lat': 35.17, 'lng': 134.54}], 'vps': []}, **({'origin': {'oid': 'yoso:1', 'by': 'よその人'}} if org else {}))).encode('utf-8')}
                     p.evaluate("() => _nvGo('own')"); p.set_input_files('#nvFile', F('よその人のマップ', True)); p.wait_for_selector('#nvask.show'); t = p.evaluate("() => document.querySelector('#nvask').innerText.replace(/\\s+/g, '')")
                     p.locator('#nvask button', has_text='保存したマップを見る').tap(); p.wait_for_timeout(500); a = p.evaluate("() => [_nvCur, document.querySelector('#nv .nvs.on').innerText.includes('よその人のマップ')]")
-                    p.evaluate("() => _nvGo('own')"); p.set_input_files('#nvFile', F('わたしのマップ', False)); p.wait_for_timeout(900); b = p.evaluate("() => [_nvCur, !!document.querySelector('#nvask.show'), document.querySelector('#nv .nvs.on').innerText.includes('わたしのマップ'), (document.getElementById('toastBox') || {}).innerText || '']")
+                    p.evaluate("() => _nvGo('own')"); p.set_input_files('#nvFile', F('わたしのマップ', False))
+                    try: p.wait_for_function("() => document.querySelector('#nv .nvs.on').innerText.includes('わたしのマップ') && ((document.getElementById('toastBox') || {}).innerText || '').includes('読み込みました')", timeout=10000)   # v368：重いときに 0.9 秒では足りず落ちた
+                    except Exception: pass
+                    b = p.evaluate("() => [_nvCur, !!document.querySelector('#nvask.show'), document.querySelector('#nv .nvs.on').innerText.includes('わたしのマップ'), (document.getElementById('toastBox') || {}).innerText || '']")
                     p.context.close(); return '保存したマップ' in t and 'よその人のマップ' in t and a == ['saved', True] and b[0] == 'own' and not b[1] and b[2] and '読み込みました' in b[3], (t, a, b)
                 step('ほかの人のマップを「マップを作る」で読み込むと、入った場所を言い、押すとその一覧が開く。自分のマップは、その場の一覧に出る', yomikomi)
                 def kazu():
@@ -11019,6 +11069,7 @@ CHECKS = [
     (fix361_checks, 60),   # v361：名札の重なり・写真の✕・読み込み先・か所の数・名前の折れ・作成中の知らせ（本番・試し版とも）
     (fix362_checks, 170),   # v362：進みの読み違い・行きと帰りの途中・高低差の読み直し・読み込み・圏外の札・小さい画面（本番・試し版とも）
     (fix356_checks, 80),   # v356：見る画面の下の窓・スポットの窓・記録・現在地の印（本番・試し版とも）
+    (fix368_checks, 20),   # v368：保存したほかの人のマップを編集できる（本番・試し版とも）
     (fix367_checks, 20),   # v367：みんなのマップを公開者で探す・分ける（本番・試し版とも）
     (fix365_checks, 46),   # v365：みんなのマップが「0件」と誤って出ない（本番・試し版とも）
     (fix364_checks, 31),   # v364：印のすぐ前の道でもスタンプを押す・歩ききったらゴールを押す（本番・試し版とも）
