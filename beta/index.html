@@ -16588,7 +16588,7 @@ function _nvmInit(){
   const s2 = document.getElementById('s2');
   if (s2 && window.MutationObserver) new MutationObserver(() => _nvmSync()).observe(s2, {attributes: true, attributeFilter: ['style']});
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => requestAnimationFrame(_nvmLayout)); const b = document.getElementById('mobileElevBand'); if (b) ro.observe(b); ['.nvmnx', '.nvetb', '.nvewin', '.lkc', '.lkl', '.nvmwin'].forEach(q => ro.observe(el.querySelector(q))); }
-  window.addEventListener('resize', _nvmLayout);
+  window.addEventListener('resize', () => { const k = document.querySelector('#nvm .ehpk'); if (document.body.classList.contains('nvedit') && k && k.parentNode.classList.contains('pk') !== _ehPkOn()) _nveSync(); else _nvmLayout(); });   // v370：縦と横で、絵を選ぶ並びを出し入れする（横では地図をおおうので出さない）
   { const mq = matchMedia(NVM_LAND_MQ); if (mq.addEventListener) mq.addEventListener('change', _nvLandChange); }   // v346
 }
 /* v313：作る画面（見本 1-7・1-8・3-4）。部品は #nvm に同居し、body.nvedit のときだけ出す（見る画面の札は .vo、作る画面の札は .eo） */
