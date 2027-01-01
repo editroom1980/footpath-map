@@ -2002,7 +2002,7 @@ body.nvui:has(#mobileElevBand.expanded) #nvm :is(.nvm-pts,.nvm-look,.nvm-rec,.nv
 #nvePg .nvpb-lk.red .t b{color:#C0392B}
 #nvePg .nvpb-lk.red .ic{background:#F7E1DC;color:#C0392B}
 #nvePg .nvpb-now{display:flex;align-items:center;gap:12px}
-#nvePg .nvpb-now .t b{color:#163042}
+#nvePg .nvpb-now .t b{color:#163042}#nvePg .nvpb-au{margin-top:4px}#nvePg .nvpb-au .t b{overflow-wrap:anywhere}
 #nvePg .nvsp-in .nvpb-row{display:flex;width:100%;align-items:center;gap:8px;min-height:64px;padding:0 12px 0 14px;text-align:left;background:#FBF6EA}
 #nvePg .nvsp-in .nvpb-row+.nvpb-row,#nvePg .nvsp-in .nvpb-ck+.nvpb-ck{box-shadow:inset 0 1px 0 #EDE3CE}
 #nvePg .nvpb-row b{flex:1;font:700 16px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#163042}
@@ -2598,7 +2598,11 @@ body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
 #nv .nvntc.rd button{color:#C0392B}
 #nv .nvlibs{display:flex;align-items:center;gap:12px}
 #nv .nvlibs .n{flex:1;font:700 15px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}
-#nv .nvlibs .nvseg{flex:none;width:204px}
+#nv .nvlibs .nvseg{flex:none;width:268px}
+@media (max-width:359px){#nv .nvlibs{gap:8px}#nv .nvlibs .nvseg{width:236px}}
+#nv .nvlibq{flex:none;position:relative;display:flex;align-items:center}#nv .nvlibq>svg{position:absolute;left:14px;color:#3F6689;pointer-events:none}
+#nv .nvlibq input{width:100%;height:48px;padding:0 12px 0 44px;border:0;border-radius:14px;background:#FFFDF8;box-shadow:0 2px 8px rgba(20,50,80,.18);color:#163042;font:500 16px/24px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;outline:none;-webkit-appearance:none;appearance:none}#nv .nvlibq input::placeholder{color:#5B7690;opacity:1}#nv .nvlibq input:focus-visible{box-shadow:0 0 0 2px #2E78AE}
+#nv .nvst:has(.by){flex-wrap:wrap;gap:1px 7px;margin-top:0}#nv .nvst .by{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;font:500 13px/20px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;color:#3F6689}   /* v367：公開者の名前 */
 #nv .nvnote.sm{font-size:13px;line-height:20px}
 #nv .nvsub2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border:0;border-radius:16px;background:#DCE9F3;color:#245C86;font:700 17px/22px 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #nv .nvsub2 b{font-weight:700}
@@ -5488,7 +5492,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v366';
+const APP_VERSION = 'v367';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -11858,7 +11862,8 @@ function initViewMode() {
     if (v.file) {                                   // ① 共有リンク：同じ場所のJSONを読む（誰の端末でも開ける）
       const ok = await loadCourseFromFile(v.file);
       if (!ok) _showViewError('マップを読み込めませんでした。\nリンクが正しいか、もう一度確認してください。');
-      else { _applyShareOrigin(); maybeShowWalkTip();                    // 歩く人への最初の1回の案内
+      else { _applyShareOrigin(); if (/^library\//.test(v.file) && courseInfo && !(courseInfo.origin || {}).oid) courseInfo.origin = {oid: 'lib:' + v.file, by: '', at: ''};   // v367：一覧を通らずに開いても、ほかの人のマップと分かるようにする
+             maybeShowWalkTip();                    // 歩く人への最初の1回の案内
              if (!v.embed) setTimeout(() => _autoOfflineForLink(v.file), OFFLINE_AUTO_DELAY_MS); }   // 圏外に備えて圏外用に保存（v135）
       return;
     }
@@ -15694,6 +15699,7 @@ function _nvRender(){
   if (!NEW_UI) return;
   const fn = {entry: _nvEntryHtml, set: _nvSetHtml, view: _nvViewHtml, saved: _nvSavedHtml, make: _nvMakeHtml, own: _nvOwnHtml, doc: _nvDocHtml, lib: _nvLibHtml}[_nvCur];
   const el = document.getElementById(_NV_SCR[_nvCur]); if (!el || !fn) return;
+  if (_nvCur === 'lib' && document.activeElement && document.activeElement.id === 'nvLibQ' && el.contains(document.activeElement)) { _nvLibUpd(); return; }   // v367
   const top = el.scrollTop;
   _nvMemo = new Map();
   try { el.innerHTML = fn(); } catch(e) { el.innerHTML = _nvHead('マップ') + '<div class="nvb"><p class="nvnote">表示できませんでした。アプリを開き直してください。</p></div>'; }
@@ -15750,7 +15756,7 @@ function _nvClick(e){
   if (d.open != null && !d.act) { _nvOpen(_nvFind(d.open), d.how === 'make' ? 'make' : 'view'); return; }
   const v = d.v;
   switch (d.act) {
-    case 'lib':     _nvGo('lib'); _nvLibAll(); return;   // v328：見本 5-1
+    case 'lib':     _nvLibQ = ''; _nvGo('lib'); _nvLibAll(); return;   // v328：見本 5-1
     case 'lsort':   _nvLibSortK = v; if (v === 'near') _nvLibHere(true); _nvRender(); return;
     case 'lrow':    { const a = Array.isArray(_nvLibAllSt) ? _nvLibSorted() : []; const it = a[Number(d.i)]; if (it) _nvLibOpenRow(it); return; }
     case 'nupd':    if (_updVersion) applyUpdate(_updVersion); return;   // v329：お知らせ（見本 5-4）
@@ -16339,7 +16345,7 @@ function _nvePubCourse(){ return getCourses().find(x => x.id === currentCourseId
 function _nvePubEntry(){ const id = String(currentCourseId); return _boxOwnList().filter(e => e && String(e.cid) === id).map(e => e.ts ? e : Object.assign({}, e, {ts: (_boxMine().find(m => m && m.id === e.id) || {}).ts || ''})).sort((x, y) => String(y.ts || y.at || '').localeCompare(String(x.ts || x.at || '')))[0] || null; }
 function _nvePubCap(){ const i = document.getElementById('nvePubBy'); if (i) _nvePub.by = i.value; }
 function _nvePubSteps(){
-  const n = _nvePub.how && _nvePub.how !== 'pub' ? ['方法', '共有'] : ['方法', '確認', '共有'];
+  const n = (_nvePub.how && _nvePub.how !== 'pub') || _pubDeny(_nvePubCourse()) ? ['方法', '共有'] : ['方法', '確認', '共有'];
   return '<div class="nvpb-st">' + n.map((t, i) => { const k = i + 1, c = k === _nvePub.step ? 'on' : k < _nvePub.step ? 'past' : '';
     return '<button type="button" class="' + c + '" data-pg="pbstep" data-v="' + k + '"' + (k === _nvePub.step ? ' aria-current="step"' : '') + (k > _nvePub.step ? ' disabled' : '') + '>' + k + ' ' + t + '</button>'; }).join('') + '</div>';
 }
@@ -16356,9 +16362,16 @@ function _nvePubVal(k){
   if (k === 'info') { const n = _courseInfoCount(); return n ? n + ' / ' + COURSE_INFO_FIELDS.length + ' 入力済み' : ''; }
   return '';
 }
+/* v367（依頼者 2027-01-01「自分の端末に落としたときだけ編集できる。その場合も作者の名前は変更できないように」）：
+   ほかの人が公開したマップを保存した物では、作者の名前を見せるだけにする（入力欄も「みんなのマップに公開」も出さない）。自分のマップなら空 */
+function _nveAuthorHtml(note){
+  const d = _pubDeny(_nvePubCourse()); if (!d) return '';
+  return '<div class="nvpb-now nvpb-au"><i class="ic">' + _nvI('people', 24) + '</i><span class="t"><b>作者：' + escHtml(d.by || '名前なし') + '</b><small>' + note + '</small></span></div>';
+}
 function _nvePubHtml(){
-  const P = _nvePub, e = _nvePubEntry();
-  let h = _nvePgHd('公開');
+  const P = _nvePub, e = _nvePubEntry(), au = _nveAuthorHtml('ほかの人が公開したマップです。変更は、この端末のマップにだけ残ります。作者の名前は変えられません。');
+  let h = _nvePgHd('公開') + au;
+  if (au && P.how === 'pub') { P.how = null; P.step = 1; }
   if (e && P.step === 1 && !P.how) {   // 見本 4-4：公開中
     const c = _nvePubCourse(), d = new Date(e.ts || e.at || 0), ch = !!(c && c.savedAt && (e.ts ? String(c.savedAt) > String(e.ts) : String(c.savedAt).slice(0, 10) > String(e.at || '9'))) || _dirty;   // v352：前の版で出した物は時刻が無いので、日付で比べる
     return h + '<div class="nvpb-now"><i class="ic">' + _nvI('people', 24) + '</i><span class="t"><b>みんなのマップに公開中</b><small>' + (isNaN(d) ? '' : (d.getMonth() + 1) + '月' + d.getDate() + '日に公開') + (ch ? '・公開後に変更あり' : '') + '</small></span></div>'
@@ -16367,7 +16380,7 @@ function _nvePubHtml(){
       + '<div class="nvsec nvls">' + _nvePubLk('pbstop', 'x', '公開をやめる', '一覧から外れ、送ったリンクも使えなくなります', 'red') + '</div>';
   }
   h += _nvePubSteps();
-  if (P.step === 1) return h + _nvePubOpt('pub', 'people', 'みんなのマップに公開', '一覧に表示され、だれでも見られます') + _nvePubOpt('link', 'share', 'リンクで共有', '知っている人に、LINEやメールで送れます')
+  if (P.step === 1) return h + (au ? '' : _nvePubOpt('pub', 'people', 'みんなのマップに公開', '一覧に表示され、だれでも見られます')) + _nvePubOpt('link', 'share', 'リンクで共有', '知っている人に、LINEやメールで送れます')
       + _nvePubOpt('file', 'pbprint', '画像・印刷・GPX', '印刷する、ほかのアプリで使う') + '<button type="button" class="nvsp-done" data-pg="pbnext"' + (P.how ? '' : ' disabled') + '>次へ</button>';
   if (P.how === 'pub' && P.step === 2) {   // 見本 4-2
     const rows = [['desc', 'マップの説明'], ['photo', '写真付きスポット'], ['sdesc', 'スポットの説明'], ['stamp', 'スタンプの場所'], ['koko', '歩く人の心得'], ['info', 'マップの情報']];
@@ -16385,6 +16398,7 @@ function _nvePubHtml(){
     return h + '<div class="nvpb-card"><i class="th">' + (ph ? '<img ' + _photoAttr(ph) + ' alt="">' : _courseThumbSvg()) + '</i><span class="t"><b>' + escHtml(c.name || courseInfo.name || '(名前なし)') + '</b><small>' + escHtml([c.area || '', _nvSum(c).spots + 'か所'].filter(Boolean).join('・')) + '</small></span></div>'
       + '<p class="nvsp-lab">公開する人の名前　<small>任意</small></p><input id="nvePubBy" autocomplete="off" name="search-by" maxlength="24" placeholder="例：飯見自治会" value="' + escHtml(P.by) + '">'
       + '<p class="nvsp-lab">見た人ができること</p>' + _nvePgSeg('pbedit', [['0', '見るだけ'], ['1', '編集もできる']], P.edit ? '1' : '0')
+      + '<p class="nvsp-note">' + (P.edit ? '見た人は、自分の端末に保存したマップだけを編集できます。公開したマップと作者の名前は変えられません。' : '見た人は、自分の端末に保存できません。') + '</p>'
       + '<p class="nvsp-note">' + (nph ? '写真 ' + nph + '枚も一緒に公開されます。' : '') + '公開すると、すぐにみんなのマップの一覧に表示されます。</p>'
       + '<button type="button" class="nvsp-done" data-pg="pbgo"' + (P.busy ? ' disabled' : '') + '>' + _nvI('people', 22) + (P.busy ? '公開しています…' : 'みんなのマップに公開') + '</button>'
       + '<div class="nvsec nvls">' + _nvePubLk('pbmore', 'pbkey', '詳細設定', '自分の GitHub で公開する（詳しい人向け）') + '</div>';
@@ -16695,7 +16709,7 @@ function _nvePgHtml(k){
       + '<button type="button" class="nvsp-soft" data-pg="cover">' + _nvI('image', 22) + '写真から選ぶ</button></div><div class="nvsp-cvs" id="nvePgCvs" hidden></div>'
       + '<input type="file" accept="image/*" id="nvePgCvIn" hidden>'
       + '<p class="nvsp-lab">マップの名前</p><input id="nvePgName" autocomplete="off" name="search-map" maxlength="60" placeholder="例：飯見の棚田おにぎりウォーク" value="' + escHtml(courseInfo.name || '') + '">'
-      + '<p class="nvsp-lab">エリア　<small>任意</small></p><input id="nvePgArea" autocomplete="off" name="search-area" maxlength="60" placeholder="例：宍粟市波賀町飯見" value="' + escHtml(courseInfo.area || '') + '">'
+      + '<p class="nvsp-lab">エリア　<small>任意</small></p><input id="nvePgArea" autocomplete="off" name="search-area" maxlength="60" placeholder="例：宍粟市波賀町飯見" value="' + escHtml(courseInfo.area || '') + '">' + _nveAuthorHtml('作者の名前は変えられません')
       + '<p class="nvsp-lab">説明（2〜4行が目安）</p><textarea id="nvePgDesc" placeholder="例：棚田と森林鉄道の跡をめぐる、飯見の里山の道。">' + escHtml(desc) + '</textarea>';
 }
 function _nvePgDiff(){ return _nvSeg('pdiff', [['auto', '自動'], ['1', '★'], ['2', '★★'], ['3', '★★★']], ((courseInfo.info || {}).diff) || 'auto'); }
@@ -18090,7 +18104,7 @@ function _nvViewHtml(){
   if (Array.isArray(L) && L.length) {
     L.slice(0, saved.length ? NV_LIB_ROWS : NV_LIB_ROWS_EMPTY).forEach((e, i) => {
       h += '<div class="nvr" role="button" tabindex="0" data-act="libopen" data-i="' + i + '">' + _nvLibTh(e) + '<span class="nvtx"><b>' + escHtml(e.name || '（名前なし）') + '</b><small><span>'
-        + escHtml([_nvDate(e.at), e.area, e.by ? e.by + ' さん' : ''].filter(Boolean).join('・')) + '</span></small></span>' + _nvChev() + '</div>';
+        + escHtml([_nvDate(e.at), e.area, e.by ? _bySan(e.by) : ''].filter(Boolean).join('・')) + '</span></small></span>' + _nvChev() + '</div>';
     });
     h += _nvLibPart(L);
     setTimeout(() => _nvLibFill(L.slice(0, saved.length ? NV_LIB_ROWS : NV_LIB_ROWS_EMPTY)), 0);
@@ -18155,11 +18169,15 @@ async function _nvLibAll(){
   if (_nvCur === 'lib') _nvRender();
 }
 function _nvLibSorted(){
-  const a = Array.isArray(_nvLibAllSt) ? _nvLibAllSt.slice() : [];
+  const a = Array.isArray(_nvLibAllSt) ? _nvLibAllSt.filter(_nvLibHit) : [];
   const R0 = _nvLibRef;
   if (_nvLibSortK === 'near' && R0) {
     const d = e => e.ll ? haversine(R0.lat, R0.lng, e.ll[0], e.ll[1]) : Infinity;
     a.sort((p, q) => d(p) - d(q));
+  }
+  if (_nvLibSortK === 'by') {   // v367：件数の多い公開者から。名前を入れていない物は最後。同じ公開者の中は新しい順
+    const n = {}; a.forEach(e => { const k = _nvLibBy(e); n[k] = (n[k] || 0) + 1; });
+    a.sort((p, q) => { const x = _nvLibBy(p), y = _nvLibBy(q); return x === y ? 0 : !x ? 1 : !y ? -1 : n[y] - n[x] || x.localeCompare(y, 'ja'); });
   }
   return a;   // 新しい順は読み込んだ並び（_boxNorm が新しい順に並べる）
 }
@@ -18170,23 +18188,50 @@ function _nvLibOpenRow(e){
   }
   _libOpen(e);
 }
+/* v367：公開者で探す・分ける（依頼者 2027-01-01「公開者の名前で検索したりカテゴリ分けできたりするようにして」） */
+let _nvLibQ = '';   // 一覧の検索の言葉
+const _nvLibKey = t => String(t || '').normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));   // 全角と半角・大文字と小文字・ひらがなとカタカナを区別しない
+const _nvLibBy = e => String((e && e.by) || '').normalize('NFKC').trim();   // 同じ公開者を1つにまとめるための名前
+const _bySan = by => /法人|会社|団体|組合|協会|協議会|自治会|委員会|倶楽部|クラブ|学校|会$|部$|課$|市$|町$|村$/.test(by) ? by : by + ' さん';   // 団体の名前には「さん」を付けない
+function _nvLibHit(e){
+  const t = _nvLibKey([e.by, e.name, e.area].filter(Boolean).join(' ')), t0 = t.replace(/\s/g, '');
+  return _nvLibKey(_nvLibQ).split(/\s+/).filter(Boolean).every(w => t0.includes(w));   // 空白で区切った言葉は、全部に当てはまる物だけ
+}
 const _nvLibPart = L => L && L.part ? '<p class="nvnote sm">一部のマップを読み込めませんでした。電波の良い場所で開き直してください。</p>' : '';   // v365
 function _nvLibHtml(){
-  const L = _nvLibAllSt, list = _nvLibSorted();
-  let h = _nvHead('みんなのマップ') + '<div class="nvb">'
-    + '<div class="nvlibs"><span class="n">' + (Array.isArray(L) ? L.length + '件' : '') + '</span>' + _nvSeg('lsort', [['near', '近い順'], ['new', '新しい順']], _nvLibSortK) + '</div>';
+  const L = _nvLibAllSt;
+  return _nvHead('みんなのマップ') + '<div class="nvb">'
+    + '<label class="nvlibq">' + _nvI('search', 20) + '<input id="nvLibQ" type="search" enterkeyhint="search" autocomplete="off" maxlength="40" placeholder="公開者・マップ・地名で探す" aria-label="公開者・マップ・地名で探す" value="' + escHtml(_nvLibQ) + '"></label>'
+    + '<div class="nvlibs"><span class="n" role="status">' + _nvLibN() + '</span>' + _nvSeg('lsort', [['near', '近い順'], ['new', '新しい順'], ['by', '公開者別']], _nvLibSortK) + '</div>'
+    + _nvLibRows() + '</div>';
+}
+function _nvLibN(){ return Array.isArray(_nvLibAllSt) ? _nvLibAllSt.filter(_nvLibHit).length + '件' : ''; }
+function _nvLibUpd(){   // v367：文字を打っている間は、検索の欄を残して下の一覧だけを描き直す（欄を作り直すと、変換とキーボードが閉じる）
+  const el = document.getElementById('nvLib'), at = el && el.querySelector('.nvlibs'); if (!at) return;
+  while (at.nextSibling) at.nextSibling.remove();
+  at.querySelector('.n').textContent = _nvLibN(); at.insertAdjacentHTML('afterend', _nvLibRows());
+  _nvThScan(); _nvFit(el); if (typeof _fillPhotoImgs === 'function') _fillPhotoImgs(el);
+}
+document.addEventListener('input', e => { if (e.target && e.target.id === 'nvLibQ') { _nvLibQ = e.target.value; _nvLibUpd(); } });
+document.addEventListener('keydown', e => { if (e.target && e.target.id === 'nvLibQ' && e.key === 'Enter' && !e.isComposing) e.target.blur(); });   // 「検索」でキーボードを閉じる
+function _nvLibRows(){
+  const L = _nvLibAllSt, list = _nvLibSorted(), g = _nvLibSortK === 'by', cnt = {};
+  let h = '', was = null;
   if (!Array.isArray(L)) h += '<p class="nvnote">' + (L === 'err' ? 'みんなのマップを読み込めませんでした<br>電波の良い場所で開き直してください' : '読み込んでいます…') + '</p>';
   else if (!L.length) h += '<p class="nvnote">公開されたマップはまだありません</p>';
+  else if (!list.length) h += '<p class="nvnote">当てはまるマップはありません</p>';
+  if (g) list.forEach(e => { const k = _nvLibBy(e); cnt[k] = (cnt[k] || 0) + 1; });
   list.forEach((e, i) => {
-    const mine = _boxIsMine(e);
+    const mine = _boxIsMine(e), by = _nvLibBy(e);
+    if (g && by !== was) { was = by; h += _nvHd(by ? escHtml(by) : '公開者の名前なし', cnt[by], 'people'); }
     const tag = mine ? '<em class="nvtg me">公開中</em>' : (e.allowEdit !== false ? '<em class="nvtg ed">編集もできる</em>' : '');
     const sub = [typeof e.km === 'number' ? '全長 ' + e.km.toFixed(1) + 'km' : '', mine ? '自分が公開' : e.area, mine ? '' : _nvDate(e.at)].filter(Boolean).join('・');
-    h += '<div class="nvr" role="button" tabindex="0" data-act="lrow" data-i="' + i + '">' + _nvLibTh(e) + '<span class="nvtx"><b>' + escHtml(e.name || '（名前なし）') + '</b><small><span>' + escHtml(sub) + '</span></small>' + _nvStat(tag) + '</span>' + _nvChev() + '</div>';
+    h += '<div class="nvr" role="button" tabindex="0" data-act="lrow" data-i="' + i + '">' + _nvLibTh(e) + '<span class="nvtx"><b>' + escHtml(e.name || '（名前なし）') + '</b><small><span>' + escHtml(sub) + '</span></small>' + _nvStat((by && !g ? '<span class="by">' + escHtml(by) + '</span>' : '') + tag) + '</span>' + _nvChev() + '</div>';
   });
   h += _nvLibPart(L);
   if (Array.isArray(L) && L.length) setTimeout(() => _nvLibFill(list), 0);   // v338：全部の一覧でも道順の縮図を描く
-  if (_nvLibSortK === 'near' && _nvLibRef && !_nvLibRef.here && Array.isArray(L) && L.length) h += '<p class="nvnote sm">今表示している地図の中央から近い順です。位置情報を許可すると、現在地から近い順になります。</p>';
-  return h + '<button type="button" class="nvsub2" data-act="lpub">' + _nvI('plus', 22) + '<b>自分のマップを公開</b></button></div>';
+  if (_nvLibSortK === 'near' && _nvLibRef && !_nvLibRef.here && list.length) h += '<p class="nvnote sm">今表示している地図の中央から近い順です。位置情報を許可すると、現在地から近い順になります。</p>';
+  return h + '<button type="button" class="nvsub2" data-act="lpub">' + _nvI('plus', 22) + '<b>自分のマップを公開</b></button>';
 }
 /* v329：お知らせ（見本 5-4）。出ているときだけ。押す所は今の版の処理（更新・すべて書き出す・ホーム画面に追加の「ブラウザで開いて」） */
 function _nvNotices(){
@@ -19289,7 +19334,7 @@ function _libRender(list){
   note.textContent = 'みんなが出したコースです。押すと、その場で歩く人の画面が開きます（写真つきで出されたものは写真も出ます）。';
   box.innerHTML = list.map((c, i) => '<div class="lb-item"><button type="button" class="lb-row tap" data-i="' + i + '">'
     + '<span class="lb-name">' + escHtml(c.name || '(名称未設定)') + '</span>'
-    + '<span class="lb-sub">' + escHtml([c.area, c.by ? c.by + ' さん' : '', c.at || ''].filter(Boolean).join('・')) + '</span>'
+    + '<span class="lb-sub">' + escHtml([c.area, c.by ? _bySan(c.by) : '', c.at || ''].filter(Boolean).join('・')) + '</span>'
     + '<span class="lb-tag' + (c.allowEdit === false ? ' ro' : '') + '">' + (c.allowEdit === false ? '見るだけ' : '編集できる') + '</span></button>'
     + (_boxIsMine(c) ? '<button type="button" class="lb-del tap" data-d="' + i + '" aria-label="自分が出したこのコースを削除">削除</button>' : '')
     + '</div>').join('');

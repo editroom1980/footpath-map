@@ -10289,6 +10289,61 @@ def fix356_checks(index_path):
         httpd.shutdown()
 
 
+def fix367_checks(index_path):
+    """v367：みんなのマップを、公開者の名前で探せる・公開者ごとに分けられる"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver
+    C = 'v367 公開者で探す・分ける'
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    class S(socketserver.ThreadingTCPServer):
+        daemon_threads = True
+        def handle_error(self, *a): pass
+    sv = S(('127.0.0.1', 0), functools.partial(Q, directory=REPO_DIR)); threading.Thread(target=sv.serve_forever, daemon=True).start()
+    url = 'http://127.0.0.1:%d/%s?nosw=1' % (sv.server_address[1], os.path.relpath(os.path.abspath(index_path), REPO_DIR))
+    with sync_playwright() as pw:
+        for eng in ('chromium', 'webkit'):
+            try: b = getattr(pw, eng).launch()
+            except Exception: continue
+            try:
+                for w in (320, 390):
+                    p = b.new_context(viewport={'width': w, 'height': 740}, locale='ja-JP', service_workers='block').new_page(); er = []; p.on('pageerror', lambda e: er.append(str(e)[:200]))
+                    p.goto(url, wait_until='domcontentloaded'); p.wait_for_function("() => document.querySelector('#nvEntry.on')", timeout=40000)
+                    p.evaluate("""() => { window._nvLibFill = () => {}; const K = 'NPO法人奥播磨夢倶楽部', m = (id, name, area, by, d, at) => ({id, name, area, by, at, km: 3.2, ll: [35 + d, 134.5]});
+                        _nvLibAllSt = _boxNorm([m('a1', '商店街コース', '山崎町', '山内', .01, '2026-10-05'), m('a2', '里のコース', '一宮町', K, .02, '2027-01-01'), m('a3', '名無しのコース', '若桜町', '', .03, '2026-11-25'), m('a4', '藤のコース', '山崎町', 'ＮＰＯ法人奥播磨夢倶楽部 ', .04, '2027-01-02')]);
+                        _nvLibRef = {lat: 35, lng: 134.5, here: true}; _nvLibSortK = 'near'; _nvLibQ = ''; _nvGo('lib'); }""")
+                    G = "() => ({n: document.querySelector('#nvLib .nvlibs .n').textContent, hd: [...document.querySelectorAll('#nvLib .nvhd h2')].map(h => h.textContent), b: [...document.querySelectorAll('#nvLib .nvr b')].map(h => h.textContent), by: [...document.querySelectorAll('#nvLib .by')].map(h => h.textContent), cut: [...document.querySelectorAll('#nvLib .by')].filter(h => h.scrollWidth > h.clientWidth + 1).length, f: document.activeElement.id})"
+                    a = p.evaluate(G); p.locator('#nvLib [data-v=by]').click(); c = p.evaluate(G)
+                    K = 'NPO法人奥播磨夢倶楽部'
+                    chk(C, '%s 幅%d：どの行にも公開者の名前が切れずに出る。「公開者別」は件数の多い公開者から見出しで分け、全角と半角の違いは同じ人に、名前の無い物は最後にまとめる' % (eng, w),
+                        a['by'] == ['山内', K, K] and a['cut'] == 0 and c['hd'] == [K + '2', '山内1', '公開者の名前なし1'] and c['b'] == ['藤のコース', '里のコース', '商店街コース', '名無しのコース'] and c['by'] == [], str((a, c)))
+                    p.locator('#nvLibQ').click(); p.keyboard.type('npo法人'); d = p.evaluate(G); p.keyboard.type(' 藤'); e = p.evaluate(G); p.evaluate("() => _nvRender()"); g = p.evaluate(G); op = p.evaluate("() => { const k = _nvLibOpenRow; let o = null; _nvLibOpenRow = x => { o = x.id; }; document.querySelector('#nvLib .nvr').click(); _nvLibOpenRow = k; return o; }")
+                    p.locator('#nvLibQ').fill('やまざき'); z = p.evaluate(G); no = p.evaluate("() => document.querySelector('#nvLib .nvnote').textContent"); p.locator('#nvLibQ').fill(''); y = p.evaluate(G)
+                    chk(C, '%s 幅%d：検索は打つたびに絞り込み、大文字と小文字を区別せず、言葉を空白で区切ると全部に当てはまる物だけ。描き直しても入力が続けられ、絞り込んだ後の行を押すとそのマップが開く' % (eng, w),
+                        d['n'] == '2件' and e['b'] == ['藤のコース'] and g['f'] == 'nvLibQ' and g['b'] == e['b'] and op == 'a4' and z['n'] == '0件' and no == '当てはまるマップはありません' and y['n'] == '4件' and not er, str((d, e, g, op, z, no, y, er)))
+                    p.context.close()
+                if eng == 'chromium':
+                    p = b.new_page(); p.goto(url, wait_until='domcontentloaded'); p.wait_for_function("() => typeof _bySan === 'function'")
+                    t = p.evaluate("() => ['山内', 'NPO法人奥播磨夢倶楽部', '飯見自治会'].map(_bySan)"); chk(C, '「さん」は人の名前にだけ付け、団体の名前には付けない', t == ['山内 さん', 'NPO法人奥播磨夢倶楽部', '飯見自治会'], t)
+                    p.context.close(); p = b.new_context(viewport={'width': 390, 'height': 740}, locale='ja-JP', service_workers='block').new_page(); er = []; wr = []; p.on('pageerror', lambda e: er.append(str(e)[:200])); p.on('request', lambda r: wr.append(r.url[:80]) if r.method != 'GET' else None)
+                    p.goto(url, wait_until='domcontentloaded'); p.wait_for_function("() => document.querySelector('#nvEntry.on')", timeout=40000)
+                    J = """async other => { const c = {id: 777000 + (other ? 1 : 0), name: '試しのマップ', area: '', wps: [{id: 1, type: 'view', name: 'あ', lat: 35, lng: 134.5, photos: []}, {id: 2, type: 'view', name: 'い', lat: 35.001, lng: 134.501, photos: []}], vps: [], savedAt: '2027-01-01T00:00:00Z'};
+                        if (other) c.origin = {oid: 'dother:1', by: 'NPO法人奥播磨夢倶楽部', at: '2027-01-01'}; setCourses(getCourses().concat([c])); _nvOpen(c, 'make'); await new Promise(r => setTimeout(r, 900));
+                        const o = {}, $ = q => document.querySelector(q); _nvePgOpen('name'); o.name = $('#nvePg').innerText; _nvePgClose(true); _nvePub = {step: 1, how: null}; _nvePgOpen('pub'); o.pub = $('#nvePg').innerText; o.opt = !!$('#nvePg [data-v=pub]');
+                        _nvePub = {step: 3, how: 'pub', by: '別の人', edit: true}; _nvePgRe(); o.in = !!$('#nvePubBy'); o.note = $('#nvePg').innerText;
+                        if (other) { _nvePub = {step: 3, how: 'pub', by: '別の人', edit: true}; await _nvePubGo(); openPublishSheet(c); await new Promise(r => setTimeout(r, 300)); await _pubOut(); const u = await _makeDataLink(getCourses().find(x => x.id === c.id)); o.link = ((await _courseFromHash(u.slice(u.indexOf('#')))).origin || {}).by; o.saved = (getCourses().find(x => x.id === c.id).origin || {}).by; }
+                        return o; }"""
+                    o = p.evaluate(J, True); K = 'NPO法人奥播磨夢倶楽部'
+                    chk(C, 'ほかの人のマップを保存した物は、作者の名前が見えるだけで変えられず、みんなのマップへも公開できない（画面を通らずに動かしても書き込みの通信が出ない）。送り直したリンクにも元の作者が残る',
+                        '作者：' + K in o['name'] and '作者：' + K in o['pub'] and not o['opt'] and not o['in'] and o['link'] == K and o['saved'] == K and not wr and not er, str((o, wr, er))[:600])
+                    p.evaluate("() => { closePublishSheet(); _nvePgClose(true); }"); o = p.evaluate(J, False)
+                    chk(C, '自分のマップでは、今までどおり公開する人の名前を入れて公開でき、「編集もできる」の意味が書いてある', '作者：' not in o['name'] and o['opt'] and o['in'] and '自分の端末に保存したマップだけを編集できます' in o['note'] and not er, str((o, er))[:600])
+            finally: b.close()
+    sv.shutdown()
+
 def fix365_checks(index_path):
     """v365：GitHub への問い合わせが上限で断られても、みんなのマップを「0件」と出さない"""
     try:
@@ -10964,6 +11019,7 @@ CHECKS = [
     (fix361_checks, 60),   # v361：名札の重なり・写真の✕・読み込み先・か所の数・名前の折れ・作成中の知らせ（本番・試し版とも）
     (fix362_checks, 170),   # v362：進みの読み違い・行きと帰りの途中・高低差の読み直し・読み込み・圏外の札・小さい画面（本番・試し版とも）
     (fix356_checks, 80),   # v356：見る画面の下の窓・スポットの窓・記録・現在地の印（本番・試し版とも）
+    (fix367_checks, 20),   # v367：みんなのマップを公開者で探す・分ける（本番・試し版とも）
     (fix365_checks, 46),   # v365：みんなのマップが「0件」と誤って出ない（本番・試し版とも）
     (fix364_checks, 31),   # v364：印のすぐ前の道でもスタンプを押す・歩ききったらゴールを押す（本番・試し版とも）
     (fix355_checks, 31),   # v355：一覧の行・設定と使い方・静かな地図の線（本番・試し版とも）
