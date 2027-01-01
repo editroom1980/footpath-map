@@ -2490,8 +2490,9 @@ html:has(body.nv),body.nv{background:#F7EEDC}   /* v346：入口と一覧の地�
 body.nv #nv{display:block;position:absolute;inset:0;z-index:5;background:#F7EEDC;color:#163042;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;-webkit-text-size-adjust:100%}
 body.nv #s1>.s1-inner{visibility:hidden}html:not(.uiold) body:not(.nv) #s1{background:#F7EEDC}html:not(.uiold) body:not(.nv) #s1>.s1-inner{visibility:hidden}
 body.nv #s1{background:#F7EEDC}   /* v352：iPhone の Safari は、画面の下の帯の色を、開いた瞬間のこの箱の色から取る（あとから塗り替えても変わらないので、元の決まりの background-color も同じ色にしてある） */
-#nvLeftCap{display:none}
+#nvLeftCap,#nvBotCap{display:none}
 #nvTopCap{display:block;position:fixed;left:0;right:0;top:0;width:100%;height:12px;z-index:9500;background-color:#F7EEDC;-webkit-background-clip:text;background-clip:text;pointer-events:none}   /* v335：Safari がステータスバーの色を取る箱（高さ 11px 以上・幅いっぱい・上の端）。色だけ持ち、描かない（中身を隠さない） */
+body.ehc #nvBotCap{display:block;position:fixed;left:0;right:0;bottom:0;width:100%;height:12px;z-index:9500;background-color:#F6EDCB;-webkit-background-clip:text;background-clip:text;pointer-events:none}   /* v370：Safari が下の帯の色を取る箱（#nvTopCap と同じ）。無いと、前の画面の色（入口の緑など）が帯に残った。ehc＝いちどでも絵地図を出した（藍の町などに替えたあとも、クリーム色が残らないように写し続ける） */
 #nv .nvtopb{position:fixed;left:0;right:0;top:0;z-index:20;box-sizing:content-box;padding-top:var(--sat0);height:0;background:#F7EEDC;pointer-events:none}   /* v333：一覧も上の端は無地の箱 */
 body.nv #newCourseScrim,body.nv #newCourseSheet{visibility:visible}
 :is(#nv,#nvm) .nvs{display:none;position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -3049,7 +3050,8 @@ body.eh .leaflet-marker-icon.ehi{pointer-events:none;background:none;border:0}
 .ehw{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
 .ehp,.ehph,.ehl{position:absolute;pointer-events:auto;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
 .leaflet-container .leaflet-marker-pane img.ehp,.leaflet-container img.ehp{max-width:none!important;max-height:none!important;display:block}
-body.nvedit.ehthru :is(.ehp,.ehph,.ehl){pointer-events:none}
+body.nvedit.moving .leaflet-marker-icon,body.nvedit.moving .leaflet-marker-icon *{pointer-events:none!important}   /* v370：場所を動かす間は、番号の印も指を受けない（iPhone は近くの印を拾うので、移動先を押したのに別のスポットの詳細が開いた） */
+body.nvedit:is(.ehthru,.moving,.nvarea) :is(.ehp,.ehph,.ehl){pointer-events:none}   /* 場所を動かす・歩く範囲の間も、絵と名札は指を受けない */
 .ehp{transform-origin:50% 92%;filter:drop-shadow(1.5px 2px 1px rgba(20,50,40,.42))}
 .ehph{border-radius:50%;background:#FFF9E6 center/cover;box-shadow:0 0 0 3px #fff,0 4px 0 3px rgba(35,70,60,.16)}
 .ehl{display:flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;padding:0 10px 0 5px;border-radius:7px;background:#FFF9E6;color:#23463C;box-shadow:0 2.5px 0 rgba(35,70,60,.18);white-space:nowrap}
@@ -3060,7 +3062,7 @@ body.nolbl .ehl{display:none}
 body.eh .lk-n,body.eh .lk-d{box-shadow:0 0 0 1.5px #fff;background:#23463C;color:#fff}
 body.eh .lk-d{background:#FFC83D;box-shadow:0 0 0 1.5px #fff,0 0 0 2.8px #23463C}
 body.eh .lk-n.sel,body.eh .lk-d.sel{box-shadow:0 0 0 2.5px #fff,0 3px 0 2px rgba(35,70,60,.25)}
-body.eh .lk-n .fd-more{position:absolute;right:-9px;bottom:-7px;min-width:15px;height:14px;padding:0 3px;border-radius:7px;background:#FFC83D;color:#23463C;font-size:9px;line-height:14px;font-weight:700;letter-spacing:0;text-align:center;box-shadow:0 0 0 1px #fff}
+body.eh #movePin .nvx g{stroke:#22463A}body.eh #movePin .nvx circle{fill:#22463A}body.eh .ncs-dh{background:#C9DBB0}html body.eh :is(#nvask,#nva2) .sh::before{background:#C9DBB0}html body.eh #ckList .ck-d{color:#55705F}body.eh .s1-input::placeholder{color:#6F8274}body.eh #printSheet{background:#fff}@media print{html body.eh,html body.eh #sheetOver{background:#fff!important}}body.eh :is(.lk-n,.lk-d) .fd-more{position:absolute;right:-9px;bottom:-7px;min-width:15px;height:14px;padding:0 3px;border-radius:7px;background:#FFC83D;color:#23463C;font-size:9px;line-height:14px;font-weight:700;letter-spacing:0;text-align:center;box-shadow:0 0 0 1px #fff}
 /* 入口 */
 #nv .nven.ehon{--g:90,144,80;--on:#23463C}#nv .nven.ehon .nvh{gap:10px;align-items:flex-start;margin-bottom:0;padding-bottom:0}
 body.eh #nv:has(#nvEntry.on) .nvtopb{background:#5A9050}
@@ -3082,6 +3084,9 @@ body.eh #nv:has(#nvEntry.on) .nvtopb{background:#5A9050}
 @media (orientation:landscape) and (max-height:500px){#nv .ehhill{display:none}#nv .nven.ehon .nvens{justify-content:center;gap:12px;padding-block:12px}#nv .nvens>.ehhill+*{margin-top:auto}#nv .nven.ehon .nvens>.nven2{flex:0 1 auto;min-height:0;max-height:none}#nv .nven.ehon .nvbig{height:84px}#nv .ehgo{flex:0 0 auto;height:64px}#nv .nven.ehon .nvbi{width:48px!important;height:48px!important;border-radius:0!important}#nv .nven.ehon .nvensrc{bottom:6px;color:#23463C}#nv .ehtop{padding:8px 16px 9px}#nv .ehtop b{font-size:19px;line-height:25px;margin:1px 0 2px}}
 @media (orientation:portrait) and (max-width:359px){#nv .nven.ehon .nven2{gap:10px}#nv .nven.ehon .nvbig{gap:3px;padding:0 4px}#nv .nven.ehon .nvbi{width:32px;height:32px}#nv .nven.ehon .nvbig b{font-size:15px}}
 @media (orientation:landscape) and (max-height:312px){#nv .nven.ehon .nvens{gap:8px;padding-block:8px}#nv .nven.ehon .nvbig{height:66px}#nv .ehgo{height:52px}}
+@media (max-width:359px){body.eh :is(#mOver,#nvePg) .nvsp-in #nveSpRole .nvseg button{font-size:12px;padding:0 3px}}   /* 幅320で「どちらでもない」がボタンの縁に触れない */
+@media (orientation:landscape) and (max-height:500px) and (max-width:820px){#nv .nven.ehon .nvbig{flex-direction:column;gap:2px;justify-content:center}#nv .nven.ehon .nvbi{width:40px!important;height:40px!important}}   /* 幅の狭い iPhone の横向きは、絵と字を横に並べると「マップを見…」と切れる。絵を上に */
+@media (orientation:landscape) and (max-height:312px) and (max-width:820px){#nv .nven.ehon .nvbi{width:34px!important;height:34px!important}}
 @media (min-width:769px) and (min-height:501px){#nv .ehhill{display:none}#nv .nven.ehon .nvh{justify-content:space-between}#nv .ehtop{flex:0 1 auto;max-width:560px;padding:16px 24px 17px}#nv .ehtop b{font-size:26px;line-height:34px}#nv .nven.ehon .nvens{padding:24px;border-radius:20px;box-shadow:0 6px 0 rgba(24,70,52,.35);gap:16px}#nv .nven.ehon .nvbig{height:96px}#nv .nven.ehon .nvbi{width:56px;height:56px;border-radius:0}#nv .ehgo{height:72px}#nv .nven.ehon .nvensrc{bottom:12px;left:24px;color:#23463C}}
 /* 見る・歩く・作る */
 .me-man{display:none}body.eh.nvmap .me-cone.on:not(.w){background:conic-gradient(from -29deg,rgba(22,115,209,.8) 0 58deg,transparent 58deg)}body.nvedit.ehthru .ehi{opacity:.4}
@@ -3095,7 +3100,7 @@ body.eh #nvm .nvmlook{grid-template-columns:repeat(4,1fr)}#nvm .nvmlook{grid-tem
 body.eh.nvwin #nvm .nvmwin,body.eh #nvm .nvewin{background:#FFF9E6;box-shadow:0 -4px 0 rgba(35,70,60,.1)}body.eh #nvm .nvmwin .nvgrab{background:#DDD2AE}
 body.eh #nvm .nvewin .hd:active{background:#F6EDCB}
 body.eh #nvm .nvewin .nvmt:not(.on){background:#F1E7C8;box-shadow:none}body.eh #nvm .nvm-here:not(.on):is(body.nvwgo *){background:#F1E7C8;box-shadow:none}
-body.eh #nvm .nvewin .nvmt:disabled{color:#8FA0AD}
+body.eh #nvm .nvewin .nvmt:disabled{color:#8A9C8C}
 body.ehwk #nvm .ehnx{display:flex;align-items:center;gap:12px;position:fixed;z-index:1101;left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));top:calc(var(--sat0) + 8px);min-height:84px;box-sizing:border-box;padding:9px 18px 9px 12px;border-radius:13px;background:#FFF9E6;color:#23463C;box-shadow:0 5px 0 rgba(35,70,60,.16);text-align:left;transition:transform .12s ease-out}body.ehwk #nvm .ehnx:active{transform:translateY(3px)}
 #nvm .ehnx .pc{flex:none;width:64px;height:64px;display:grid;place-items:center}#nvm .ehnx .pc img{width:100%;height:100%;display:block}#nvm .ehnx .ph{width:60px;height:60px;border-radius:50%;background:center/cover}#nvm .ehnx .nnum{width:52px;height:52px;border-radius:26px;background:#23463C;color:#fff;display:grid;place-items:center;font-style:normal;font-size:22px;font-weight:700}
 #nvm .ehnx .tx{flex:1;min-width:0}#nvm .ehnx small{display:block;font-size:13px;line-height:18px;font-weight:700;color:#4B6457;white-space:nowrap}#nvm .ehnx .tx b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:19px;line-height:25px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}#nvm .ehnx em{display:block;font-style:normal;font-size:13px;line-height:18px;font-weight:700;color:#C0361A}
@@ -3135,7 +3140,7 @@ body.eh #nvm .nvmb,body.eh #nvm .nvetg.g4 .nvetc{border-radius:13px}   /* v370�
 </head>
 <body>
 
-<i id="nvTopCap" aria-hidden="true"></i><i id="nvLeftCap" aria-hidden="true"></i>
+<i id="nvTopCap" aria-hidden="true"></i><i id="nvLeftCap" aria-hidden="true"></i><i id="nvBotCap" aria-hidden="true"></i>
 <!-- SCREEN 1 -->
 <div id="s1">
 <!-- v302：新しい入口と一覧（試し版）。中身は _nvRender() が描く。古い一覧（.s1-inner）は ?ui=old のときだけ見える -->
@@ -4081,7 +4086,7 @@ function _dmContourStep(alti){ const v = Math.max(0, Number(alti) || 0); const t
    low＝紙を重ね始める高さ（まわり約2kmの谷の底）を決める標高の段・探す広さ・ならす広さ（その段の画素）。これで、どの土地でも歩く谷は明るく、山は濃くなる。step＝紙1枚の高さ（m。縮尺ごと。z16 から先は同じ形のまま大きくなる）
    ground・forest＝低い紙から高い紙への色（開けた所・森）。slope＝この傾き（度）より急な所を森にする（段の粗い標高ほど傾きがなだらかに出るので、段ごとに下げる）。soft＝境目のぼかし。line・halo＝縮尺ごとのルートの線と白い縁の太さ（px）
    tree＝木の高さ（px。縮尺ごと）・gap＝木の間（高さの倍数）・thin＝間引く割合・cl＝木立のまとまり（ある割合・間・いちばん小さい半径・半径の幅。割合のほかは木の高さの倍数） */
-const EHON = {dem: 'https://cyberjapandata.gsi.go.jp/xyz/dem_png/{z}/{x}/{y}.png', slope: {14: 15, 13: 13.5, 12: 12, 11: 10, 10: 8}, soft: 2, waitMs: 2600, cache: 70,
+const EHON = {dem: 'https://cyberjapandata.gsi.go.jp/xyz/dem_png/{z}/{x}/{y}.png', slope: {14: 15, 13: 13.5, 12: 12, 11: 10, 10: 8}, soft: 2, waitMs: 2600, cache: 70, retry: 5, retryMs: 25000, box: .6,
   low: {z: 10, r: 16, b: 8}, step: {16: 52, 15: 62, 14: 90, 13: 120, 12: 165, 11: 220, 10: 280}, lift: .35, grid: 2, pad: 16,
   ground: ['#E6D79F', '#D5D785', '#C3CF74', '#A9C062', '#93B15A', '#7FA254', '#6F9450'], forest: ['#A9C866', '#8BB659', '#70A353', '#64A054', '#579655', '#4C8C54', '#438252'],
   roof: ['#C98468', '#AE8A6E', '#8FB2C6', '#E0BA7C', '#C98468'], wave: '#A9D8E8', shade: 'rgba(18,48,36,.105)', rim: 'rgba(255,255,240,.34)',
@@ -6870,8 +6875,10 @@ function _ehDot(wp){   // 道の上の番号（近づいているとき・PC。�
    ・入らないときは、絵を小さく → 名札だけ → 絵だけ → 番号だけ、の順に省く。番号はいつも残る
    ・スポットの場所・道順・保存データは変えない */
 let _ehLay = null, _ehK = '', _ehN = 0, _ehT = null; const _ehM = new Map();
-const EH_PUT = {pic: {lk: 50, z16: 57, z17: 67}, small: .78, foot: 3, gaps: [2, 8, 18, 32], dirs: 16, fs: 12.5, fold: 128, cost: {small: 20, label: 120, none: 520}, route: 1.5, rpic: .24, gap: 1.7, far: 140, name: 34, dot: 60, pad: 2};   // 絵は、そのスポットの番号の真上にだけ立てる（依頼者 2027-01-01「実際にそこにはない棚田の絵があると紛らわしい」）。立てられなければ絵は出さず、番号と名札だけにする。foot＝足元を番号に重ねる px、rpic＝絵がルートの線に重なる、far＝名札から見て、ほかの番号の方が近い（どのスポットの名前か紛らわしい）、name＝地名に重なる（地名はあとでよけて描き直す）、dot＝ほかのスポットの丸に重なる（どれも1つごと）
+const EH_PUT = {pic: {lk: 50, z16: 57, z17: 67}, small: .78, foot: 3, gaps: [2, 8, 18, 32], dirs: 16, fs: 12.5, fold: 128, cost: {small: 20, label: 120, none: 520}, route: 1.5, rpic: .24, gap: 1.7, far: 140, name: 34, dot: 60, hide: 150, again: 4, back: 340, turn: 700, pad: 2};   // 絵は、そのスポットの番号の真上にだけ立てる（依頼者 2027-01-01「実際にそこにはない棚田の絵があると紛らわしい」）。立てられなければ絵は出さず、番号と名札だけにする。foot＝足元を番号に重ねる px、rpic＝絵がルートの線に重なる、far＝名札から見て、ほかの番号の方が近い（どのスポットの名前か紛らわしい）、name＝地名に重なる（地名はあとでよけて描き直す）、dot＝ほかのスポットの丸に重なる（どれも1つごと）
 function _ehSoon(){ if (!_ehT) _ehT = setTimeout(() => { _ehT = null; _ehPlace(); }, 30); }
+let _ehRz = null, _ehRw = window.innerWidth;
+window.addEventListener('resize', () => { clearTimeout(_ehRz); _ehRz = setTimeout(() => { if (_ehRw === window.innerWidth) return; _ehRw = window.innerWidth; if (!_ehLay) return; if (_nvmPage) { _ehUn = true; return; } _ehK = ''; _ehPlace(); }, EH_PUT.turn); });   // 向きを変えたら、ボタンと帯が並び直ってから、名札の場所を決め直す
 function _ehClear(){ if (_ehLay) { try { leafMap.removeLayer(_ehLay); } catch(_) {} _ehLay = null; } _ehM.clear(); _ehK = ''; }
 let _ehCx = null;
 function _ehTextW(t, px){ if (!_ehCx) _ehCx = document.createElement('canvas').getContext('2d'); _ehCx.font = '700 ' + px + 'px ' + (getComputedStyle(document.body).getPropertyValue('--ehf') || 'sans-serif'); return _ehCx.measureText(t).width; }
@@ -6884,11 +6891,12 @@ function _ehFit(S, E){
   const over = (a, b, p) => { const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) + p, h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) + p; return w > 0 && h > 0 ? w * h : 0; };
   const it = S.map(d => {
     let ln = (d.name || '').split('\n').map(x => x.trim()).filter(Boolean); if (ln.length === 1 && _ehTextW(ln[0], fs) > EH_PUT.fold * K) { const f = _labelFold(ln[0]); if (f && f.length > 1) ln = f; } ln = ln.slice(0, 2);
+    const mxw = Math.max(90, E.view.w - 24 - 44 * K); ln = ln.map(x => { if (_ehTextW(x, fs) <= mxw) return x; let a = 1, b = x.length; while (a < b) { const m = (a + b + 1) >> 1; if (_ehTextW(x.slice(0, m) + '…', fs) <= mxw) a = m; else b = m - 1; } return x.slice(0, a) + '…'; });   // 画面の幅より長い名前は「…」で切る（全部の名前は、押すと出る）
     const nh = Math.round(17 * K), nw = d.t ? Math.max(nh, Math.round((d.t.length * 6.6 + 9) * K)) : 0, lw = ln.length ? Math.ceil(Math.max(...ln.map(x => _ehTextW(x, fs)))) + 4 + (nw ? nw + 20 : 20) : 0, LH = ln.length ? lh * ln.length + 7 : 0, V = [], cx = d.r.x + d.r.w / 2, cy = d.r.y + d.r.h / 2;
     const gapTo = (L, q) => { const x = q.x + q.w / 2, y = q.y + q.h / 2; return Math.hypot(Math.max(L.x - x, 0, x - L.x - L.w), Math.max(L.y - y, 0, y - L.y - L.h)); };
     const ring = (w, h, f) => { for (const g of EH_PUT.gaps) for (let i = 0; i < EH_PUT.dirs; i++) { const th = i / EH_PUT.dirs * Math.PI * 2, ux = Math.cos(th), uy = Math.sin(th), m = Math.max(Math.abs(ux), Math.abs(uy)); f({x: cx + ux / m * (w / 2 + d.r.w / 2 + g) - w / 2, y: cy + uy / m * (h / 2 + d.r.h / 2 + g) - h / 2, w, h}, g); } };   // 番号のまわりの置き場所（16の向き・4つの離れ）
     const put = (c, pic, L, pw, T) => { const rs = []; if (pic) rs.push(pic); if (L) { rs.push(L); const e = gapTo(L, d.r); for (const o of S) if (o !== d && o.t && gapTo(L, o.r) < e - 2) { c += EH_PUT.far; break; } }
-      for (const r of rs) { c += onR(r) * (r === pic ? EH_PUT.rpic : EH_PUT.route); if (c >= C.none) return; for (const n of E.names) { const a = over(r, n, 0); if (a) c += EH_PUT.name + a * .8; } for (const o of S) if (r !== pic || o !== d) { const a = over(r, o.r, o === d ? 0 : EH_PUT.pad); if (a) c += a * 1.6 + (o === d ? 0 : EH_PUT.dot); } if (d.on) { c += (r.w * r.h - over(r, E.view, 0)) * 1.2; for (const u of E.ui) c += over(r, u, 0) * (E.uw || .6); } }
+      for (const r of rs) { c += onR(r) * (r === pic ? EH_PUT.rpic : EH_PUT.route); if (c >= C.none) return; for (const n of E.names) { const a = over(r, n, 0); if (a) c += EH_PUT.name + a * .8; } for (const o of S) if (o.more) c += over(r, o.more, 0) * 3; for (const o of S) if (r !== pic || o !== d) { const a = over(r, o.r, o === d ? 0 : EH_PUT.pad); if (a) c += a * 1.6 + (o === d ? 0 : EH_PUT.dot) + (r === L && o !== d && a > 30 ? EH_PUT.hide : 0); } if (d.on) { c += (r.w * r.h - over(r, E.view, 0)) * 1.2; for (const u of E.ui) c += over(r, u, 0) * (E.uw || .6); } }
       if (c < C.none) V.push({c, rs, pw, X: cx, T, L}); };
     if (d.kind) for (const [q, b] of [[1, 0], [EH_PUT.small, C.small]]) {   // 絵は番号の真上（足元だけ番号に重ねる）。名札は絵の下・横
       const pw = Math.round(E.P * q * (d.kind === 'toilet' || d.kind === 'parking' ? .66 : 1)), top = d.r.y + EH_PUT.foot, T = top - pw * .93, pic = {x: cx - pw * .42, y: T + pw * .06, w: pw * .84, h: pw * .8};
@@ -6900,11 +6908,12 @@ function _ehFit(S, E){
     V.sort((a, b) => a.c - b.c); V.length = Math.min(V.length, 300); return {d, ln, nw, nh, lw, LH, fs, lh, V, now: null};
   });
   const hit = (a, b) => { let c = 0; for (const r of a.rs) for (const q of b.rs) c += over(r, q, EH_PUT.pad); return c * 1.6; };
-  const ord = it.slice().sort((a, b) => a.d.pri - b.d.pri || a.V.length - b.V.length); let best = Infinity, keep = null;
-  for (const od of [ord, ord.slice().reverse(), ord.slice().sort((a, b) => a.d.x - b.d.x), ord.slice().sort((a, b) => b.d.y - a.d.y)]) {   // 置く順を変えて4通り試し、重なりと離れの合計がいちばん少ない物を採る
+  const ord = it.slice().sort((a, b) => a.d.pri - b.d.pri || a.V.length - b.V.length); let best = Infinity, keep = null; const ods = [ord, ord.slice().reverse(), ord.slice().sort((a, b) => a.d.x - b.d.x), ord.slice().sort((a, b) => b.d.y - a.d.y)];
+  for (let oi = 0; oi < ods.length; oi++) { const od = ods[oi];   // 置く順を変えて4通り試し、重なりと離れの合計がいちばん少ない物を採る
     it.forEach(a => { a.now = null; });
     for (let k = 0; k < 5; k++) { let ch = 0; od.forEach(a => { let top = null, c0 = C.none; for (const v of a.V) { if (v.c >= c0) break; let c = v.c; for (const b of it) if (b !== a && b.now) { c += hit(v, b.now); if (c >= c0) break; } if (c < c0) { c0 = c; top = v; } } if (top !== a.now) { a.now = top; ch++; } }); if (!ch) break; }
     let sum = 0; it.forEach((a, i) => { if (!a.V.length) return; if (!a.now) { sum += C.none; return; } sum += a.now.c; for (let j = i + 1; j < it.length; j++) if (it[j].now) sum += hit(a.now, it[j].now); }); if (sum < best - 1) { best = sum; keep = it.map(a => a.now); }
+    if (oi >= 3 && oi < 3 + EH_PUT.again && keep) { const f = it.filter((a, i) => a.V.length && !keep[i]); if (f.length) ods.push(f.concat(od.filter(a => f.indexOf(a) < 0))); }   // 置けなかった物があれば、それを先に置いてやり直す
   }
   if (keep) it.forEach((a, i) => { a.now = keep[i]; });
   return it;
@@ -6914,31 +6923,33 @@ function _ehHtml(a, x0, y0){   // 決めた置き場所の絵と名札（x0・y0
   return (v.pw ? d.ph ? '<i class="ehph" style="' + px(ox - v.pw * .42, oy + v.pw * .08, v.pw * .84, v.pw * .84) + ';background-image:url(' + d.ph + ')"></i>' : '<img class="ehp" alt="" draggable="false" src="' + _ehUrl(d.kind) + '" style="' + px(ox - v.pw / 2, oy, v.pw, v.pw) + '">' : '')
     + (v.L ? '<span class="ehl' + (a.ln.length > 1 ? ' two' : '') + '" style="' + px(v.L.x - x0, v.L.y - y0, a.lw, a.LH) + ';font-size:' + f(a.fs) + 'px;line-height:' + a.lh + 'px">' + (d.t ? '<i style="min-width:' + a.nw + 'px;height:' + a.nh + 'px;line-height:' + a.nh + 'px;font-size:' + f(a.fs * .84) + 'px">' + d.t + '</i>' : '') + '<b>' + a.ln.map(escHtml).join('<br>') + '</b></span>' : '');
 }
+function _ehPh(p){ const s = _stickerOf(p); return p.length + ':' + p.slice(-24) + ':' + s.length + ':' + s.slice(s.length >> 1, (s.length >> 1) + 24); }   // 写真を見分ける字
 function _ehPlace(){
   if (!leafMap) return; if (!_ehOn()) { if (_ehLay) _ehClear(); return; }
   const lk = _lkOn(), m = lk ? _lkM() : 0, z = leafMap.getZoom(), K = _lkK(), nl = _showMapLabels === false, stk = _stickerOn();
   const W = wps.filter(w => w.marker && w.type !== 'node' && !w._clusterHidden && !w._ptHidden && (m !== 1 || w.id === _lkPick.sel || w.id === _lkPick.prev || _lkPick.sel == null)), R0 = _routeLineBase || [];
-  const pt_ = c => leafMap.latLngToLayerPoint(c), key = JSON.stringify([currentCourseId, z, K, m, nl, stk, m === 1 ? _lkPick.sel : 0, R0.length, R0[R0.length >> 1], W.map(w => [w.id, +w.lat.toFixed(6), +w.lng.toFixed(6), w.name, w.type, _markTxt(w), w._clusterN || 0, stk && w.photos && w.photos[0] ? !!_stickerOf(w.photos[0]) : 0])]);
+  const pt_ = c => leafMap.latLngToLayerPoint(c), key = JSON.stringify([currentCourseId, z, K, lk, m, nl, stk, m === 1 ? _lkPick.sel : 0, R0.length, R0[R0.length >> 1], W.map(w => [w.id, +w.lat.toFixed(6), +w.lng.toFixed(6), w.name, w.type, _markTxt(w), w._clusterN || 0, stk && w.photos && w.photos[0] ? _ehPh(w.photos[0]) : 0])]);
   const NM = nl ? [] : _dmNameRects(pt_), nn = NM.reduce((n, b) => n + (W.some(w => { const q = pt_([w.lat, w.lng]); return Math.abs(b.x + b.w / 2 - q.x) < 170 && Math.abs(b.y + b.h / 2 - q.y) < 150; }) ? 1 : 0), 0);
   if (key === _ehK && _ehLay && nn <= _ehN) { _ehNames(); return; } _ehN = key === _ehK ? Math.max(nn, _ehN) : nn; _ehK = key;   // スポットのまわりの地名があとから届いたら、よけて置き直す（減ったときは動かさない）
   if (stk) W.forEach(w => { if (w.photos && w.photos[0] && !_stickerOf(w.photos[0])) _ensureSticker(w); });   // 写真のシールは、できたら置き直す（_declutterSoon）
   const pt = pt_, o0 = leafMap.containerPointToLayerPoint([0, 0]), sz = leafMap.getSize(), hid = wps.filter(w => w.marker && w.type !== 'node' && !w._clusterHidden && !w._ptHidden && W.indexOf(w) < 0);
   const S = W.concat(hid).map(w => { const q = pt([w.lat, w.lng]), ic = w.marker.options.icon.options, a = ic.iconAnchor, s = ic.iconSize, off = W.indexOf(w) < 0, ph = !off && stk && w.photos && w.photos[0] && _stickerOf(w.photos[0]);
-    return {w, id: w.id, x: q.x, y: q.y, r: {x: q.x - a[0], y: q.y - a[1], w: s[0], h: s[1]}, kind: off ? '' : ph ? '*' : _ehKind(w), ph, t: _lkText(w), name: off || nl || m === 2 ? '' : (w.name || '').trim(), pri: _hasRole(w) ? 0 : _isNumbered(w) ? 1 : 2, on: q.x > o0.x && q.x < o0.x + sz.x && q.y > o0.y && q.y < o0.y + sz.y}; });
+    return {w, id: w.id, x: q.x, y: q.y, r: {x: q.x - a[0], y: q.y - a[1], w: s[0], h: s[1]}, more: /fd-more/.test(w.marker.options.icon.options.html || '') ? {x: q.x - a[0] + s[0] - 11, y: q.y - a[1] + s[1] - 8, w: 21, h: 16} : null, kind: off ? '' : ph ? '*' : _ehKind(w), ph, t: _lkText(w), name: off || nl || m === 2 ? '' : (w.name || '').trim(), pri: _hasRole(w) ? 0 : _isNumbered(w) ? 1 : 2, on: q.x > o0.x && q.x < o0.x + sz.x && q.y > o0.y && q.y < o0.y + sz.y}; });
   const P = Math.round((lk ? EH_PUT.pic.lk : z >= 17 ? EH_PUT.pic.z17 : EH_PUT.pic.z16) * (1 + (K - 1) * .5) * (W.length > 18 && z < 15 ? .84 : 1));
   const it = _ehFit(S, {K, P, line: R0.length > 1 ? _dispCoords(_routeLineBase).map(c => { const q = pt(c); return [q.x, q.y]; }) : [], names: NM, view: {x: o0.x + 6, y: o0.y + 6, w: sz.x - 12, h: sz.y - 12}, ui: _uiRects().map(r => ({x: r.x + o0.x, y: r.y + o0.y, w: r.w, h: r.h}))});
   if (!leafMap.getPane('eh')) { const p = leafMap.createPane('eh'); p.style.zIndex = 590; }
   if (!_ehLay) _ehLay = L.layerGroup().addTo(leafMap);
   const live = new Set();
   it.forEach(a => { if (!a.now) return; const w = a.d.w; live.add(w.id);
-    const html = '<div class="ehw" data-id="' + w.id + '">' + _ehHtml(a, a.d.x, a.d.y) + '</div>', icon = () => L.divIcon({className: 'ehi', iconSize: [0, 0], iconAnchor: [0, 0], html});
+    const html = '<div class="ehw" data-id="' + escHtml(w.id) + '">' + _ehHtml(a, a.d.x, a.d.y) + '</div>', icon = () => L.divIcon({className: 'ehi', iconSize: [0, 0], iconAnchor: [0, 0], html});
     let o = _ehM.get(w.id); if (o && o.w !== w) { _ehLay.removeLayer(o.mk); o = null; }
     if (!o) { const mk = L.marker([w.lat, w.lng], {pane: 'eh', icon: icon(), keyboard: false}); mk.on('click', e => { L.DomEvent.stopPropagation(e); if (w.marker) w.marker.fire('click', {latlng: mk.getLatLng(), originalEvent: e.originalEvent}); }); _ehLay.addLayer(mk); _ehM.set(w.id, {mk, html, w}); }
     else { o.mk.setLatLng([w.lat, w.lng]); if (o.html !== html) { o.mk.setIcon(icon()); o.html = html; } } });
   [..._ehM].forEach(([id, o]) => { if (!live.has(id)) { _ehLay.removeLayer(o.mk); _ehM.delete(id); } });
   _ehCov = []; it.forEach(a => { const L = (a.now ? a.now.rs : []).concat(a.d.r); L.forEach(q => _ehCov.push({w: a.d.w, x: q.x - a.d.x, y: q.y - a.d.y, W: q.w, H: q.h})); });
-  _ehSel(); _ehNames();
+  _ehUn = !!_nvmPage; _ehSel(); _ehNames();
 }
+let _ehUn = false;   // 窓が開いている間に、絵と名札の場所を決めた
 let _ehCov = [];   // 絵・名札・番号の四角（スポットの位置から）
 function _ehNames(){   // 地名を、絵・名札・番号・ルートの線からよけて描き直す（藍の町・白の町と同じ _dmNameShift）
   if (_showMapLabels === false || !_dmLayer) return;
@@ -10463,7 +10474,7 @@ function _buildTypeOptions(wp) {
    オーナー報告「戻った時にこういうのが残っている／前の画面で開いた設定が残ってる」。
    窓は数が多く、これからも増える。**名前を並べて書くと必ず閉じ忘れる**ので、
    ① close〜／hide〜 という名前の関数を全部呼ぶ ② それでも開いている窓の show を外す、の2段で閉じる。 */
-const SHEET_KEEP = ['toastBox', 'updBar', 'shareFileBar', 'guideWrap', 'offlineBadge', 's1', 's2', 'nvTopCap', 'nvLeftCap'];   // v335：上の端の色の箱も   // 閉じてはいけないもの
+const SHEET_KEEP = ['toastBox', 'updBar', 'shareFileBar', 'guideWrap', 'offlineBadge', 's1', 's2', 'nvTopCap', 'nvLeftCap', 'nvBotCap'];   // v335：上の端の色の箱も   // 閉じてはいけないもの
 /* 「閉じる」だけで済まない関数＝呼ぶと別のことまで起きるので、ここでは呼ばない。
    closeA2hs … ホーム画面追加の案内を「見た」ことにしてしまう
    closeStartChooser … 「どれから始めますか」を二度と出さないことにしてしまう
@@ -11211,7 +11222,7 @@ async function _captureMapCanvas() {
   const mapEl = document.getElementById('map');
   if (_mapBearing) { resetMapBearing(); showToast('北を上にもどしてから画像を作ります'); await new Promise(r => setTimeout(r, 400)); }   // v278：回した地図はそのまま画像にできないので
   if (_ptActive()) showToast(NEW_UI ? '非表示のスポットは、地図の画像にも表示されません' : 'ポイントの表示を切り替えているので、隠したポイントは地図の画像にも写りません');   // v241：画面と同じに写る
-  if (_lkOn()) { _lkShot = true; _lkRe(); await new Promise(r => setTimeout(r, 300)); }   // v353：画像と紙には、いつもの見え方で（印の絵と名前がある）
+  if (_lkOn() && !(_ehOn() && _lkM() === 0 && _lkPick.sel == null)) { _lkShot = true; _lkRe(); await new Promise(r => setTimeout(r, 300)); }   // v353：画像と紙には、いつもの見え方で（印の絵と名前がある）。v370：絵地図の「番号」は、画面に絵と名札があるので、そのまま写す（切り替えると「+1」の印が出て、絵が減った）
   try {
     // ── 編集要素を一時非表示（調整点・カスタム道路はマップ画像に映さない）──
     // 撮影後の復元は finally で「正しい状態を作り直す」方式（保存値の巻き戻しはしない）
@@ -11578,6 +11589,7 @@ function _sheetLegend() {
     + '<path d="M0 5 H15" stroke="' + LINE_STYLE.color + '" stroke-width="3"/>'
     + '<path d="M26 5 L18.5 8.8 L18.5 1.2 Z" fill="' + LINE_STYLE.color + '" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>'
     + '</svg></span><span>歩くコース（三角の向きに歩く）</span></div>');
+  if (_ehOn()) rows[rows.length - 1] = '<div class="sh-lg"><span class="sh-lgline"><svg width="27" height="10" viewBox="0 0 27 10"><path d="M1 5 H26" stroke="' + _rtCol() + '" stroke-width="7" stroke-linecap="round"/><path d="M12 2.6 L15 5 L12 7.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>歩くコース（矢印の向きに歩く）</span></div>';   // v370：絵地図の線は、白い矢印
   return rows.join('');
 }
 
@@ -12070,7 +12082,7 @@ async function loadCourseFromFile(file) {
     const res = await fetch(_dataUrl(safe), { cache: 'no-store' });
     if (!res.ok) return false;
     const data = await res.json();
-    if (!data || !data.name || !Array.isArray(data.wps)) return false;
+    if (!_courseOk(data)) return false;
     loadCourseData(data);          // 表示するだけ。見る人のブラウザには保存しない
     return true;
   } catch (_) { return false; }
@@ -13278,10 +13290,11 @@ function _ehShape(V, lv, k){
   return {fill, lit};
 }
 function _ehHs(i, j, n){ let r = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(n, 2147483550); r = Math.imul(r ^ (r >>> 13), 1274126177); return ((r ^ (r >>> 16)) >>> 0) / 4294967296; }   // 世界の升目の番号から決まる 0〜1（いつ描いても、となりのマスから見ても同じ）
-const _ehGr = {};
-function _ehGrain(N){   // 紙のざらつき（1マス分。どのマスも同じ物を重ねる）
-  if (_ehGr[N]) return _ehGr[N]; const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), D = g.createImageData(N, N), a = D.data; let r = 20270102;
-  for (let i = 0; i < a.length; i += 4) { r = (Math.imul(r, 1103515245) + 12345) >>> 0; const v = (r >>> 16) / 65535 - .5; a[i] = a[i + 1] = a[i + 2] = v > 0 ? 255 : 30; a[i + 3] = Math.abs(v) * 34; } g.putImageData(D, 0, 0); return (_ehGr[N] = c);
+let _ehGr = null;
+function _ehGrain(g, N){   // 紙のざらつき（どのマスも同じ物を重ねる）。絵は1枚だけ作り、並べて使う（大きさごとに作ると、一覧の絵の分だけ残り続けた）
+  if (!_ehGr) { const n = 768, c = document.createElement('canvas'); c.width = c.height = n; const q = c.getContext('2d'), D = q.createImageData(n, n), a = D.data; let r = 20270102;
+    for (let i = 0; i < a.length; i += 4) { r = (Math.imul(r, 1103515245) + 12345) >>> 0; const v = (r >>> 16) / 65535 - .5; a[i] = a[i + 1] = a[i + 2] = v > 0 ? 255 : 30; a[i + 3] = Math.abs(v) * 34; } q.putImageData(D, 0, 0); _ehGr = c; }
+  for (let y = 0; y < N; y += 768) for (let x = 0; x < N; x += 768) g.drawImage(_ehGr, x, y);
 }
 const _ehKiC = new Map();
 function _ehKi(h, cone, lv, warm){   // 切り紙の木1本（h＝高さの画素、cone＝三角の木、lv 0〜6＝日なたの度合い）。左が明るく、右が折り目の陰
@@ -13320,30 +13333,34 @@ async function _ehTrees(coords, k, sh, D){   // 1マスに掛かる木の一覧 
   return out.filter(t => free(t) && !(miss && edge(t))).sort((a, b) => a.y - b.y || a.x - b.x);
 }
 async function _ehWoods(g, coords, kk, k, sh, D){ (await _ehTrees(coords, k, sh, D)).forEach(t => { const T = _ehKi(Math.round(t.h * kk), t.cone, t.lv, t.warm); g.drawImage(T, Math.round(t.x * kk - T.width / 2), Math.round(t.y * kk - T.height + 2)); }); }
-async function _ehDraw(g, coords, D){   // 切り紙の1マス：谷の地 → 森の紙 → 高さの紙を1枚ずつ（影つき）→ 木立 → 川・道・線路・家。D＝{sh, lt, z, K, KM, each, path, seam, C（色）}
+async function _ehDraw(g, coords, D){   // 切り紙の1マス：谷の地 → 森の紙 → 高さの紙を1枚ずつ（影つき）→ 木立 → 川・家・道・線路。D＝{sh, lt, z, K, KM, each, path, seam, C（色）}
   const N = g.canvas.width, kk = N / 256, k = 1 / (D.lt || 1), u = kk * k, sh = D.sh, C = D.C, drop = (p, d) => { g.fillStyle = EHON.shade; for (let i = 1; i < 6; i++) { const e = d * i * u / 5; g.setTransform(1, 0, 0, 1, e * .75, e); g.fill(p); } g.setTransform(1, 0, 0, 1, 0, 0); };   // 紙の影：薄い面を少しずつずらして重ねる（ぼかしの影は、1マスで3倍の時間がかかった）
   g.setTransform(1, 0, 0, 1, 0, 0); g.lineCap = g.lineJoin = 'round'; g.fillStyle = EHON.ground[sh ? 0 : 3]; g.fillRect(0, 0, N, N);   // 標高が届かないときは緑の地（谷の色の一面だと、道が見えない）
   if (sh) { const H = _ehUp(sh.H, sh), F = _ehShape(_ehUp(sh.F, sh), .47, kk), top = EHON.forest.length - 1;
     if (F) { drop(F.fill, 2.4); g.fillStyle = EHON.forest[0]; g.fill(F.fill); }
     for (let i = 1; i <= top; i++) { const P = _ehShape(H, i, kk); if (!P) break; drop(P.fill, 5.2); g.fillStyle = EHON.ground[i]; g.fill(P.fill); if (F) { g.save(); g.clip(P.fill); g.fillStyle = EHON.forest[i]; g.fill(F.fill); g.restore(); } g.strokeStyle = EHON.rim; g.lineWidth = .9 * u; g.stroke(P.lit); }
-    g.drawImage(_ehGrain(N), 0, 0); await _ehWoods(g, coords, kk, k, sh, D); }
+    _ehGrain(g, N); await _ehWoods(g, coords, kk, k, sh, D); }
   const {each, path, seam, z, K, KM, lt} = D; g.fillStyle = g.strokeStyle = C.river; g.lineWidth = lt ? 1.5 * u : Math.max((z < 14 ? .9 : 1.3) * kk, 2.1 * K);
   each('river', 2, (t, f) => { if (String(f.props.ftCode).startsWith('52')) return; path(t, f); g.stroke(); });
   const wl = []; ['waterarea', 'lake'].forEach(l => each(l, 3, (t, f) => wl.push([t, f]))); g.fillStyle = g.strokeStyle = C.water; wl.forEach(q => { g.lineWidth = 1; path(q[0], q[1]); g.fill('evenodd'); seam(q[0], q[1]); });
   if (wl.length && !lt && z > 13) { const s = 13, X0 = coords.x * 256, Y0 = coords.y * 256, hs = _ehHs; g.strokeStyle = EHON.wave; g.lineWidth = 1.1 * kk; g.globalAlpha = .9; wl.forEach(q => { g.save(); path(q[0], q[1]); g.clip('evenodd'); g.beginPath(); for (let j = Math.floor(Y0 / s) - 1; j * s < Y0 + 270; j++) for (let i = Math.floor(X0 / s) - 1; i * s < X0 + 270; i++) { if (hs(i, j, 21) < .35) continue; const x = ((i + hs(i, j, 22) * .7) * s - X0) * kk, y = ((j + hs(i, j, 23) * .7) * s - Y0) * kk, e = 2.5 * kk; g.moveTo(x - e * 1.4, y); g.quadraticCurveTo(x - e * .7, y - e * .7, x, y); g.quadraticCurveTo(x + e * .7, y + e * .7, x + e * 1.4, y); } g.stroke(); g.restore(); }); g.globalAlpha = 1; }   // 水の面にさざ波
+  if (!lt && z >= DM_BLD_MIN_Z) each('building', 3, (t, f) => _ehIe(g, t, f, coords, kk, D.pos));   // 家は道の下に（上に描くと、町なかで道が隠れた）
   const R = []; each('road', 2, (t, f) => { if (Number(f.props.ftCode) < 2700) return; const r = Number(f.props.rnkWidth), m = DM_ROAD_W[f.props.rdCtg] || 0, w = Math.max((r >= 4 ? 6.4 : r === 3 ? 4.8 : r === 2 ? 3.6 : r === 1 ? 2.6 : 1.8) * .75, m); const key = w * 2 + (m ? 1 : 0); let q = R.find(e => e[4] === key); if (!q) R.push(q = [0, new Path2D(), w, m ? 1 : 0, key]); const [bx, by, s2] = D.pos(t); f.rings.forEach(l => { for (let i = 0; i < l.length; i += 2) q[1][i ? 'lineTo' : 'moveTo'](bx + l[i] * s2, by + l[i + 1] * s2); }); }); R.sort((a, b) => a[2] - b[2]);   // 同じ太さの道は、まとめて1回で描く
   const rw = q => lt ? (q[3] ? 3.4 : q[2] > 2.6 ? 1.7 : 1.05) * u : Math.max((z < 14 ? .6 : q[3] ? 1 : .9) * kk, q[2] * (q[3] ? KM : K) * 1.06), line = q => { g.lineWidth = rw(q); g.stroke(q[1]); };
   g.save(); g.strokeStyle = 'rgba(31,74,58,.22)'; g.translate(.8 * u, 1.3 * u); R.forEach(q => { if (q[2] >= 2.4) line(q); }); g.restore();   // 広い道だけ、紙の影
   g.strokeStyle = C.road; R.forEach(q => { g.globalAlpha = q[2] < 2.4 ? .88 : 1; line(q); }); g.globalAlpha = 1; if (lt) return;
   each('railway', 2, (t, f) => { path(t, f); g.strokeStyle = C.rail; g.lineWidth = Math.max(kk, 2.2 * K); g.stroke(); g.strokeStyle = '#FFFDF4'; g.lineWidth = Math.max(.5 * kk, 1.1 * K); g.setLineDash([4 * kk, 4 * kk]); g.stroke(); g.setLineDash([]); });
-  if (z >= DM_BLD_MIN_Z) each('building', 3, (t, f) => _ehIe(g, t, f, coords, kk, D.pos));
 }
 function _ehIe(g, t, f, coords, kk, pos){   // 家：本当の位置・向き・大きさの四角に直し、屋根を半分ずつ塗る（小さい家だけ少し大きく）
   const r = f.rings[0]; if (!r || r.length < 6) return; const [bx, by, s2] = pos(t), L = []; for (let i = 0; i < r.length; i += 2) L.push(bx + r[i] * s2, by + r[i + 1] * s2);
   let be = 0, ux = 1, uy = 0; for (let i = 2; i < L.length; i += 2) { const dx = L[i] - L[i - 2], dy = L[i + 1] - L[i - 1], d = Math.hypot(dx, dy); if (d > be) { be = d; ux = dx / d; uy = dy / d; } } if (ux < 0) { ux = -ux; uy = -uy; }
   let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (let i = 0; i < L.length; i += 2) { const u = L[i] * ux + L[i + 1] * uy, v = -L[i] * uy + L[i + 1] * ux; if (u < a0) a0 = u; if (u > a1) a1 = u; if (v < b0) b0 = v; if (v > b1) b1 = v; }
-  let w = a1 - a0, h = b1 - b0; if (w * h < 2 * kk * kk) return; const mu = (a0 + a1) / 2, mv = (b0 + b1) / 2, mx = mu * ux - mv * uy, my = mu * uy + mv * ux, big = Math.min(w, h) > 15 * kk, gw = Math.min(1.7, Math.max(1, 3.1 * kk / Math.max(1, Math.min(w, h)))), X = Math.round(coords.x * 256 + mx / kk), Y = Math.round(coords.y * 256 + my / kk); w *= gw; h *= gw;
-  g.setTransform(ux, uy, -uy, ux, mx, my); g.fillStyle = 'rgba(30,52,42,.3)'; g.fillRect(-w / 2 + (ux * .9 + uy * 1.1) * kk, -h / 2 + (-uy * .9 + ux * 1.1) * kk, w, h); g.globalAlpha = coords.z < 16 ? .66 : .92; g.fillStyle = EHON.roof[Math.floor(_ehHs(X >> 2, Y >> 2, 31) * EHON.roof.length)]; g.fillRect(-w / 2, -h / 2, w, h); g.globalAlpha = 1;
+  let w = a1 - a0, h = b1 - b0; if (w * h < 2 * kk * kk) return; let ar = 0; for (let i = 0, j = L.length - 2; i < L.length; j = i, i += 2) ar += L[j] * L[i + 1] - L[i] * L[j + 1];
+  const mu = (a0 + a1) / 2, mv = (b0 + b1) / 2, mx = mu * ux - mv * uy, my = mu * uy + mv * ux, big = Math.min(w, h) > 15 * kk, gw = Math.min(1.7, Math.max(1, 3.1 * kk / Math.max(1, Math.min(w, h)))), X = Math.round(coords.x * 256 + mx / kk), Y = Math.round(coords.y * 256 + my / kk); w *= gw; h *= gw;
+  const roof = EHON.roof[Math.floor(_ehHs(X >> 2, Y >> 2, 31) * EHON.roof.length)], al = coords.z < 16 ? .66 : .92;
+  if (Math.abs(ar) / 2 < EHON.box * (a1 - a0) * (b1 - b0)) { const p = new Path2D(); f.rings.forEach(q => { for (let i = 0; i < q.length; i += 2) p[i ? 'lineTo' : 'moveTo'](bx + q[i] * s2, by + q[i + 1] * s2); p.closePath(); });   // L字や中庭のある建物・アーケードは、四角にすると町の一角を覆うので、元の形のまま
+    g.setTransform(1, 0, 0, 1, .9 * kk, 1.1 * kk); g.fillStyle = 'rgba(30,52,42,.3)'; g.fill(p, 'evenodd'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = al; g.fillStyle = roof; g.fill(p, 'evenodd'); g.globalAlpha = 1; g.fillStyle = 'rgba(255,255,255,.2)'; g.fill(p, 'evenodd'); return; }
+  g.setTransform(ux, uy, -uy, ux, mx, my); g.fillStyle = 'rgba(30,52,42,.3)'; g.fillRect(-w / 2 + (ux * .9 + uy * 1.1) * kk, -h / 2 + (-uy * .9 + ux * 1.1) * kk, w, h); g.globalAlpha = al; g.fillStyle = roof; g.fillRect(-w / 2, -h / 2, w, h); g.globalAlpha = 1;
   if (big) { g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(-w / 2 + 2 * kk, -h / 2 + 2 * kk, w - 4 * kk, h - 4 * kk); } else { g.fillStyle = 'rgba(255,255,255,.34)'; if (w >= h) g.fillRect(-w / 2, -h / 2, w, h / 2); else g.fillRect(-w / 2, -h / 2, w / 2, h); }
   g.setTransform(1, 0, 0, 1, 0, 0);
 }
@@ -13381,7 +13398,7 @@ async function _dmDrawTile(cv, coords, st, waitMs, late){   // 1マス（256px�
   if (!f0) return false;   // v350：取れなかった（_dmMissAdd が後で描き直す）
   if (!f0.length) { g.fillStyle = DM_COL.water; g.fillRect(0, 0, cv.width, cv.height); return; }   // v279：海だけのマス（下地を見せないので、水の色で塗る）
   const sh = late || await Promise.race([shade, new Promise(r => setTimeout(() => r(undefined), waitMs || (DM_COL.eh ? EHON.waitMs : DM_SHADE.waitMs)))]);   // 影が遅いときは、先に影なしで描く（下の終わりで描き直す）
-  const got = [{x: tx, y: ty, f: f0}], redo = q => (q ? Promise.resolve(q) : shade).then(o => { if (!o) return; const t = document.createElement('canvas'); t.width = cv.width; t.height = cv.height; return _dmDrawTile(t, coords, st, 0, o).then(() => { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); }); }).catch(() => {});   // 影が届いたら、別の紙に描いてから一度に差し替える
+  const got = [{x: tx, y: ty, f: f0}], redo = (q, n) => (q ? Promise.resolve(q) : shade).then(o => { if (!o) { if (coords.noDem) coords.noDem(); return; } const t = document.createElement('canvas'); t.width = cv.width; t.height = cv.height; return _dmDrawTile(t, coords, st, 0, o).then(w => { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); if (w && w.late && !n) w.late.then(a => { if (a.every(t => t.f)) redo(o, 1); }); }); }).catch(() => {});   // 影が届いたら、別の紙に描いてから一度に差し替える
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.fillStyle = DM_COL.ground; g.fillRect(0, 0, 256, 256);
   g.setTransform(1, 0, 0, 1, 0, 0); g.lineCap = 'round'; g.lineJoin = 'round';
@@ -13399,7 +13416,7 @@ async function _dmDrawTile(cv, coords, st, waitMs, late){   // 1マス（256px�
   if (DM_COL.eh) {   // v370：絵地図（切り紙）は描き方が違うので、ここで描いて終わる
     const E = {sh, lt, z, sz, got, K, KM, each, path, seam, C: DM_COL, pos: t => [(t.x * 256 * sc - ox) * dpr, (t.y * 256 * sc - oy) * dpr, 256 * sc * dpr]}; await _ehDraw(g, coords, E);
     if (!lt && z >= DM_NAME_MIN_Z && !coords.nn) await _dmDrawNames(g, coords, DM_COL, dpr);
-    if (sh === undefined) redo(); else if (E.late && !late) E.late.then(a => { if (a.every(t => t.f)) redo(sh); }); return;
+    if (late) return {late: E.late}; if (lt) return sh ? undefined : 'dem'; if (sh === undefined) redo(); else if (E.late) E.late.then(a => { if (a.every(t => t.f)) redo(sh, 1); }); return sh === null ? 'dem' : undefined;   // 'dem'＝標高が届かず、山の無い緑の地で描いた
   }
   if (!lt) { const cols = _dmContourCols(DM_COL), bins = cols.map(() => []);   // v273：標高の段ごとにまとめて描く（色を替えるのは最大 steps 回）
     each('contour', 2, (t, f) => bins[_dmContourStep(f.props.alti)].push([t, f]));
@@ -13595,7 +13612,9 @@ function _applyDesignMap(on){ if (!_ehOn()) _ehClear();      // 今のモード�
     createTile: function(coords, done){
       const cv = document.createElement('canvas'), dpr = Math.min(3, window.devicePixelRatio || 1);
       cv.width = cv.height = 256 * dpr; cv.style.width = cv.style.height = '256px';
-      const job = () => _dmDrawTile(cv, {x: coords.x, y: coords.y, z: coords.z, nn, cv, onNames: b => _dmNameSet(coords, b)}, st).then(ok => { if (ok === false) _dmMissAdd(cv, job); });   // nn＝地名を描かない
+      let no = 0; const q = {x: coords.x, y: coords.y, z: coords.z, nn, cv, onNames: b => _dmNameSet(coords, b), noDem: () => { if (no++ < EHON.retry) _dmMissAdd(cv, job2); }};   // v370：標高が届かなかったマスも後で描き直す（海ぎわは初めから無いので、回数を限る）
+      const job = () => _dmDrawTile(cv, q, st).then(ok => { if (ok === false) _dmMissAdd(cv, job); else if (ok === 'dem') q.noDem(); });   // nn＝地名を描かない
+      const job2 = () => { const t = document.createElement('canvas'); t.width = cv.width; t.height = cv.height; return _dmDrawTile(t, q, st, EHON.retryMs).then(ok => { if (ok === false || ok === 'dem') { q.noDem(); return; } const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); }); };   // 別の紙に描き、届いたときだけ差し替える
       job().then(() => done(null, cv), e => done(e, cv));
       return cv;
     }
@@ -15460,7 +15479,7 @@ function _ehBuild(){
   const el = document.createElement('style'); el.id = 'ehAuto'; el.textContent = out.join('\n') + '\nbody.eh .me-man{background-image:url("' + _ehUrl('@1') + '")}'; const base = document.getElementById('ehCss'); document.head.appendChild(el); if (base) document.head.appendChild(base);   // 手書き（ehCss）は、いつも後ろ
 }
 function _ehc(c){ return _ehOn() ? _ehHex(c) || c : c; }   // JS で直接書いた色を絵地図の色に
-function _fdApply(){ const on = _dmMarks(), eh = _ehOn(); if (on) _fdBuild(); if (eh) _ehBuild(); document.body.classList.toggle('fd', on); document.body.classList.toggle('eh', eh); }
+function _fdApply(){ const on = _dmMarks(), eh = _ehOn(); if (on) _fdBuild(); if (eh) _ehBuild(); document.body.classList.toggle('fd', on); document.body.classList.toggle('eh', eh); if (eh) document.body.classList.add('ehc'); }
 function _evC(){
   return _dmMarks()
     ? {line:_ehc('#2E78AE'), fill:_ehc('#B9D2E8'), fillOp:0.75, grid:_ehc('#E4D6BA'), axis:_ehc('#9DB8D2'), sub:_ehc('#3F6689'), mid:_ehc('#E8A83A'), steep: NEW_UI ? '#D7261E' : '#E9603B'}   // v332：新しい画面は帯と同じ赤
@@ -16315,10 +16334,11 @@ const _nvThCache = new Map();
 function _nvMerc(lat, lng, z){ const n = 256 * Math.pow(2, z), s = Math.sin(Math.max(-85, Math.min(85, lat)) * Math.PI / 180); return [(lng + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; }
 function _nvThTile(st, z, x, y, lt){   // lt：絵に置くときの倍率（入口の地図 v354・一覧の絵 v355）
   const d = Math.min(3, window.devicePixelRatio || 1), cv = document.createElement('canvas'); cv.width = cv.height = Math.round(256 * Math.min(6, d * lt));
-  return _dmDrawTile(cv, {x: x, y: y, z: z, lt: lt, px: cv.width / 256}, st, DM_SHADE.thumbMs).then(r => r === false ? null : cv, () => null);   // 縮図は影が届くまで待つ（後から描き直せない）
+  return _dmDrawTile(cv, {x: x, y: y, z: z, lt: lt, px: cv.width / 256}, st, DM_SHADE.thumbMs).then(r => { if (r === 'dem') cv.noDem = 1; return r === false ? null : cv; }, () => null);   // 縮図は影が届くまで待つ（後から描き直せない）
 }
 function _nvThKey(cv){ const D = cv.dataset; return [cv.width * cv.height > 1e6 ? 1 : 0, D.st, D.z, D.x0, D.y0, D.f, D.w, D.h, cv.width].join('|'); }
 function _nvThHit(cv){ const hit = !cv._nvth && _nvThCache.get(_nvThKey(cv)); if (!hit) return false; cv._nvth = 1; cv.getContext('2d').drawImage(hit, 0, 0); cv.classList.add('on', 'now'); return true; }   // 覚えている絵なら、すぐ描く（一覧を描き直したときにちらつかない）
+const _nvThNo = new Map();   // 標高が届かなかった絵 → 回数
 async function _nvThFill(cv){
   if (cv._nvth || _nvThHit(cv)) return; cv._nvth = 1;
   const D = cv.dataset, z = +D.z, x0 = +D.x0, y0 = +D.y0, f = +D.f, w = +D.w, h = +D.h, st = D.st, key = _nvThKey(cv);
@@ -16326,11 +16346,12 @@ async function _nvThFill(cv){
   const off = document.createElement('canvas'); off.width = cv.width; off.height = cv.height; const og = off.getContext('2d'), k = cv.width / w, N = Math.pow(2, z);
   const tx0 = Math.floor(x0 / 256), ty0 = Math.floor(y0 / 256), tx1 = Math.floor((x0 + w / f) / 256), ty1 = Math.floor((y0 + h / f) / 256);
   if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > ENTRY_MAP.tiles) return;
-  const jobs = []; let miss = 0;
+  const jobs = []; let miss = 0, no = 0;
   for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) { if (ty < 0 || ty >= N) continue;
-    jobs.push(_nvThTile(st, z, ((tx % N) + N) % N, ty, f).then(t => { if (!t) { miss++; return; } og.drawImage(t, (tx * 256 - x0) * f * k, (ty * 256 - y0) * f * k, 256 * f * k + .5, 256 * f * k + .5); if (t.getContext) t.width = 0; }, () => { miss++; })); }   // v354：描き終えたマスの絵はすぐ手放す（iPhone は画面の絵に使えるメモリが少ない）
+    jobs.push(_nvThTile(st, z, ((tx % N) + N) % N, ty, f).then(t => { if (!t) { miss++; return; } if (t.noDem) no = 1; og.drawImage(t, (tx * 256 - x0) * f * k, (ty * 256 - y0) * f * k, 256 * f * k + .5, 256 * f * k + .5); if (t.getContext) t.width = 0; }, () => { miss++; })); }   // v354：描き終えたマスの絵はすぐ手放す（iPhone は画面の絵に使えるメモリが少ない）
   await Promise.all(jobs);
   g.drawImage(off, 0, 0); cv.classList.add('on'); cv.classList.toggle('mi', miss > 0 && miss >= jobs.length); if (miss) return;   // v354：圏外などで欠けた絵は覚えない（次に開いたときに読み直す）
+  if (no) { const c = (_nvThNo.get(key) || 0) + 1; _nvThNo.set(key, c); if (c < 3) return; }   // v370：標高が届かず緑一色の絵も覚えない。3回続けば、初めから無い所とみる
   if (key[0] === '1') [..._nvThCache.keys()].filter(q => q[0] === '1').slice(0, -1).forEach(q => _nvThCache.delete(q));   // 入口の絵は大きいので、2枚まで
   _nvThCache.set(key, off); while (_nvThCache.size > NV_TH_MAX) _nvThCache.delete(_nvThCache.keys().next().value);
 }
@@ -17619,7 +17640,16 @@ function _nveRevert(){
   _nveTouched = false; _nvmClose(); _doBackToS1();
   showToast(had ? '開いたときの状態にもどしました' : 'マップを保存せずにもどりました');
 }
-function _nvCapSync(){   // v334：上の端の箱を、出ている画面の地の色で塗る（一覧・全面の頁は生成り。藍の町の地図は藍）
+let _nvBotT = null;
+function _nvBotSync(){   // v370：下の端に見えている面の色（札やボタンに当たらない左の端で見る）を、下の帯の箱に写す。画面や窓が動き終わってから測る
+  clearTimeout(_nvBotT); _nvBotT = setTimeout(() => {
+    const c = document.getElementById('nvBotCap'); if (!c || !document.body.classList.contains('ehc')) return;
+    const e = document.elementsFromPoint(3, innerHeight - 3).find(x => !/^rgba/.test(getComputedStyle(x).backgroundColor)), v = e ? getComputedStyle(e).backgroundColor : '';
+    if (!v || c.dataset.col === v) return; const n = c.cloneNode(false); n.style.backgroundColor = v; n.dataset.col = v; c.replaceWith(n);
+  }, 420);
+}
+if (NEW_UI) ['pointerup', 'resize', 'popstate'].forEach(k => window.addEventListener(k, _nvBotSync, {capture: true, passive: true}));
+function _nvCapSync(){ _nvBotSync();   // v334：上の端の箱を、出ている画面の地の色で塗る（一覧・全面の頁は生成り。藍の町の地図は藍）
   const c = document.getElementById('nvTopCap'); if (!c) return;
   const s1 = document.getElementById('s1'), pg = document.getElementById('nvePg'), m = document.getElementById('nvm');
   const list = s1 && s1.style.display !== 'none', full = i => { const e = document.getElementById(i); return !!(e && e.classList.contains('nv') && e.style.display && e.style.display !== 'none'); };
@@ -17949,7 +17979,7 @@ function _nvmLegOn(){ try { return localStorage.getItem(LS.legendOn) === '1'; } 
 function _nvmLegend(){
   const el = document.querySelector('#nvm .nvmleg'); if (!el) return;
   const on = _nvmLegOn() && wps.length > 0; el.hidden = !on;
-  if (on) el.innerHTML = '<div class="sh-legend">' + _sheetLegend().replace('歩く順の番号（ルートのスポット）', '歩く順').replace('歩くコース（三角の向きに歩く）', '歩く向き') + '</div>';   // v333：1行に収める短い言葉
+  if (on) el.innerHTML = '<div class="sh-legend">' + _sheetLegend().replace('歩く順の番号（ルートのスポット）', '歩く順').replace(/歩くコース（(三角|矢印)の向きに歩く）/, '歩く向き') + '</div>';   // v333：1行に収める短い言葉
 }
 function _nvmSize(i){
   setLabelSize(i);
@@ -18459,6 +18489,7 @@ function _nvmClose(){
   const et = _nvmPage === 'etype' && !_nveTypeGo; if (_nvmPage === 'etype') _nveTypeId = null;
   _nvmPage = null; m.classList.remove('shon', 'shdim', 'shlt'); if (_scrub) _scrubClear(); _nvmSelSync();
   const sh = m.querySelector('.nvmsh'); if (sh) sh.style.transform = '';
+  if (_ehUn) { _ehUn = false; setTimeout(() => { if (!_ehOn()) return; if (_nvmPage) { _ehUn = true; return; } _ehK = ''; _ehPlace(); }, EH_PUT.back); }   // v370：窓の間は地図が上へずれている。その間に決めた名札の場所は、地図が戻ってから決め直す
   if (et) _nveTypeEnd(_nveNamed());   // v338：置かずに閉じたら、仮のスポットは消す。v358：名前が入っていれば置く（依頼者 2026-12-12「写真や説明を入れた場合も置け」）
   if (g) { _gEdit = g; const n = document.getElementById('gNote'); if (n) n.value = g.note; saveGuideSheet(); }   // v350：「完了」を押さずに窓を閉じても（下へ引く・Esc・戻る）、書いた案内の文・写真は捨てずに入れる
 }
@@ -18534,7 +18565,7 @@ function _nvmClick(e){
     case 'cmp':    _nvmCompass(!_nvmCmp); break;
     case 'off':    _nvmOffline(); return;
     case 'spd':    setWalkSpeed(Number(v)); break;
-    case 'dm':     _dmPick(v); _applyDesignMap(true); _syncDmBtn(); setTimeout(_nvCapSync, 0); _nvmCone(); const m = document.getElementById('nvm'); if (m) m.dataset.dm = _dmCur(); break;
+    case 'dm':     _dmPick(v); _applyDesignMap(true); _syncDmBtn(); _nveSync(); setTimeout(_nvCapSync, 0); _nvmCone(); const m = document.getElementById('nvm'); if (m) m.dataset.dm = _dmCur(); break;
     case 'leg':    try { if (_nvmLegOn()) localStorage.removeItem(LS.legendOn); else localStorage.setItem(LS.legendOn, '1'); } catch(_) {} _nvmLegend(); break;
     case 'lbl':    toggleMapLabels(); break;
     case 'sz':     _nvmSize(Number(v)); break;
@@ -20515,6 +20546,13 @@ async function _makeDataLink(course, opts){
   }
   return base + '#j=' + _b64url(raw);   // 縮められない端末はそのまま入れる
 }
+const MARK_KEYS = ['id', 'type', 'role', 'labelDir', 'segAfter', 'icon', 'kind', 'dir', 'ctype', 'preset', 'width', 'color', 'casing', 'maxWpId', 'maxVpNum', 'lat', 'lng', 'dwell', 'order'];
+function _courseOk(d){   // v370：外から届いたマップの「印」（番号・種類・向き・色など）は、そのまま画面の部品に入る。英数字と #:._- のほかが混ざっていたら受け付けない（細工したリンクで、他人のプログラムを動かされないように）
+  if (!d || !d.name || !Array.isArray(d.wps)) return false; let n = 0;
+  const go = (o, k) => { if (o == null || ++n > 2e6) return true; if (typeof o !== 'object') return MARK_KEYS.indexOf(k) < 0 || /^[\w#:.\- ]*$/.test(String(o)); if (MARK_KEYS.indexOf(k) >= 0) return false; return Array.isArray(o) ? o.every(x => go(x, '')) : Object.keys(o).every(q => go(o[q], q)); };
+  const pics = a => (a || []).every(w => w && (w.photos == null || Array.isArray(w.photos) && w.photos.every(p => typeof p === 'string' && !/["'<>()\s]/.test(p))));
+  try { return d.wps.every(w => w && Number.isFinite(Number(w.id)) && w.id !== '') && (d.vps == null || Array.isArray(d.vps)) && pics(d.wps) && pics([{photos: d.icon ? [d.icon] : []}]) && go(Object.assign({}, d, {routes: 0, elevs: 0, icon: 0}), ''); } catch(_) { return false; }
+}
 async function _courseFromHash(hash){
   const h = String(hash || '').replace(/^#/, '');
   const m = /^(d|j)=([A-Za-z0-9\-_]+)$/.exec(h); if (!m) return null;
@@ -20527,7 +20565,7 @@ async function _courseFromHash(hash){
       text = await blob.text();
     } else text = new TextDecoder().decode(bytes);
     const data = JSON.parse(text);
-    return (data && data.name && Array.isArray(data.wps)) ? data : null;
+    return _courseOk(data) ? data : null;
   } catch(_) { return null; }
 }
 function _appBaseUrl() { return location.origin + location.pathname.replace(/[^/]*$/, ''); }   // v302：アプリの中の移動（試し版は /beta/ のまま）
