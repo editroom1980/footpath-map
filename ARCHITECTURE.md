@@ -594,7 +594,10 @@ CONSTANTS(904) → STATE(968) → STORAGE(1015) → 版のお知らせ(1021) →
 - **Safari の下の帯**：`#nvBotCap` に、画面の左下の端に見えている面の色を写す（`_nvBotSync`）。`body.ehc`（いちどでも絵地図を出した印）の間は、ほかの見た目でも写す。`eh` だけで出し入れすると、最後に写したクリーム色が残る
 - **場所を動かす・歩く範囲の間**：絵・名札・番号の印は指を受けない。iPhone の Safari は、指の近くの押せる物を拾う（Playwright の click では出ない）
 - **外から来るマップ**：共有リンク（`_courseFromHash`）とファイル（`loadCourseFromFile`）は `_courseOk` を通す。id・種類・印は決まった形だけ。中身を HTML に入れる所を増やすときは `escHtml`
-- **検査**：前からの検査は「藍の町を選んだ端末」で回し（`_ai_de_mawasu`）、絵地図は `fix370_checks`
+- **検査**：前からの検査は「藍の町を選んだ端末」で回し（`_ai_de_mawasu`）、絵地図は `fix370_checks`、重ね紙と山は `fix370b_checks`（chromium）・`fix370c_checks`（webkit）
+- **重ね紙**：`#ehCss` の「v370：重ね紙」。`::before` が表の紙（色 `--p`）、`::after` が下の紙（`--q`）、形は `--c1`〜`--c6`、影は `--ps`。形は `clip-path`、影は親の `filter` で付ける（同じ要素に両方を付けると影が切れる）。波のふち・ざらつきは `_ehPaper` が作る。`overflow` のある箱に入れると、上にはみ出す紙のふちが切れる
+- **高低差の山**：`_ehYama` が SVG を描く。入口 `_ehHill`（開いていないマップは `_evOf` が保存の標高から）・表紙 `_ehCvSync`・見ると作るの下の窓 `_ehEvSync`・PC と情報の図 `_ehBand`。坂の区間 `_evRuns` は前からの図 `_nvmBand` と共用。定数は `EH_EV`（起伏 `min` より小さいコースは低く描く）。画面全体の印は `ehyama`（山がある）・`ehbig`（開いている）・`ehst1`（右の1枚の紙）。部品の名前 `.ehev` と同じ印を body に付けない
+- **道が隠れないように地図をずらす**：`_ehSee` が、表紙の札と開いた図の上に道が見える所まで地図を動かし、閉じると元の中心へ戻す。地図の合わせ直しや標高の到着が札より後に来るので、そのつど呼び直す。開いた図をなぞった地点が隠れるときは `_ehScrubSee` が動かす（戻す先は `_ehSh.o`）
 
 ## 新しいデザインの地図と札（v263）
 - 画面に映ったマスを、その都度、地理院ベクトルタイルから canvas で描く（`_applyDesignMap`・`_dmDrawTile`・`_mvtShapes`・`_dmGet`）。z12〜z16 はその段階のタイル、z17 より先は z16 を引き伸ばす（v264）。データが無いマスは透明。付け外しは `_applyViewLock` と `cycleDesignMap` から。

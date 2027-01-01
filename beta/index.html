@@ -3115,14 +3115,14 @@ body.nvwin.nvui #nvm .nvmwin.gd.wk{display:block;padding:16px 16px calc(12px + v
 #nvm .wk .bar{position:relative;height:10px;margin:6px calc(50%/var(--n)) 4px;border-radius:5px;background:#DCE8C6}#nvm .wk .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#D9502F}#nvm .wk .bar u{position:absolute;top:50%;width:16px;height:16px;margin:-12px 0 0 -12px;border:4px solid #fff;border-radius:50%;background:#1673D1;box-shadow:0 2px 0 rgba(35,70,60,.25)}
 #nvm .nvmwin.gd.wk .go{width:100%;margin:10px 0 0}
 #nvm .nvewin .nvetb{order:2}#nvm .nvewin.pk .ehpk{display:block;order:1;grid-column:1/-1;min-width:0;margin:-2px calc(-12px - env(safe-area-inset-right,0px)) 0 calc(-12px - env(safe-area-inset-left,0px))}
-#nvm .ehpk p{margin:0 18px 6px;font-size:15px;line-height:20px;font-weight:700}#nvm .ehpk .g{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:calc((100% - 24px - 32px)/4.35);gap:8px;padding:0 12px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x}#nvm .ehpk .g::-webkit-scrollbar{display:none}
+#nvm .ehpk p{margin:0 18px 6px;font-size:15px;line-height:20px;font-weight:700}#nvm .ehpk .g{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:calc((100% - 24px - 32px)/4);gap:8px;padding:0 12px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x}#nvm .ehpk .g::-webkit-scrollbar{display:none}
 #nvm .ehpk button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:70px;padding:3px 1px 4px;border:0;border-radius:10px;background:#F6EDCB;color:#23463C;transition:transform .12s ease-out}#nvm .ehpk button:active{transform:scale(.96)}#nvm .ehpk img{width:44px;height:44px;display:block;pointer-events:none}#nvm .ehpk span{font-size:11px;line-height:13px;font-weight:700;letter-spacing:-.03em;word-break:keep-all;text-align:center}#nvm .ehpk u{text-decoration:none;white-space:nowrap}#nvm .ehpk button.on{background:#FFDE8A}
 }
 #nvm .ehpk,body:not(.ehwk) #nvm .ehnx{display:none}#nvm .nvewin.pk .ehpk{display:block}
 @media (orientation:portrait) and (max-height:740px){#nvm .ehpk .g{grid-template-rows:auto}}
 @media (min-width:360px) and (max-width:379px){#nv .nven.ehon .nvbi{width:38px;height:38px}}
 @media (max-width:339px){body.eh #nvm .nvetg.g4 .l{font-size:10.5px;letter-spacing:-.06em}}
-@media (max-width:379px){#nvm .ehpk .g{grid-auto-columns:calc((100% - 24px - 24px)/3.45)}}
+@media (max-width:379px){#nvm .ehpk .g{grid-auto-columns:calc((100% - 24px - 24px)/3.45)}}@media (max-width:340px){#nvm .ehpk .g{grid-auto-columns:calc((100% - 24px - 24px)/3.15)}}
 @media (orientation:portrait) and (max-height:600px){#nvm .ehpk p{display:none}#nvm .ehpk button{height:62px}#nvm .ehpk img{width:38px;height:38px}#nvm .ehnx .pc{width:52px;height:52px}body.ehwk #nvm .ehnx{min-height:70px;padding:6px 14px 6px 10px}}
 @media (max-width:339px){body.eh :is(#nv,#nvm) .nvsr .t b{font-size:15px;letter-spacing:-.02em;white-space:nowrap}}@media (max-width:359px){#nvm .ehnx .tx b{font-size:17px;line-height:22px}#nvm .ehnx .km b{font-size:25px;line-height:30px}#nvm .wk .lf{font-size:12px}#nvm .wk .lf b{font-size:14px}#nvm .nvmwin.gd.wk .stop{padding:0 10px;font-size:13px}#nvm .wk .ps .nx :is(img,.ph){width:52px}}
 /* 番号の丸は、どの画面でも地図と同じ紺 */
@@ -3136,6 +3136,64 @@ body.eh #nvpc .rw i:not(.ty):not(:empty){background:#23463C;color:#fff;box-shado
 .eharts{position:absolute;inset:0;z-index:3;display:block;pointer-events:none}.eharts *{pointer-events:none}.eharts .ehp,.eharts .ehph{transform-origin:50% 92%}
 .eha{display:block;-webkit-user-drag:none;pointer-events:none}
 body.eh #nvm .nvmb,body.eh #nvm .nvetg.g4 .nvetc{border-radius:13px}   /* v370：ボタンの角を切り紙にそろえる */
+/* v370：重ね紙（画面の部品の案1。依頼者 2027-01-02「これでいいので作れ」）。紙の形は --c1〜6（_ehPaper が作る）。::before＝表の紙（--p）、::after＝下からのぞく紙（--q）。影は紙の形に沿って落とす。文字の入る箱そのものは切らない */
+body.eh{--ps:drop-shadow(.3px .6px .5px rgba(16,46,34,.42)) drop-shadow(1px 2px 2px rgba(16,46,34,.24))}
+body.eh :is(#nvm>.nvmt,#nvm .nvmseg,#nvm .nvmseg .nvmt.on,#nvm .nvetb .nvmt,#nvm .nvewin>.nvmt,#nvm .nvmb,#nvm .nvmsc2,#nvm .ehpk button,#nvm .ehst,.nvprim,#nv .ehtop,#nv .ehon .nvt,#nv .ehgo,#nv .ehon .nvbig,#nv .ehon .nvfab,#nv .ehon .nvntc){background:none!important;box-shadow:none!important;border-radius:0!important;isolation:isolate;filter:var(--ps)}
+body.eh :is(#nvm>.nvmt,#nvm .nvmseg,#nvm .nvmseg .nvmt.on,#nvm .nvetb .nvmt,#nvm .nvewin>.nvmt,#nvm .nvmb,#nvm .nvmsc2,#nvm .ehpk button,#nvm .ehst,.nvprim,#nv .ehtop,#nv .ehon .nvt,#nv .ehgo,#nv .ehon .nvbig,#nv .ehon .nvfab,#nv .ehon .nvntc)::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--kg,none) 0 0/128px,var(--p,#FFF9E6);clip-path:var(--c,var(--c1));pointer-events:none}
+body.eh :is(#nvm>.nvmt,#nvm .nvmseg,#nvm .nvetb .nvmt,#nvm .nvmb,#nvm .ehst,.nvprim,#nv .ehtop,#nv .ehon .nvt,#nv .ehgo,#nv .ehon .nvbig,#nv .ehon .nvfab,#nv .ehon .nvntc)::after{content:"";position:absolute;inset:4px -.6px -4px .6px;z-index:-2;background:var(--q,#8DBB63);clip-path:var(--c,var(--c1));pointer-events:none}
+body.eh :is(#nvm .nvmb,#nvm .nvmsc2,#nvm .ehpk button,.nvprim,#nv .ehtop,#nv .ehon .nvt,#nv .ehgo,#nv .ehon .nvbig,#nv .ehon .nvfab,#nv .ehon .nvntc){position:relative}
+body.eh :is(#nv .ehgo,.nvprim,#nvm .nvmb.prim,#nvm .nvm-pub){--p:#D9502F;--q:#A93A1D;color:#FFF9E6!important}
+body.eh :is(#nv .ehon .nvbig,#nvm .nvmb.sec2){--p:#E3EDC2;--q:#A9CB7C;color:#23463C}
+body.eh :is(#nv .ehon .nvfab,#nv .ehon .nvntc,#nvm .nvetb .nvmt){--p:#FFFDF4;--q:#E6D9AE}
+body.eh #nvm .nvetb .nvmt.on{--p:#23463C;--q:#6FA552;color:#FFF9E6}body.eh #nvm>.nvmt.on{--p:#23463C;--q:#6FA552;color:#FFF9E6}
+body.eh #nvm .nvmseg .nvmt.on{--p:#23463C;--c:var(--c4);filter:none;color:#FFF9E6}body.eh #nvm .nvmseg .nvmt.on::before{inset:3px}
+body.eh #nvm .nvewin>.nvmt{--p:#F2E7C4;--c:var(--c5);filter:none}body.eh #nvm .ehpk button{--p:#E3EDC2;--c:var(--c4)}body.eh #nvm .ehpk button:nth-child(even){--c:var(--c5)}body.eh #nvm .ehpk button.on{--p:#FFDE8A}
+body.eh #nvm .nvmsc2{--p:#F8D9C4;--c:var(--c6);filter:none;color:#A93A1D}body.eh #nvm .nvmsc2 b{color:#A93A1D}
+body.eh :is(#nv .ehon .nvbig+.nvbig,#nvm .nvetb .nvmt:nth-child(even),#nvm .nvm-back,#nv .ehon .nvt){--c:var(--c2)}body.eh :is(#nv .ehtop,#nvm .nvm-pub,#nvm .nvmb.sec2,#nv .ehon .nvfab){--c:var(--c3)}
+body.eh #nvm .nvmb:disabled::after,body.eh .nvprim:disabled::after{content:none}body.eh #nvm .nvmb:disabled{--p:#DCE8C6;color:#6C7F70!important}
+body.eh :is(#nvm .nvmb,#nvm .nvetb .nvmt,#nvm>.nvmt,.nvprim,#nv .ehgo,#nv .ehon .nvbig,#nv .ehon .nvfab):active{transform:translateY(2px)!important}body.eh :is(#nvm .nvmb,#nvm .nvetb .nvmt,#nvm>.nvmt,.nvprim,#nv .ehgo,#nv .ehon .nvbig,#nv .ehon .nvfab):active::after{transform:translateY(-2px)}   /* 押すと、表の紙が下の紙へ沈む */
+/* 紙の山（高低差）。.ehev は窓の上に載る。指を受けるのは、絵のある所だけ */
+.ehhill,.ehev{font-style:normal}body.eh :is(.ehev,.ehhill)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30px;background:var(--kg,none) 0 0/128px;pointer-events:none}body.eh .ehev.big::after{height:auto;top:17px}.ehev{position:absolute;left:0;right:0;bottom:calc(100% - 2px);pointer-events:none;color:#23463C;-webkit-user-select:none;user-select:none}.ehev>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}.ehev>svg :is(path,circle,polyline){pointer-events:auto}.ehev[data-m]{cursor:pointer}
+.ehev>.t,.ehev>.k{display:none}.ehev.big>svg{pointer-events:auto;touch-action:none;cursor:default}
+.ehev.big>.t{display:flex;align-items:center;justify-content:space-between;position:absolute;left:16px;right:8px;top:12px;height:36px;touch-action:none}.ehev .t b{font-size:16px;line-height:24px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}body.eh #nvm .ehev .t button{display:flex;align-items:center;gap:3px;height:44px;margin:-4px 0;padding:0 8px;border:0;background:none;color:#2B7F5B;font-size:14px;font-weight:700;pointer-events:auto;white-space:nowrap;flex:none}body.eh #nvm .ehev .t button:active{opacity:.6}@media (max-width:359px){.ehev .t b{font-size:14px}}
+.ehev .t .arw{font-family:system-ui,-apple-system,sans-serif!important}
+.ehev.big>.k{display:flex;align-items:center;gap:6px;position:absolute;left:16px;right:16px;bottom:12px;margin:0;font-size:12px;line-height:20px;font-weight:700;white-space:nowrap}.ehev .k i{width:18px;height:5px;border-radius:3px}.ehev .k i.m{background:#FFC02E}.ehev .k i.s{background:#DB2F1D;margin-left:8px}.ehev .k span{margin-left:auto}
+.ehev.big>*{animation:ehup .26s cubic-bezier(.32,.72,0,1)}@keyframes ehup{from{transform:translateY(34px);opacity:.2}}@media (prefers-reduced-motion:reduce){.ehev.big>*{animation:none}}
+.ehev:focus-visible{outline:3px solid #E9A23B;outline-offset:-3px}
+#nvm .ehst{display:none}
+body.eh.ehst1 #nvm .ehst{display:block;position:fixed!important;z-index:1100;top:calc(var(--sat0) + 8px);right:calc(8px + env(safe-area-inset-right,0px));width:56px;height:calc(var(--n)*54px + 4px)}
+body.eh.ehst1 #nvm .nvm-r:is(.nvm-set,.nvm-rec,.nvm-pts,.nvm-look,.nvm-rot){top:calc(var(--sat0) + 10px + var(--i,0)*54px)!important;left:auto;width:56px;height:54px;filter:none}body.eh.ehst1 #nvm .nvm-r:is(.nvm-set,.nvm-rec,.nvm-pts,.nvm-look,.nvm-rot):is(::before,::after){content:none}
+body.eh.ehst1 #nvm .nvm-r:is(.nvm-set,.nvm-rec,.nvm-pts,.nvm-look,.nvm-rot)::before{content:none}body.eh.ehst1 #nvm .nvm-r:is(.nvm-set,.nvm-rec,.nvm-pts,.nvm-look,.nvm-rot)::after{content:none}
+@media (orientation:portrait) and (max-height:600px){body.eh.ehst1 #nvm .ehst{height:calc(var(--n)*50px + 4px)}body.eh.ehst1 #nvm .nvm-r:is(.nvm-set,.nvm-rec,.nvm-pts,.nvm-look,.nvm-rot){top:calc(var(--sat0) + 10px + var(--i,0)*50px)!important;height:50px}}
+body.eh.ehst1 #nvm.shon:has(.nvmsh.full) .ehst{height:58px}body.eh.ehst1 #nvm.shon:has(.nvmsh.full) .nvm-r:not(.nvm-set){visibility:hidden}   /* 窓を大きく開いている間は、後ろの紙を「設定」の分だけに */
+/* 最初の画面 */
+@media (orientation:portrait),(min-height:501px){#nv .nven.ehon .nvens{background:var(--kg,none) 0 0/128px,#FFF9E6}}
+#nv .nven.ehon .nvens{padding-top:16px;gap:16px;color:#23463C}#nv .nven.ehon .nvens>.nvfab{margin-top:2px}#nv .ehgo{height:62px}#nv .nven.ehon .nvbig{height:76px}
+#nv .ehhill{position:absolute;left:0;right:0;bottom:calc(100% - 2px);height:117px}#nv .ehhill svg{overflow:visible}#nv .ehhill img,#nv .ehhill img+img{right:auto;bottom:auto}
+@media (max-width:768px) and (orientation:portrait){#nv .nven.ehon .nvensrc{left:var(--srcx,13px);bottom:calc(var(--srcb) + var(--srcy,3px));color:#23463C;text-shadow:0 0 2px #FFF9E6,0 0 2px #FFF9E6,0 0 3px #FFF9E6,0 0 4px #FFF9E6}}
+@media (orientation:portrait) and (max-height:700px){#nv .ehgo{height:54px}#nv .nven.ehon .nvbig{height:64px}#nv .nven.ehon .nvens{padding-top:10px;gap:12px}}
+@media (orientation:landscape) and (max-height:500px){#nv .nven.ehon .nvens{background:var(--kg,none) 0 0/128px,#FFF9E6;box-shadow:-3px 0 0 #8DBB63,-5px 0 9px rgba(16,46,34,.34);gap:14px;padding-top:12px}#nv .nven.ehon .nvbig{height:82px}#nv .ehgo{height:62px}}
+@media (orientation:landscape) and (max-height:312px){#nv .nven.ehon .nvens{gap:10px;padding-block:8px}#nv .nven.ehon .nvbig{height:64px}#nv .ehgo{height:50px}}
+@media (min-width:769px) and (min-height:501px){#nv .nven.ehon .nvens{gap:20px;padding:24px 24px 28px;border-radius:20px;box-shadow:0 5px 0 #8DBB63,0 9px 14px rgba(16,46,34,.34)}#nv .ehgo{height:68px}#nv .nven.ehon .nvbig{height:92px}}
+@media (max-width:768px),(orientation:landscape) and (max-height:500px){
+/* 下の窓と、ほかの窓のふち */
+body.eh.nvwin #nvm .nvmwin,body.eh #nvm .nvewin{background:var(--kg,none) 0 0/128px,#FFF9E6;box-shadow:none;border-radius:0}body.eh #nvm .nvmwin .nvgrab{display:none}
+body.eh:not(.ehyama) #nvm :is(.nvmwin,.nvewin)::before,body.eh #nvm :is(.lkc,.lkl)::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 8px);height:18px;background:var(--wv) 0 0/100% 100%;pointer-events:none}body.eh #nvm :is(.lkc,.lkl){background:#FFF9E6;box-shadow:none;border-radius:0}
+body.eh.lkcard #mobileElevBand{background:#FFF9E6!important}body.eh.lkcard #mobileElevBand:not(.expanded) #mobileElevSvg{height:52px!important}body.eh #nvm .lkc p em{background:linear-gradient(90deg,rgba(255,249,230,0),#FFF9E6 28px)}
+body.eh #nvm .nvmsh{border-radius:0;box-shadow:none;background:var(--wt) 0 0/100% 18px no-repeat,linear-gradient(#173F30 12px,#F6EDCB 12px);-webkit-mask:var(--wt) 0 0/100% 18px no-repeat,linear-gradient(#000,#000) 0 17px/100% calc(100% - 17px) no-repeat;mask:var(--wt) 0 0/100% 18px no-repeat,linear-gradient(#000,#000) 0 17px/100% calc(100% - 17px) no-repeat;padding-top:24px}body.eh #nvm .nvmsh .nvgrab{top:15px}
+body.eh #nvm .nvmsh.ehcv{overflow:visible;-webkit-mask:none;mask:none;background:var(--kg,none) 0 0/128px,#FFF9E6;padding-top:10px}body.eh #nvm .nvmsh.ehcv .nvgrab{display:none}body.eh #nvm .nvmsh.ehcv .nvmsb{max-height:calc(100dvh - var(--sat0) - 190px - var(--sab));overflow-y:auto;overflow-x:hidden;margin:0 -16px;padding:0 16px 6px}
+body.eh #nvm.ehcv.shdim .nvmsc{opacity:0;pointer-events:none}
+body.eh #nvm .nvmsh.ehcv .nvmb.prim{height:62px;font-size:21px}@media (orientation:portrait) and (max-height:600px){body.eh #nvm .nvmsh.ehcv .nvmb.prim{height:54px;font-size:19px}body.eh #nvm .nvmsh.ehcv .nvmtx:not(.sub){-webkit-line-clamp:1}body.eh #nvm.ehcv.shdim .nvm-r:is(.nvm-rec,.nvm-pts,.nvm-look,.nvm-rot){display:none}}body.eh #nvm .nvmsh.ehcv .nvmb.sec2{height:44px}
+/* 見る画面の下の窓：名前と数字・スタンプ・2つのボタン */
+body.eh.ehyama.nvwin #nvm .nvmwin:not(.gd){grid-template-areas:"hd st" "mt st" "ev ev" "go go";padding-top:8px;padding-bottom:calc(14px + var(--sab))}body.eh.ehyama #nvm .nvmwin:not(.gd) .mt{min-height:0;line-height:22px;display:flex;align-items:center}body.eh.ehyama #nvm .nvmwin .mt i{white-space:pre}body.eh.ehyama #nvm .nvmwin .mt svg{flex:none;margin-left:2px}
+body.eh.ehyama #nvm .nvmwin:not(.gd) .mt[data-m]{position:relative}body.eh.ehyama #nvm .nvmwin:not(.gd) .mt[data-m]::after{content:"";position:absolute;inset:-3px 0 -11px}
+body.eh.ehyama #nvm .nvmwin:not(.gd) .go{height:62px;margin:14px 70px 0 0;font-size:20px}body.eh.ehyama.nvwgo:not(.nvnext) #nvm .nvm-here{width:58px;height:62px;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + var(--sab));--p:#E3EDC2;--q:#A9CB7C}body.eh.ehyama.nvwgo:not(.nvnext) #nvm .nvm-here.on{--p:#23463C;--q:#6FA552}
+body.eh #nvm .nvewin>.nvmt{position:relative;inset:auto}body.eh.ehyama #nvm .nvewin{padding-top:6px}body.eh #nvm .nvmsh[data-page=cover] .nvmsm{display:flex;width:max-content;margin:0 0 0 auto;padding:0 2px 0 12px;height:36px;margin-block:-4px;min-height:0;align-items:center;background:none;box-shadow:none;color:#2B7F5B}body.eh #nvm .nvm-menu span{font-size:11.5px;letter-spacing:-.05em}body.eh #nvm .nvewin .nvmt:not(.on){background:none}
+body.eh.ehbig #nvm .nvewin .ehpk{display:none!important}body.eh.ehyama #mobileElevBand,body.eh.ehyama #mobileElevBand.expanded{display:none!important}
+@media (orientation:portrait) and (max-width:374px){body.eh #nvm .nvmnav :is(.pv,.nx){padding:0 4px;gap:1px}body.eh #nvm .nvmnav :is(.pv,.nx) svg{width:14px;height:14px;flex:none}body.eh #nvm .nvmnav b{letter-spacing:-.03em}}#nvm .ehpk .g{padding-bottom:4px}#nvm .ehpk .g{gap:9px 8px}
+}
+@media (min-width:769px) and (min-height:501px){body.eh.nvui #mobileElevBand{background:#FFF9E6!important}body.eh.nvui #mobileElevBand:not(.expanded) #mobileElevSvg{height:84px!important}}
+body.eh #nvm .nvmev{background:#FFF9E6}
 </style>
 </head>
 <body>
@@ -6875,7 +6933,7 @@ function _ehDot(wp){   // 道の上の番号（近づいているとき・PC。�
    ・入らないときは、絵を小さく → 名札だけ → 絵だけ → 番号だけ、の順に省く。番号はいつも残る
    ・スポットの場所・道順・保存データは変えない */
 let _ehLay = null, _ehK = '', _ehN = 0, _ehT = null; const _ehM = new Map();
-const EH_PUT = {pic: {lk: 50, z16: 57, z17: 67}, small: .78, foot: 3, gaps: [2, 8, 18, 32], dirs: 16, fs: 12.5, fold: 128, cost: {small: 20, label: 120, none: 520}, route: 1.5, rpic: .24, gap: 1.7, far: 140, name: 34, dot: 60, hide: 150, again: 4, back: 340, turn: 700, pad: 2};   // 絵は、そのスポットの番号の真上にだけ立てる（依頼者 2027-01-01「実際にそこにはない棚田の絵があると紛らわしい」）。立てられなければ絵は出さず、番号と名札だけにする。foot＝足元を番号に重ねる px、rpic＝絵がルートの線に重なる、far＝名札から見て、ほかの番号の方が近い（どのスポットの名前か紛らわしい）、name＝地名に重なる（地名はあとでよけて描き直す）、dot＝ほかのスポットの丸に重なる（どれも1つごと）
+const EH_PUT = {mxw: 170, pic: {lk: 50, z16: 57, z17: 67}, small: .78, foot: 3, gaps: [2, 8, 18, 32], dirs: 16, fs: 12.5, fold: 128, cost: {small: 20, label: 120, none: 520}, route: 1.5, rpic: .24, gap: 1.7, far: 140, name: 34, dot: 60, hide: 150, again: 4, back: 340, turn: 700, pad: 2};   // 絵は、そのスポットの番号の真上にだけ立てる（依頼者 2027-01-01「実際にそこにはない棚田の絵があると紛らわしい」）。立てられなければ絵は出さず、番号と名札だけにする。foot＝足元を番号に重ねる px、rpic＝絵がルートの線に重なる、far＝名札から見て、ほかの番号の方が近い（どのスポットの名前か紛らわしい）、name＝地名に重なる（地名はあとでよけて描き直す）、dot＝ほかのスポットの丸に重なる（どれも1つごと）
 function _ehSoon(){ if (!_ehT) _ehT = setTimeout(() => { _ehT = null; _ehPlace(); }, 30); }
 let _ehRz = null, _ehRw = window.innerWidth;
 window.addEventListener('resize', () => { clearTimeout(_ehRz); _ehRz = setTimeout(() => { if (_ehRw === window.innerWidth) return; _ehRw = window.innerWidth; if (!_ehLay) return; if (_nvmPage) { _ehUn = true; return; } _ehK = ''; _ehPlace(); }, EH_PUT.turn); });   // 向きを変えたら、ボタンと帯が並び直ってから、名札の場所を決め直す
@@ -6891,12 +6949,12 @@ function _ehFit(S, E){
   const over = (a, b, p) => { const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) + p, h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) + p; return w > 0 && h > 0 ? w * h : 0; };
   const it = S.map(d => {
     let ln = (d.name || '').split('\n').map(x => x.trim()).filter(Boolean); if (ln.length === 1 && _ehTextW(ln[0], fs) > EH_PUT.fold * K) { const f = _labelFold(ln[0]); if (f && f.length > 1) ln = f; } ln = ln.slice(0, 2);
-    const mxw = Math.max(90, E.view.w - 24 - 44 * K); ln = ln.map(x => { if (_ehTextW(x, fs) <= mxw) return x; let a = 1, b = x.length; while (a < b) { const m = (a + b + 1) >> 1; if (_ehTextW(x.slice(0, m) + '…', fs) <= mxw) a = m; else b = m - 1; } return x.slice(0, a) + '…'; });   // 画面の幅より長い名前は「…」で切る（全部の名前は、押すと出る）
+    const mxw = Math.max(90, Math.min(EH_PUT.mxw * K, E.view.w - 24 - 44 * K)); ln = ln.map(x => { if (_ehTextW(x, fs) <= mxw) return x; let a = 1, b = x.length; while (a < b) { const m = (a + b + 1) >> 1; if (_ehTextW(x.slice(0, m) + '…', fs) <= mxw) a = m; else b = m - 1; } return x.slice(0, a) + '…'; });   // 画面の幅より長い名前は「…」で切る（全部の名前は、押すと出る）
     const nh = Math.round(17 * K), nw = d.t ? Math.max(nh, Math.round((d.t.length * 6.6 + 9) * K)) : 0, lw = ln.length ? Math.ceil(Math.max(...ln.map(x => _ehTextW(x, fs)))) + 4 + (nw ? nw + 20 : 20) : 0, LH = ln.length ? lh * ln.length + 7 : 0, V = [], cx = d.r.x + d.r.w / 2, cy = d.r.y + d.r.h / 2;
     const gapTo = (L, q) => { const x = q.x + q.w / 2, y = q.y + q.h / 2; return Math.hypot(Math.max(L.x - x, 0, x - L.x - L.w), Math.max(L.y - y, 0, y - L.y - L.h)); };
     const ring = (w, h, f) => { for (const g of EH_PUT.gaps) for (let i = 0; i < EH_PUT.dirs; i++) { const th = i / EH_PUT.dirs * Math.PI * 2, ux = Math.cos(th), uy = Math.sin(th), m = Math.max(Math.abs(ux), Math.abs(uy)); f({x: cx + ux / m * (w / 2 + d.r.w / 2 + g) - w / 2, y: cy + uy / m * (h / 2 + d.r.h / 2 + g) - h / 2, w, h}, g); } };   // 番号のまわりの置き場所（16の向き・4つの離れ）
     const put = (c, pic, L, pw, T) => { const rs = []; if (pic) rs.push(pic); if (L) { rs.push(L); const e = gapTo(L, d.r); for (const o of S) if (o !== d && o.t && gapTo(L, o.r) < e - 2) { c += EH_PUT.far; break; } }
-      for (const r of rs) { c += onR(r) * (r === pic ? EH_PUT.rpic : EH_PUT.route); if (c >= C.none) return; for (const n of E.names) { const a = over(r, n, 0); if (a) c += EH_PUT.name + a * .8; } for (const o of S) if (o.more) c += over(r, o.more, 0) * 3; for (const o of S) if (r !== pic || o !== d) { const a = over(r, o.r, o === d ? 0 : EH_PUT.pad); if (a) c += a * 1.6 + (o === d ? 0 : EH_PUT.dot) + (r === L && o !== d && a > 30 ? EH_PUT.hide : 0); } if (d.on) { c += (r.w * r.h - over(r, E.view, 0)) * 1.2; for (const u of E.ui) c += over(r, u, 0) * (E.uw || .6); } }
+      for (const r of rs) { c += onR(r) * (r === pic ? EH_PUT.rpic : EH_PUT.route); if (c >= C.none) return; for (const n of E.names) { const a = over(r, n, 0); if (a) c += EH_PUT.name + a * .8; } for (const o of S) if (o.more) c += over(r, o.more, 0) * 3; for (const o of S) if (r !== pic || o !== d) { const a = over(r, o.r, o === d ? 0 : EH_PUT.pad); if (a) c += a * 1.6 + (o === d ? 0 : EH_PUT.dot) + (r === L && o !== d && a > 30 ? EH_PUT.hide : 0); } if (d.on) { c += (r.w * r.h - over(r, E.view, 0)) * 1.2; let ua = 0; for (const u of E.ui) ua += over(r, u, 0); c += ua * (E.uw || .6) + (r === L && ua > r.w * r.h * .08 ? EH_PUT.hide : 0); } }
       if (c < C.none) V.push({c, rs, pw, X: cx, T, L}); };
     if (d.kind) for (const [q, b] of [[1, 0], [EH_PUT.small, C.small]]) {   // 絵は番号の真上（足元だけ番号に重ねる）。名札は絵の下・横
       const pw = Math.round(E.P * q * (d.kind === 'toilet' || d.kind === 'parking' ? .66 : 1)), top = d.r.y + EH_PUT.foot, T = top - pw * .93, pic = {x: cx - pw * .42, y: T + pw * .06, w: pw * .84, h: pw * .8};
@@ -7165,7 +7223,7 @@ function _labelRoutePts(pt, W, H, line){   // 画面の中の道順の点（約1
    空きが無いと元の向きのままだった）。隠す量：ほかの印 40（v362：歩いている間は、2割を超えたら急に重く、「次」の印はさらに 30）・ほかの名札 30・画面の外 60（字が切れて読めなくなるので、はみ出した分は二重に数える）・ボタンと帯の下は少しでも入れば 13、3割5分を超えたら急に重く（v352。端が触れるだけでも避けるが、札どうしが大きく重なるよりは選ぶ）・地図の地名 16（どれも隠す割合に掛ける）・道順の点 0.35 */
 function _uiRects(){   // v352：地図の上に出しているボタンと帯（地図の画面の px）。名前の札をその下に入れない。回しているときは見ない
   if (!NEW_UI || _rotOn) return []; const m = leafMap.getContainer().getBoundingClientRect();
-  return [...document.querySelectorAll('#nvm>button,#nvm>.nvmseg,#nvm>.nvewin,#nvm>.nvewin>.nvmt,#nvm>.nvmleg,#nvm>.lkc,#nvm>.lkl,#nvm>.nvmwin,#mobileElevBand')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height).map(r => ({x: r.left - m.left, y: r.top - m.top, w: r.width, h: r.height}));
+  return [...document.querySelectorAll('#nvm>button,#nvm>.nvmseg,#nvm>.nvewin,#nvm>.nvewin>.nvmt,#nvm>.nvmleg,#nvm>.lkc,#nvm>.lkl,#nvm>.nvmwin,#nvm.shon>.nvmsh.ehcv,#mobileElevBand')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height).map(r => ({x: r.left - m.left, y: r.top - m.top, w: r.width, h: r.height})).concat(...[...document.querySelectorAll('#nvm .ehev')].filter(e => e._rc && e.offsetWidth).map(e => { const r = e.getBoundingClientRect(); return e._rc.map(q => ({x: r.left - m.left + q.x, y: r.top - m.top + q.y, w: q.w, h: q.h})); }));   // v370：紙の山と頂上の札も
 }
 function _labelOneSize(wp, el){   // いま2行の名札を、1行にしたときの大きさ
   const e = el.cloneNode(false); e.innerHTML = wp.name.split('\n').map(escHtml).join('<br>'); e.style.visibility = 'hidden'; e.style.display = ''; e.style.transform = 'none'; e.style.removeProperty('line-height'); e.style.setProperty('padding', _dmMarks() ? '2px 9px' : '2px 7px', 'important'); el.parentNode.appendChild(e);
@@ -15229,10 +15287,10 @@ async function _fetchElevs(pts) {
   });
 }
 
-function _calcElevDists(pts) {
+function _calcElevDists(pts, R0) {
   // v274：pts が道順（_lastRouteCoords）から間引いた点なら、間引く前の道のりで距離を数える（総距離・所要時間と同じ haversine）。
   // 前は間引いた点どうしを直線で結んでいたので、曲がりの多い道で短く出た（2.4km の道順がグラフでは 2.3km）
-  const R = _lastRouteCoords;
+  const R = R0 || _lastRouteCoords;   // v370：R0＝開いていないマップの道順
   if (R && R.length >= 2 && pts.length >= 2 && pts[0] === R[0]) {
     const out = []; let j = 0, acc = 0;
     for (let i = 0; i < R.length && j < pts.length; i++) {
@@ -15372,6 +15430,154 @@ function _gradeAtD(dists, elevs, x){   // 距離 x の勾配 %（前後 SCRUB_WI
   const total = dists[dists.length-1] || 1, a = Math.max(0, x - SCRUB_WIN_M), b = Math.min(total, x + SCRUB_WIN_M);
   return b > a ? (_elevAtD(dists, elevs, b) - _elevAtD(dists, elevs, a)) / (b - a) * 100 : 0;
 }
+/* v370：重ね紙（画面の部品の案1。依頼者 2027-01-02「高低差マップもつけろ　案1のデザインに違和感なく組み込め」「これでいいので作れ」）。絵地図のときだけ。
+   はさみで切った紙の形（_ehCut）・紙のふち（_ehNami）・紙の山（_ehYama＝コースの本物の高低差）を、ここで作る。見た目の決まりは ehCss の「重ね紙」。
+   紙の山を出すのは縦のスマホ：最初の画面（_ehHill）・見ると作るの下の窓（_ehEvSync）・表紙の札（_ehCvSync）。PC・横向き・情報の窓の図は _ehBand。
+   min＝これより起伏の小さいコースは低い丘に描く（m。平らな道を山に見せない）、h＝画面の高さごとの [山の高さ, すその幅, 開いた図の山の高さ]、tag＝頂上の札のぶん */
+const EH_EV = {min: 40, h: [[780, 52, 28, 106], [660, 42, 25, 80], [0, 30, 23, 54]], tag: 29, kami: '#FFF9E6', ink: '#23463C', line: ['#2B7F5B', '#FFC02E', '#DB2F1D'], lay: ['#2F6B4C', '#4F8F55', '#8DBB63'], grid: '#DCCF9F', sub: '#4B6457'};
+function _ehR(s){ s = (s * 48271 + 11) % 2147483647; const f = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 6; i++) f(); return f; }   // 番号から決まる乱数（いつ描いても同じ形）
+function _ehCut(s, r, j){   // はさみで切った紙：角は3つの面、辺はわずかに傾く。CSS の polygon（大きさが変わっても、角の形は変わらない）
+  const f = _ehR(s), e = Array.from({length: 8}, () => f() * j), px = (a, v) => a ? 'calc(100% - ' + Math.max(0, -v).toFixed(2) + 'px)' : Math.max(0, v).toFixed(2) + 'px';
+  return 'polygon(' + [[0, 0, 180], [1, 0, 270], [1, 1, 0], [0, 1, 90]].map(([x, y, a]) => [0, 32, 60, 90].map(t => { const k = (a + t) * Math.PI / 180;
+    return px(x, (x ? -r : r) + r * Math.cos(k) + (x ? -e[y ? 7 : 6] : e[y ? 5 : 4])) + ' ' + px(y, (y ? -r : r) + r * Math.sin(k) + (y ? -e[x ? 3 : 2] : e[x ? 1 : 0])); }).join(',')).join(',') + ')';
+}
+function _ehNami(W, s, y, a){ const f = _ehR(s), q = Array.from({length: 5}, () => [f() * 6.28, .008 + f() * .05, f() * a]), o = []; for (let x = 0; x <= W + 3; x += 3) o.push([x, Math.max(0, q.reduce((v, [p, k, m]) => v + Math.sin(x * k + p) * m, y) + Math.sin(x * .09 + s) * .8)]); return o; }   // ちぎった紙のふち
+const _ehPt = P => P.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
+function _ehFace(P, H, W, c, up){ const d = 'M' + _ehPt(P) + 'L' + W + ' ' + H + 'L' + P[0][0] + ' ' + H + 'Z'; return [[.9, -4.4, .05], [.6, -3, .08], [.3, -1.7, .12], [0, -.8, .16]].map(([x, y, o]) => '<path d="' + d + '" transform="translate(' + x + ' ' + y * (up || 1) + ')" fill="#102E22" fill-opacity="' + o + '"/>').join('') + '<path d="' + d + '" fill="' + c + '"/>'; }   // 紙1枚と、上の側に落ちる影（ぼかしを使わない。ぼかしは約3倍遅い）
+function _evRuns(D, E, tot){   // 坂の区間 [[flat・mid・steep, 始めの点, 終わりの点]]。前後 75m でならした勾配で分ける
+  const at = x => { let i = 1; while (i < D.length - 1 && D[i] < x) i++; const a = D[i - 1], b = D[i]; return E[i - 1] + (E[i] - E[i - 1]) * ((x - a) / ((b - a) || 1)); };
+  const g = x => { const a = Math.max(0, x - 75), b = Math.min(tot, x + 75); return b > a ? (at(b) - at(a)) / (b - a) * 100 : 0; };
+  const cls = i => { const v = Math.abs(g((D[i - 1] + D[i]) / 2)); return v >= GRADE_STEEP ? 'steep' : v >= GRADE_MID ? 'mid' : 'flat'; }, runs = [];
+  for (let i = 1; i < D.length;) { const c = cls(i); let j = i; while (j + 1 < D.length && cls(j + 1) === c) j++; runs.push([c, i, j]); i = j + 1; }
+  return runs;
+}
+function _ehTag(x, y, t, c){ const w = t.length * 9.4 + 8, h = 19, P = [[2.2, .5], [w - 3, 0], [w - .6, 1.8], [w, h - 3.4], [w - 2, h - .6], [3, h], [.5, h - 2], [0, 2.6]].map(p => [p[0] + x, p[1] + y]); return [[.8, 2.2, .14], [.4, 1, .2]].map(([a, b, o]) => '<path d="M' + _ehPt(P) + 'Z" transform="translate(' + a + ' ' + b + ')" fill="#102E22" fill-opacity="' + o + '"/>').join('') + '<path d="M' + _ehPt(P) + 'Z" fill="' + (c || EH_EV.kami) + '"/><text x="' + (x + w / 2).toFixed(1) + '" y="' + (y + 13.4).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + EH_EV.ink + '">' + t + '</text>'; }
+/* 紙の山。o：W・H＝絵の大きさ／x0・x1＝出発と終わりの横の位置／top・base＝いちばん高い所・低い所の縦の位置／foot＝手前の紙のふち／D・E＝道のりと標高／mk＝スポット [{d, t}]／
+   xa・xb＝山の紙の左右の端／big＝大きい図／tag＝頂上の札／line=false なら山だけ（道の線・番号なし）／wave＝手前の紙のふちを描く種／here・scr＝いまいる所・なぞっている所（道のり） */
+function _ehYama(o){
+  const V = EH_EV, {W, H, x0, x1, top, base, foot, D, E, big} = o, xa = o.xa == null ? 0 : o.xa, xb = o.xb == null ? W : o.xb, tot = D[D.length - 1] || 1, mn = Math.min(...E), mx = Math.max(...E), sp = Math.max(o.min || V.min, mx - mn), X = d => x0 + d / tot * (x1 - x0), Y = e => base - (e - mn) / sp * (base - top);
+  const eAt = d => { let i = 1; while (i < D.length - 1 && D[i] < d) i++; const u = Math.max(0, Math.min(1, (d - D[i - 1]) / (D[i] - D[i - 1] || 1))); return E[i - 1] + (E[i] - E[i - 1]) * u; }, at = x => Y(eAt(Math.max(0, Math.min(1, (x - x0) / (x1 - x0))) * tot));
+  const xs = [...new Set(D.map(X).concat(Array.from({length: Math.ceil((xb - xa) / 3)}, (_, i) => xa + i * 3), [xa, xb]).filter(x => x >= xa && x <= xb).map(x => +x.toFixed(1)))].sort((a, b) => a - b), bt = o.wave != null ? H - 3 : Math.min(H, foot + 12);   // 緑の紙の下の端は、手前の紙より上で終える（同じ所で終えると、細かさ1.5倍の画面で緑の細い線が出る）
+  const lay = (c, dy, cap, k) => _ehFace(xs.map(x => { let y = at(x) + dy; if (cap != null) y = Math.max(y, Y(mn + (mx - mn) * cap) + Math.sin(x * .031 + k) * 4 + Math.sin(x * .083 + k * 2) * 1.8); return [x, Math.min(y, foot + 4)]; }), bt, xb, c, o.soft);
+  let s = '<g class="yh">' + lay(V.lay[0], 0, null, 0) + lay(V.lay[1], big ? 9 : 5, .6, 2) + lay(V.lay[2], big ? 17 : Math.min(10, (foot - base) * .4), .27, 5) + '</g>';
+  const pk = X(D[E.indexOf(mx)]), r = big ? 9 : 8, ry = foot - (big ? 18 : 11), rc = [];
+  if (o.line !== false) {
+    const P = D.map((d, i) => X(d).toFixed(1) + ',' + Y(E[i]).toFixed(1)), lw = big ? 3.6 : 3, runs = _evRuns(D, E, tot);
+    s += '<polyline points="' + P.join(' ') + '" transform="translate(0 1.2)" fill="none" stroke="#102E22" stroke-opacity=".28" stroke-width="' + (lw + 4) + '" stroke-linejoin="round" stroke-linecap="round"/><polyline points="' + P.join(' ') + '" fill="none" stroke="' + V.kami + '" stroke-width="' + (lw + 3.6) + '" stroke-linejoin="round" stroke-linecap="round"/>';
+    ['flat', 'mid', 'steep'].forEach((c, k) => runs.forEach(([q, i, j]) => { if (q === c) s += '<polyline class="yl ' + c + '" points="' + P.slice(i - 1, j + 1).join(' ') + '" fill="none" stroke="' + V.line[k] + '" stroke-width="' + lw + '" stroke-linejoin="round" stroke-linecap="round"/>'; }));
+    const M = o.mk || [], mx0 = _nvmMkXs(M.map(m => X(m.d)), Math.max(xa + 4, x0 - r), Math.min(xb - 4, x1 + r), r);   // 番号は、山のすそに一列。入りきらない数なら、始めと終わりを残して何番かおきに
+    M.forEach((m, i) => { const q = X(m.d), x = mx0[i]; if (x == null) { s += '<circle cx="' + q.toFixed(1) + '" cy="' + ry + '" r="1.8" fill="' + V.ink + '" fill-opacity=".5"/>'; return; }
+      if (big) s += '<path d="M' + q.toFixed(1) + ' ' + (at(q) + 4).toFixed(1) + 'V' + (ry - r - 4) + 'L' + x.toFixed(1) + ' ' + (ry - r) + '" fill="none" stroke="' + V.kami + '" stroke-width="1.3" opacity=".62"/>';
+      s += '<circle cx="' + x.toFixed(1) + '" cy="' + ry + '" r="' + r + '" fill="' + V.ink + '"/><text x="' + x.toFixed(1) + '" y="' + (ry + r * .44).toFixed(1) + '" text-anchor="middle" font-size="' + (String(m.t).length > 1 ? r * 1.05 : r * 1.25).toFixed(1) + '" font-weight="700" fill="' + V.kami + '">' + escHtml(String(m.t)) + '</text>'; });
+    if (o.here) s += '<circle class="ev-here" cx="' + X(o.here.d).toFixed(1) + '" cy="' + Y(o.here.e).toFixed(1) + '" r="5.5" fill="#1673D1" stroke="#fff" stroke-width="2.4"/>';
+    if (o.scr) s += '<line class="ev-scrub" x1="' + X(o.scr.d).toFixed(1) + '" y1="' + (top - 6) + '" x2="' + X(o.scr.d).toFixed(1) + '" y2="' + (ry - r - 2) + '" stroke="' + V.ink + '" stroke-width="1.4"/><circle class="ev-scrub" cx="' + X(o.scr.d).toFixed(1) + '" cy="' + Y(o.scr.e).toFixed(1) + '" r="6.5" fill="' + V.ink + '" stroke="#fff" stroke-width="2.4"/>';
+    if (o.tag && !o.scr) { const t = '最高' + Math.round(mx) + 'm', w = t.length * 9.4 + 8, x = Math.max(xa + 6, Math.min(xb - w - 6, pk - w / 2)), y = Y(mx) - 27; s += _ehTag(x, y, t, o.soft && '#E3EDC2'); rc.push({x, y, w, h: 19}); }
+  }
+  if (o.wave != null) { const F = _ehNami(W, o.wave, 8, 3.3).map(p => [p[0], p[1] + foot - 8]); s += _ehFace(F, H, W + 3, V.kami); }
+  return {s, X, Y, at, pk, rc, mn, mx};
+}
+function _ehH(k){ const a = EH_EV.h, i = a.findIndex(x => innerHeight >= x[0]); return a[Math.min(a.length - 1, i + (k || 0))].slice(1); }
+function _ehMarks(tot){   // いま開いているマップの、道のりの上のスポット
+  const rw = routeWps(); if (rw.length < 2) return []; const at = _wpAlongs(rw, tot), M = rw.map((w, i) => ({w, d: at[i], t: String(_nvmNum(w))})).filter(m => m.w.type !== 'node'), b = M.find(m => _roleOf(m.w) === 'both'), z = M[M.length - 1];
+  if (b && z && M.length > 1) { if (z.w === b.w && z !== b) z.t = 'G'; else if (tot - z.d > 1) M.push({w: b.w, d: tot, t: 'G'}); }   // 出発とゴールが同じ場所なら、右の端に G
+  return M;
+}
+function _evOf(c){   // 保存してあるマップの高低差（開かずに描く）。標高の控えが足りなければ null
+  const co = c ? _nvCoords(c) : []; if (co.length < 2 || !c.elevs) return null;
+  const P = _elevPts(co, p => typeof c.elevs[_elevKey(p[0], p[1])] === 'number', true), E = P.map(p => c.elevs[_elevKey(p[0], p[1])]); if (P.length < 2 || !E.every(x => typeof x === 'number')) return null;
+  const D = _calcElevDists(P, co), tot = D[D.length - 1] || 1, cum = [0]; for (let i = 1; i < co.length; i++) cum.push(cum[i - 1] + haversine(co[i - 1][0], co[i - 1][1], co[i][0], co[i][1]));
+  let n = 0, a = 0; const mk = [], k = tot / (cum[cum.length - 1] || 1);
+  (c.wps || []).forEach(w => { if (!w || w.type === 'node' || !isFinite(w.lat) || !isFinite(w.lng)) return; const r = _roleOf(w), num = _isNumbered(w) ? ++n : 0; if (!r && !num) return;
+    if (r === 'start' || r === 'both') mk.push({d: 0, t: 'S'}); if (r === 'goal' || r === 'both') mk.push({d: tot, t: 'G'}); if (r) return;
+    const q = Math.cos(w.lat * Math.PI / 180) * 111320, S = []; let b = Infinity;
+    for (let i = 1; i < co.length; i++) { const ax = (co[i - 1][1] - w.lng) * q, ay = (co[i - 1][0] - w.lat) * 111320, dx = (co[i][1] - w.lng) * q - ax, dy = (co[i][0] - w.lat) * 111320 - ay, u = Math.max(0, Math.min(1, (-ax * dx - ay * dy) / (dx * dx + dy * dy || 1e-9))), m = Math.hypot(ax + dx * u, ay + dy * u); b = Math.min(b, m); S.push([cum[i - 1] + (cum[i] - cum[i - 1]) * u, m]); }
+    const ok = S.filter(x => x[1] <= b + 15), z = ok.filter(x => x[0] >= a - 5), L = z.length ? z : ok, f = L.filter(x => x[0] <= L[0][0] + 80).sort((x, y) => x[1] - y[1])[0]; a = Math.max(a, f[0]); mk.push({d: f[0] * k, t: String(num)}); });
+  return {D, E, mk: mk.sort((x, y) => x.d - y.d)};
+}
+const EH_OKA = {D: Array.from({length: 41}, (_, i) => i * 10), E: Array.from({length: 41}, (_, i) => 50 + 5 * Math.sin(i * .13 + .4) + 4 * Math.sin(i * .06 - 1.2))};   // 高低差がまだ無いときの、ただの丘（線も番号も出さない）
+function _ehHill(en, c){   // 最初の画面：下の紙の上に、そのマップの高低差の山と、歩く2人。{h＝地図にかかる高さ, rc＝名札をよける所}
+  const el = en.querySelector('.ehhill'); if (!el || !el.offsetWidth) return null;
+  const W = el.offsetWidth, [A, F] = _ehH(0), v = _evOf(c), m = v || EH_OKA, H = EH_EV.tag + A + F + 8, y = _ehYama({W, H, x0: Math.max(18, W * .067), x1: W - Math.max(18, W * .067), top: EH_EV.tag, base: EH_EV.tag + A, foot: H - 8, D: m.D, E: m.E, mk: v && v.mk, line: !!v, tag: !!v, wave: 32});
+  el.style.height = H + 'px'; el.querySelector('svg').setAttribute('viewBox', '0 0 ' + W + ' ' + H); el.querySelector('svg').innerHTML = y.s; el.classList.toggle('no', !v);
+  const k = A / 52, lf = v && y.pk > W * .66, rc = y.rc.slice(); [...el.querySelectorAll('img')].forEach((e, i) => { const w = (i ? 29 : 34) * Math.max(.78, k), h = w * 98 / 60, x = lf ? W * (i ? .215 : .125) : W * (i ? .902 : .836), t = y.at(x) - h * .945; Object.assign(e.style, {width: w.toFixed(1) + 'px', height: h.toFixed(1) + 'px', left: (x - w / 2).toFixed(1) + 'px', top: t.toFixed(1) + 'px'}); rc.push({x: x - w / 2, y: t, w, h}); }); if (v) rc.push({x: y.pk - W * .16, y: EH_EV.tag, w: W * .32, h: A}); rc.push({x: 0, y: EH_EV.tag + A * .62, w: W, h: A});
+  let sx = 13, tp = 0, b0 = Infinity; for (const q of [13, W - 101].concat(Array.from({length: Math.floor((W - 114) / 12)}, (_, i) => 13 + i * 12))) { const e = Math.min(...Array.from({length: 12}, (_, i) => y.at(q + i * 8))) - 8, z = (H - e) + (q === 13 ? 0 : q === W - 101 ? 2 : 14) + (rc.some(r => r.w < W * .25 && r.x < q + 92 && r.x + r.w > q - 4 && r.y < e + 2 && r.y + r.h > e - 16) ? 999 : 0); if (z < b0) { b0 = z; sx = q; tp = e; } }   // 出典の字は、山の札と歩く2人に重ならない、いちばん低い所に
+ en.style.setProperty('--srcy', (H - 8 - tp).toFixed(1) + 'px'); en.style.setProperty('--srcx', sx + 'px');
+  return {h: H - 8 - EH_EV.tag, H, rc};
+}
+let _ehEvEl = null;
+function _ehEvHost(){   // 紙の山を載せる窓（縦のスマホの、見る画面・作る画面の下の窓）
+  const c = document.body.classList; if (!_ehOn() || _nvLandNow() || !matchMedia(NVM_PHONE_MQ).matches || ['moving', 'nvarea', 'nvpick'].some(x => c.contains(x))) return null;
+  return document.querySelector(c.contains('nvwin') ? '#nvm .nvmwin' : c.contains('nvedit') ? '#nvm .nvewin' : '#nvm .none');
+}
+function _ehEvSync(){   // 山を今のようすに合わせる。地図にかかる高さを返す
+  const host = _ehEvHost(), B = document.body.classList; B.toggle('ehyama', !!host); let el = _ehEvEl;
+  if (!host) { if (el) el.remove(); if (B.contains('ehbig')) { B.remove('ehbig'); setTimeout(_ehSee, 0); } return 0; }
+  if (!el) { el = _ehEvEl = document.createElement('div'); el.className = 'ehev'; el.innerHTML = '<svg></svg><div class="t"><b role="status"></b><button type="button" data-m="elev">' + _nvI('cd', 17) + '閉じる</button></div><p class="k"><i class="m"></i>やや急 4%〜<i class="s"></i>急 8%〜<span></span></p>';
+    el.addEventListener('pointerdown', e => { if (B.contains('ehbig')) e.stopPropagation(); });   // 開いた図をなぞる指で、下の窓を引き上げない
+    el.addEventListener('click', e => { if (B.contains('ehbig') && !e.target.closest('button')) e.stopPropagation(); });   // 開いた図をちょんと押しても、下の窓（押すと情報）は開かない
+    el.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const b = el.querySelector('.t button'), t = e.target; if (t !== b && (t !== el || el.getAttribute('role') !== 'button')) return; e.preventDefault(); t.click(); setTimeout(() => (_elevExpanded ? b : el).focus(), 60); });   // キーボードでも開け閉めできる
+    let y0 = null; el.querySelector('.t').addEventListener('pointerdown', e => { y0 = e.clientY; }); el.querySelector('.t').addEventListener('pointerup', e => { if (y0 != null && e.clientY - y0 > 22 && _elevExpanded) { _setElevExpanded(false); _nvmLayout(); } y0 = null; }); }
+  if (el.parentNode !== host) host.appendChild(el);
+  const ok = _lastRouteCoords && _lastRouteCoords.length > 1 && _nvmEvSt() === 'ok', gd = host.classList.contains('gd'), big = !!ok && !gd && _elevExpanded, W = host.offsetWidth; if (!W) return 0;
+  const ed = host.classList.contains('nvewin'), le = ed && document.querySelector('#nvm>.nvmleg'), lg = !!(le && le.offsetHeight), [A, F, G] = _ehH(ed && !big ? 1 : 0), Z = ok ? _elevData : null, D = Z && (Z._dists || (Z._dists = _calcElevDists(Z.pts))), tot = D ? D[D.length - 1] || 1 : 0, here = D && !gd && _elevHerePoint(D, Z.elevs, tot), scr = big && _scrub && _elevPointAt(_scrub.d), mk = D && !gd ? _ehMarks(tot) : [];
+  if (B.contains('ehbig') !== big) { setTimeout(_ehSee, 0); if (!big && _scrub) setTimeout(_scrubClear, 0); } B.toggle('ehbig', big); el.classList.toggle('big', big);
+  if (!big) _elevLayout.eh = null;   // 閉じた山は、押すと開くだけ。なぞる動きは開いている間だけ（2回目に開いたとき、押した所をなぞったことにしない）
+  const gh = big ? Math.round(G * Math.max(.42, Math.min(1, (Math.max(...Z.elevs) - Math.min(...Z.elevs)) / EH_EV.min))) : 0;   // 起伏の小さいコースは、山が低いぶん、図も低くして空きを残さない
+  const plain = !ok || gd, H = big ? gh + 176 : plain ? 26 : EH_EV.tag + A + F + 8, key = JSON.stringify([W, H, big, plain, lg, tot, Z && Z.elevs.length, D && Z.elevs[0], mk.map(m => [Math.round(m.d), m.t]), here && Math.round(here.d / 5), scr && Math.round(scr.d)]);
+  if (el._k !== key || el._z !== Z) {
+    el._k = key; el._z = Z; const sv = el.firstChild; sv.setAttribute('viewBox', '0 0 ' + W + ' ' + H); el.style.height = H + 'px'; let y;
+    if (big) { const mn = Math.min(...Z.elevs), mx = Math.max(...Z.elevs), t = 72, b = t + gh, x0 = 52, x1 = W - 24, foot = b + 40;
+      y = _ehYama({W, H, x0, x1, top: t, base: b, foot, D, E: Z.elevs, mk, big: 1, tag: 1, wave: 19, here, scr, soft: .45, min: EH_EV.min * gh / G}); const g = _nvmNiceGrid(mn, mx, 4).g.filter(e => e >= mn && e <= mx && y.Y(e) < Math.min(y.at(12), y.at(38)) - 5), f = (x, yy, a, s) => '<text x="' + x.toFixed(1) + '" y="' + yy.toFixed(1) + '" text-anchor="' + a + '" font-size="11" font-weight="700" fill="' + EH_EV.sub + '">' + s + '</text>', xt = _nvmXt(tot / 1000, x1 - x0, 11);
+      sv.innerHTML = _ehFace(_ehNami(W, 47, 8, 3.3), H, W + 3, '#FBF5E3') + g.map(e => '<path d="M40 ' + y.Y(e).toFixed(1) + 'H' + (W - 14) + '" stroke="' + EH_EV.grid + '" stroke-width="1.2"/>' + f(35, y.Y(e) + 3.8, 'end', e)).join('') + y.s
+        + xt.map((k, i) => i === xt.length - 1 ? f(W - 14, foot + 18, 'end', k + 'km') : f(y.X(k * 1000), foot + 18, 'middle', k)).join('');
+      _elevLayout.eh = {W, H, PL: x0, PT: t, iW: x1 - x0, iH: b - t, totalM: tot}; _scrubAttach(sv, 'eh'); el.querySelector('.k span').textContent = '最低 ' + Math.round(mn) + 'm';
+      el.querySelector('.t b').innerHTML = scr ? (scr.d / 1000).toFixed(1) + 'km 地点・' + Math.round(scr.e) + 'm・坂 ' + _gradeArrow(scr.grade) + Math.abs(Math.round(scr.grade)) + '%' : '高低差';
+      el._rc = [{x: 0, y: 8, w: W, h: H - 8}]; }
+    else if (plain) { sv.innerHTML = _ehFace(_ehNami(W, 9, 7, 2.4), H, W + 3, EH_EV.lay[2]) + _ehFace(_ehNami(W, 32, 8, 3.3).map(p => [p[0], p[1] + 10]), H, W + 3, EH_EV.kami); el._rc = [{x: 0, y: 4, w: W, h: H - 4}]; }
+    else { y = _ehYama({W, H, x0: 26, x1: W - 26, top: EH_EV.tag, base: EH_EV.tag + A, foot: H - 8, D, E: Z.elevs, mk, tag: !lg, wave: 32, here}); sv.innerHTML = y.s; el._rc = y.rc.concat({x: 0, y: EH_EV.tag + A * .6, w: W, h: H - EH_EV.tag - A * .6}, {x: y.pk - W * .16, y: EH_EV.tag, w: W * .32, h: A}); }
+    if (ok && !gd && !big) { el.dataset.m = 'elev'; el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', '高低差。最高 ' + Math.round(Math.max(...Z.elevs)) + 'm、最低 ' + Math.round(Math.min(...Z.elevs)) + 'm。大きく開く'); } else { delete el.dataset.m; ['role', 'tabindex', 'aria-label'].forEach(a => el.removeAttribute(a)); if (big) { el.setAttribute('role', 'group'); el.setAttribute('aria-label', '高低差'); } }
+  }
+  return H - 2 - (big ? 0 : plain ? 4 : EH_EV.tag);
+}
+function _ehCvSync(){   // 表紙の札（はじめて開いたマップ）の上の山
+  const sh = document.querySelector('#nvm .nvmsh'); if (!sh) return; let el = sh.querySelector(':scope>.ehev'); const on = _nvmPage === 'cover' && _ehOn() && !_nvLandNow() && matchMedia(NVM_PHONE_MQ).matches; sh.classList.toggle('ehcv', on); document.getElementById('nvm').classList.toggle('ehcv', on); _ehStrip();
+  if (!on) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.className = 'ehev'; el.innerHTML = '<svg></svg>'; sh.appendChild(el); }
+  const ok = _lastRouteCoords && _lastRouteCoords.length > 1 && _nvmEvSt() === 'ok', Z = ok ? _elevData : null, W = sh.offsetWidth || innerWidth, [A, F] = _ehH(1), H = ok ? EH_EV.tag + A + F + 8 : 26, D = Z && (Z._dists || (Z._dists = _calcElevDists(Z.pts)));
+  el.style.height = H + 'px'; const sv = el.firstChild; sv.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  const y = ok && _ehYama({W, H, x0: 26, x1: W - 26, top: EH_EV.tag, base: EH_EV.tag + A, foot: H - 8, D, E: Z.elevs, mk: _ehMarks(D[D.length - 1] || 1), tag: 1, wave: 32}); el._rc = y ? y.rc.concat({x: 0, y: EH_EV.tag + A * .6, w: W, h: H}, {x: y.pk - W * .16, y: EH_EV.tag, w: W * .32, h: A}) : [{x: 0, y: 4, w: W, h: H}];
+  sv.innerHTML = y ? y.s : _ehFace(_ehNami(W, 9, 7, 2.4), H, W + 3, EH_EV.lay[2]) + _ehFace(_ehNami(W, 32, 8, 3.3).map(p => [p[0], p[1] + 10]), H, W + 3, EH_EV.kami);
+  if (ok) { el.dataset.m = 'evcv'; el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', '高低差を大きく開く'); } else { delete el.dataset.m; ['role', 'tabindex', 'aria-label'].forEach(a => el.removeAttribute(a)); }
+}
+let _ehReT = 0; function _ehRe(){ clearTimeout(_ehReT); _ehReT = setTimeout(() => { if (_ehOn()) { _ehK = ''; _ehPlace(); } }, EH_PUT.back); }   // 地図をずらしたら、名札の場所を決め直す
+let _ehSh = null;   // 開いた高低差・表紙の札のために、地図を上へずらしたあと {c: ずらした後の中心, z, o: 元の中心}
+function _ehSee(){   // 表紙の札や開いた高低差の下に歩く道が隠れるときは、見える所まで地図を上へずらす。閉じたら、地図を動かしていなければ元へ戻す
+  if (!leafMap || !leafMap._loaded) return; const S = _ehSh; _ehSh = null;
+  if (S && leafMap.getZoom() === S.z && leafMap.latLngToContainerPoint(S.c).distanceTo(leafMap.getSize().divideBy(2)) < 2) { leafMap.setView(S.o, S.z, {animate: false}); _ehRe(); }
+  const sh = document.querySelector('#nvm .nvmsh'), cv = _nvmPage === 'cover' && sh.classList.contains('ehcv'), big = document.body.classList.contains('ehbig') && _ehEvEl && _ehEvEl.parentNode; if (!cv && !big || _rotOn || !_lastRouteCoords || _lastRouteCoords.length < 2) return;
+  const el = cv ? sh.querySelector(':scope>.ehev') : _ehEvEl, low = (cv ? sh : el.parentNode).offsetTop - el.offsetHeight + (cv ? 4 : 12) - leafMap.getContainer().getBoundingClientRect().top, sat = parseFloat(getComputedStyle(document.body).getPropertyValue('--sat0')) || 0, Y = _lastRouteCoords.map(c => leafMap.latLngToContainerPoint([c[0], c[1]]).y), lo = Math.max(...Y), hi = Math.min(...Y);
+  const y = Math.round(Math.min(lo + 58 - low, hi - 76 - sat)), o = leafMap.getCenter(); if (!(y > 3)) return; leafMap.panBy([0, y], {animate: false}); _ehRe(); _ehSh = {c: leafMap.getCenter(), z: leafMap.getZoom(), o};
+}
+function _ehBand(svg, W, H, big, D, E, tot, mn, mx, key, row){   // PC・横向き・1区間の札・情報の窓の図を、同じ紙の山で描く（_nvmBand の絵地図版）
+  const V = EH_EV, tag = big && H >= 125, PL = 34, PR = 12, foot = big ? H - 17 : H, base = foot - (big ? 30 : 20), top = tag ? V.tag + 2 : 8, x0 = PL + 12, x1 = W - PR, k = key || 'band', p = _scrub && _elevPointAt(_scrub.d), f = (x, y, a, s) => '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + a + '" font-size="10.5" font-weight="700" fill="' + V.sub + '">' + s + '</text>';
+  _elevLayout[k] = {W, H, PL: x0, PT: top, iW: x1 - x0, iH: base - top, totalM: tot}; _scrubAttach(svg, k); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  const y = _ehYama({W, H, x0, x1, xa: PL, xb: W, top, base, foot: foot + (big ? 0 : 1), soft: .45, D, E, mk: _ehMarks(tot), tag, here: _elevHerePoint(D, E, tot), scr: p});
+  const id = 'ehb' + k; let s = '<clipPath id="' + id + '"><rect x="' + PL + '" y="-6" width="' + (W - PL) + '" height="' + (foot + 6) + '" rx="5"/></clipPath>';
+  if (big) { const g = _nvmNiceGrid(mn, mx, 3).g.filter(e => e >= mn && e <= mx && y.Y(e) < base + 5), xt = _nvmXt(tot / 1000, x1 - x0, 10.5); s += g.map(e => '<path d="M' + PL + ' ' + y.Y(e).toFixed(1) + 'H' + W + '" stroke="' + V.grid + '" stroke-width="1.2"/>' + f(PL - 5, y.Y(e) + 3.6, 'end', e)).join('') + '<g clip-path="url(#' + id + ')">' + y.s + '</g>' + xt.map((q, i) => i === xt.length - 1 ? f(W - 2, H - 3, 'end', q + 'km') : f(y.X(q * 1000), H - 3, 'middle', q)).join(''); }
+  else s += f(PL - 5, y.Y(mx) + 4, 'end', Math.round(mx)) + (base - y.Y(mx) > 11 ? f(PL - 5, base + 4, 'end', Math.round(mn)) : '') + '<g clip-path="url(#' + id + ')">' + y.s + '</g>';
+  svg.innerHTML = s; row = row || document.getElementById('mobileElevStatsRow');
+  if (row) row.innerHTML = big ? '<p class="nvmevleg"><i style="background:' + V.line[1] + '"></i>やや急 4%〜<i style="background:' + V.line[2] + '"></i>急 8%〜<span>最高 ' + Math.round(mx) + 'm・最低 ' + Math.round(mn) + 'm</span></p>' : '';
+}
+function _ehStrip(){   // 見る画面の右のボタンを、1枚の紙の上に並べる（縦のスマホ）
+  const m = document.getElementById('nvm'); if (!m) return; const B = document.body.classList, on = _ehOn() && B.contains('nvmap') && !B.contains('ehwk') && !_nvLandNow() && matchMedia(NVM_PHONE_MQ).matches; let st = m.querySelector('.ehst'); B.toggle('ehst1', on);
+  if (!on) { if (st) st.remove(); return; } if (!st) { st = document.createElement('i'); st.className = 'ehst'; m.insertBefore(st, m.firstChild.nextSibling); }
+  let n = 0; ['set', 'rec', 'pts', 'look', 'rot'].forEach(k => { const b = m.querySelector('.nvm-' + k); if (!b || getComputedStyle(b).display === 'none') return; const v = String(n++); if (b.style.getPropertyValue('--i') !== v) b.style.setProperty('--i', v); }); if (st.style.getPropertyValue('--n') !== String(n)) st.style.setProperty('--n', n);
+}
+function _ehPaper(){   // 紙の形・ふち・ざらつきを CSS の変数に（_ehBuild から1回）
+  const wv = c => { const f = (P, k) => _ehFace(P, 18, 393, k), s = '<svg xmlns="http://www.w3.org/2000/svg" width="390" height="18" viewBox="0 0 390 18" preserveAspectRatio="none">' + f(_ehNami(390, 32, 9, 2.2), c) + '</svg>'; return 'url("data:image/svg+xml,' + encodeURIComponent(s) + '")'; };
+  try { const c = document.createElement('canvas'); c.width = c.height = 384; const g = c.getContext('2d'); _ehGrain(g, 384); c.toBlob(b => { if (b) document.documentElement.style.setProperty('--kg', 'url("' + URL.createObjectURL(b) + '")'); }); } catch(_) {}
+  return 'body.eh{--c1:' + _ehCut(31, 13, 1.5) + ';--c2:' + _ehCut(77, 13, 1.5) + ';--c3:' + _ehCut(52, 13, 1.5) + ';--c4:' + _ehCut(12, 10, 1.6) + ';--c5:' + _ehCut(94, 10, 1.6) + ';--c6:' + _ehCut(63, 7, .9) + ';--wv:' + wv('#FFF9E6') + ';--wt:' + wv('#F6EDCB') + '}';
+}
 function _elevPointAt(d){
   if (!_elevData || !_elevData.pts || _elevData.pts.length < 2) return null;
   const {pts, elevs} = _elevData; const dists = _elevData._dists || (_elevData._dists = _calcElevDists(pts)); const total = dists[dists.length-1] || 1;
@@ -15476,7 +15682,7 @@ function _ehBuild(){
     P.forEach(q => { const v = r.style.getPropertyValue(q); if (!v) return; let n = _ehValue(v, q === 'box-shadow'); if (/^background/.test(q)) n = (n || v).replace(/#FFFFFF\b|#fff\b|rgb\(255, 255, 255\)/gi, '#FFF9E6'); if (n && n !== v) d.push(q + ':' + n + (r.style.getPropertyPriority(q) ? ' !important' : '')); });
     if (d.length) out.push((wrap ? wrap + '{' : '') + sel + '{' + d.join(';') + '}' + (wrap ? '}' : '')); } };
   [...document.styleSheets].forEach(ss => { const n = ss.ownerNode; if (!n || n.tagName !== 'STYLE' || n.id === 'ehCss' || n.id === 'ehAuto') return; try { walk(ss.cssRules, ''); } catch(_) {} });
-  const el = document.createElement('style'); el.id = 'ehAuto'; el.textContent = out.join('\n') + '\nbody.eh .me-man{background-image:url("' + _ehUrl('@1') + '")}'; const base = document.getElementById('ehCss'); document.head.appendChild(el); if (base) document.head.appendChild(base);   // 手書き（ehCss）は、いつも後ろ
+  const el = document.createElement('style'); el.id = 'ehAuto'; el.textContent = out.join('\n') + _ehPaper() + '\nbody.eh .me-man{background-image:url("' + _ehUrl('@1') + '")}'; const base = document.getElementById('ehCss'); document.head.appendChild(el); if (base) document.head.appendChild(base);   // 手書き（ehCss）は、いつも後ろ
 }
 function _ehc(c){ return _ehOn() ? _ehHex(c) || c : c; }   // JS で直接書いた色を絵地図の色に
 function _fdApply(){ const on = _dmMarks(), eh = _ehOn(); if (on) _fdBuild(); if (eh) _ehBuild(); document.body.classList.toggle('fd', on); document.body.classList.toggle('eh', eh); if (eh) document.body.classList.add('ehc'); }
@@ -15549,7 +15755,7 @@ function _scrubTo(d){
     _scrubMk.setStyle({fillColor: _gradeCol(_gradeClass(p.grade))});
   }
   const st = document.getElementById('mobileElevStats'); if (st) st.innerHTML = `${(p.d/1000).toFixed(1)}km・${Math.round(p.e)}m・${_gradeArrow(p.grade)}${Math.abs(Math.round(p.grade))}%`;
-  _drawElevBand(); if (NEW_UI && _nvmPage === 'info') _nvmScrubSee(at);   // v356
+  _drawElevBand(); if (NEW_UI && _nvmPage === 'info') _nvmScrubSee(at); else _ehScrubSee(at);   // v356
   const panel = document.getElementById('elevDetailPanel'); if (panel && _elevData && getComputedStyle(panel).display !== 'none') _drawElevChart(_elevData.pts, _elevData.elevs);
 }
 function _scrubClear(){
@@ -15603,7 +15809,7 @@ function _drawElevHere() {
 }
 function _drawElevBand() {
   if (NEW_UI) setTimeout(_nvmElevHead, 0);
-  if (NEW_UI) _nvmInfoEv();   // v356
+  if (NEW_UI) { _nvmInfoEv(); _ehEvSync(); if (_nvmPage === 'cover') { _ehCvSync(); _ehSee(); } }   // v356・v370
   const svg = document.getElementById('mobileElevSvg');
   _elevMsgSync();
   if (!svg || !_elevData) return;
@@ -15730,6 +15936,7 @@ function _nvmMkXs(xs, L, R, r){
   return out;
 }
 function _nvmBand(svg, W, H, big, dists, elevs, tot, mn, mx, key, row){   // v356：key・row＝情報の窓の図（図の名前と、下の1行を書く所）
+  if (_ehOn()) { _ehBand(svg, W, H, big, dists, elevs, tot, mn, mx, key, row); return; }   // v370
   const E = NVM_EV;
   let o;
   if (big) { const ng = _nvmNiceGrid(mn, mx, 3);
@@ -15738,9 +15945,6 @@ function _nvmBand(svg, W, H, big, dists, elevs, tot, mn, mx, key, row){   // v35
   const {PL, PT, PB, PR} = o, iW = W - PL - PR, iH = H - PT - PB, lo = o.lo, hi = o.hi;
   const X = v => PL + v / tot * iW, Y = e => PT + iH - (e - lo) / ((hi - lo) || 1) * iH;
   key = key || 'band'; _elevLayout[key] = {W, H, PL, PT, iW, iH, totalM: tot}; _scrubAttach(svg, key);
-  const eAt = x => { let i = 1; while (i < dists.length - 1 && dists[i] < x) i++; const a = dists[i - 1], b = dists[i]; return elevs[i - 1] + (elevs[i] - elevs[i - 1]) * ((x - a) / ((b - a) || 1)); };
-  const gAt = x => { const a = Math.max(0, x - 75), b = Math.min(tot, x + 75); return b > a ? (eAt(b) - eAt(a)) / (b - a) * 100 : 0; };
-  const cls = i => { const g = Math.abs(gAt((dists[i - 1] + dists[i]) / 2)); return g >= 8 ? 'steep' : g >= 4 ? 'mid' : 'flat'; };
   const pts = dists.map((x, i) => [+X(x).toFixed(1), +Y(elevs[i]).toFixed(1)]);
   const F = 'font-family="Hiragino Sans,Hiragino Kaku Gothic ProN,Noto Sans JP,sans-serif"';
   let s = '';
@@ -15748,8 +15952,7 @@ function _nvmBand(svg, W, H, big, dists, elevs, tot, mn, mx, key, row){   // v35
     if (big) s += '<line x1="' + PL + '" y1="' + y + '" x2="' + (PL + iW) + '" y2="' + y + '" stroke="' + E.grid + '" stroke-width="1"/>';
     s += '<text x="' + (PL - 5) + '" y="' + Math.min(+y + 3.6, H - 1).toFixed(1) + '" text-anchor="end" font-size="' + o.fs + '" font-weight="700" fill="' + E.sub + '" ' + F + '>' + g + '</text>'; }
   s += '<path d="M' + pts[0][0] + ',' + (PT + iH) + ' L' + pts.map(p => p.join(',')).join(' L') + ' L' + pts[pts.length - 1][0] + ',' + (PT + iH) + ' Z" fill="' + E.area + '"/>';
-  const runs = [];
-  for (let i = 1; i < pts.length;) { const c = cls(i); let j = i; while (j + 1 < pts.length && cls(j + 1) === c) j++; runs.push([c, i, j]); i = j + 1; }
+  const runs = _evRuns(dists, elevs, tot);
   for (const [c, i, j] of runs) if (c === 'steep') { const q = pts.slice(i - 1, j + 1);   // v332：急な所は下の面も薄い赤に（依頼者「目立つ赤」）
     s += '<path class="nvm-steep" d="M' + q[0][0] + ',' + (PT + iH) + ' L' + q.map(p => p.join(',')).join(' L') + ' L' + q[q.length - 1][0] + ',' + (PT + iH) + ' Z" fill="' + E.steepArea + '"/>'; }
   for (const c0 of ['flat', 'mid', 'steep']) for (const [c, i, j] of runs) if (c === c0)   // 急を最後に描いて、上に重ねる
@@ -15988,6 +16191,7 @@ function _fitCourseToScreen(data){
     _lkFitZ(fb, land ? 154 : L0 + R0, land ? bh + 40 : T0 + nvp + 22);   // v353
     leafMap.fitBounds(fb, Object.assign({maxZoom:17, animate:false}, land ? {paddingTopLeft: [24, 22], paddingBottomRight: [130, bh + 18]} : nvp ? {paddingTopLeft: [L0, T0], paddingBottomRight: [R0, nvp + 22]} : {padding:[40,40]})); // コース全体を画面に収める
     _lkSync(); if (viewMode && (nvp || land)) _lkNudge();               // v353
+    setTimeout(_ehSee, 0);   // v370：表紙の札・開いた高低差の下に道が隠れないように
     _setAnchor(ctr.lat, ctr.lng, true);                                 // 5kmパン範囲はコース中心基準
   } else if(pts.length===1){
     _resetBounds(); leafMap.setView(pts[0], 16, {animate:false});
@@ -16415,7 +16619,7 @@ function _ehEntry(p, op){   // v370：絵地図の入口（案3）。上の白�
     + '<div class="nvh nvhe"><div class="ehtop"' + (p ? ' role="button" tabindex="0"' + op : '') + '><small>フットパスマップメーカー' + (APP_CHANNEL === 'beta' ? '<em>試し版</em>' : '') + '<em class="nvver">' + APP_VERSION + '</em></small>'
     + (p ? '<b>' + _nvNm(p.c.name || '（名前なし）') + '</b><span class="s">' + (lab ? '<span>' + lab + '</span>' : '') + sub.map(x => '<span>' + escHtml(x) + '</span>').join('') + '</span>' : '<b>歩く道を<wbr>地図にしよう</b>') + '</div>'
     + '<button type="button" class="nvt" data-go="set">' + _nvI('gear', 24) + '<span>設定</span></button></div>'
-    + '<span class="nvensrc">地図：国土地理院</span><div class="nvens"><i class="ehhill" aria-hidden="true"><svg viewBox="0 0 390 84" preserveAspectRatio="none"><path d="M0 46C60 8 120 6 190 24C270 44 330 42 390 14V85H0z" fill="#3F7C58"/><path d="M0 74C80 44 150 48 220 62C290 76 350 64 390 44V85H0z" fill="#2F6349"/></svg><img alt="" src="' + _ehUrl('@1') + '"><img alt="" src="' + _ehUrl('@2') + '"></i>' + _nvNotices()
+    + '<span class="nvensrc">地図：国土地理院</span><div class="nvens"><i class="ehhill" aria-hidden="true"><svg></svg><img alt="" src="' + _ehUrl('@1') + '"><img alt="" src="' + _ehUrl('@2') + '"></i>' + _nvNotices()
     + (go ? '<button type="button" class="ehgo"' + op + '>' + _nvI(go[0], 26) + '<b>' + go[1] + '</b></button>' : '')
     + '<div class="nven2">' + big('view', '<img alt="" src="' + _ehUrl('view') + '">', 'マップを見る') + big('make', EH_MAP_ILL, 'マップを作る') + '</div>'
     + (_a2Can() ? '<button type="button" class="nvfab" data-act="a2hs"><img src="' + _dataUrl('apple-touch-icon.png') + '" alt=""><b>ホーム画面に追加しませんか？</b>' + _nvChev() + '</button>' : '') + '</div></div>';
@@ -16476,18 +16680,18 @@ function _ehArt(c, q0, L, body, u, XY, w, h, box, st, g){   // v370：絵地図�
   const D = []; S.forEach(s => { if (!D.some(o => Math.abs(o.x - s.x) < (o.r.w + s.r.w) * .42 && Math.abs(o.y - s.y) < R * 1.7)) D.push(s); });   // ほとんど同じ所の番号は、先の1つだけ
   let acc = 40, run = 0; const ch = []; for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); run += d; if (run < acc || d < 3) continue; const q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d, s = 2.9 * u; if (D.some(o => Math.hypot(o.x - q[0], o.y - q[1]) < R * 2) || ch.some(o => Math.hypot(o[0] - q[0], o[1] - q[1]) < 26)) continue; ch.push(q); acc = run + 62; body += '<path d="M' + (q[0] - ux * s - uy * s).toFixed(1) + ' ' + (q[1] - uy * s + ux * s).toFixed(1) + 'L' + (q[0] + ux * s * .5).toFixed(1) + ' ' + (q[1] + uy * s * .5).toFixed(1) + 'L' + (q[0] - ux * s + uy * s).toFixed(1) + ' ' + (q[1] - uy * s - ux * s).toFixed(1) + '" fill="none" stroke="#fff" stroke-width="' + (1.9 * u).toFixed(1) + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
   D.slice().reverse().forEach(s => { body += '<rect x="' + (s.r.x - 1.6).toFixed(1) + '" y="' + (s.r.y - 1.6).toFixed(1) + '" width="' + (s.r.w + 3.2).toFixed(1) + '" height="' + (R * 2 + 3.2).toFixed(1) + '" rx="' + (R + 1.6) + '" fill="#fff"/><rect x="' + s.r.x.toFixed(1) + '" y="' + s.r.y.toFixed(1) + '" width="' + s.r.w.toFixed(1) + '" height="' + R * 2 + '" rx="' + R + '" fill="#23463C"/><text x="' + s.x.toFixed(1) + '" y="' + (s.y + 4.1 * K).toFixed(1) + '" text-anchor="middle" font-size="' + (11.5 * K).toFixed(1) + '" font-weight="700" fill="#fff">' + s.t + '</text>'; });
-  const it = _ehFit(D, {K, P: Math.round(54 * K * (D.length > 14 || (box[4] && box[4] - box[1] < 300) ? .8 : 1)), line: L, names: [], uw: 3, ui: box[5] ? [box[5]] : [], view: {x: 6, y: box[1] - 14, w: w - Math.max(0, box[2] - box[0]) - 12, h: (box[4] || h - box[3] + 30) - box[1] + 14}});
+  const it = _ehFit(D, {K, P: Math.round(54 * K * (D.length > 14 || (box[4] && box[4] - box[1] < 300) ? .8 : 1)), line: L, names: [], uw: 3, ui: box[5] || [], view: {x: 6, y: box[1] - 14, w: w - Math.max(0, box[2] - box[0]) - 12, h: (box[4] || h - box[3] + 30) - box[1] + 14}});
   return _nvArtOut(st, body, w, h, g, '<span class="eharts">' + it.filter(a => a.now).sort((a, b) => a.now.T - b.now.T).map(a => _ehHtml(a, 0, 0)).join('') + '</span>');
 }
 function _nvEntryMap(){   // 下の窓（横向きと PC は右の窓）と上の字を測り、残った所にコースが収まるように地図を敷く
   const en = document.querySelector('#nvEntry.on .nven'), m = en && en.querySelector('.nvenm'); if (!m || !en.offsetWidth) return;
   const a = en.getBoundingClientRect(), s = en.querySelector('.nvens').getBoundingClientRect(), hd = en.querySelector('.nvh').getBoundingClientRect();
   const w = Math.round(a.width), side = s.left - a.left > w * .35, flo = side || a.bottom - s.bottom > 4, h = Math.round(flo ? a.height : s.top - a.top + ENTRY_MAP.under);
-  const x1 = side ? s.left - a.left : w, y0 = hd.bottom - a.top, hl = !side && en.querySelector('.ehhill'), y1 = side ? a.height - (en.classList.contains('ehon') ? 22 : 0) : s.top - a.top - (hl ? hl.offsetHeight * .8 : 0), mx = Math.max(26, Math.min(96, x1 * .14)), my = Math.max(16, Math.min(72, (y1 - y0) * .08));
+  const x1 = side ? s.left - a.left : w, y0 = hd.bottom - a.top, hl = !side && _ehHill(en, (_nvEntryPick() || {}).c), y1 = side ? a.height - (en.classList.contains('ehon') ? 22 : 0) : s.top - a.top - (hl ? hl.h * .8 : 0), mx = Math.max(26, Math.min(96, x1 * .14)), my = Math.max(16, Math.min(72, (y1 - y0) * .08));
   const key = [w, h, Math.round(x1), Math.round(y0), Math.round(y1)].join(); if (m.dataset.k === key) return;
   m.dataset.k = key; m.style.height = h + 'px'; en.style.setProperty('--srcb', Math.round(a.height - (flo ? a.height : s.top - a.top)) + 'px');
-  { const p = _nvEntryPick(); const q = hl && hl.offsetHeight ? [...hl.querySelectorAll('img')].map(i => i.getBoundingClientRect()) : [], tp = q.length ? s.top - a.top - hl.offsetHeight * .84 : 0;
-    m.innerHTML = _nvArt(p && p.c, w, h, [mx, y0 + my, w - x1 + mx, h - y1 + my, tp, q.length ? {x: Math.min(...q.map(b => b.left)) - a.left - 4, y: Math.min(...q.map(b => b.top)) - a.top - 4, w: Math.max(...q.map(b => b.right)) - Math.min(...q.map(b => b.left)) + 8, h: 90} : null]); }   // v370：丘の上の端と、歩く2人の所には名札を置かない
+  { const p = _nvEntryPick(); const t0 = s.top - a.top - (hl ? hl.H - 2 : 0), tp = hl ? s.top - a.top - hl.h * .62 : 0;
+    m.innerHTML = _nvArt(p && p.c, w, h, [mx, y0 + my, w - x1 + mx, h - y1 + my, tp, hl ? hl.rc.map(b => ({x: b.x - 4, y: b.y + t0 - 4, w: b.w + 8, h: b.h + 8})) : null]); }   // v370：山の上の端・頂上の札・歩く2人の所には名札を置かない
   _nvThFill(m.querySelector('canvas')).catch(() => {});
 }
 /* ── 設定 ── */
@@ -17732,6 +17936,7 @@ function _nvmLayout(){
   const b = document.getElementById('mobileElevBand'), nx = document.querySelector(ed ? _nvpcOn() ? '#nvm .nvetb' : '#nvm .nvewin' : '#nvm .nvmnx');   // v358：スマホの作る画面は下の窓
   const bandOn = !!b && getComputedStyle(b).display !== 'none'; if (bandOn) _nvmSumFit();
   if (ed) _nveWin();
+  const yh = _ehEvSync(); _ehStrip();   // v370：窓の上の紙の山・右のボタンの紙
   if (bandOn) { const g = document.getElementById('mobileElevSvg'), v = g && g.viewBox.baseVal; if (v && v.width && g.clientWidth >= 40 && g.clientHeight >= 20 && (Math.abs(v.width - g.clientWidth) > 1 || Math.abs(v.height - g.clientHeight) > 1)) _drawElevHere(); }   // v346：帯の大きさが変わったとき（横向きで次のスポット・道具が横に並ぶ・ひらく）に描き直す（図の字が伸びたままにしない）
   _lkShort(bandOn ? b.offsetHeight : 0);
   const nxOn = ed || document.body.classList.contains('nvnext') && !document.body.classList.contains('nvwin'), lb = document.querySelector(document.body.classList.contains('lkcard') ? '#nvm .lkc' : document.body.classList.contains('lklist') ? '#nvm .lkl' : '#nvm .none'), lh = lb ? lb.offsetHeight : 0, wh = document.body.classList.contains('nvwin') ? document.querySelector('#nvm .nvmwin').offsetHeight : 0;   // v353：1区間の札・名前の一覧。v356：下の窓
@@ -17741,7 +17946,7 @@ function _nvmLayout(){
   document.body.style.setProperty('--nvbh', bh + 'px');
   const nh = (nxOn && nx) ? nx.offsetHeight : 0;
   document.body.style.setProperty('--nvnh', (land ? 0 : nh) + 'px');
-  document.body.style.setProperty('--nvp', (land ? Math.max(bh, nh, lh, wh) : bh + nh + lh + wh) + 'px');
+  document.body.style.setProperty('--nvp', (land ? Math.max(bh, nh, lh, wh) : bh + nh + lh + wh + yh) + 'px');
   _lkSync();   // v353
 }
 /* v356：見る画面の下の窓（方向1「地図と下の窓」）。名前・距離と時間・スタンプの数・高低差の線・「歩きはじめる」。押すか上へ引くと、マップの情報の窓になる。
@@ -17754,18 +17959,19 @@ function _nvmEvSt(){ return _elevData && _elevData.pts && _elevData.pts.length >
 function _nvmEvMsg(st){ return st === 'ng' ? '<p class="nvmevm"><span>高低差を読み込めませんでした</span><button type="button" data-m="evre">もう一度</button></p>' : st === 'wait' ? '<p class="nvmevm"><span>高低差を読み込んでいます…</span></p>' : ''; }
 function _nvmWin(){
   const el = document.querySelector('#nvm .nvmwin'), c = document.body.classList; if (!el) return;
-  const on = _nvmWinOn(), gd = on && c.contains('nvnext') && _gdNow, vc = on ? visitCount() : {done: 0, total: 0}; c.toggle('nvwin', on); c.toggle('nvwgo', on && (vc.total > 0 || !!gd)); el.classList.toggle('gd', !!gd); if (on && _elevExpanded) _setElevExpanded(false);   // ひらいたまま案内をやめたとき
+  const on = _nvmWinOn(), gd = on && c.contains('nvnext') && _gdNow, vc = on ? visitCount() : {done: 0, total: 0}; c.toggle('nvwin', on); c.toggle('nvwgo', on && (vc.total > 0 || !!gd)); el.classList.toggle('gd', !!gd); if (on && _elevExpanded && (gd || !_ehEvHost())) _setElevExpanded(false);   // ひらいたまま案内をやめたとき
  
-  if (!on) { _nvmWinK = ''; c.remove('ehwk'); return; }
+  if (!on) { _nvmWinK = ''; c.remove('ehwk'); _ehEvSync(); return; }
   const wk = !!gd && _ehOn() && !_nvLandNow(); c.toggle('ehwk', wk); el.classList.toggle('wk', wk);   // v370
-  if (gd) { (wk ? _ehWalk : _nvmWinGd)(el, gd); return; }
-  const name = courseInfo.name || '名前のないマップ', A = _nvmWinSum(), st = _lastRouteCoords && _lastRouteCoords.length > 1 ? _nvmEvSt() : '', key = JSON.stringify([name, A, vc, st]);
+  if (gd) { (wk ? _ehWalk : _nvmWinGd)(el, gd); _ehEvSync(); return; }
+  const name = courseInfo.name || '名前のないマップ', A = _nvmWinSum(), st = _lastRouteCoords && _lastRouteCoords.length > 1 ? _nvmEvSt() : '', yh = st === 'ok' && !!_ehEvHost(), key = JSON.stringify([name, A, vc, st, yh, yh && _elevExpanded]);   // v370：yh＝高低差は窓の上の紙の山に
   if (key !== _nvmWinK) {
     _nvmWinK = key;
-    el.innerHTML = '<i class="nvgrab"></i><button type="button" class="hd" data-m="info" aria-label="' + escHtml(name) + '。マップの情報を開く"><b>' + _nvNm(name) + '</b></button><p class="mt"></p>' + (vc.total ? _nvmStampChip(vc) : '')
-      + (st === 'ok' ? '<svg class="ev" role="img" aria-label="高低差"></svg>' : _nvmEvMsg(st)) + (vc.total ? '<button type="button" class="nvmb prim go" data-act="walk">' + _nvI('walk', 22) + '歩きはじめる</button>' : '');
+    el.innerHTML = '<i class="nvgrab"></i><button type="button" class="hd" data-m="info" aria-label="' + escHtml(name) + '。マップの情報を開く"><b>' + _nvNm(name) + '</b></button><p class="mt"' + (yh ? ' data-m="elev" role="button" tabindex="0" aria-expanded="' + _elevExpanded + '" aria-label="高低差を' + (_elevExpanded ? '閉じる' : '開く') + '"' : '') + '></p>' + (vc.total ? _nvmStampChip(vc) : '')
+      + (yh || st === 'wait' && _ehEvHost() ? '' : st === 'ok' ? '<svg class="ev" role="img" aria-label="高低差"></svg>' : _nvmEvMsg(st)) + (vc.total ? '<button type="button" class="nvmb prim go" data-act="walk">' + _nvI('walk', 22) + '歩きはじめる</button>' : '');
     el._a = A; el._w = 0;
   }
+  _ehEvSync();   // v370：中身を組み直すと外れるので、付け直す
   if (!el.offsetWidth) return;
   if (el._w !== el.offsetWidth) { el._w = el.offsetWidth; _nvmWinFit(el); }
   _nvmWinEv(el.querySelector('svg.ev'));
@@ -17820,15 +18026,16 @@ function _nvmWinFit(el){   // 名前は、1行に入るまで縮め、下限で�
   const b = el.querySelector('.hd b'), m = el.querySelector('.mt'), f = matchMedia(NVM_LAND_MQ).matches ? NVM_WIN.lfs : NVM_WIN.fs; b.className = 'one';
   let z = f[0]; for (; z >= f[1]; z -= .5) { b.style.fontSize = z + 'px'; if (!_nvWide(b)) break; }
   if (z < f[1]) { b.className = 'two'; b.style.fontSize = ''; }
-  for (let n = el._a.length; n > 0; n--) { m.innerHTML = el._a.slice(0, n).map(escHtml).join('<i>・</i>'); if (!_nvWide(m)) break; }
+  for (let n = el._a.length; n > 0; n--) { m.innerHTML = el._a.slice(0, n).map(escHtml).join('<i>・</i>') + (m.dataset.m ? _nvI(_elevExpanded ? 'cd' : 'cu', 15) : ''); if (!_nvWide(m)) break; }
 }
 function _nvmWinEv(svg){   // 簡単な高低差：線は1色、番号なし。ならした高さの幅（標高 ◯〜◯m）を、線の空いている側に添える
-  if (!svg || !svg.clientWidth || !_elevData) return; const bg = _ehOn() ? '#FFFFFF' : '#F7EEDC', W = svg.clientWidth, H = svg.clientHeight || 44, {pts, elevs} = _elevData, D = _calcElevDists(pts), tot = D[D.length - 1] || 1, mn = Math.min(...elevs), mx = Math.max(...elevs), hp = _elevHerePoint(D, elevs, tot), gp = _gdParts(), gd = !!svg.closest('.gd');
+  if (!svg || !svg.clientWidth || !_elevData) return; const bg = _ehOn() ? '#FFF9E6' : '#F7EEDC', W = svg.clientWidth, H = svg.clientHeight || 44, {pts, elevs} = _elevData, D = _calcElevDists(pts), tot = D[D.length - 1] || 1, mn = Math.min(...elevs), mx = Math.max(...elevs), hp = _elevHerePoint(D, elevs, tot), gp = _gdParts(), gd = !!svg.closest('.gd');
   const key = [bg, W, H, tot, mn, mx, elevs.length, hp ? Math.round(hp.d / 5) : '', gd, gp ? gp.done.map(x => x.map(Math.round)).join() : ''].join(); if (svg._k === key) return; svg._k = key;
   const t = '標高 ' + Math.round(mn) + '〜' + Math.round(mx) + 'm', tw = t.length * 8.6, R = 5, X = d => R + d / tot * (W - R * 2), sp = Math.max(NVM_WIN.evMin, mx - mn);
   let pt = 7, P, side = 'l';
   const mk = () => { P = D.map((d, i) => [X(d), H - 6 - (elevs[i] - mn) / sp * (H - 6 - pt)]); }, hit = (a, b) => P.some(p => p[0] >= a && p[0] <= b && p[1] < 19); mk();
   if (!gd && hit(0, tw + 8)) { if (!hit(W - tw - 8, W)) side = 'r'; else { pt = 21; mk(); } }
+  if (_ehOn() && !gd) { svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('aria-label', '高低差。' + t); svg.innerHTML = '<clipPath id="ehwe"><rect width="' + W + '" height="' + H + '" rx="4"/></clipPath><g clip-path="url(#ehwe)">' + _ehYama({W, H, x0: 7, x1: W - 7, top: pt, base: H - 10, foot: H - 2, soft: .45, D, E: elevs, mk: [], here: hp}).s + '</g><text x="' + (side === 'l' ? 0 : W) + '" y="12" text-anchor="' + (side === 'l' ? 'start' : 'end') + '" font-size="12" font-weight="700" fill="' + EH_EV.sub + '">' + t + '</text>'; return; }   // v370：横向きの小さい図も紙の山に
   const L = P.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)), dot = (p, c, r) => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '" fill="' + c + '" stroke="' + bg + '" stroke-width="2"/>';
   const yAt = d => { let i = 1; while (i < D.length - 1 && D[i] < d) i++; const u = Math.max(0, Math.min(1, (d - D[i - 1]) / (D[i] - D[i - 1] || 1))); return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * u; }, pt2 = d => X(d).toFixed(1) + ',' + yAt(d).toFixed(1), sub = (a, b) => [pt2(a)].concat(L.filter((_, i) => D[i] > a && D[i] < b), [pt2(b)]).join(' ');
   svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('aria-label', '高低差。' + t);
@@ -17860,8 +18067,12 @@ function _nvmInfoEv(){   // 情報の窓の高低差（番号つき。なぞる�
   const st = _nvmEvSt(), ok = st === 'ok'; box.hidden = !st; if (box._st !== st) { box._st = st; box.innerHTML = ok ? '<p class="rd" role="status"></p><svg></svg><div class="lg"></div>' : _nvmEvMsg(st); }
   if (!ok) return;
   const {pts, elevs} = _elevData, D = _calcElevDists(pts), svg = box.querySelector('svg'), p = _scrub && _elevPointAt(_scrub.d), mn = Math.min(...elevs), mx = Math.max(...elevs), rd = box.querySelector('.rd');
-  const t = p ? (p.d / 1000).toFixed(1) + 'km 地点・' + Math.round(p.e) + 'm・坂 ' + _gradeArrow(p.grade) + Math.abs(Math.round(p.grade)) + '%' : 'グラフをなぞると、標高が表示されます'; if (rd.textContent !== t) rd.textContent = t; rd.classList.toggle('on', !!p);
+  const t = p ? (p.d / 1000).toFixed(1) + 'km 地点・' + Math.round(p.e) + 'm・坂 ' + _gradeArrow(p.grade) + Math.abs(Math.round(p.grade)) + '%' : 'グラフをなぞると、標高が表示されます'; if (rd._t !== t) { rd._t = t; rd.innerHTML = t; } rd.classList.toggle('on', !!p);
   _nvmBand(svg, Math.round(svg.clientWidth) || 326, Math.round(svg.clientHeight) || 150, true, D, elevs, D[D.length - 1] || 1, mn, mx, 'info', box.querySelector('.lg'));
+}
+function _ehScrubSee(at){   // 開いた高低差をなぞった地点が、図の下に隠れていたら、見える所まで地図を動かす（縦に長いコース・小さい画面）。閉じたら元へ戻す
+  if (!document.body.classList.contains('ehbig') || !_ehEvEl || _rotOn) return; const M = leafMap.getContainer().getBoundingClientRect(), b = _ehEvEl.getBoundingClientRect().top - M.top - 12, t = 84, p = leafMap.latLngToContainerPoint(at); if (b < t + 40 || p.y >= t && p.y <= b && p.x >= 20 && p.x <= M.width - 20) return;
+  const S = _ehSh && leafMap.getZoom() === _ehSh.z ? _ehSh : null, o = S ? S.o : leafMap.getCenter(); leafMap.panBy([p.x < 20 || p.x > M.width - 20 ? p.x - M.width / 2 : 0, p.y - (t + b) / 2], {animate: false}); _ehSh = {c: leafMap.getCenter(), z: leafMap.getZoom(), o}; _ehRe();
 }
 function _nvmScrubSee(at){   // なぞった所の点が、窓の上に残った地図から外れたら、見える所へ動かす
   const sh = document.querySelector('#nvm .nvmsh'); if (!sh || !_nvLandNow() && sh.classList.contains('full') || _nvpcOn()) return;
@@ -18430,7 +18641,7 @@ function _nvmOpen(page){
   if (page === 'info') _nvmAllSp = false;
   sh.setAttribute('aria-label', page === 'cover' ? 'マップの表紙' : page === 'info' ? 'マップの情報' : page === 'rec' ? '記録' : page === 'spot' ? 'スポット' : page === 'pts' ? 'スポットの表示' : page === 'find' ? '見つけたものを記録' : page === 'goal' ? '記念写真' : page === 'guide' ? '道の案内' : '設定');
   m.classList.toggle('shdim', page === 'cover' || page === 'etype'); m.classList.toggle('shlt', page === 'etype');   // v338：種類の窓の間は地図・公開を押させない（仮のスポットが保存されないように）
-  sh.scrollTop = 0; sh.style.transform = '';
+  sh.scrollTop = 0; sh.style.transform = ''; _ehCvSync(); _ehSee();   // v370
   m.classList.add('shon');
   if (page === 'vguide') _fillPhotoImgs(sh);   // v323
 }
@@ -18489,6 +18700,7 @@ function _nvmClose(){
   const et = _nvmPage === 'etype' && !_nveTypeGo; if (_nvmPage === 'etype') _nveTypeId = null;
   _nvmPage = null; m.classList.remove('shon', 'shdim', 'shlt'); if (_scrub) _scrubClear(); _nvmSelSync();
   const sh = m.querySelector('.nvmsh'); if (sh) sh.style.transform = '';
+  if (_ehSh) _ehSee(); _ehStrip();   // v370
   if (_ehUn) { _ehUn = false; setTimeout(() => { if (!_ehOn()) return; if (_nvmPage) { _ehUn = true; return; } _ehK = ''; _ehPlace(); }, EH_PUT.back); }   // v370：窓の間は地図が上へずれている。その間に決めた名札の場所は、地図が戻ってから決め直す
   if (et) _nveTypeEnd(_nveNamed());   // v338：置かずに閉じたら、仮のスポットは消す。v358：名前が入っていれば置く（依頼者 2026-12-12「写真や説明を入れた場合も置け」）
   if (g) { _gEdit = g; const n = document.getElementById('gNote'); if (n) n.value = g.note; saveGuideSheet(); }   // v350：「完了」を押さずに窓を閉じても（下へ引く・Esc・戻る）、書いた案内の文・写真は捨てずに入れる
@@ -18535,6 +18747,7 @@ function _nvmClick(e){
     case 'tool':     _nveTool(v); return;
     case 'ehpk':     _ehPk = _ehPk === v ? null : v; _ehPkSync(); return;   // v370
     case 'epquit':   _nveTypeClose(false); return;   // v358：「やめる」
+    case 'evcv':     _nvmClose(); _setElevExpanded(true); _nvmLayout(); return;   // v370：表紙の札の上の山
     case 'elev':     if (_elevFail && _lastRouteCoords) { _refreshElevChart(false); _setElevExpanded(true); } else _setElevExpanded(!_elevExpanded); _nvmLayout(); return;   // v358
     case 'menu':     if (_nvmPage === 'emenu') _nvmClose(); else _nvmOpen('emenu'); return;   // v315：見本 3-7
     case 'hdraw':    setMode('draw'); return;
