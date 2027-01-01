@@ -697,7 +697,7 @@ def static_checks(src):
     # --- v212: 出した本人だけ消せる／見るだけから編集に戻る／自分の一覧に取り込む ---
     chk('静的', '出した本人だけが「消す」を押せる（控えは写し取りでも消さない）。消した印を残し、写したファイルも仕組みが消す',
         "boxOwn:      'fp_box_own'" in src and 'function _boxOwnAdd' in src and 'function _boxIsMine' in src
-        and 'async function _boxDelete' in src and 'async function _boxDelSet' in src and 'function _libAskDelete' in src
+        and 'async function _boxDelete' in src and 'async function _boxGone' in src and 'function _libAskDelete' in src
         and 'class="lb-del tap"' in src and '_boxIsMine(c) ?' in src)
     chk('静的', '閲覧モードと編集モードは、地図の右のボタンで切り替えられる（上の札は v214 で廃止）',
         'id="mobileModeBtn"' in src and 'toggleViewMode();_syncMobileMenu()' in src)
@@ -766,7 +766,7 @@ def static_checks(src):
         and '_read_json(_url(cfg, \'idx\'))' in _mir
         and "out['ph'] = 'library/box-' + cid + '-photos.json'" in _mir   # v202：写真も一緒に写す
         and 'def _sweep_deleted' in _mir and "'box-' + cid + '-photos.json'" in _mir   # v212：本人が消したものは library からも消す
-        and 'def _fingerprint' in _mir and 'def _course_from_d' in _mir and 'def _known' in _mir
+        and 'def _fingerprint' in _mir and 'def _course_from_d' in _mir and 'def _clash' in _mir
         and '載せません（同じコースを別の人が出しています）' in _mir and "'fp': fp or None" in _mir)   # v220：名義だけ変えた再投稿を止める
     # 写し取りの道具を、にせの箱（通信を差し替え）で実際に動かす
     _mv = {}
@@ -849,13 +849,13 @@ def static_checks(src):
         all(_mv.get(k) for k in ('phAll', 'phLink', 'phBlank', 'backfill', 'noPh', 'retry')), str({k: _mv.get(k) for k in ('phAll', 'phLink', 'phBlank', 'backfill', 'noPh', 'retry', 'err')}))
     chk('静的', 'アプリ側：写し終わったコースは保存先のぶんだけ出す（二重に並べない／端末の控えも外す）',
         'function _boxIdFromFile' in src and 'function _boxForget' in src and 'if (e && e.boxId) moved[e.boxId] = 1;' in src
-        and 'boxRows.forEach(e => { if (!moved[e.id]) out.push(e); });' in src and '_boxForget(Object.keys(moved));' in src
+        and 'await _boxVet(boxRows.filter(e => !moved[e.id]), out, gone)' in src and '_boxForget(Object.keys(moved));' in src
         and 'あとで自動的に保存先へ保存され、ずっと残ります' in src)
     # --- v199: みんなの箱（合言葉なしで誰でも出せる・すぐ反映）---
     chk('静的', 'みんなの箱：box.json で差し替えられ、中身と一覧を分けて置く。出すボタンは1つ。一覧は箱と保存先の両方を並べる',
         "const BOX_DEFAULT = {kind: 'textdb'" in src and "const BOX_FILE = 'box.json';" in src and 'async function _boxPublish' in src
         and 'async function _boxList' in src and 'async function _boxOpen' in src and 'function _boxNorm' in src
-        and "if (entry.box) { _libOpenBox(entry); return; }" in src and 'const boxRows = res[0] || [], gone = res[1] || {};' in src
+        and "if (entry.box) { _libOpenBox(entry); return; }" in src and 'const boxRows = res[0].rows, gone = res[0].gone;' in src
         and '_boxOn ? _pubOut() : _pubGo(false)' in src and "'Content-Type': 'text/plain'" in src
         and '登録も合言葉もいりません' in src and 'LS.boxMine' in src)
     # --- v197: どこに上げても一覧に並ぶ（library フォルダと一番上の両方を見る）／日本語のファイル名も開ける ---
@@ -3456,7 +3456,7 @@ def functional_checks(index_path):
             const idxAfter = JSON.parse(store[idxKey] || '{}');
             out.deleted = delOk && (idxAfter.courses || []).length === 0 && (idxAfter.del || [])[0] === id
                           && (await _boxList()).length === 0 && !_boxIsMine({id: id});
-            out.delMark = (await _boxDelSet())[id] === 1;
+            out.delMark = Object.keys((await _boxLook()).gone).some(k => k.endsWith(':993001'));   // v369：本人の署名のある取り下げ
             // 消したあとも保存先にファイルが残っていたら、一覧には出さない
             // v200: 保存先へ写し終わったら、箱のぶんは出さず保存先のぶんだけを出す（端末の控えも外れる）
             const keepRepo3 = window._ghRepo; window._ghRepo = () => ({user:'u', repo:'r'});
@@ -3464,7 +3464,7 @@ def functional_checks(index_path):
               if (s.indexOf('api.github.com') >= 0)
                 return new Response(JSON.stringify(s.indexOf('/contents/library') >= 0 ? [{type:'file', name:'box-' + id + '.json'}] : []), {status:200});
               if (s.indexOf('library/box-' + id + '.json') >= 0)
-                return new Response(JSON.stringify({name:'箱の検査コース', area:'兵庫県', by:'テスト会', at:'2026-09-12', allowEdit:true, from:'box', d:'ZZZ'}), {status:200});
+                return new Response(JSON.stringify({name:'箱の検査コース', area:'兵庫県', by:'テスト会', at:'2026-09-12', allowEdit:true, from:'box', d:'ZZZ', pk:_pubPk(), cid:'993001', ts:'2026-09-12T01:00:00Z'}), {status:200});
               if (s.indexOf('library.json') >= 0) return new Response('{"courses":[]}', {status:200});
               if (s.indexOf(base) === 0) { if (o && o.method === 'POST') { store[s] = o.body; return new Response('ok', {status:200}); }
                                            return new Response(store[s] || '', {status: (store[s] === undefined ? 404 : 200)}); }
@@ -3519,12 +3519,12 @@ def functional_checks(index_path):
             const out = {};
             const sp = await _sharePhotos(course);
             out.count = sp.count; out.over = sp.over; out.chunksPlanned = _phChunks(sp.photos).length;
-            const entry = {id:'20261003-test01', name: course.name, area: course.area, by:'検査', at:'2026-10-03', allowEdit:true, box:true, cid:'994001', ts:'2026-10-03T00:00:00Z'};
+            const entry = {id: await _boxNewId(), name: course.name, area: course.area, by:'検査', at:'2026-10-03', allowEdit:true, box:true, cid:'994001', ts:'2026-10-03T00:00:00Z'};
             const res = await _boxPublish(entry, 'PAYLOAD', sp.photos);
             out.ok = res.ok === true; out.ph = entry.ph; out.sentAll = _boxPhSent === true && _boxPhSentN === 12;
-            out.keys = Object.keys(store).filter(k => k.indexOf('-ph') >= 0).map(k => k.split('test01')[1]).sort().join(',');
+            out.keys = Object.keys(store).filter(k => k.indexOf('-ph') >= 0).map(k => k.split(entry.id)[1]).sort().join(',');
             out.chunkMax = Math.max(...Object.keys(store).filter(k => k.indexOf('-ph') >= 0).map(k => store[k].length));
-            const row = (await _boxList()).find(e => e.id === entry.id) || {};
+            const row = (await _boxVet(await _boxList(), [], {})).find(e => e.id === entry.id) || {};   // v369：署名を確かめた行
             out.rowPh = row.ph;                                                    // 一覧に「何個に分けたか」が残る
             /* 見る側：分けて置いた全部を取って、つないで貼る */
             const keepWps = wps.slice(), keepView = viewMode, keepStick = courseInfo.stickers;
@@ -3546,13 +3546,12 @@ def functional_checks(index_path):
             out.mirror = n === 1 && Object.keys(pf).map(k => pf[k].length).join(',') === '4,4,4'
                          && body.ph === 'library/box-' + entry.id + '-photos.json' && body.phn === row.ph;
             /* 1つでも読めなければ写さない（写真を落とさない） */
-            const e2 = {id:'20261003-test02', name:'欠け', box:true, ph:2};
-            store[base + 'k2-20261003-test02'] = JSON.stringify({d:'P2'}); store[base + 'k2-20261003-test02-ph'] = JSON.stringify({p:{'1':['data:image/jpeg;base64,AA']}});
-            out.noPartial = (await _boxMirror([e2])) === 0 && !puts['library/box-20261003-test02.json'];
+            const e2 = {id: await _boxNewId(), name:'欠け', at:'2026-10-03', box:true}; await _boxPublish(e2, 'P2', sp.photos); store[base + 'k2-' + e2.id + '-ph1'] = '';
+            out.noPartial = (await _boxMirror([e2])) === 0 && !puts['library/box-' + e2.id + '.json'];
             /* 消すときは、分けて置いた写真も全部空にする */
-            await _boxPublish({id:'20261003-test03', name:'消す', at:'2026-10-03', box:true}, 'P3', sp.photos);
-            const ok3 = await _boxDelete('20261003-test03');
-            out.delAll = ok3 && Object.keys(store).filter(k => k.indexOf('test03-ph') >= 0).every(k => store[k] === '""' || store[k] === '');
+            const id3 = await _boxNewId(); await _boxPublish({id: id3, name:'消す', at:'2026-10-03', box:true}, 'P3', sp.photos);
+            const ok3 = await _boxDelete(id3);
+            out.delAll = ok3 && Object.keys(store).filter(k => k.indexOf(id3 + '-ph') >= 0).every(k => store[k] === '""' || store[k] === '');
             /* 一覧に出す絵：この端末の中の参照ではなく、実物を入れて配る */
             _photoMem['ptesticon'] = 'data:image/jpeg;base64,SUNPTg==';
             const link = await _makeDataLink({name:'絵', area:'', icon:'idb:ptesticon', wps:[]});
@@ -4214,10 +4213,7 @@ def functional_checks(index_path):
             const keepFetch = window.fetch, keepCfg = _boxCfgCache, keepRepo = window._ghRepo, keepTok = _ghToken();
             const keepMine = localStorage.getItem(LS.boxMine); localStorage.removeItem(LS.boxMine);
             const base = 'https://example.invalid/api/data/', idxKey = base + 'k1', store = {}, puts = [];
-            const id = '20260912-cccc';
-            store[idxKey] = JSON.stringify({courses:[{id:id, name:'写しテスト', area:'兵庫県', by:'検査', at:'2026-09-12', allowEdit:false, ph:1}]});
-            store[idxKey + '-' + id] = JSON.stringify({d:'DDDD'});
-            store[idxKey + '-' + id + '-ph'] = JSON.stringify({p:{'1':['data:image/jpeg;base64,AAAA']}});
+            const id = await _boxNewId(), other = '20260912-cccc';   // v369：写すのは、自分の鍵で出したマップだけ
             _boxCfgCache = {kind:'textdb', base: base, key:'k1'};
             window._ghRepo = () => ({user:'u', repo:'r'}); _ghSetToken('test-token');
             window.fetch = async (u, o) => { const s = String(u).split('?')[0];
@@ -4228,14 +4224,16 @@ def functional_checks(index_path):
               if (s.indexOf(base) === 0) { if (o && o.method === 'POST') { store[s] = o.body; return new Response('ok', {status:200}); }
                                            return new Response(store[s] || '', {status: (store[s] === undefined ? 404 : 200)}); }
               return keepFetch(u, o); };
-            const n = await _boxMirror(await _boxList());
+            _pubKind = 'd'; await _boxPublish({id:id, name:'写しテスト', area:'兵庫県', by:'検査', at:'2026-09-12', allowEdit:false, box:true}, 'DDDD', {'1':['data:image/jpeg;base64,AAAA']});
+            { const j = JSON.parse(store[idxKey]); j.courses.push({id:other, name:'ほかの人', at:'2026-09-12'}); store[idxKey] = JSON.stringify(j); store[idxKey + '-' + other] = JSON.stringify({d:'EEEE'}); }
+            const n = await _boxMirror(await _boxVet(await _boxList(), [], {}));
             const course = puts.find(p => p.url.indexOf('box-' + id + '.json') >= 0);
             const photo  = puts.find(p => p.url.indexOf('box-' + id + '-photos.json') >= 0);
             const out = {n: n === 1,
               course: !!course && course.body.d === 'DDDD' && course.body.from === 'box' && course.body.allowEdit === false
                       && course.body.ph === 'library/box-' + id + '-photos.json',
               photo: !!photo && Array.isArray(photo.body.p['1']),
-              gone: JSON.parse(store[idxKey]).courses.length === 0};                 // 写したら箱から外す
+              gone: JSON.parse(store[idxKey]).courses.map(e => e.id).join() === other && !puts.some(p => p.url.indexOf(other) >= 0)};                 // 写したら箱から外す。ほかの人のぶんは触らない
             window.fetch = keepFetch; _boxCfgCache = keepCfg; window._ghRepo = keepRepo; _ghSetToken(keepTok || '');
             if (keepMine === null) localStorage.removeItem(LS.boxMine); else localStorage.setItem(LS.boxMine, keepMine);
             document.querySelectorAll('#toastBox .toast').forEach(e => e.remove());
@@ -10344,6 +10342,134 @@ def fix367_checks(index_path):
             finally: b.close()
     sv.shutdown()
 
+def fix369_checks(index_path):
+    """v369：公開したマップは、公開した端末の鍵の署名が無いと、直せない・消せない・隠せない。アプリと写す道具の両方を、にせの箱で通す"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import importlib.util, mimetypes, shutil, urllib.parse, io, contextlib
+    C = 'v369 公開したマップの持ち主'; HOST = 'https://editroom1980.github.io/footpath-map/'; B = 'https://textdb.dev/api/data/'; K = B + 'footpath-map-minna-2026a'
+    tmp = tempfile.mkdtemp(prefix='kagi369'); os.makedirs(os.path.join(tmp, 'library')); st = {}; fail = {'idx': False}
+    sp = importlib.util.spec_from_file_location('box_mirror369', os.path.join(REPO_DIR, 'tools', 'box_mirror.py')); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    m.ROOT = tmp; m.LIB_DIR = os.path.join(tmp, 'library'); m.KEYS_DIR = os.path.join(tmp, 'keys'); m.INDEX = os.path.join(tmp, 'library', 'index.json'); m.BOX_FILE = os.path.join(tmp, 'box.json')
+    with open(m.BOX_FILE, 'w') as f: json.dump({'kind': 'textdb', 'base': B, 'key': K[len(B):]}, f)
+    def http(u, data=None, ctype=''):
+        if data is None: return st.get(u.split('?')[0], '')
+        st[u.split('?')[0]] = data; return 'ok'
+    m._http = http
+    def utsusu(f=None, *a):   # 写す道具を1回動かす。戻り値は、出した文
+        o = io.StringIO()
+        with contextlib.redirect_stdout(o): (f or m.main)(*a)
+        return o.getvalue()
+    lib = lambda: sorted(n for n in os.listdir(m.LIB_DIR) if n.startswith('box-'))
+    idx = lambda: json.loads(st.get(K) or '{}')
+    def page(b):
+        c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ja-JP', service_workers='block'); cors = {'access-control-allow-origin': '*'}
+        def h(r):
+            q = r.request; u = q.url.split('?')[0].split('#')[0]
+            if u.startswith(HOST):
+                n = urllib.parse.unquote(u[len(HOST):]); n = n + 'index.html' if not n or n.endswith('/') else n
+                fp = os.path.join(tmp if n.startswith(('library/', 'keys/')) or n == 'library.json' else REPO_DIR, n)
+                return r.fulfill(path=fp, content_type=mimetypes.guess_type(fp)[0] or 'text/plain') if os.path.isfile(fp) else r.fulfill(status=404, body='x')
+            if u.startswith(B):
+                if q.method == 'POST': st[u] = q.post_data or ''; return r.fulfill(body='ok', headers=cors)
+                return r.abort() if u == K and fail['idx'] else r.fulfill(body=st.get(u, ''), headers=cors)
+            if 'api.github.com' in u:
+                return r.fulfill(content_type='application/json', headers=cors, body=json.dumps([{'type': 'file', 'name': n, 'sha': '0' * 40} for n in lib()] if u.endswith('/library') else []))
+            return r.continue_() if 'cdnjs' in u else r.abort()
+        c.route('**/*', h); p = c.new_page(); p.goto(HOST + ('beta/' if IS_BETA else '') + '?nosw=1', wait_until='domcontentloaded'); p.wait_for_selector('#nvEntry.on', timeout=20000); p.wait_for_function("() => localStorage.getItem(LS.sampleId)", timeout=20000)
+        p.evaluate("""() => { window.DASU = async (o) => { const c = {id: o.cid, name: o.name, area: '検査町', desc: o.desc || '', wps: [[35.1, 134.5], [35.101, 134.501], [35.102, 134.5]].map((q, i) => ({id: i + 1, type: 'spot', name: 'P' + i, lat: q[0] + (o.d || 0), lng: q[1]}))};
+            const u = await _makeDataLink(c); _pubKind = u.charAt(u.indexOf('#') + 1); const e = {id: await _boxNewId(), name: c.name, area: c.area, by: o.by, at: '2027-01-02', ts: o.ts || new Date().toISOString(), cid: String(o.cid), oid: o.oid || _devId() + ':' + o.cid, allowEdit: true, box: true};
+            const r = await _boxPublish(e, u.slice(u.indexOf('#') + 3), o.ph ? {'1': ['data:image/jpeg;base64,AAAA']} : null); return r.ok ? e.id : 'ERR:' + r.why; }; }""")
+        return p
+    MIRU = "async () => (await _libLoad()).map(e => [e.name, e.by || '', e.id || e.boxId]).sort()"
+    try:
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(); A, X, V = page(b), page(b), page(b); er = []   # A＝公開した人、X＝ほかの人、V＝見るだけの人
+            for p in (A, X, V): p.on('pageerror', lambda e: er.append(str(e)[:150]))
+            miru = lambda p=None: (p or V).evaluate(MIRU)
+            a1 = A.evaluate("() => DASU({cid: 5001, name: '本人のマップ', by: '本人', ph: 1})"); good = dict(st); h = A.evaluate("() => _pubRec().h")
+            chk(C, '公開すると、番号に鍵の印が入り、秘密の鍵は箱に出ない', bool(m.KID.match(a1)) and a1[10:22] == h and not any('"d":"' + A.evaluate("() => _pubRec().jwk.d") in v or 'jwk' in v for v in st.values()), a1)
+            j = idx(); j['courses'][0].update(name='乗っ取り', by='ほかの人'); st[K] = json.dumps(j); L = miru()
+            chk(C, '写す前に一覧の行の名前と作者を書き換えられても、署名した名前と作者が出る', L == [['本人のマップ', '本人', a1]], str(L))
+            body = json.loads(good[K + '-' + a1]); ng = []
+            for t, v in (('署名を外す', {'d': 'AAAA', 'k': 'd'}), ('中身だけ', dict(body, d=body['d'][:-4] + 'AAAA')), ('文の作者', dict(body, sm=body['sm'].replace('本人"', '他人"')))):
+                st.clear(); st.update(good); st[K + '-' + a1] = json.dumps(v); n = miru(); utsusu()
+                if n or lib(): ng.append([t, n, lib()])
+            chk(C, '写す前に中身を差し替えられたマップは、一覧に出ず、写されない（署名を外す・中身だけ・作者の名前だけ）', not ng, str(ng))
+            st.clear(); st.update(good); st[K + '-' + a1 + '-ph'] = json.dumps({'p': {'1': ['data:image/jpeg;base64,BBBB']}}); utsusu(); u = X.evaluate("async id => { const c = await _boxCfg(), e = (await _boxLook()).rows[0], g = await _boxOpen(e), u = _boxPhUrls(c, id, 1)[0]; return [await _fetchPhPart(u + '#ph=' + g.st.ph[0]), !!(await _fetchPhPart(u))]; }", a1)
+            chk(C, '写真を差し替えられたら、見る人に出さず、写さない', u == [None, True] and not lib(), str([u, lib()]))
+            st.clear(); st.update(good); utsusu(); w = m._maps().get(a1) or {}; L = miru()
+            chk(C, '元のままなら写される（持ち主の鍵・指紋・写真つき）。箱は空になる', w.get('pk') == A.evaluate("() => _pubPk()") and w.get('by') == '本人' and w.get('ph') and idx().get('courses') == [] and L == [['本人のマップ', '本人', a1]], str([{k: str(v)[:30] for k, v in w.items()}, L]))
+            fp = X.evaluate("async d => _courseFp(await _courseFromHash('#d=' + d))", w.get('d', '')); chk(C, '鍵の印とコースの指紋は、アプリと写す道具で同じ値になる', fp == w.get('fp') and m.key_mark(w['pk']) == h, str([fp, w.get('fp')]))
+            # ほかの人（自分の鍵で正しく署名できる）
+            x = [X.evaluate("o => DASU(o)", o) for o in ({'cid': 5001, 'name': '本人のマップ', 'by': '本人', 'd': .01, 'ts': '2099-01-01T00:00:00Z'}, {'cid': 7001, 'name': '別の名前', 'by': 'ほかの人', 'ts': '2099-01-01T00:00:00Z'})]; L = miru(A); t = utsusu(); L2 = miru(A)
+            chk(C, '同じコース番号の「更新」や、同じコースの名義替えを、ほかの人が自分の鍵で出しても、元のマップは隠れず、写されない', L == L2 == [['本人のマップ', '本人', a1]] and not any(i in n for i in x for n in lib()) and t.count('載せません') == 2, str([L, L2, lib()]))
+            X.evaluate("o => DASU(o)", {'cid': 7002, 'name': '本人のマップ', 'by': '別の人', 'd': .5, 'ts': '2099-01-01T00:00:00Z'}); utsusu(); L = miru(A)
+            chk(C, '名前が同じだけの別のマップは、並んで出る（元のマップは隠れない）', [e[1] for e in L] == ['別の人', '本人'], str(L))
+            n0 = lib(); j = idx(); j['del'] = [a1]; st[K] = json.dumps(j); L = miru(A); utsusu(); ok1 = len(L) == 2 and lib() == n0
+            X.evaluate("async id => { const c = await _boxCfg(); await _boxWrite(c, 'c', id, await _sgMake({t: 'del', id: id, cid: '5001', ts: '2099-01-01T00:00:00Z'})); const r = await _boxIdx(c); await _boxPutIdx(c, r.raw, _boxRaws(r.raw), {del: [id]}); }", a1); L = miru(A); utsusu()
+            chk(C, '取り下げの印だけを付けられても、ほかの人の鍵で取り下げられても、マップは残る。印は捨てる', ok1 and len(L) == 2 and lib() == n0 and not idx().get('del') and m._keys('gone.json') == {}, str([ok1, L, idx()]))
+            chk(C, '「公開をやめる」「削除」は、公開した端末にだけ出る', A.evaluate("async () => (await _libLoad()).filter(_boxIsMine).map(e => e.by)") == ['本人'] and X.evaluate("async () => (await _libLoad()).filter(_boxIsMine).map(e => e.by)") == ['別の人'])
+            j = idx(); j.update({'del': ['20260101-zzzz'], 'own': ['abcdefghijkl']}); st[K] = json.dumps(j); a2 = A.evaluate("() => DASU({cid: 5001, name: '本人のマップ', by: '本人', desc: '直した'})"); k = idx(); L = miru(); utsusu(); L2 = miru()
+            chk(C, '本人の更新は、写す前も写したあとも、新しい版だけが出る。ほかの人の取り下げと申し出の印は消さない', [e[2] for e in L if e[1] == '本人'] == [e[2] for e in L2 if e[1] == '本人'] == [a2] and k.get('del') == ['20260101-zzzz'] and k.get('own') == ['abcdefghijkl'], str([L, L2, {q: k.get(q) for q in ('del', 'own')}]))
+            fail['idx'] = True; v = st.get(K); e = A.evaluate("() => DASU({cid: 5009, name: '圏外', by: '本人', d: .3})"); fail['idx'] = False
+            chk(C, '一覧を読めないときは、公開を失敗にして、一覧を書き戻さない（ほかの人のマップを消さない）', e == 'ERR:idx' and st.get(K) == v, str(e))
+            # 本人の取り下げ（画面から）
+            A.evaluate("() => { const a = getCourses(); a.unshift({id: 5001, name: '本人のマップ', area: '検査町', savedAt: '2027-01-02T00:00:00.000Z', wps: [{id: 1, type: 'spot', name: 'P0', lat: 35.1, lng: 134.5}, {id: 2, type: 'spot', name: 'P1', lat: 35.101, lng: 134.501}]}); setCourses(a); _nvOpen(a[0], 'make'); }")
+            A.wait_for_function("() => currentCourseId == 5001 && document.body.classList.contains('nvedit')", timeout=20000); A.wait_for_timeout(500); A.evaluate("() => _nvePgOpen('pub')"); A.wait_for_timeout(300); A.click('#nvePg [data-pg=pbstop]'); A.wait_for_timeout(400)
+            A.locator('#nvask button:visible', has_text='公開をやめる').last.click(); A.wait_for_function("() => !_boxOwnList().length", timeout=10000); L = miru(); utsusu(); L2 = miru(); g = m._keys('gone.json'); nk = [x for x in (idx().get('courses') or []) if x.get('name') == '別の名前']
+            chk(C, '本人が画面から公開をやめると、前の版も一緒に消え、取り下げた記録が残る', [e[1] for e in L] == [e[1] for e in L2] == ['別の人'] and not any(i in n for i in (a1, a2) for n in lib()) and list(g) == [h + ':5001'] and not nk, str([L, L2, lib(), g, nk]))
+            st.update({q: v for q, v in good.items() if q != K}); j = idx(); j['courses'] = json.loads(good[K])['courses']; st[K] = json.dumps(j); L = miru(); utsusu(); ok = [e[1] for e in L] == ['別の人'] and not any(a1 in n for n in lib()); a3 = A.evaluate("() => DASU({cid: 5001, name: '本人のマップ', by: '本人'})"); utsusu(); L = miru()
+            chk(C, '取り下げたマップを、ほかの人が前の署名のまま置き直しても戻らない。本人が公開し直せば出る', ok and [e[2] for e in L if e[1] == '本人'] == [a3], str([ok, L]))
+            # 鍵の無い前からのマップ
+            m._save_map('20260912-mae1', {'name': '前からのマップ', 'area': '検査町', 'by': '前の人', 'at': '2026-09-12', 'from': 'box', 'cid': '6001', 'ts': '2026-09-12T00:00:00Z', 'oid': 'dmae:6001', 'd': w['d'], 'fp': 'x', 'phChecked': 1})
+            X.evaluate("() => DASU({cid: 6001, name: '前からのマップ', by: '前の人', d: .7, oid: 'dmae:6001', ts: '2099-01-01T00:00:00Z'})"); j = idx(); j['del'] = ['20260912-mae1']; j['courses'].append({'id': '20270101-abcdef', 'name': '前からのマップ', 'by': '前の人', 'cid': '6001', 'at': '2099-01-01', 'ts': '2099-01-01T00:00:00Z'}); st[K] = json.dumps(j); st[K + '-20270101-abcdef'] = json.dumps({'d': 'AAAA'}); mae = lambda p=None: [e[2] for e in miru(p) if e[0] == '前からのマップ']; l1 = mae(A); utsusu()
+            chk(C, '鍵ができる前に公開されたマップも、ほかの人は置き換えられず、消せない（署名のあるものも、前の版のアプリからのものも）', l1 == mae(A) == ['20260912-mae1'] and not idx().get('courses'), str([l1, mae(A), idx()]))
+            P = page(b); P.evaluate("() => { localStorage.setItem(LS.boxOwn, JSON.stringify([{id: '20260912-mae1', cid: '6001', name: '前からのマップ', at: '2026-09-12', ts: '2026-09-12T00:00:00Z'}])); const a = getCourses(); a.unshift({id: 6001, name: '前からのマップ', area: '検査町', savedAt: '2026-09-12T00:00:00.000Z', wps: [{id: 1, type: 'spot', name: 'P0', lat: 35.1, lng: 134.5}, {id: 2, type: 'spot', name: 'P1', lat: 35.101, lng: 134.501}]}); setCourses(a); _nvOpen(a[0], 'make'); }")
+            P.wait_for_function("() => currentCourseId == 6001 && document.body.classList.contains('nvedit')", timeout=20000); P.wait_for_timeout(500); P.evaluate("() => _nvePgOpen('pub')"); P.wait_for_selector('#nvePg [data-pg=pbnum]', timeout=10000); num = P.evaluate("() => _pubNum()"); t = P.evaluate("() => document.querySelector('#nvePg').innerText"); wt = P.evaluate("() => _boxDelete('20260912-mae1')")
+            a4 = P.evaluate("() => DASU({cid: 6001, name: '前からのマップ', by: '前の人', desc: '直した', d: .7})"); utsusu(); l1, l2 = mae(A), mae(P); W = m._keys('waiting.json')
+            chk(C, '前からのマップの本人には、公開の頁に確認番号が出る。認める前は取り下げも更新も反映されず、自分の画面だけに新しい版が出る', num in t and wt == 'wait' and l1 == ['20260912-mae1'] and l2 == [a4] and [v['ids'] for v in W.values()] == [['20260912-mae1']], str([num, wt, l1, l2, list(W)]))
+            utsusu(m.approve, 'AAAA-BBBB-CCCC'); ng = m._maps()['20260912-mae1'].get('pk'); utsusu(m.approve, num.lower()); utsusu(); l1 = mae(A); wt = P.evaluate("() => _boxDelete(_nvePubEntry().id)"); utsusu()
+            chk(C, '違う確認番号では何も変わらない。合う番号を認めると、更新が出て、取り下げもできる', not ng and l1 == [a4] and wt is True and mae(A) == [] and m._keys('waiting.json') == {}, str([ng, l1, wt, lib()]))
+            # 検品で見つかった5つ（2027-01-01）
+            f = {'name': '認めるマップ', 'area': '検査町', 'by': '前の人', 'at': '2026-09-12', 'from': 'box', 'cid': '6101', 'ts': '2026-09-12T00:00:00Z', 'oid': 'dmae2:6101', 'd': w['d'], 'fp': 'y', 'phChecked': 1}
+            m._save_map('20260912-mae2', f); m._save_map('20270101-nise', dict(f, by='悪い人', cid='6102', fp='z', ns=1, ts='2099-01-01T00:00:00Z')); pk, k1 = X.evaluate("() => [_pubPk(), _pubRec().h]")
+            m._keys_save('waiting.json', {k1: {'pk': pk, 'ids': ['20260912-mae2'], 'at': ''}}); utsusu(m.approve, k1); M = m._maps(); L = [e[1] for e in miru() if e[0] == '認めるマップ']
+            chk(C, '確認番号を認めても、同じ名前・同じ端末の印を名乗る署名なしのマップには鍵を渡さない（本物が隠れない）', M['20260912-mae2'].get('pk') == pk and not M['20270101-nise'].get('pk') and sorted(L) == ['前の人', '悪い人'], str(L))
+            b1 = A.evaluate("() => DASU({cid: 8001, name: '横取りされるマップ', by: '本人', d: 1})"); X.evaluate("() => DASU({cid: 8001, name: '横取り', by: 'ほかの人', d: 1.2})")
+            j = idx(); j['courses'].append({'id': '20270101-yokodori', 'name': '横取り2', 'by': 'ほかの人', 'cid': '8001', 'at': '2027-01-01', 'ts': '2099-01-01T00:00:00Z'}); st[K] = json.dumps(j); st[K + '-20270101-yokodori'] = json.dumps({'d': good[K + '-' + a1] and w['d']}); utsusu()
+            b2 = A.evaluate("() => DASU({cid: 8001, name: '横取りされるマップ', by: '本人', desc: '直した', d: 1})"); g = lambda: [e[2] for e in miru() if e[0] == '横取りされるマップ']; l1 = g(); t = utsusu(); l2 = g()
+            chk(C, '写す前に同じコース番号を横から出されても、本人の更新は止まらない（写す前も写したあとも新しい版が出る）', l1 == l2 == [b2] and b2 in m._maps() and b1 != b2, str([l1, l2, t[-200:]]))
+            st[K] = 'こわれた{'; b3 = A.evaluate("() => DASU({cid: 8003, name: '壊れたあと', by: '本人', d: 2})"); ok = not b3.startswith('ERR') and [x['id'] for x in idx()['courses']].count(b3) == 1; utsusu()
+            b0 = A.evaluate("() => DASU({cid: 8002, name: '写真のマップ', by: '本人', ph: 1, d: 2.5})"); utsusu(); pf = os.path.join(m.LIB_DIR, 'box-%s-photos.json' % b0); moto = open(pf, 'rb').read(); n0 = sorted(os.listdir(m.LIB_DIR))
+            warui = [b0 + '-photos', b0 + '-PHOTOS', '20270101-zz06\n', '../20270101-zz07']; j = idx(); j['courses'] = [{'id': i, 'name': '写真を消す', 'by': 'ほかの人', 'at': '2027-01-01'} for i in warui]; st[K] = json.dumps(j)
+            for i in warui: st[K + '-' + i] = json.dumps({'d': w['d']})
+            utsusu()
+            chk(C, '公開済みのマップの写真のファイルを、番号の付け方で上書きできない（-photos・改行・別のフォルダ）', open(pf, 'rb').read() == moto and sorted(os.listdir(m.LIB_DIR)) == n0 and not idx().get('courses'), str([sorted(set(os.listdir(m.LIB_DIR)) - set(n0)), idx()]))
+            chk(C, '一覧に読めない文字を書かれても、次の公開で直る', ok and b3 in m._maps(), str([b3, st.get(K)])[:200])
+            import zlib as _z, base64 as _b
+            enc = lambda o: _b.urlsafe_b64encode((lambda c: c.compress(json.dumps(o).encode()) + c.flush())(_z.compressobj(9, _z.DEFLATED, -15))).decode().rstrip('=')
+            b4 = A.evaluate("() => DASU({cid: 8004, name: '巻きこまれるマップ', by: '本人', d: 3})"); j = idx(); doku = [{'id': '20270101-doku%d' % i, 'name': n, 'at': '2027-01-01'} for i, n in enumerate(('list', '\ud800', 'wps', {'a': 1}))]; j['courses'] = doku + j['courses']
+            A.evaluate("async id => { const c = await _boxCfg(); await _boxWrite(c, 'c', id, await _sgMake({t: 'del', id: id, cid: '8003', ts: '2099-01-01T00:00:00Z'})); }", b3); j['del'] = [b3]; st[K] = json.dumps(j)
+            for i, o in enumerate(([1], {'wps': []}, {'wps': 5}, {'wps': [{'lat': 1, 'lng': 1}, {'lat': 2, 'lng': 2}], 'origin': 7})): st[K + '-20270101-doku%d' % i] = json.dumps({'d': enc(o)})
+            try: t = utsusu(); e = ''
+            except Exception as x: e = repr(x)
+            M = m._maps(); kara0 = [n for n in lib() if os.path.getsize(os.path.join(m.LIB_DIR, n)) < 30]; L = miru()
+            chk(C, '壊れたマップを置かれても、写す仕事は止まらない（残りのマップと取り下げは済み、壊れた行は箱から外れる）', not e and b4 in M and b3 not in M and not kara0 and '20270101-doku1' not in M and not [x for x in idx().get('courses') or [] if 'doku' in x['id']] and any(x[2] == b4 for x in L), str([e, kara0, idx(), t[-300:]]))
+            N = page(b); N.evaluate("() => { const a = getCourses(); a.unshift({id: 8004, name: '巻きこまれるマップ', area: '検査町', savedAt: '2027-01-02T00:00:00.000Z', wps: [{id: 1, type: 'spot', name: 'P0', lat: 38.1, lng: 134.5}, {id: 2, type: 'spot', name: 'P1', lat: 38.101, lng: 134.501}]}); setCourses(a); window.__t = []; const f = showToast; showToast = (...a) => { __t.push(String(a[0])); return f(...a); }; _nvOpen(a[0], 'make'); }")
+            N.wait_for_function("() => currentCourseId == 8004 && document.body.classList.contains('nvedit')", timeout=20000); N.wait_for_timeout(500); N.evaluate("() => _nvePgOpen('pub')"); N.wait_for_timeout(400); N.click('#nvePg [data-pg="pbhow"][data-v="pub"]'); N.wait_for_timeout(200); v = st.get(K)
+            for _ in range(2): N.click('#nvePg [data-pg="pbnext"]'); N.wait_for_timeout(250)
+            N.fill('#nvePubBy', '本人'); N.click('#nvePg [data-pg="pbgo"]'); N.wait_for_timeout(2500); t = N.evaluate("() => [__t, !!document.querySelector('#nvePg .nvpb-ok'), (document.querySelector('#nvePg [data-pg=pbgo]') || {}).disabled]")
+            chk(C, '公開した端末でないとき（端末を替えたとき）は、「公開しました」と言わず、公開した端末だけが更新できることを伝える', any('別の端末から公開' in x for x in t[0]) and not any('公開しました' in x for x in t[0]) and not t[1] and not t[2] and st.get(K) == v, str(t))
+            k2 = A.evaluate("() => { const a = localStorage.getItem(LS.pubKey); localStorage.removeItem(LS.pubKey); localStorage.setItem(LS_PEER.pubKey, a); const r = _pubRec(); localStorage.removeItem(LS_PEER.pubKey); return !!r && JSON.stringify(r) === a && localStorage.getItem(LS.pubKey) === a; }")
+            chk(C, '本番と試し版は同じ鍵を使う／画面の誤りが出ない', k2 and not er, str([k2, er])); b.close()
+    except Exception as e:
+        chk(C, '検査を最後まで回せる', False, repr(e)[:300])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
 def fix368_checks(index_path):
     """v368：この端末に保存したほかの人のマップを、「マップを作る」から編集できる（作者の名前と公開中のマップは変わらない）"""
     try:
@@ -11069,6 +11195,7 @@ CHECKS = [
     (fix361_checks, 60),   # v361：名札の重なり・写真の✕・読み込み先・か所の数・名前の折れ・作成中の知らせ（本番・試し版とも）
     (fix362_checks, 170),   # v362：進みの読み違い・行きと帰りの途中・高低差の読み直し・読み込み・圏外の札・小さい画面（本番・試し版とも）
     (fix356_checks, 80),   # v356：見る画面の下の窓・スポットの窓・記録・現在地の印（本番・試し版とも）
+    (fix369_checks, 45),   # v369：公開したマップは、公開した端末だけが直せる・取り下げられる（本番・試し版とも）
     (fix368_checks, 20),   # v368：保存したほかの人のマップを編集できる（本番・試し版とも）
     (fix367_checks, 20),   # v367：みんなのマップを公開者で探す・分ける（本番・試し版とも）
     (fix365_checks, 46),   # v365：みんなのマップが「0件」と誤って出ない（本番・試し版とも）

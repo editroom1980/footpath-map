@@ -9,5 +9,6 @@
  "cid": "1781084333904",
  "ts": "2026-09-12T13:06:03.704Z",
  "ph": "library/box-20260912-kvkjmx-photos.json",
- "phChecked": 1
+ "phChecked": 1,
+ "fp": "d58d97e3ff73ea2c"
 }

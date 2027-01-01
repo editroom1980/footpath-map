@@ -4225,6 +4225,8 @@ const LS = {
   boxOwn:      'fp_box_own',      // みんなのマップに自分が出したもの（消せるのは出した本人だけ・v212）
   tourSeen:    'fp_tour_seen',    // はじめての案内（チュートリアル）を見たか（v222）
   devId:       'fp_dev_id',       // この端末の印（作者の見分け・v220）。名前も個人情報も入らない乱数
+  pubKey:      'fp_pub_key',      // v369：公開したマップを直す・取り下げるときの鍵（この端末だけ。外へ出すのは公開のほうの鍵と署名だけ）
+  boxClaim:    'fp_box_claim',    // v369：鍵ができる前に公開したマップの申し出を、最後に送った日時
   walkSpeed:   'fp_walkspeed',    // 歩く速さの段階（WALK_SPEEDS の添字）
   shareLinks:  'fp_sharelinks',   // コースIDごとの共有リンク（印刷用シートのQRに使う）
   visits:      'fp_visits',       // スタンプ（コースIDごと・訪れたスポットと時刻）
@@ -5493,7 +5495,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v368';
+const APP_VERSION = 'v369';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -16007,8 +16009,8 @@ function _nvSetHtml(){   // v355：使い方は4つの入口。マップの見�
 }
 const _NV_DOCS = {   // 文は案（5-8）。公開の前にオーナーが読んで決める
   privacy: ['プライバシーポリシー',
-    '<h3>この端末の中だけに保存されるもの</h3><p>作ったマップ、わたしの写真、見つけたもの、押したスタンプは、この端末のブラウザの中だけに保存されます。アプリの作者には送られません。</p>'
-    + '<h3>外部に送られるもの</h3><ul><li>みんなのマップに公開したマップと写真は、だれでも見られるように公開されます。</li><li>地図・ルート・地名・説明を読み込むときに、表示している場所のおおよその位置が、それぞれのサービス（OpenStreetMap・国土地理院・OSRM・Wikipedia など）に送られます。</li></ul>'
+    '<h3>この端末の中だけに保存されるもの</h3><p>作ったマップ、わたしの写真、見つけたもの、押したスタンプは、この端末のブラウザの中だけに保存されます。アプリの作者には送られません。</p><p>みんなのマップに公開すると、公開した本人だと確かめるための鍵も、このブラウザの中だけに保存されます。ブラウザのデータを消したり端末を替えたりすると、公開したマップの更新や公開の取りやめができなくなります。</p>'
+    + '<h3>外部に送られるもの</h3><ul><li>みんなのマップに公開したマップと写真は、だれでも見られるように公開されます。公開したマップには、同じ端末から公開したと分かる番号が付きます。</li><li>地図・ルート・地名・説明を読み込むときに、表示している場所のおおよその位置が、それぞれのサービス（OpenStreetMap・国土地理院・OSRM・Wikipedia など）に送られます。</li></ul>'
     + '<h3>現在地</h3><p>現在地は、次のスポットまでの案内、スタンプ、見つけたものの記録に使います。みんなのマップを近い順に並べるときと、新しいマップを現在地から始めるときにも使います。現在地そのものは外部に送りません。</p>'],
   terms: ['ご利用にあたって',
     '<h3>地図データの出典</h3><ul><li>地図：国土地理院ベクトルタイル・陰影起伏図（加工して作成）、© OpenStreetMap 協力者</li><li>ルートの計算：OSRM（OpenStreetMap のデータ）</li><li>追加した細い道：国土地理院ベクトルタイル提供実験をもとに作成</li><li>まわりの施設：OpenStreetMap・国土数値情報</li><li>スポットの説明：ウィキペディア（CC BY-SA 4.0）・文化遺産オンライン（CC BY 4.0）・地域の解説集</li></ul>']
@@ -16371,13 +16373,20 @@ function _nveAuthorHtml(note){
   const d = _pubDeny(_nvePubCourse()); if (!d) return '';
   return '<div class="nvpb-now nvpb-au"><i class="ic">' + _nvI('people', 24) + '</i><span class="t"><b>作者：' + escHtml(d.by || '名前なし') + '</b><small>' + note + '</small></span></div>';
 }
+/* v369：鍵ができる前に公開したマップ。管理者が確認番号を見て認めるまで、更新も取り下げも反映されない */
+function _nvePubOld(){
+  const cid = String(currentCourseId); if (!_boxOwnList().some(o => o && String(o.cid) === cid && !o.pk)) return '';
+  if (_boxOld[cid] === undefined) { _boxOld[cid] = false; _boxOldCheck(cid).then(() => { if (_boxOld[cid] && _pubNum() && _nvePgKind === 'pub') { _nvePubCap(); _nvePgRe(); } }); }
+  return _boxOld[cid] ? '<div class="nvpb-now"><i class="ic">' + _nvI('shield', 24) + '</i><span class="t"><b>確認番号：' + _pubNum() + '</b><small>公開した本人を確かめる機能ができる前のマップです。アプリの管理者がこの番号を確認すると、更新したり公開をやめたりできます。</small></span></div>'
+    + '<div class="nvsec nvls">' + _nvePubLk('pbnum', 'pbcopy', '確認番号をコピー', '管理者に送ってください') + '</div>' : '';
+}
 function _nvePubHtml(){
   const P = _nvePub, e = _nvePubEntry(), au = _nveAuthorHtml('ほかの人が公開したマップです。変更は、この端末のマップにだけ残ります。作者の名前は変えられません。');
   let h = _nvePgHd('公開') + au;
   if (au && P.how === 'pub') { P.how = null; P.step = 1; }
   if (e && P.step === 1 && !P.how) {   // 見本 4-4：公開中
     const c = _nvePubCourse(), d = new Date(e.ts || e.at || 0), ch = !!(c && c.savedAt && (e.ts ? String(c.savedAt) > String(e.ts) : String(c.savedAt).slice(0, 10) > String(e.at || '9'))) || _dirty;   // v352：前の版で出した物は時刻が無いので、日付で比べる
-    return h + '<div class="nvpb-now"><i class="ic">' + _nvI('people', 24) + '</i><span class="t"><b>みんなのマップに公開中</b><small>' + (isNaN(d) ? '' : (d.getMonth() + 1) + '月' + d.getDate() + '日に公開') + (ch ? '・公開後に変更あり' : '') + '</small></span></div>'
+    return h + '<div class="nvpb-now"><i class="ic">' + _nvI('people', 24) + '</i><span class="t"><b>みんなのマップに公開中</b><small>' + (isNaN(d) ? '' : (d.getMonth() + 1) + '月' + d.getDate() + '日に公開') + (ch ? '・公開後に変更あり' : '') + '</small></span></div>' + _nvePubOld()
       + (ch ? '<button type="button" class="nvsp-done" data-pg="pbre"' + (P.busy ? ' disabled' : '') + '>' + _nvI('pbre', 22) + (P.busy ? '公開しています…' : '公開内容を更新する') + '</button><p class="nvsp-note">変更した内容を、みんなのマップにも反映します。</p>' : '')
       + '<div class="nvsec nvls">' + _nvePubLk('pbtolink', 'share', 'リンクで共有', 'リンク・QRコード') + _nvePubLk('pbtofile', 'pbprint', '画像・印刷・GPX', '') + '</div>'
       + '<div class="nvsec nvls">' + _nvePubLk('pbstop', 'x', '公開をやめる', '一覧から外れ、送ったリンクも使えなくなります', 'red') + '</div>';
@@ -16409,7 +16418,7 @@ function _nvePubHtml(){
   if (P.how === 'link') {   // 見本 4-5
     const L = P.link, big = L && L.length > LINK_DATA_MAX;
     if (L === undefined) { P.link = null; _nvePubLink(); }
-    h += (P.done ? '<p class="nvpb-ok">' + _nvI('check', 20) + '公開しました</p>' : '')
+    h += (P.done ? '<p class="nvpb-ok">' + _nvI('check', 20) + (_boxOld[String(currentCourseId)] ? '更新を受け付けました' : '公開しました') + '</p>' + _nvePubOld() : '')
       + '<button type="button" class="nvsp-done" data-pg="pbcopy"' + (L && !big ? '' : ' disabled') + '>' + _nvI('pbcopy', 22) + (L ? 'リンクをコピー' : 'リンクを作っています…') + '</button>'
       + (big ? '<p class="nvsp-note">スポットが多いので、このマップのリンクは作れません。下の「写真付きで共有」を使ってください。</p>' : '')
       + '<div class="nvpb-two">' + (navigator.share ? '<button type="button" class="nvsp-soft2" data-pg="pbsend"' + (L && !big ? '' : ' disabled') + '>' + _nvI('share', 20) + '送る</button>' : '')
@@ -16480,6 +16489,7 @@ async function _nvePubStop(){
   showToast('公開をやめています…');
   _boxDelete(e.id, _phCount(e.phn || e.ph)).then(ok => {
     if (!ok) { showToast('公開をやめられませんでした。電波の良い場所でもう一度お試しください'); return; }
+    if (ok === 'wait') { showToast(BOX_WAIT_TEXT, 6000); return; }   // v369
     _libCache = null; showToast('公開をやめました'); _nvePub = {step: 1, how: null}; if (_nvePgKind === 'pub') _nvePgRe();
   });
 }
@@ -16781,6 +16791,7 @@ function _nvePgClick(e){
   else if (a === 'pbopen') { if (_nvePub.link) _openInApp(_nvePub.link); }
   else if (a === 'pbfile' || a === 'pbembed') { const c = _nvePubCourse(); if (c) { _nvePgClose(true); openShareDialog(c, a === 'pbembed'); } }
   else if (a === 'pbimg' || a === 'pbsheet' || a === 'pbgpx') { _nvePgClose(true); if (a === 'pbimg') saveMapAsImage(); else if (a === 'pbsheet') openPrintSheet(); else exportGpx(); }
+  else if (a === 'pbnum') { if (navigator.clipboard) navigator.clipboard.writeText(_pubNum()).then(() => showToast('確認番号をコピーしました'), () => showToast('コピーできませんでした')); }   // v369
   else if (a === 'pbre') _nvePubGo();
   else if (a === 'pbstop') _nvePubStop();
   else if (a === 'nbgo') _nveNbGo();
@@ -18324,7 +18335,11 @@ function _nvDel(id, pre, hold){   // v338：pre＝消す直前にすること（
       if (!pub.length) { if (pre) pre(); deleteCourse(c.id); return; }
       showToast('公開をやめています…');
       let ok = true;
-      for (const e of pub) { if (!(await _boxDelete(e.id, _phCount(e.phn || e.ph)))) ok = false; }
+      for (const e of pub) {
+        if (!_boxOwnList().some(o => o && o.id === e.id)) continue;   // v369：同じマップの前の版は、新しい版と一緒に取り下げてある
+        const r = await _boxDelete(e.id, _phCount(e.phn || e.ph)); if (!r) ok = false;
+        if (r === 'wait') { showToast(BOX_WAIT_TEXT, 6000); return; }   // v369：まだやめられないので、この端末からも消さない
+      }
       if (!ok) { showToast('公開をやめられませんでした。電波の良い場所でもう一度お試しください', 4000); return; }   // やめられないときは削除もしない
       _libCache = null; if (pre) pre(); deleteCourse(c.id);
     }), NV_ASK_GAP_MS);
@@ -18988,24 +19003,23 @@ async function _libLoad(){
   const idx = gh ? _libIndex() : null;   // v365：GitHub に問い合わせられなかったときの控え（同時に取っておく＝圏外用にも残る）
   /* v202：箱・library フォルダ・一番上・library.json を **同時に** 読む（1つずつ待たない＝速い） */
   const res = await Promise.all([
-    _boxList().catch(() => []),
-    _boxDelSet().catch(() => ({})),   // v212：消した印（保存先に残っていても出さない）                                            // v199：みんなの箱（合言葉なし・すぐ反映）
-    gh ? Promise.all([_libScanDir(gh, 'library', out, idx), _libScanDir(gh, '', out, idx)]) : null,   // v197：上げる場所を間違えても出るように（順番は res[0]=箱 res[1]=消した印）
+    _boxLook().catch(() => ({rows: [], gone: {}})),   // v199：みんなの箱（合言葉なし・すぐ反映）／v369：本人の署名のある取り下げ（保存先に残っていても出さない）
+    gh ? Promise.all([_libScanDir(gh, 'library', out, idx), _libScanDir(gh, '', out, idx)]) : null,   // v197：上げる場所を間違えても出るように
     (async () => { try {
       const j = await (await fetch(_dataUrl(LIBRARY_URL) + '?t=' + Date.now(), {cache: 'no-store'})).json();
       (j && Array.isArray(j.courses) ? j.courses : []).forEach(c => { if (c && c.d && c.name) out.push(c); });
     } catch(_) {} })()
   ]);
-  const boxRows = res[0] || [], gone = res[1] || {};
+  const boxRows = res[0].rows, gone = res[0].gone;
   /* v200：箱から保存先へ写し終わったコースは、保存先のぶんだけを出す（二重に並べない）。
      写し終わったものは端末の控えからも外す＝箱が空でも一覧はそのまま。 */
-  for (let i = out.length - 1; i >= 0; i--) { if (out[i] && out[i].boxId && gone[out[i].boxId]) out.splice(i, 1); }   // v212：消されたもの
+  for (let i = out.length - 1; i >= 0; i--) { if (await _boxIsGone(out[i], gone)) out.splice(i, 1); }   // v212：消されたもの
   const moved = {};
   out.forEach(e => { if (e && e.boxId) moved[e.boxId] = 1; });
   _boxForget(Object.keys(moved));
-  boxRows.forEach(e => { if (!moved[e.id]) out.push(e); });
+  (await _boxVet(boxRows.filter(e => !moved[e.id]), out, gone)).forEach(e => out.push(e));   // v369：署名を確かめたものだけ
   const list = _libPickNewest(out);   // v204：出し直したら新しいほうだけ
-  if (res[2] && res[2].indexOf(false) >= 0) {   // v365：マップのファイルの一覧を、GitHub からも控えからも読めなかった。空の一覧（0件）として出さない
+  if (res[1] && res[1].indexOf(false) >= 0) {   // v365：マップのファイルの一覧を、GitHub からも控えからも読めなかった。空の一覧（0件）として出さない
     if (!list.length) throw new Error('lib');
     list.part = true;   // 読めたのは一部だけ
   }
@@ -19030,8 +19044,11 @@ function _libPick(list, keyOf){
 /* v210：印（cid）でまとめてから、**もう一度「名前＋エリア」でまとめる**。
    印の付く前に出したものと、付いたあとに出し直したものが混ざっていても1つになる。 */
 function _libPickNewest(rows){
-  return _libPick(_libPick(rows || [], e => (e && e.cid) ? 'c:' + e.cid : ''), _libKey);
+  const w = e => _libOwner(e);   // v369：まとめるのは、持ち主の鍵が同じものどうしだけ（ほかの人が同じ番号・同じ名前で出しても、元のマップは隠れない）
+  return _libPick(_libPick(rows || [], e => (e && e.cid) ? w(e) + 'c:' + e.cid : ''), e => { const k = _libKey(e); return k && w(e) + k; });
 }
+/* v369：持ち主の見分け。鍵の無い前からのマップ（ns でないもの）は、これまでどおり同じ仲間として扱う（grp＝自分が出した、承認待ちの更新） */
+function _libOwner(e){ return e.grp != null ? e.grp : e.pk ? e.pk + '|' : e.ns ? 'ns' + (e.id || e.boxId || '') + '|' : ''; }
 /* v365：GitHub への問い合わせは、同じ回線から1時間に60回まで（大会の会場の Wi-Fi などで大勢が開くと届く）。
    断られたときは、サイトに置いた控え（LIB_INDEX_URL）から同じ形の一覧を作る。どちらもだめなら null */
 async function _libIndex(){
@@ -19077,6 +19094,56 @@ async function _libScanDir(gh, dir, out, idx){   // 戻り値：ファイルの�
    ・出す：中身を「箱の名前-ID」に置いてから、一覧に1行足す（合言葉なし・すぐ反映）
    ・見る：一覧を読むだけ。押したら中身を取りに行き、配るリンクと同じ入口（#d=）で開く
    ・箱は誰でも書けるので、自分が出したぶんは端末にも覚えておき、一覧から消えていても出す（自己修復） */
+/* ===== v369：公開した端末だけが持つ鍵（依頼者 2027-01-01「アップしてあるものを直接編集して変更して勝手に保存したりはできないようにしろ」） =====
+   箱はだれでも書けるので、公開・更新・取り下げには鍵の署名を付け、読む側（ここ）と写す側（tools/box_mirror.py）の両方で確かめる。
+   ・鍵は最初に公開するときに端末の中で作る（WebCrypto の ECDSA P-256）。秘密のほうは端末から出さない
+   ・署名は「文（sm）」に付ける。名前・作者・日付・中身と写真の指紋まで入っているので、どれを変えても合わなくなる
+   ・番号に鍵の印（12字）が入っているので、署名を外して差し替えることも、ほかの人の番号で出すこともできない */
+function _pubRec(){   // 鍵の控え {pk：公開のほう, h：鍵の印, jwk：秘密のほう}。本番と試し版は同じ鍵を使う（どちらで公開したマップも直せるように）
+  for (const k of [LS.pubKey, LS_PEER.pubKey]) {
+    try { const j = JSON.parse(localStorage.getItem(k) || 'null'); if (j && j.pk && j.h && j.jwk) { if (k !== LS.pubKey) localStorage.setItem(LS.pubKey, JSON.stringify(j)); return j; } } catch(_) {}
+  }
+  return null;
+}
+function _pubPk(){ const r = _pubRec(); return r ? r.pk : ''; }
+function _pubNum(){ const r = _pubRec(); return r ? r.h.toUpperCase().replace(/(.{4})(?=.)/g, '$1-') : ''; }   // 画面に出す確認番号
+const _EC = {name: 'ECDSA', namedCurve: 'P-256'}, _EC_SIGN = {name: 'ECDSA', hash: 'SHA-256'}, _utf8 = t => new TextEncoder().encode(t);
+async function _shaHex(b, alg){ return Array.from(new Uint8Array(await crypto.subtle.digest(alg || 'SHA-256', typeof b === 'string' ? _utf8(b) : b))).map(x => x.toString(16).padStart(2, '0')).join(''); }
+const _keyMarks = {};
+async function _keyMark(pk){   // 鍵の印：SHA-256 を base32（小文字）にした頭の12字
+  if (_keyMarks[pk]) return _keyMarks[pk];
+  const b = new Uint8Array(await crypto.subtle.digest('SHA-256', _unb64url(pk))); let bits = '';
+  for (let i = 0; i < 8; i++) bits += b[i].toString(2).padStart(8, '0');
+  return _keyMarks[pk] = Array.from({length: 12}, (_, i) => 'abcdefghijklmnopqrstuvwxyz234567'[parseInt(bits.slice(i * 5, i * 5 + 5), 2)]).join('');
+}
+async function _pubKeyGet(){   // 鍵。無ければ作る。端末に残せないときは失敗させる（残らない鍵で公開すると、あとで直せない）
+  let r = _pubRec();
+  if (!r) {
+    const kp = await crypto.subtle.generateKey(_EC, true, ['sign', 'verify']);
+    const pk = _b64url(new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey))), jwk = await crypto.subtle.exportKey('jwk', kp.privateKey), h = await _keyMark(pk);
+    if (!_pubRec()) localStorage.setItem(LS.pubKey, JSON.stringify({pk: pk, h: h, jwk: jwk}));   // 2つの画面で同時に作ったら、先のほうを使う
+    r = _pubRec(); if (!r) throw new Error('key');
+  }
+  return {pk: r.pk, h: r.h, key: await crypto.subtle.importKey('jwk', r.jwk, _EC, false, ['sign'])};
+}
+async function _sgMake(st){
+  const k = await _pubKeyGet(), sm = JSON.stringify(st);
+  return {pk: k.pk, sm: sm, sg: _b64url(new Uint8Array(await crypto.subtle.sign(_EC_SIGN, k.key, _utf8(sm))))};
+}
+async function _sgRead(j, t, id){   // 署名が合い、種類（pub・del）と番号も合っていれば、その文。違えば null
+  try {
+    if (!j || typeof j.pk !== 'string' || typeof j.sm !== 'string' || typeof j.sg !== 'string') return null;
+    const key = await crypto.subtle.importKey('raw', _unb64url(j.pk), _EC, false, ['verify']);
+    if (!(await crypto.subtle.verify(_EC_SIGN, key, _unb64url(j.sg), _utf8(j.sm)))) return null;
+    const st = JSON.parse(j.sm); if (!st || st.t !== t || String(st.id) !== String(id)) return null;
+    st.pk = j.pk; return st;
+  } catch(_) { return null; }
+}
+function _phHash(p){ return _shaHex(Object.keys(p).sort().map(k => p[k].map(x => k + '\n' + x + '\n').join('')).join('')); }   // 写真の入れ物1つの指紋
+async function _courseFp(c){   // コースの指紋（tools/box_mirror.py の _fingerprint と同じ）
+  const a = ((c && c.wps) || []).filter(w => w && w.lat != null && w.lng != null && isFinite(w.lat) && isFinite(w.lng)).map(w => Number(w.lat).toFixed(4) + ',' + Number(w.lng).toFixed(4));
+  return a.length < 2 ? '' : (await _shaHex(a.sort().join('|'), 'SHA-1')).slice(0, 16);
+}
 let _boxCfgCache;   // undefined＝未確認 ／ null＝箱を使わない ／ それ以外＝箱の設定
 let _libCache = null;   // v202：みんなのマップ一覧の控え {at, list}
 function _libKeep(list){   // v365：全部読めた一覧だけを控える。一部しか読めなかったときは、前に読めた一覧があればそれを返す
@@ -19146,6 +19213,26 @@ async function _boxRead(cfg, what, id, i){
     return JSON.parse(t);
   } catch(_) { return null; }
 }
+async function _boxIdx(cfg, bad){   // v369：箱の一覧。読めなかったとき（ok:false）と空を分ける（読めないまま書き戻すと、ほかの人のマップまで消してしまう）
+  try {
+    const r = await _boxFetch(_boxUrl(cfg, 'idx') + '?t=' + Date.now());
+    if (!r.ok && r.status !== 404) return {ok: false, raw: null};
+    const t = r.ok ? (await r.text()).trim() : '';
+    if (!t || t === 'null') return {ok: true, raw: null};
+    try { return {ok: true, raw: JSON.parse(t)}; }
+    catch(_) { if (bad === t) return {ok: true, raw: null}; if (bad !== undefined) return {ok: false, raw: null}; await new Promise(z => setTimeout(z, BOX_REREAD_MS)); return await _boxIdx(cfg, t); }   // 読めたのに中身が壊れている。置き場の一時の不調かもしれないので、間を空けてもう一度読み、同じなら空として書き直す（だれも公開できなくなるのを防ぐ）
+  } catch(_) { return {ok: false, raw: null}; }
+}
+function _boxRaws(raw){   // 一覧の形は3つある（配列／{courses:[…]}／番号をキーにした辞書）
+  const a = Array.isArray(raw) ? raw : raw && Array.isArray(raw.courses) ? raw.courses
+    : raw && typeof raw === 'object' ? Object.keys(raw).filter(k => k !== 'del' && k !== 'own').map(k => Object.assign({id: k}, raw[k])) : [];
+  return a.filter(e => e && e.id);
+}
+function _boxPutIdx(cfg, raw, rows, marks){   // 書き戻すときは、ほかの人の取り下げの印（del）と申し出の印（own）も残す
+  const o = {courses: rows.slice(0, BOX_MAX_ROWS)};
+  ['del', 'own'].forEach(k => { const a = ((marks && marks[k]) || []).concat(raw && Array.isArray(raw[k]) ? raw[k] : []).map(String); if (a.length) o[k] = Array.from(new Set(a)).slice(0, 200); });
+  return _boxWrite(cfg, 'idx', null, o);
+}
 async function _boxWrite(cfg, what, id, obj, i){
   try {
     const body = JSON.stringify(obj);
@@ -19177,7 +19264,7 @@ function _boxMine(){ try { return JSON.parse(localStorage.getItem(LS.boxMine) ||
 function _boxOwnList(){ try { return JSON.parse(localStorage.getItem(LS.boxOwn) || '[]') || []; } catch(_) { return []; } }
 function _boxOwnAdd(entry){
   try { const a = _boxOwnList().filter(e => e && e.id !== entry.id);
-        a.unshift({id: entry.id, cid: entry.cid || '', name: entry.name || '', at: entry.at || '', ts: entry.ts || ''});   // v352：出した時刻も控える（あとで直したかを見分ける）
+        a.unshift({id: entry.id, cid: entry.cid || '', name: entry.name || '', at: entry.at || '', ts: entry.ts || '', pk: entry.pk || undefined});   // v352：出した時刻も控える（あとで直したかを見分ける）
         localStorage.setItem(LS.boxOwn, JSON.stringify(a.slice(0, 100))); } catch(_) {}
 }
 function _boxOwnDrop(id){
@@ -19186,6 +19273,7 @@ function _boxOwnDrop(id){
 /* この一覧の1件は、自分が出したものか（箱のID・写したファイルのID・元のコース番号のどれかで見る） */
 function _boxIsMine(e){
   if (!e) return false;
+  if (e.pk) return e.pk === _pubPk();   // v369：鍵のあるマップは、鍵だけで見分ける
   const own = _boxOwnList(), id = e.id || e.boxId || '';
   return own.some(o => o && ((id && o.id === id) || (e.cid && o.cid && o.cid === e.cid)));
 }
@@ -19199,16 +19287,66 @@ function _boxForget(ids){   // v200：保存先へ写し終わったぶんは、
 function _boxRemember(entry){
   try { const a = _boxMine().filter(e => e && e.id !== entry.id); a.unshift(entry); localStorage.setItem(LS.boxMine, JSON.stringify(a.slice(0, 40))); } catch(_) {}
 }
-async function _boxList(){
-  const cfg = await _boxCfg(); if (!cfg) return [];
-  const raw = await _boxRead(cfg, 'idx');
-  let arr = [];
-  if (Array.isArray(raw)) arr = raw;
-  else if (raw && Array.isArray(raw.courses)) arr = raw.courses;
-  else if (raw && typeof raw === 'object') arr = Object.keys(raw).filter(k => k !== 'del').map(k => Object.assign({id: k}, raw[k]));
-  const del = {};
-  (raw && Array.isArray(raw.del) ? raw.del : []).forEach(k => { del[String(k)] = 1; });
-  return _boxNorm(arr.concat(_boxMine())).filter(e => !del[e.id]);   // v212：消したものは戻さない
+async function _boxList(raw){   // 箱の一覧（署名はまだ確かめていない）
+  if (raw === undefined) { const cfg = await _boxCfg(); if (!cfg) return []; raw = (await _boxIdx(cfg)).raw; }
+  return _boxNorm(_boxRaws(raw).concat(_boxMine()));
+}
+async function _boxLook(){
+  const cfg = await _boxCfg(); if (!cfg) return {rows: [], gone: {}};
+  const raw = (await _boxIdx(cfg)).raw, a = await Promise.all([_boxList(raw), _boxGone(cfg, raw)]);
+  return {rows: a[0], gone: a[1]};
+}
+/* v369：取り下げられたマップ {鍵の印:コース番号 → 取り下げた時刻}。写す側が残した記録と、まだ写していない取り下げの印を合わせる。
+   印だけでは数えない。箱に置かれた「取り下げる」の文の署名が合ったものだけで、効くのは同じ鍵のマップに対してだけ */
+async function _boxGone(cfg, raw){
+  const g = {}, put = (k, t) => { if (String(t) > String(g[k] || '')) g[k] = String(t); };
+  const fb = cfg.kind === 'firebase' ? await _boxRead(cfg, 'delAll') : null;
+  const ids = (fb ? Object.keys(fb) : raw && Array.isArray(raw.del) ? raw.del : []).map(String).slice(0, 30);
+  await Promise.all([(async () => { try { const r = await fetch(_dataUrl(KEYS_URL + 'gone.json') + '?t=' + Date.now(), {cache: 'no-store'}), j = r.ok ? await r.json() : {}; Object.keys(j).forEach(k => put(k, j[k])); } catch(_) {} })()]
+    .concat(ids.map(async id => { const st = await _sgRead(await _boxRead(cfg, 'c', id), 'del', id); if (st) put(await _keyMark(st.pk) + ':' + (st.cid || id), st.ts || ''); })));
+  return g;
+}
+async function _boxIsGone(e, gone){   // 取り下げた時刻より前に出たものだけ（そのあと出し直したものは出す）
+  if (!e || !e.pk) return false;
+  const t = gone[await _keyMark(e.pk) + ':' + (e.cid || e.id || e.boxId || '')];
+  return !!t && String(e.ts || '') <= t;
+}
+/* v369：写し終わる前のマップを確かめる。署名のある番号は、行ではなく署名した文の名前・作者・日付を出す（行はだれでも書き換えられる）。
+   すでに載っているほかの人のマップと、同じコース番号か同じ指紋のものは出さない */
+/* v369：載っているマップのうち、同じコース番号か同じコースで、持ち主の鍵が違うもの。同じ鍵の前の版がもう載っていれば、本人の更新なので数えない（tools/box_mirror.py の _clash と同じ決まり） */
+function _boxOthers(lib, pk, cid, fp){
+  const own = lib.filter(l => l && pk && l.pk === pk);
+  if (own.some(l => String(l.cid || '') === String(cid))) cid = '';
+  if (own.some(l => l.fp === fp)) fp = '';
+  return lib.filter(l => l && ((cid && String(l.cid || '') === String(cid)) || (fp && l.fp === fp)) && !(pk && l.pk === pk));
+}
+/* 公開の前に、ほかの端末で公開したマップかを見る（端末を替えた・ブラウザのデータを消したとき）。一覧を読めないときは止めない */
+async function _boxTaken(cid, data){
+  try {
+    const lib = (await _libLoad()).filter(e => e && !e.box), own = _boxOwnList();
+    const hit = _boxOthers(lib, _pubPk(), cid, await _courseFp(await _courseFromHash('#' + _pubKind + '=' + data)));
+    return hit.some(l => l.pk || !own.some(o => o && String(o.id) === String(l.boxId || l.id)));
+  } catch(_) { return false; }
+}
+async function _boxVet(rows, lib, gone){
+  const my = _pubPk(), mine = _boxMine();
+  const got = await Promise.all(rows.slice(0, BOX_VET_MAX).map(async e => {
+    try {
+      const own = mine.find(m => m && m.id === e.id);
+      let r, fp = '';
+      if (BOX_KID.test(e.id)) {
+        const g = await _boxOpen(e);
+        if (g) { r = Object.assign(_boxNorm([Object.assign({}, g.st, {ph: g.st.ph.length})])[0], {pk: g.st.pk, oid: g.st.oid || undefined}); fp = await _courseFp(await _courseFromHash('#' + g.k + '=' + g.d)); }
+        else if (own && own.pk && own.pk === my) r = Object.assign({}, e, {pk: my});   // 自分のマップは、箱が読めないときも出す
+        else return null;
+      } else r = Object.assign({}, e, {ns: 1});   // 署名の無いマップ（前の版のアプリから）。だれのマップも置き換えない
+      if (await _boxIsGone(r, gone)) return null;
+      const hit = _boxOthers(lib, r.pk, r.cid, fp);
+      if (hit.length) { if (!own || hit.some(l => l.pk)) return null; r.grp = ''; }   // 自分が出した、承認待ちの更新は、自分の画面では新しいほうを出す
+      return r;
+    } catch(_) { return null; }
+  }));
+  return got.filter(Boolean);
 }
 /* 共有する写真を作る（v202・オーナー指示「みんなが共有するマップで写真が見れるように」）。
    リンクに入れると大きすぎるので、写真だけ箱の別の場所に置く。小さく作り直し、枚数と合計の大きさで止める。 */
@@ -19253,6 +19391,9 @@ async function _boxPublish(entry, data, photos){
   const cfg = await _boxCfg(); if (!cfg) return {ok: false, why: 'off'};
   if (!data) return {ok: false, why: 'empty'};
   if (data.length > BOX_MAX) return {ok: false, why: 'big'};
+  let key; try { key = await _pubKeyGet(); } catch(_) { return {ok: false, why: 'key'}; }
+  if ((BOX_KID.exec(entry.id) || [])[1] !== key.h) return {ok: false, why: 'key'};   // v369：番号は _boxNewId で作る
+  const phh = [];   // v369：置いた写真の指紋（署名に入れる）
   if (photos && Object.keys(photos).length) {                                 // v202：写真は別置き＝開くのが遅くならない
     const chunks = _phChunks(photos);                                         // v242：約70万字ずつに分けて、全部置く
     let k = 0;
@@ -19260,76 +19401,119 @@ async function _boxPublish(entry, data, photos){
       let ok = await _boxWrite(cfg, 'ph', entry.id, {p: chunks[k]}, k);
       if (!ok) ok = await _boxWrite(cfg, 'ph', entry.id, {p: chunks[k]}, k);   // v207：届かなかったら、もう一度
       if (!ok) break;
+      phh.push(await _phHash(chunks[k]));
       _boxPhSentN += Object.keys(chunks[k]).reduce((t, id) => t + chunks[k][id].length, 0);
     }
     entry.ph = k || undefined;                                                // 置けた数＝見る側が取りに行く数
     _boxPhSent = k === chunks.length;
   }
-  if (!(await _boxWrite(cfg, 'c', entry.id, {d: data, k: _pubKind}))) return {ok: false, why: 'write'};   // 先に中身。一覧に載る＝必ず開ける
+  entry.pk = key.pk;
+  const sg = await _sgMake({t: 'pub', id: entry.id, name: entry.name, area: entry.area || '', by: entry.by || '', at: entry.at || '', ts: entry.ts || '', cid: entry.cid || '', oid: entry.oid || '',
+    allowEdit: entry.allowEdit !== false, km: entry.km, ll: entry.ll, k: _pubKind, h: await _shaHex(data), ph: phh});
+  if (!(await _boxWrite(cfg, 'c', entry.id, Object.assign({d: data, k: _pubKind}, sg)))) return {ok: false, why: 'write'};   // 先に中身。一覧に載る＝必ず開ける
   let ok;
   if (cfg.kind === 'firebase') ok = await _boxWrite(cfg, 'row', entry.id, entry);
-  else { const cur = await _boxList(); ok = await _boxWrite(cfg, 'idx', null, {courses: _boxNorm([entry].concat(cur))}); }
+  else {
+    const cur = await _boxIdx(cfg); if (!cur.ok) return {ok: false, why: 'idx'};
+    const rows = [entry].concat(_boxRaws(cur.raw).filter(e => String(e.id) !== entry.id));
+    _boxMine().forEach(m => { if (m && m.id && !rows.some(e => String(e.id) === String(m.id))) rows.push(m); });   // 一覧から消えていた自分のぶんは戻す
+    ok = await _boxPutIdx(cfg, cur.raw, rows);
+  }
   if (!ok) return {ok: false, why: 'idx'};
   _boxRemember(entry); _boxOwnAdd(entry);   // v212：出した本人だけが消せるように控える
   return {ok: true};
 }
 /* みんなのマップから消す（v212・オーナー指示「出した本人だけは消せるように」）。
-   箱の一覧から外し、**消した印（del）**を残す。保存先に写ったファイルは、
-   その印を見て写し取りの仕組み（tools/box_mirror.py）が消す。印がある間はアプリも出さない。 */
+   箱の一覧から外し、**消した印（del）**を残す。保存先に写ったファイルは、その印を見て写し取りの仕組み（tools/box_mirror.py）が消す。
+   v369：中身の所に「取り下げる」の文と署名を置く。署名がマップの鍵と合うときだけ消える。前の版もまとめて消える。
+   戻り値：true／false（通信できない・自分のマップではない）／'wait'（鍵ができる前に公開したマップで、管理者の確認がまだ） */
 async function _boxDelete(id, nph){   // nph＝写真を何個に分けて置いたか（v242：全部消す）
   const cfg = await _boxCfg(); if (!cfg || !id) return false;
-  if (cfg.kind === 'firebase') {
-    const ok = await _boxWrite(cfg, 'row', id, null);
-    await _boxWrite(cfg, 'c', id, null);
-    for (let i = 0; i < Math.max(1, nph || 0); i++) await _boxWrite(cfg, 'ph', id, null, i);
-    await _boxWrite(cfg, 'del', id, true);
-    if (ok) { _boxOwnDrop(id); _boxForget([id]); }
-    return ok;
+  id = String(id);
+  const ownOf = () => _boxOwnList().find(o => o && String(o.id) === id) || {};
+  const old = await _boxOldCheck(ownOf().cid); if (old !== false) return old ? 'wait' : false;   // 鍵の無い前の版が残っていると、新しい版だけを消しても前の版がまた出る
+  const own = ownOf(), my = _pubPk();
+  let sign = !!my && (own.pk === my || BOX_KID.test(id));
+  if (!sign) {
+    const l = await _boxLibFile(id); if (!l.ok) return false;
+    if (l.j && l.j.pk) { if (l.j.pk !== my) return false; sign = true; }
+    else if (l.j) { await _boxClaim(cfg); return 'wait'; }
   }
-  const raw = await _boxRead(cfg, 'idx') || {};
-  const row0 = (Array.isArray(raw) ? raw : (raw.courses || [])).find(r => r && String(r.id) === String(id));
+  const cur = cfg.kind === 'firebase' ? {ok: true, raw: null} : await _boxIdx(cfg); if (!cur.ok) return false;
+  const rows = _boxRaws(cur.raw), row0 = rows.find(e => String(e.id) === id), cid = String(own.cid || (row0 && row0.cid) || '');
   nph = Math.max(nph || 0, _phCount(row0 && row0.ph));
-  const rows = (Array.isArray(raw) ? raw : (raw.courses || [])).filter(r => r && String(r.id) !== String(id));
-  const del = (raw && Array.isArray(raw.del) ? raw.del : []).filter(x => x !== id);
-  del.unshift(id);
-  const ok = await _boxWrite(cfg, 'idx', null, {courses: rows, del: del.slice(0, 200)});
-  if (ok) { _boxOwnDrop(id); _boxForget([id]); await _boxWrite(cfg, 'c', id, ''); for (let i = 0; i < Math.max(1, nph); i++) await _boxWrite(cfg, 'ph', id, '', i); }
-  return ok;
+  if (sign) { let sg; try { sg = await _sgMake({t: 'del', id: id, cid: cid, ts: new Date().toISOString()}); } catch(_) { return false; } if (!(await _boxWrite(cfg, 'c', id, sg))) return false; }   // 先に署名。印だけが先に見えると、写す側が「署名なし」として捨てる
+  const all = [id].concat(_boxOwnList().filter(o => o && cid && String(o.cid) === cid && o.pk && o.pk === my).map(o => String(o.id)));   // 同じマップの前の版も
+  let ok;
+  if (cfg.kind === 'firebase') { ok = true; for (const x of all) ok = (await _boxWrite(cfg, 'row', x, null)) && ok; if (sign) ok = (await _boxWrite(cfg, 'del', id, true)) && ok; }
+  else ok = await _boxPutIdx(cfg, cur.raw, rows.filter(e => all.indexOf(String(e.id)) < 0), {del: sign ? [id] : []});
+  if (!ok) return false;
+  all.forEach(_boxOwnDrop); _boxForget(all);
+  if (!sign) await _boxWrite(cfg, 'c', id, '');
+  for (let i = 0; i < Math.max(1, nph); i++) await _boxWrite(cfg, 'ph', id, '', i);
+  return true;
 }
-async function _boxDelSet(){   // 消した印の一覧（保存先に残っているファイルを隠すのに使う）
-  const cfg = await _boxCfg(); if (!cfg) return {};
-  const out = {};
-  if (cfg.kind === 'firebase') {
-    const j = await _boxRead(cfg, 'delAll'); Object.keys(j || {}).forEach(k => { out[k] = 1; });
-    return out;
+async function _boxLibFile(id){   // 保存先に写し終わったマップ。まだ無ければ j:null、読めなければ ok:false
+  try {
+    const r = await fetch(_dataUrl('library/box-' + id + '.json') + '?t=' + Date.now(), {cache: 'no-store'});
+    return r.ok ? {ok: true, j: await r.json()} : {ok: r.status === 404, j: null};
+  } catch(_) { return {ok: false, j: null}; }
+}
+/* v369：鍵ができる前に公開したマップ。だれの鍵とも結び付いていないので、本人の端末からも自動では直せない（ほかの人と見分けられない）。
+   「この鍵の端末で公開した」と申し出を送り、管理者が確認番号を見て認めると、その鍵のものになる（tools/box_mirror.py --approve） */
+async function _boxClaim(cfg){
+  try {
+    const ids = _boxOwnList().filter(o => o && o.id && !o.pk).map(o => String(o.id)).slice(0, 100).sort(); if (!ids.length) return;
+    const k = await _pubKeyGet(), tag = k.h + ids.join(); let last = {}; try { last = JSON.parse(localStorage.getItem(LS.boxClaim) || '{}') || {}; } catch(_) {}
+    if (last.k === tag && Date.now() - last.t < BOX_CLAIM_MS) return;
+    if (!(await _boxWrite(cfg, 'c', 'own-' + k.h, await _sgMake({t: 'own', id: 'own-' + k.h, ids: ids, ts: new Date().toISOString()})))) return;
+    const cur = await _boxIdx(cfg); if (!cur.ok) return;
+    if (await _boxPutIdx(cfg, cur.raw, _boxRaws(cur.raw), {own: [k.h]})) localStorage.setItem(LS.boxClaim, JSON.stringify({k: tag, t: Date.now()}));
+  } catch(_) {}
+}
+const _boxOld = {};   // 調べた結果 {コース番号: true＝管理者の確認を待つマップがある}
+async function _boxOldCheck(cid){   // 鍵の無いマップが残っているか。true＝残っている／false＝無い／null＝読めない。認められていれば、端末の控えにも鍵を書く
+  if (!cid) return false;
+  const my = _pubPk(), list = _boxOwnList(); let wait = false, ch = false;
+  for (const o of list.filter(x => x && String(x.cid) === String(cid) && !x.pk)) {
+    const l = await _boxLibFile(o.id); if (!l.ok) return null;
+    if (!l.j) continue;
+    if (!l.j.pk) wait = true; else if (l.j.pk === my) { o.pk = my; ch = true; }
   }
-  const raw = await _boxRead(cfg, 'idx');
-  (raw && Array.isArray(raw.del) ? raw.del : []).forEach(k => { out[String(k)] = 1; });
-  return out;
+  if (ch) try { localStorage.setItem(LS.boxOwn, JSON.stringify(list)); } catch(_) {}
+  if (wait) { const cfg = await _boxCfg(); if (cfg) await _boxClaim(cfg); }
+  return _boxOld[cid] = wait;
 }
+const BOX_WAIT_TEXT = 'まだ公開をやめられません。「公開」の画面にある確認番号を、アプリの管理者に伝えてください';
 async function _boxOpen(entry){
   const cfg = await _boxCfg(); if (!cfg) return null;
   const j = await _boxRead(cfg, 'c', entry.id);
-  return (j && typeof j.d === 'string') ? {d: j.d, k: j.k === 'j' ? 'j' : 'd'} : null;   // v220：形（縮めたか）も返す
+  if (!j || typeof j.d !== 'string') return null;
+  const kid = BOX_KID.exec(String(entry.id)); if (!kid) return {d: j.d, k: j.k === 'j' ? 'j' : 'd'};   // v220：形（縮めたか）も返す
+  const st = await _sgRead(j, 'pub', entry.id);   // v369：公開した人の署名・番号の鍵・中身の指紋が全部合うときだけ
+  if (!st || (await _keyMark(st.pk)) !== kid[1] || st.h !== await _shaHex(j.d) || !Array.isArray(st.ph) || (entry.pk && entry.pk !== st.pk)) return null;
+  return {d: j.d, k: st.k === 'j' ? 'j' : 'd', st: st};
 }
-function _boxNewId(){ return new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 8); }
+async function _boxNewId(){ return new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-k' + (await _pubKeyGet()).h + Math.random().toString(36).slice(2, 6).padEnd(4, '0'); }   // v369：鍵の印を入れる（BOX_KID）
 /* 箱 → 保存先へ写す（v203）。GitHub の定期実行が遅れても、作者がアプリを開けば写る（同じことを2つの道でやる）。
-   写すのは合言葉を持っている人の端末だけ。写したぶんは箱の一覧から外すので、二重には並ばない。 */
+   写すのは合言葉を持っている人の端末だけ。写したぶんは箱の一覧から外すので、二重には並ばない。
+   v369：写すのは自分の鍵で出したマップだけ。ほかの人のぶんは、写し取りの仕組みが署名を確かめて写す（確かめる所を1か所にする） */
 const BOX_MIRROR_MAX = 5;   // 一度に写す件数（開いたときに待たせないため）
 async function _boxMirror(list){
   if (!(_ghToken() && _ghRepo())) return 0;
   const cfg = await _boxCfg(); if (!cfg) return 0;
-  const rows = (list || []).filter(e => e && e.box).slice(0, BOX_MIRROR_MAX);
+  const my = _pubPk(), rows = (list || []).filter(e => e && e.box && e.pk && e.pk === my && e.grp == null).slice(0, BOX_MIRROR_MAX);
   const done = [];
   for (const e of rows) {
-    const got = await _boxOpen(e); if (!got) continue;
+    const got = await _boxOpen(e); if (!got || !got.st) continue;
     const body = {name: e.name || '', area: e.area || '', by: e.by || '', at: e.at || '',
                   allowEdit: e.allowEdit !== false, from: 'box', cid: e.cid || undefined, ts: e.ts || undefined,
-                  oid: e.oid || undefined, k: got.k === 'j' ? 'j' : undefined, d: got.d};
-    const nph = _phCount(e.ph);
+                  oid: got.st.oid || undefined, fp: (await _courseFp(await _courseFromHash('#' + got.k + '=' + got.d))) || undefined, pk: my, k: got.k === 'j' ? 'j' : undefined, d: got.d};
+    const nph = got.st.ph.length; if (!nph) body.phChecked = 1;
     if (nph) {   // v242：分けて置いた写真を全部読んで、1つのファイルにまとめて写す。1つでも読めなければ今回は写さない（写真を落とさない）
       const parts = await Promise.all(_boxPhUrls(cfg, e.id, nph).map((u, i) => _boxRead(cfg, 'ph', e.id, i)));
       if (parts.some(x => !x || !x.p)) continue;
+      if ((await Promise.all(parts.map(x => _phHash(x.p)))).some((h, i) => h !== got.st.ph[i])) continue;
       const pPath = 'library/box-' + e.id + '-photos.json';
       if (!(await _ghPutFile(pPath, JSON.stringify({p: _phMerge(parts.map(x => x.p))}), '写真: ' + (e.name || ''))).ok) continue;
       body.ph = pPath; body.phn = nph;
@@ -19337,8 +19521,8 @@ async function _boxMirror(list){
     if ((await _ghPutFile('library/box-' + e.id + '.json', JSON.stringify(body, null, 1), 'みんなのマップ: ' + (e.name || ''))).ok) done.push(e.id);
   }
   if (done.length) {
-    const cur = await _boxList();
-    await _boxWrite(cfg, 'idx', null, {courses: _boxNorm(cur.filter(e => done.indexOf(e.id) < 0))});
+    const cur = await _boxIdx(cfg);
+    if (cur.ok) await _boxPutIdx(cfg, cur.raw, _boxRaws(cur.raw).filter(e => done.indexOf(String(e.id)) < 0));
     _boxForget(done);
   }
   return done.length;
@@ -19397,6 +19581,7 @@ function _libAskDelete(entry){
   showToast('削除しています…');
   _boxDelete(id, _phCount(entry.phn || entry.ph)).then(ok => {   // v242：分けて置いた写真も全部消す
     if (!ok) { showToast('削除できませんでした。電波の良い場所でもう一度お試しください'); return; }
+    if (ok === 'wait') { showToast(BOX_WAIT_TEXT, 6000); return; }   // v369
     _libCache = null;
     showToast('削除しました。みんなのマップからも、まもなく消えます');
     openLibrarySheet();
@@ -19450,10 +19635,11 @@ function _sharePhTake(){   // 在りかの一覧（古い版が置いた1つだ�
   return Array.isArray(a) ? a.filter(x => typeof x === 'string' && x) : typeof a === 'string' && a ? [a] : [];
 }
 async function _fetchPhPart(url){   // 写真の入れ物を1つ取る（v207：1回だけやり直す）
+  const sg = /#ph=([0-9a-f]*)$/.exec(url); if (sg) url = url.slice(0, sg.index);   // v369：公開した人の写真か（指紋が違えば出さない）
   const http = /^https?:/i.test(url) || url.charAt(0) !== 'd';   // data: 以外は読み直しよけを付ける（v207）
   const u = http ? url + (url.indexOf('?') < 0 ? '?t=' : '&t=') + Date.now() : url;
   for (let k = 0; k < 2; k++) {
-    try { const r = await fetch(_dataUrl(u), {cache: 'no-store'}); if (r.ok) { const j = await r.json(); return (j && j.p && typeof j.p === 'object') ? j.p : null; } } catch(_) {}
+    try { const r = await fetch(_dataUrl(u), {cache: 'no-store'}); if (r.ok) { const j = await r.json(); return (j && j.p && typeof j.p === 'object' && (!sg || (await _phHash(j.p)) === sg[1])) ? j.p : null; } } catch(_) {}
   }
   return null;
 }
@@ -19481,7 +19667,7 @@ async function _libOpenBox(entry){   // v199：箱のコースは、中身を取
   const cfg = await _boxCfg();
   const got = await _boxOpen(entry);
   if (!got) { showToast('このマップは開けませんでした（もう一度お試しください）'); return; }
-  _sharePhSet(_phCount(entry.ph) && cfg ? _boxPhUrls(cfg, entry.id, _phCount(entry.ph)) : '');   // v202：写真はあとから（v242：分けて置いた全部）
+  _sharePhSet(_phCount(entry.ph) && cfg ? _boxPhUrls(cfg, entry.id, _phCount(entry.ph)).map((u, i) => got.st ? u + '#ph=' + (got.st.ph[i] || '') : u) : '');   // v202：写真はあとから（v242：分けて置いた全部）／v369：写真の指紋も渡す
   _goShare('#' + got.k + '=' + got.d);
 }
 function _libOpen(entry){
@@ -19653,13 +19839,15 @@ async function _pubOut(){
   if (deny) { showToast('このマップは' + (deny.by ? '「' + deny.by + '」さん' : 'ほかの人') + 'が公開したものです。自分のマップとしては公開できません'); return; }
   const go = document.getElementById('pubGo'); if (go) { go.disabled = true; go.textContent = '出しています…'; }
   const by = ((document.getElementById('pubBy') || {}).value || '').trim();
-  const entry = {id: _boxNewId(), name: r.c.name || '(名称未設定)', area: r.c.area || '', by: by,
+  let nid; try { nid = await _boxNewId(); } catch(_) { if (go) { go.disabled = false; go.textContent = '出す'; } showToast('この端末では公開できません。プライベートブラウズを使っているときは、ふつうの画面で開き直してください', 5000); return; }   // v369：鍵を端末に残せない
+  const entry = {id: nid, name: r.c.name || '(名称未設定)', area: r.c.area || '', by: by,
                  at: new Date().toISOString().slice(0, 10), allowEdit: _pubAllowEdit, box: true,
                  cid: String(r.c.id || ''), ts: new Date().toISOString()};   // v204：出し直したら古いほうは並べない
   if (NEW_UI) { try { Object.assign(entry, _nvLibGeo(r.c)); } catch(_) {} }   // v328：真ん中と全長（みんなのマップの近い順・全長）
   let sp = _pubPh;                                             // v207：出す画面を開いたときに用意済みなら、それを使う
   if (!sp) { if (go) go.textContent = '写真を用意しています…'; try { sp = await _sharePhotos(r.c); } catch(_) { sp = null; } }
   if (go) go.textContent = (sp && sp.count) ? ('写真' + sp.count + '枚を送っています…') : '出しています…';
+  if (await _boxTaken(entry.cid, _pubData)) { if (go) { go.disabled = false; go.textContent = '出す'; } showToast('別の端末から公開したマップです。更新や公開の取りやめは、公開した端末でできます', 6000); return; }   // v369
   entry.oid = _originFor(r.c, by).oid;   // v220：作者の印（写し取り側でも見分ける）
   const res = await _boxPublish(entry, _pubData, sp ? sp.photos : null);
   if (res.ok && _ghToken() && _ghRepo()) { try { await _boxMirror([entry]); _libCache = null; } catch(_) {} }   // 作者の端末なら保存先にも残す（v242：写真ごと写す。写真なしの写しを別に作らない）
@@ -19668,6 +19856,7 @@ async function _pubOut(){
     closePublishSheet();
     const n = sp ? sp.count : 0, over = sp ? (sp.over || 0) : 0;
     const more = over ? '（写真が多すぎるため、あと' + over + '枚は入っていません）' : '';
+    if (_boxOld[entry.cid]) { showToast('更新を受け付けました。管理者が番号を確認すると、「みんなのマップ」に反映されます', 5000); return; }   // v369：鍵ができる前に公開したマップ
     showToast(n && _boxPhSent ? ('公開しました（写真' + n + '枚つき）' + more + '。「みんなのマップ」に表示されています')
              : (n && _boxPhSentN ? ('公開しました。ただし写真は ' + n + ' 枚のうち ' + _boxPhSentN + ' 枚しか送れませんでした（電波の良い場所でもう一度公開してください）')
              : (n ? '公開しました。ただし写真は送れませんでした（電波の良い場所でもう一度お試しください）'
@@ -19760,6 +19949,11 @@ const SHARE_PH_PER_SPOT = PHOTO_MAX_PER_SPOT, SHARE_PH_TOTAL = 6000000;   // v24
 const SHARE_PH_CHUNK = 700000;   // v242：箱へは約70万字ずつに分けて置く（1回の送信を小さく＝電波が細くても届く）。1つ目は今までと同じ「-ph」、2つ目から「-ph1」「-ph2」…
 const SHARE_PH_KEY = (APP_CHANNEL === 'beta' ? 'beta.' : '') + 'fp_share_ph';
 const SHARE_ORG_KEY = (APP_CHANNEL === 'beta' ? 'beta.' : '') + 'fp_share_org';   // v221：みんなのマップから開いたコースの作者（開き直しをまたいで渡す）          // 開くときに写真の在りかを渡す（このタブだけ・読み込み直しをまたぐ）
+const BOX_KID = /^\d{8}-k([a-z2-7]{12})[a-z0-9]{4}$/;   // v369：鍵と結び付いた番号（日付-k＋鍵の印12字＋4字）。tools/box_mirror.py の KID と同じ
+const BOX_REREAD_MS = 4000;   // v369：一覧が読めない文字だったときに、もう一度読むまでの間
+const BOX_VET_MAX = 60;     // v369：写し終わる前のマップのうち、署名を確かめて一覧に出す数の上限（新しい順）
+const BOX_CLAIM_MS = 86400000;   // v369：同じ申し出を送り直すまでの間
+const KEYS_URL = 'keys/';   // v369：取り下げの記録 gone.json と、申し出 waiting.json
 const BOX_MAX_ROWS = 300;   // 一覧に載せる上限
 const BOX_TIMEOUT = 12000;  // 箱とのやりとりの待ち時間
 const BOX_PH_TIMEOUT = 60000;   // 写真の送り書きだけは長く待つ（電波が細くても届くように・v207）
