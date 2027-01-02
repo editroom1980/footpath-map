@@ -4065,7 +4065,7 @@ const GSI_VT_LABEL_M = 150;     // 記号に名前を結びつけるときの近
 /* v263：新しいデザインの地図（大会の印と同じ「藍の町」「白の町」）。画面に映った所を、その都度、地理院ベクトルタイルから描く（日本のどこでも）。
    閲覧モードと編集モードで別々に選べる（編集の最初は今までの地図）。
    色はオーナーが選んだ案2・川は「エ 淡い水色」（2026-11-07） */
-const DW = {raw: 90, vt: 36, png: 40, keep: 600, days: 30, q: .9, full: .6, slow: 80, low: 384, home: 13, idle: 350, warm: 18, nagare: 2, tanomu: 4};   // v373：地図を裏の流れで描く。raw＝読んだデータを覚えておく枚数、vt・png＝裏で覚えておく枚数、keep・days＝描いたマスを端末に残す数と日数、q＝残す絵の画質、full＝端末の空きがこれより少なければ残さない、slow＝1マスを描くのにこれより（ms）かかる端末は細かさを1段下げる。v374：low＝下に敷く地図の1マスの画素、home＝いちばん遠い敷き地図の拡大（コース全体が入る大きさより1段引いた所まで）、idle＝手を止めてから先回りを始めるまで（ms）、warm＝この拡大まで、次の1段を先に描いておく、nagare＝裏の流れの数、tanomu＝先回りを1度に頼む数
+const DW = {raw: 90, vt: 36, png: 40, keep: 600, days: 30, q: .9, full: .6, slow: 80, low: 384, home: 13, idle: 350, warm: 18, nagare: 2, tanomu: 4, saki: 2500};   // v373：地図を裏の流れで描く。raw＝読んだデータを覚えておく枚数、vt・png＝裏で覚えておく枚数、keep・days＝描いたマスを端末に残す数と日数、q＝残す絵の画質、full＝端末の空きがこれより少なければ残さない、slow＝1マスを描くのにこれより（ms）かかる端末は細かさを1段下げる。v374：low＝下に敷く地図の1マスの画素、home＝いちばん遠い敷き地図の拡大（コース全体が入る大きさより1段引いた所まで）、idle＝手を止めてから先回りを始めるまで（ms）、warm＝この拡大まで、次の1段を先に描いておく、nagare＝裏の流れの数、saki＝上の地図がこの間（ms）に出そろわないときは（弱い電波）、広い敷き地図を待たずに頼む、tanomu＝先回りを1度に頼む数
 const DM_MIN_Z = 12;            // これより縮めたら描かない（今の地図だけ）。地理院のベクトルタイルは z12 から道が入っている
 const DM_SRC_MAX_Z = 16;        // 元のデータの一番細かい段階（z17 より先は z16 を引き伸ばして描く）
 const DM_BLD_MIN_Z = 15;        // 建物はこれより拡大したときだけ（縮めると点々になる）
@@ -13554,17 +13554,23 @@ function _dwDrop(cv){ _dw.jobs.forEach((j, id) => { if (j.cv !== cv && j.coords.
    ・頼むのは1度に DW.tanomu 枚まで。指が動いたら新しくは頼まない（いま見ている所のマスを待たせない） */
 const _un = {L: [], q: [], n: 0, t: null, busy: false, tap: 0};   // L＝敷いた2枚、q＝順番待ち、n＝頼んでいる数、busy＝指が動いている
 function _unOk(){ return !!_dmLayer && !!leafMap && !_un.busy && !_dmLayer._loading && !leafMap._animatingZoom && !document.hidden && navigator.onLine !== false && !_dmNetFail; }
-function _unSoon(){ clearTimeout(_un.t); _un.t = setTimeout(_unSync, DW.idle); }
+function _unSoon(now){ clearTimeout(_un.t); _un.t = setTimeout(_unSync, now === true ? 0 : DW.idle); }
+function _unHas(l){ const z = l._tileZoom; if (z == null) return false; const c = leafMap.project(leafMap.getCenter(), z).divideBy(256).floor(); return !!l._tiles[c.x + ':' + c.y + ':' + z]; }
+function _unHaya(){   // 開いた直後・見た目を替えた直後：広いほうの敷き地図のうち、いまの画面の2.8倍の広さに掛かる数枚だけを、上の地図が3分の2まで出た所で頼む。最初から一緒に頼むと、上の地図が出そろうのが0.9秒遅れた（すぐ縮小しても地の色を出さない）
+  const l = _un.L[1]; if (!l || !_dw.W || leafMap._animatingZoom || navigator.onLine === false || _dmNetFail || _unHas(l)) return; l.sync(); const z = l._tileZoom; if (z == null) return;
+  const c = leafMap.project(leafMap.getCenter(), z), h = leafMap.getSize().multiplyBy(1.4 * Math.pow(2, z - leafMap.getZoom()));
+  Object.values(l._tiles).forEach(t => { const j = t.el._un, x = t.coords.x * 256, y = t.coords.y * 256; if (j && _un.q.indexOf(j) >= 0 && x < c.x + h.x && x + 256 > c.x - h.x && y < c.y + h.y && y + 256 > c.y - h.y) { j.now = 1; j.p = -1; } });
+  _un.q.sort((a, b) => a.p - b.p); _unGo(); }
 function _unSync(){ if (!_dmLayer) return; if (!_unOk()) { if (!_un.busy) _un.t = setTimeout(_unSync, DW.idle * 4); return; }
   _un.q = _un.q.filter(j => !j.warm); _un.L[0] && _un.L[0].sync(); _unWarm(); _un.L[1] && _un.L[1].sync(); _un.q.sort((a, b) => a.p - b.p); _unGo(); }   // 先に1段引いた地図、次に拡大した先、終わりに広い地図
-function _unGo(){ const max = _dw.W ? DW.tanomu : 0; while (_un.q.length && _un.n < max && _unOk()) { const j = _un.q.shift(); if (j.dead) continue; _un.n++; _dwDraw(j.cv, j.c, j.st).then(x => x, () => false).then(x => { _un.n--; j.end(x); _unGo(); }); } }
+function _unGo(){ const max = _dw.W ? DW.tanomu : 0; while (_un.q.length && max && (_un.q[0].now || _un.n < max && _unOk())) { const j = _un.q.shift(); if (j.dead) continue; _un.n++; _dwDraw(j.cv, j.c, j.st).then(x => x, () => false).then(x => { _un.n--; j.end(x); _unGo(); }); } }
 function _unJob(cv, c, st, end, p){ const px = _dmPx(), j = {cv, st, end, p, dead: false, warm: !cv, c: {x: c.x, y: c.y, z: c.z, px, w: 256 * px, nn: 1, warm: !cv, cv}}; _un.q.push(j); return j; }
 function _unWarm(){   // 次の1段：画面の真ん中から、画面1枚分
   const z = Math.round(leafMap.getZoom()) + 1, st = _dmPaint(); if (z > DW.warm || z > leafMap.getMaxZoom()) return; const c = leafMap.project(leafMap.getCenter(), z), h = leafMap.getSize().divideBy(2), A = [];
   for (let y = Math.floor((c.y - h.y) / 256); y * 256 < c.y + h.y; y++) for (let x = Math.floor((c.x - h.x) / 256); x * 256 < c.x + h.x; x++) A.push({x, y, z, d: Math.hypot((x + .5) * 256 - c.x, (y + .5) * 256 - c.y)});
   A.sort((a, b) => a.d - b.d).forEach(t => _unJob(null, t, st, () => {}, 1)); }
 function _unHome(){ const c = _lastRouteCoords; let z = DW.home; if (c && c.length > 1) try { z = Math.min(z, leafMap.getBoundsZoom(L.latLngBounds(c)) - 1); } catch(_) {} return z; }
-function _unOff(){ clearTimeout(_un.t); _un.q = []; _un.L.forEach(l => { try { leafMap.removeLayer(l); } catch(_) {} }); _un.L = []; }
+function _unOff(){ clearTimeout(_un.t); clearTimeout(_un.h); _un.q = []; _un.L.forEach(l => { try { leafMap.removeLayer(l); } catch(_) {} }); _un.L = []; }
 function _unOn(st){   // 上の地図より先に足す（下に入る）。裏の流れが使えない端末では敷かない
   _unOff(); if (!_dwUse()) return; const P = L.GridLayer.prototype;
   const Un = L.GridLayer.extend({
@@ -13761,7 +13767,7 @@ function _applyDesignMap(on){ if (!_ehOn()) _ehClear();      // 今のモード�
     }
   });
   _unOn(st);   // v374：下に敷く地図
-  _dmLayer = new DMLayer({minZoom: DM_MIN_Z, maxZoom: 21, updateWhenZooming: false, keepBuffer: 1, className: 'fp-design', attribution: '国土地理院ベクトルタイル・陰影起伏図（加工して作成）'}).on('tileunload', e => { _dmNameOut(e); _dwDrop(e.tile); }).on('load', _unSoon).addTo(leafMap);
+  _dmLayer = new DMLayer({minZoom: DM_MIN_Z, maxZoom: 21, updateWhenZooming: false, keepBuffer: 1, className: 'fp-design', attribution: '国土地理院ベクトルタイル・陰影起伏図（加工して作成）'}).on('tileunload', e => { _dmNameOut(e); _dwDrop(e.tile); }).on('loading', () => { clearTimeout(_un.h); _un.h = setTimeout(_unHaya, DW.saki); }).on('tileload', () => { const T = _dmLayer ? Object.values(_dmLayer._tiles) : []; if (T.filter(t => !t.loaded).length * 3 < T.length) _unHaya(); }).on('load', () => { _unHaya(); _unSoon(!!_un.L[0] && !_unHas(_un.L[0])); }).addTo(leafMap);
   _dmBaseSync();   // v279
   _dmRefresh();
   if (walkArea) try { _renderCustom(); } catch(_) {}   // v343
