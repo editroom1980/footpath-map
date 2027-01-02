@@ -5665,7 +5665,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v370';
+const APP_VERSION = 'v371';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -15537,7 +15537,7 @@ function _ehEvSync(){   // 山を今のようすに合わせる。地図にか�
     else { y = _ehYama({W, H, x0: 26, x1: W - 26, top: EH_EV.tag, base: EH_EV.tag + A, foot: H - 8, D, E: Z.elevs, mk, tag: !lg, wave: 32, here}); sv.innerHTML = y.s; el._rc = y.rc.concat({x: 0, y: EH_EV.tag + A * .6, w: W, h: H - EH_EV.tag - A * .6}, {x: y.pk - W * .16, y: EH_EV.tag, w: W * .32, h: A}); }
     if (ok && !gd && !big) { el.dataset.m = 'elev'; el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', '高低差。最高 ' + Math.round(Math.max(...Z.elevs)) + 'm、最低 ' + Math.round(Math.min(...Z.elevs)) + 'm。大きく開く'); } else { delete el.dataset.m; ['role', 'tabindex', 'aria-label'].forEach(a => el.removeAttribute(a)); if (big) { el.setAttribute('role', 'group'); el.setAttribute('aria-label', '高低差'); } }
   }
-  return H - 2 - (big ? 0 : plain ? 4 : EH_EV.tag);
+  if (!gd) _ehMv(el); return H - 2 - (big ? 0 : plain ? 4 : EH_EV.tag);
 }
 function _ehCvSync(){   // 表紙の札（はじめて開いたマップ）の上の山
   const sh = document.querySelector('#nvm .nvmsh'); if (!sh) return; let el = sh.querySelector(':scope>.ehev'); const on = _nvmPage === 'cover' && _ehOn() && !_nvLandNow() && matchMedia(NVM_PHONE_MQ).matches; sh.classList.toggle('ehcv', on); document.getElementById('nvm').classList.toggle('ehcv', on); _ehStrip();
@@ -15547,9 +15547,13 @@ function _ehCvSync(){   // 表紙の札（はじめて開いたマップ）の�
   el.style.height = H + 'px'; const sv = el.firstChild; sv.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
   const y = ok && _ehYama({W, H, x0: 26, x1: W - 26, top: EH_EV.tag, base: EH_EV.tag + A, foot: H - 8, D, E: Z.elevs, mk: _ehMarks(D[D.length - 1] || 1), tag: 1, wave: 32}); el._rc = y ? y.rc.concat({x: 0, y: EH_EV.tag + A * .6, w: W, h: H}, {x: y.pk - W * .16, y: EH_EV.tag, w: W * .32, h: A}) : [{x: 0, y: 4, w: W, h: H}];
   sv.innerHTML = y ? y.s : _ehFace(_ehNami(W, 9, 7, 2.4), H, W + 3, EH_EV.lay[2]) + _ehFace(_ehNami(W, 32, 8, 3.3).map(p => [p[0], p[1] + 10]), H, W + 3, EH_EV.kami);
-  if (ok) { el.dataset.m = 'evcv'; el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', '高低差を大きく開く'); } else { delete el.dataset.m; ['role', 'tabindex', 'aria-label'].forEach(a => el.removeAttribute(a)); }
+  _ehMv(el); if (ok) { el.dataset.m = 'evcv'; el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', '高低差を大きく開く'); } else { delete el.dataset.m; ['role', 'tabindex', 'aria-label'].forEach(a => el.removeAttribute(a)); }
 }
 let _ehReT = 0; function _ehRe(){ clearTimeout(_ehReT); _ehReT = setTimeout(() => { if (_ehOn()) { _ehK = ''; _ehPlace(); } }, EH_PUT.back); }   // 地図をずらしたら、名札の場所を決め直す
+function _ehMv(el){   // v371：標高はスポットを動かしたあと遅れて届く。届いて山の形が変わったら、名札の場所を決め直す（決め直さないと、あとから盛り上がった山に名札が隠れた）
+  const k = el.style.height + el._rc.map(q => [q.x, q.y, q.w, q.h].map(Math.round)).join('|'); if (el._mv === k) return; el._mv = k; if (!_ehLay) return;
+  if (_nvmPage && _nvmPage !== 'cover') _ehUn = true; else _ehRe();
+}
 let _ehSh = null;   // 開いた高低差・表紙の札のために、地図を上へずらしたあと {c: ずらした後の中心, z, o: 元の中心}
 function _ehSee(){   // 表紙の札や開いた高低差の下に歩く道が隠れるときは、見える所まで地図を上へずらす。閉じたら、地図を動かしていなければ元へ戻す
   if (!leafMap || !leafMap._loaded) return; const S = _ehSh; _ehSh = null;
