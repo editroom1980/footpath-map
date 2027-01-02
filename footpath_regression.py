@@ -11652,6 +11652,104 @@ def fix373_checks(index_path):
     sv.shutdown()
 
 
+def fix376_checks(index_path):
+    """v376：歩いて線を引く（依頼者 2027-01-02「実際に歩いた位置情報に従ってルートを引く機能」「スポットを記録するときにでも自動でルートをつないで」）"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver, math, random
+    C = 'v376 歩いて線を引く'
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    class S(socketserver.ThreadingTCPServer):
+        daemon_threads = True; request_queue_size = 128
+        def handle_error(self, *a): pass
+    sv = S(('127.0.0.1', 0), functools.partial(Q, directory=REPO_DIR)); threading.Thread(target=sv.serve_forever, daemon=True).start()
+    url = 'http://127.0.0.1:%d/%s?nosw=1' % (sv.server_address[1], os.path.relpath(os.path.abspath(index_path), REPO_DIR)); LSP = 'beta.' if IS_BETA else ''
+    GEO = """(() => { let n = 0, cur = null, off = 0; const S = window.__gw = new Map(), D = Date.now.bind(Date), P = () => ({coords: {latitude: cur[0], longitude: cur[1], accuracy: cur[2]}, timestamp: Date.now()}); window.__err = 0; Date.now = () => D() + off;
+        const g = {watchPosition(ok, ng) { const i = ++n; S.set(i, [ok, ng]); setTimeout(() => S.has(i) && (window.__err ? ng({code: window.__err}) : cur && ok(P())), 5); return i; }, clearWatch(i) { S.delete(i); }, getCurrentPosition(ok, ng) { setTimeout(() => cur && !window.__err ? ok(P()) : ng({code: window.__err || 2}), 20); }};
+        Object.defineProperty(navigator, 'geolocation', {get: () => g, configurable: true}); window.__iku = (P0, a, d) => P0.forEach(q => { cur = [q[0], q[1], a || 6]; off += (d === undefined ? 1 : d) * 1000; S.forEach(x => x[0](P())); }); })();"""
+    K = math.cos(math.radians(35.17))
+    def d(a, b): return math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * K)
+    def tobi(A, st=1.4):
+        o = []
+        for a, b in zip(A, A[1:]):
+            n = max(1, int(d(a, b) / st)); o += [[a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n] for i in range(n)]
+        return o + [A[-1]]
+    def yure(P, s, seed=3):
+        R = random.Random(seed); x = y = 0; o = []
+        for p in P: x = x * .95 + R.gauss(0, s * .31); y = y * .95 + R.gauss(0, s * .31); o.append([p[0] + y / 111320, p[1] + x / 111320 / K])
+        return o
+    def zure(P, L):   # 点の列から折れ線までの、平均と最大の距離
+        X = [(q[1] * 111320 * K, q[0] * 111320) for q in L]; r = []
+        for q in P:
+            x, y = q[1] * 111320 * K, q[0] * 111320; m = 1e9
+            for (ax, ay), (bx, by) in zip(X, X[1:]):
+                dx, dy = bx - ax, by - ay; t = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy or 1e-9))); m = min(m, math.hypot(x - ax - dx * t, y - ay - dy * t))
+            r.append(m)
+        return sum(r) / len(r), max(r)
+    ST = "() => ({rec: !!_rec, n: _rec ? _rec.pts.length : 0, w: routeWps().map(w => w.name || w.type), v: vps.length, fit: wps.concat(vps).filter(x => x.fitBefore !== false).length, m: Math.round(_lastRouteDistM || 0), put: getComputedStyle(document.querySelector('#nvm .nvm-put')).display !== 'none', gw: __gw.size, ls: Object.keys(_recAll()).length, undo: undoStack.length})"
+    LINE = "() => (_lastRouteCoords || []).map(c => Array.isArray(c) ? c : [c.lat, c.lng])"
+    with sync_playwright() as pw:
+        for eng in ('chromium', 'webkit'):
+            b = getattr(pw, eng).launch()
+            try:
+                D = []
+                def hiraku(W=390, H=844, st='ehon', own=True):
+                    c = _EH_RAW(b, viewport={'width': W, 'height': H}, locale='ja-JP', service_workers='block', has_touch=True); c.add_init_script(GEO)
+                    def go(r):
+                        u = r.request.url; m = re.findall(r'(-?\d+\.\d+),(-?\d+\.\d+)', u)
+                        if '/route/v1/' in u and len(m) > 1 and D:   # 道なりの答え：歩いた道の上を返す
+                            i, j = [min(range(len(D)), key=lambda n: d(D[n], (float(y), float(x)))) for x, y in m[:2]]; L = D[i:j + 1] if i <= j else D[j:i + 1][::-1]; L = L if len(L) > 1 else [D[i], D[j]]
+                            return r.fulfill(status=200, headers={'Access-Control-Allow-Origin': '*'}, content_type='application/json', body=json.dumps({'code': 'Ok', 'routes': [{'distance': 1, 'duration': 1, 'geometry': {'type': 'LineString', 'coordinates': [[q[1], q[0]] for q in L]}, 'legs': [{'steps': []}]}]}))
+                        return r.abort() if any(x in u for x in ('router.project-osrm', 'routing.openstreetmap', 'overpass')) or r.request.method == 'POST' else r.continue_()
+                    c.route('**/*', go); c.add_init_script("try { if (!sessionStorage.a) { sessionStorage.a = '1'; localStorage.setItem('%sfp_dm_style', '%s'); localStorage.setItem('%sfp_eh_first', '1'); } } catch(_) {}" % (LSP, st, LSP))
+                    p = c.new_page(); p.er = []; p.on('pageerror', lambda e: None if 'access control checks' in str(e) else p.er.append(str(e)[:200])); p.on('dialog', lambda x: x.accept()); p.goto(url, wait_until='domcontentloaded'); p.wait_for_function("() => document.querySelector('#nvEntry.on') && _nvFind(localStorage.getItem(LS.sampleId))", timeout=40000)
+                    if not D:   # 歩く道＝見本のコースを、地図に描いてある道（国土地理院）の真ん中に寄せた線。道順の元（OpenStreetMap）とは4mほどずれる
+                        p.evaluate("() => _nvOpen(_nvFind(localStorage.getItem(LS.sampleId)), 'make')"); p.wait_for_function("() => wps.length > 5 && _ra && _raOn() && _ra.base === _routeLineBase && _ra.out.length > 20", timeout=30000); D.extend(tobi(p.evaluate("() => _ra.out.map(c => [c[0], c[1]])"))[:1300]); p.evaluate("() => _doBackToS1()"); p.wait_for_timeout(300)
+                    if own: p.evaluate("() => { const m = {id: 1799900000777, name: '歩く検査', savedAt: new Date().toISOString(), wps: [], vps: []}; setCourses([m].concat(getCourses())); _nvOpen(m, 'make'); }"); p.wait_for_function("() => document.body.classList.contains('nvedit') && leafMap", timeout=20000); p.wait_for_timeout(700)
+                    return p
+                def iku(p, P, a=6, t=1): p.evaluate("([P, a, t]) => __iku(P, a, t)", [P, a, t])
+                def oku(p, nm): p.click('#nvm .nvm-put'); p.wait_for_selector('#nvm.shon [data-act=eput]', timeout=6000); p.wait_for_timeout(350); p.fill('#nvm .nvmin', nm); p.click('#nvm [data-act=eput]'); p.wait_for_timeout(500)
+                def hajime(p): p.click('#nvm .nveseg button:nth-child(2)'); p.wait_for_timeout(250)
+                p = hiraku(); Y = yure(D, 5); z = p.evaluate(ST); hajime(p); iku(p, Y[:2]); p.wait_for_timeout(400); a = p.evaluate(ST); oku(p, '出発'); iku(p, Y[2:400]); oku(p, '二つ目'); p.wait_for_timeout(3500); q = p.evaluate(ST); L0 = p.evaluate(LINE); g = zure(D[:400], L0), zure(tobi(L0, 3), D[:400])
+                chk(C, eng + '：「歩いて線を引く」を押して歩き、「ここに置く」で2か所置くと、歩いた道の上に線が引かれる（揺れ5mの位置から、実際の道との差は平均2m以内）', not z['put'] and z['gw'] == 0 and a['rec'] and a['put'] and q['w'] == ['出発', '二つ目'] and g[0][0] < 2 and g[1][0] < 2 and g[1][1] < 15 and not p.er, str((z, a, q, g, p.er)))
+                # 画面を消していた間：飛んだ所は道なり。1点も無くても、次に置けばつながる
+                iku(p, [Y[800]], 6, 500); oku(p, '三つ目'); p.wait_for_timeout(2500); q = p.evaluate(ST); L0 = p.evaluate(LINE); g = zure(D[400:801], L0)
+                chk(C, eng + '：画面を消していて途中の位置が無くても、次に「ここに置く」を押すと、前のスポットから道なりにつながる', q['w'] == ['出発', '二つ目', '三つ目'] and g[0] < 3 and q['fit'] >= 1 and not p.er, str((q, g, p.er)))
+                # 取り消し → 歩いた線は失わない
+                n = p.evaluate("() => _rec.pts.length"); iku(p, Y[801:950]); oku(p, '四つ目'); p.wait_for_timeout(1500); p.click('#nvm .nvm-undo'); p.wait_for_timeout(500); q = p.evaluate(ST); iku(p, Y[950:1100]); oku(p, '置き直し'); p.wait_for_timeout(3500); w = p.evaluate(ST); L0 = p.evaluate(LINE); g = zure(D[801:1100], L0), zure(tobi(L0, 3), D[:1100])
+                chk(C, eng + '：置いたスポットを取り消しても歩いた記録は残り、次に置いたときに、その前のスポットから歩いたとおりにつながる', q['w'] == ['出発', '二つ目', '三つ目'] and q['n'] > n and w['w'][-1] == '置き直し' and g[0][0] < 3.5 and g[1][0] < 3 and not p.er, str((q, w, g, p.er)))
+                # 道具を替えると「ここに置く」は休み、もどすと出る。見る画面でも出ない
+                o = []
+                for js in ("_nveTool('draw')", "_nveTool('via')", "_nveTool('custom')", "_nveTool('wp')"): p.evaluate("() => { %s; }" % js); p.wait_for_timeout(300); o.append(p.evaluate(ST)['put'])
+                p.evaluate("() => document.querySelector('#nvm .nvmseg [data-m=tview]').click()"); p.wait_for_timeout(500); o.append(p.evaluate(ST)['put']); p.evaluate("() => document.querySelector('#nvm .nvmseg [data-m=tedit]').click()"); p.wait_for_timeout(500); o.append(p.evaluate(ST)['put'])
+                chk(C, eng + '：「ここに置く」は、作る画面の「スポット」の間だけ出る。ほかの道具や見る画面の間も記録は続く', o == [False, False, False, True, False, True] and p.evaluate(ST)['rec'] and not p.er, str((o, p.er)))
+                # 途中でアプリが閉じても続きから。自分でもどったときは、勝手に開かない
+                iku(p, Y[1100:1180]); n = p.evaluate("() => { _recSave(true); _nveAutoSave(true); return _rec.pts.length; }"); p.wait_for_timeout(500); p.reload(wait_until='domcontentloaded'); p.wait_for_function("() => document.body.classList.contains('nvedit') && !!_rec", timeout=20000); p.wait_for_timeout(600); q = p.evaluate(ST)
+                p.evaluate("() => _nveBackSave()"); p.wait_for_timeout(700); w = p.evaluate("() => [!!_rec, __gw.size, Object.keys(_recAll()).length, _followOn]"); p.reload(wait_until='domcontentloaded'); p.wait_for_function("() => document.querySelector('#nvEntry')", timeout=20000); p.wait_for_timeout(1200); w2 = p.evaluate("() => [!!_rec, document.body.classList.contains('nvedit')]")
+                chk(C, eng + '：途中でアプリが閉じても、開くとそのマップの続きから始まる。自分で「もどる」を押したときは位置を受け取るのをやめ、次に開いても入口から', q['rec'] and q['n'] == n and len(q['w']) == 4 and w == [False, 0, 1, False] and w2 == [False, False] and not p.er, str((n, q, w, w2, p.er)))
+                p.evaluate("() => _nvOpen(getCourses().find(c => c.id === 1799900000777), 'make')"); p.wait_for_function("() => !!_rec", timeout=20000); p.wait_for_timeout(500); iku(p, Y[1180:1290]); p.click('#nvm .nveseg button:nth-child(1)'); p.wait_for_timeout(3500); q = p.evaluate(ST); L0 = p.evaluate(LINE); g = d(L0[-1], D[1289])
+                chk(C, eng + '：「長押しで置く」で終わると、最後のスポットの先も、いま居る所まで線が引かれ、記録と位置の受け取りが終わる', not q['rec'] and not q['put'] and q['ls'] == 0 and q['gw'] == 0 and g < 20 and q['w'][-1] == 'node' and not p.er, str((q, g, p.er))); p.context.close()
+                # 許可が無い・取れない・精度が悪い
+                p = hiraku(); p.evaluate("() => { __err = 1; }"); hajime(p); p.wait_for_timeout(300); q = p.evaluate(ST); t = p.evaluate("() => document.getElementById('toastBox').textContent"); p.evaluate("() => { __err = 0; }"); hajime(p); iku(p, [Y[0]], 6); iku(p, Y[200:260], 300); w = p.evaluate(ST); iku(p, [Y[0]], 8)
+                iku(p, [[Y[0][0] + .003, Y[0][1]]], 8); w['n2'] = p.evaluate(ST)['n']
+                chk(C, eng + '：位置の許可が無いと、始めずに知らせる。誤差の大きい位置と、1回だけの大きな飛びは線に使わない', not q['rec'] and q['ls'] == 0 and '許可' in t and w['n'] == 1 and w['n2'] == 1 and not p.er, str((q, t, w, p.er))); p.context.close()
+                # 札が重ならず、画面に収まる
+                o = []
+                for W, H, st in ((390, 797, 'ehon'), (320, 568, 'ehon'), (375, 667, 'aizome'), (844, 390, 'ehon'), (667, 375, 'kinari'), (820, 1180, 'ehon')):
+                    if eng == 'webkit' and W not in (320, 844): continue
+                    p = hiraku(W, H, st); p.evaluate("() => _recStart()"); p.wait_for_timeout(300); iku(p, Y[:60]); p.wait_for_timeout(500)
+                    k = p.evaluate("""() => { const B = [...document.querySelectorAll('#nvm>button,#nvm .nveseg,#nvm .nvewin,#nvm .nvmseg,#nvm .nvehint:not([hidden])')].filter(e => e.offsetWidth && getComputedStyle(e).display !== 'none'), o = []; B.forEach((a, i) => B.slice(i + 1).forEach(b => { const r = a.getBoundingClientRect(), s = b.getBoundingClientRect(); if (Math.min(r.right, s.right) - Math.max(r.left, s.left) > 1 && Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top) > 1) o.push(a.className + '×' + b.className); }));
+                        const e = document.querySelector('#nvm .nvm-put'), r = e.getBoundingClientRect(); document.querySelectorAll('#nvm .nvm-put span,#nvm .nveseg button').forEach(x => { if (x.scrollWidth > x.clientWidth + 1 || x.tagName === 'SPAN' && x.offsetHeight > 20) o.push('字 ' + x.textContent); }); if (r.width < 44 || r.height < 44 || r.right > innerWidth || r.bottom > innerHeight) o.push('外'); return o; }""")
+                    if k or p.er: o.append((W, k, p.er))
+                    p.context.close()
+                chk(C, eng + '：歩いている間の札が、縦・横・小さい iPhone・タブレットのどれでも重ならず、字が切れず、44以上ある', not o, str(o))
+            finally: b.close()
+    sv.shutdown()
+
+
 def fix375_checks(index_path):
     """v375：標準の地図（OpenStreetMap の絵）を外す（依頼者 2027-01-02「標準の地図が使えないなら外せ」）"""
     try:
@@ -11811,6 +11909,7 @@ CHECKS = [
     (fix362_checks, 170),   # v362：進みの読み違い・行きと帰りの途中・高低差の読み直し・読み込み・圏外の札・小さい画面（本番・試し版とも）
     (fix356_checks, 80),   # v356：見る画面の下の窓・スポットの窓・記録・現在地の印（本番・試し版とも）
     (fix372_checks, 95),   # v372：見る・歩く・作るの画面の作り直し（本番・試し版とも）
+    (fix376_checks, 90),   # v376：歩いて線を引く（本番・試し版とも）
     (fix375_checks, 40),   # v375：標準の地図を外す（本番・試し版とも）
     (fix374_checks, 60),   # v374：欠けない地図・高低差を払う・設定の整理（本番・試し版とも）
     (fix373_checks, 75),   # v373：地図を裏の流れで描く（本番・試し版とも）
