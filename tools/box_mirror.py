@@ -687,6 +687,42 @@ def main():
     return 0
 
 
+def _index_meta(b):
+    """一覧と日本地図に要る分だけ（v378）。アプリは、sha が同じファイルなら中身を読まずにこれで並べる。コースでないファイルは None"""
+    try:
+        j = json.loads(b.decode('utf-8'))
+    except Exception:
+        return None
+    if not isinstance(j, dict) or not j.get('name'):
+        return None
+    if j.get('d'):
+        m, c = {k: v for k, v in j.items() if k != 'd' and v is not None}, _course_from_d(j['d'], j.get('k') or 'd')
+    elif isinstance(j.get('wps'), list):
+        m, c = {'name': j['name'], 'area': j.get('area') or '', 'by': j.get('by') or '', 'at': str(j.get('savedAt') or '')[:10],
+                'allowEdit': j.get('noEdit') is not True, 'raw': 1}, j
+    else:
+        return None
+    ll = _center(c)
+    if ll and 'll' not in m:
+        m['ll'] = ll
+    return m
+
+
+def _center(c):
+    """コースの真ん中 [緯度, 経度]（アプリの _nvLibGeo と同じく、線とスポットを囲む四角の真ん中）"""
+    p = []
+    for w in [x for k in ('wps', 'vps') for x in (c or {}).get(k) or [] if isinstance(x, dict)]:
+        try:
+            a, b = float(w['lat']), float(w['lng'])
+        except Exception:
+            continue
+        if 20 < a < 46.5 and 122 < b < 154:
+            p.append((a, b))
+    if not p:
+        return None
+    return [round((min(v) + max(v)) / 2, 5) for v in zip(*p)]
+
+
 def index_files():
     """library/ と一番上にあるマップのファイル [{path, sha}]。sha は GitHub が返すものと同じ計算（中身が変わったかを見分ける）"""
     out = []
@@ -702,7 +738,7 @@ def index_files():
                 continue
             with open(path, 'rb') as f:
                 b = f.read()
-            out.append({'path': pre + name, 'sha': hashlib.sha1(b'blob %d\0' % len(b) + b).hexdigest()})
+            out.append({'path': pre + name, 'sha': hashlib.sha1(b'blob %d\0' % len(b) + b).hexdigest(), 'm': _index_meta(b)})
     return out
 
 

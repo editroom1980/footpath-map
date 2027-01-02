@@ -12,6 +12,7 @@ const SW_VERSION = 'v1';
 const APP_CACHE  = 'fp-app-' + SW_VERSION;   // アプリ本体（版ごとに作り直す）
 const TILE_CACHE = 'fp-tiles-v1';            // 地図タイル（版をまたいで使い回す）
 const LIB_CACHE  = 'fp-lib-v1';              // CDNライブラリ
+const JAPAN_CACHE = 'fp-japan-v1';         // みんなのマップの日本地図の絵（v378。前もって描いた物で変わらない。描き直したら ?v= が上がる）
 const TILE_MAX   = 2400;                     // 保存するタイルの上限（超えたら古い順に削除）
 
 const TILE_HOSTS = [
@@ -105,6 +106,7 @@ self.addEventListener('fetch', e => {
 
   if (isTile(url))                     { e.respondWith(cacheFirst(req, TILE_CACHE, true));  return; }
   if (isLib(url))                      { e.respondWith(cacheFirst(req, LIB_CACHE, false));  return; }
+  if (url.origin === self.location.origin && url.pathname.includes('/japan/')) { e.respondWith(cacheFirst(req, JAPAN_CACHE, false)); return; }
   if (url.origin === self.location.origin) { e.respondWith(networkFirst(req));              return; }
   // それ以外（経路計算・標高など）は素通し＝オフラインでは普通に失敗する
 });

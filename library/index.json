@@ -2,163 +2,862 @@
  "files": [
   {
    "path": "library/20260912-haga-machinami-tanada.json",
-   "sha": "091cb83096a393e8e7305d8556fa4353a7363956"
+   "sha": "091cb83096a393e8e7305d8556fa4353a7363956",
+   "m": {
+    "name": "波賀町の町並みと棚田コース",
+    "area": "兵庫県宍粟市波賀町上野",
+    "by": "",
+    "at": "2026-06-05",
+    "allowEdit": true,
+    "raw": 1,
+    "ll": [
+     35.16665,
+     134.53862
+    ]
+   }
   },
   {
    "path": "library/box-20260912-725ahv.json",
-   "sha": "60fe831830efb444e4e501061dac716f038f2e47"
+   "sha": "60fe831830efb444e4e501061dac716f038f2e47",
+   "m": {
+    "name": "若桜宿ウォークAコース",
+    "area": "鳥取県八頭郡若桜町若桜",
+    "by": "",
+    "at": "2026-09-12",
+    "allowEdit": true,
+    "from": "box",
+    "cid": "1789218594693",
+    "ts": "2026-09-12T13:11:36.352Z",
+    "phChecked": 1,
+    "fp": "67ce507ed81036bd",
+    "ll": [
+     35.34229,
+     134.39793
+    ]
+   }
   },
   {
    "path": "library/box-20260912-8kkx60.json",
-   "sha": "4b5c753c748d8a98e9602fe75f77e5cba2f0e23c"
+   "sha": "4b5c753c748d8a98e9602fe75f77e5cba2f0e23c",
+   "m": {
+    "name": "いいみ棚田おにぎりウォーク",
+    "area": "兵庫県宍粟市波賀町飯見",
+    "by": "山内",
+    "at": "2026-09-12",
+    "allowEdit": true,
+    "from": "box",
+    "cid": "1789215624681",
+    "ts": "2026-09-12T12:31:13.443Z",
+    "phChecked": 1,
+    "fp": "951e6c7481840614",
+    "ll": [
+     35.16762,
+     134.53657
+    ]
+   }
   },
   {
    "path": "library/box-20260912-cys17d.json",
-   "sha": "2706424c7d5aa324d6b42703403c734a87666bf5"
+   "sha": "2706424c7d5aa324d6b42703403c734a87666bf5",
+   "m": {
+    "name": "いいみ棚田おにぎりウォーク",
+    "area": "兵庫県宍粟市波賀町飯見",
+    "by": "山内",
+    "at": "2026-09-12",
+    "allowEdit": true,
+    "from": "box",
+    "cid": "1789215624681",
+    "ts": "2026-09-12T12:30:23.381Z",
+    "phChecked": 1,
+    "fp": "951e6c7481840614",
+    "ll": [
+     35.16762,
+     134.53657
+    ]
+   }
   },
   {
    "path": "library/box-20260912-kvkjmx.json",
-   "sha": "f3d032f24b98fd9029bb7b38a44d1bc4e0c8014f"
+   "sha": "f3d032f24b98fd9029bb7b38a44d1bc4e0c8014f",
+   "m": {
+    "name": "波賀町飯見ウォーキング",
+    "area": "宍粟市波賀町飯見",
+    "by": "",
+    "at": "2026-09-12",
+    "allowEdit": true,
+    "from": "box",
+    "cid": "1781084333904",
+    "ts": "2026-09-12T13:06:03.704Z",
+    "ph": "library/box-20260912-kvkjmx-photos.json",
+    "phChecked": 1,
+    "fp": "d58d97e3ff73ea2c",
+    "ll": [
+     35.17279,
+     134.53856
+    ]
+   }
   },
   {
    "path": "library/box-20260912-mcoj6i.json",
-   "sha": "87918cd90ddb942c715479103d755d3f7695e549"
+   "sha": "87918cd90ddb942c715479103d755d3f7695e549",
+   "m": {
+    "name": "波賀町飯見ウォーキング",
+    "area": "宍粟市波賀町飯見",
+    "by": "山内",
+    "at": "2026-09-12",
+    "allowEdit": false,
+    "from": "box",
+    "cid": "1781084333904",
+    "ts": "2026-09-12T12:31:49.990Z",
+    "phChecked": 1,
+    "fp": "d58d97e3ff73ea2c",
+    "ll": [
+     35.17279,
+     134.53856
+    ]
+   }
   },
   {
    "path": "library/box-20260912-mkmxu6.json",
-   "sha": "870f4487cb24e3b0e7b7054c5db2130b38c76dce"
+   "sha": "870f4487cb24e3b0e7b7054c5db2130b38c76dce",
+   "m": {
+    "name": "波賀町飯見ウォーキング",
+    "area": "宍粟市波賀町飯見",
+    "by": "山内",
+    "at": "2026-09-12",
+    "allowEdit": false,
+    "from": "box",
+    "phChecked": 1,
+    "fp": "d58d97e3ff73ea2c",
+    "ll": [
+     35.17279,
+     134.53856
+    ]
+   }
   },
   {
    "path": "library/box-20260912-og0re6.json",
-   "sha": "08a4716e81f816e8edfee72a6ddda33a7e85c0f4"
+   "sha": "08a4716e81f816e8edfee72a6ddda33a7e85c0f4",
+   "m": {
+    "name": "若桜宿ウォークAコース",
+    "area": "鳥取県八頭郡若桜町若桜",
+    "by": "",
+    "at": "2026-09-12",
+    "allowEdit": true,
+    "from": "box",
+    "cid": "1789218594693",
+    "ts": "2026-09-12T13:11:14.462Z",
+    "phChecked": 1,
+    "fp": "67ce507ed81036bd",
+    "ll": [
+     35.34229,
+     134.39793
+    ]
+   }
   },
   {
    "path": "library/box-20260913-9576a1.json",
-   "sha": "59afe2484befa8e178075ef62f84a34dc5c93b9b"
+   "sha": "59afe2484befa8e178075ef62f84a34dc5c93b9b",
+   "m": {
+    "name": "川戸宇原コース",
+    "area": "宍粟市山崎町川戸",
+    "by": "山内",
+    "at": "2026-09-13",
+    "allowEdit": false,
+    "from": "box",
+    "oid": "dmtzg04vho5ae7f:1789179169339",
+    "fp": "01a23817a3cfd1e0",
+    "cid": "1789179169339",
+    "ts": "2026-09-13T06:39:28.408Z",
+    "phChecked": 1,
+    "ll": [
+     34.97185,
+     134.54972
+    ]
+   }
   },
   {
    "path": "library/box-20261003-d2f6tx.json",
-   "sha": "a678d97b71ae5a3b49eb6cee1875120a2f5ed242"
+   "sha": "a678d97b71ae5a3b49eb6cee1875120a2f5ed242",
+   "m": {
+    "name": "山崎商店街コース",
+    "area": "宍粟市山崎町中広瀬",
+    "by": "山内",
+    "at": "2026-10-03",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmtzg04vho5ae7f:1790997608105",
+    "fp": "40eabee51dfd7d10",
+    "cid": "1790997608105",
+    "ts": "2026-10-03T06:28:56.097Z",
+    "phChecked": 1,
+    "ll": [
+     35.00147,
+     134.5454
+    ]
+   }
   },
   {
    "path": "library/box-20261003-kxpoc0.json",
-   "sha": "ab5ba72446c496d148378bb1c5cd06a55c8d8d77"
+   "sha": "ab5ba72446c496d148378bb1c5cd06a55c8d8d77",
+   "m": {
+    "name": "山崎商店街コース",
+    "area": "宍粟市山崎町中広瀬",
+    "by": "山内",
+    "at": "2026-10-03",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmtzg04vho5ae7f:1790997608105",
+    "fp": "1c3a0e18a6c94458",
+    "cid": "1790997608105",
+    "ts": "2026-10-03T13:21:38.645Z",
+    "ph": "library/box-20261003-kxpoc0-photos.json",
+    "phChecked": 1,
+    "ll": [
+     35.00147,
+     134.5454
+    ]
+   }
   },
   {
    "path": "library/box-20261003-om1h9t.json",
-   "sha": "e4992c59982f777389d68401c9b93822f184ad87"
+   "sha": "e4992c59982f777389d68401c9b93822f184ad87",
+   "m": {
+    "name": "山崎商店街コース",
+    "area": "宍粟市山崎町中広瀬",
+    "by": "山内",
+    "at": "2026-10-03",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmtzg04vho5ae7f:1790997608105",
+    "fp": "1c3a0e18a6c94458",
+    "cid": "1790997608105",
+    "ts": "2026-10-03T06:35:21.702Z",
+    "ph": "library/box-20261003-om1h9t-photos.json",
+    "phChecked": 1,
+    "ll": [
+     35.00147,
+     134.5454
+    ]
+   }
   },
   {
    "path": "library/box-20261004-7y5hxx.json",
-   "sha": "11e535ecc0f34e0e34a73aa8885e2bb1c84accb4"
+   "sha": "11e535ecc0f34e0e34a73aa8885e2bb1c84accb4",
+   "m": {
+    "name": "山崎商店街コース",
+    "area": "宍粟市山崎町中広瀬",
+    "by": "山内",
+    "at": "2026-10-04",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmtzg04vho5ae7f:1790997608105",
+    "fp": "7f0a034c5755d5c1",
+    "cid": "1790997608105",
+    "ts": "2026-10-04T10:19:45.411Z",
+    "ph": "library/box-20261004-7y5hxx-photos.json",
+    "phn": 3,
+    "ll": [
+     35.00147,
+     134.5454
+    ]
+   }
   },
   {
    "path": "library/box-20261004-fltgyi.json",
-   "sha": "1698fd0f83b2a07cb8eb57895c8fe34e2bd3380b"
+   "sha": "1698fd0f83b2a07cb8eb57895c8fe34e2bd3380b",
+   "m": {
+    "name": "山崎商店街コース",
+    "area": "宍粟市山崎町中広瀬",
+    "by": "山内",
+    "at": "2026-10-04",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmtzg04vho5ae7f:1790997608105",
+    "fp": "7f0a034c5755d5c1",
+    "cid": "1790997608105",
+    "ts": "2026-10-04T03:12:01.891Z",
+    "ph": "library/box-20261004-fltgyi-photos.json",
+    "phn": 3,
+    "ll": [
+     35.00147,
+     134.5454
+    ]
+   }
   },
   {
    "path": "library/box-20261005-63jver.json",
-   "sha": "16cfacd7687f5f2a584f5b08041811095a01f91a"
+   "sha": "16cfacd7687f5f2a584f5b08041811095a01f91a",
+   "m": {
+    "name": "山崎商店街コース",
+    "area": "宍粟市山崎町中広瀬",
+    "by": "山内",
+    "at": "2026-10-05",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmtzg04vho5ae7f:1790997608105",
+    "fp": "f579acbf28ec913d",
+    "cid": "1790997608105",
+    "ts": "2026-10-05T05:43:06.778Z",
+    "ph": "library/box-20261005-63jver-photos.json",
+    "phn": 3,
+    "ll": [
+     35.00147,
+     134.5454
+    ]
+   }
   },
   {
    "path": "library/box-20261005-9pcum1.json",
-   "sha": "21f8b93ba2c09313dd048fc1fcef8da98bbe89bf"
+   "sha": "21f8b93ba2c09313dd048fc1fcef8da98bbe89bf",
+   "m": {
+    "name": "山崎商店街コース",
+    "area": "宍粟市山崎町中広瀬",
+    "by": "山内",
+    "at": "2026-10-05",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmtzg04vho5ae7f:1790997608105",
+    "fp": "cf1fefbed86e6d94",
+    "cid": "1790997608105",
+    "ts": "2026-10-05T05:44:03.041Z",
+    "ph": "library/box-20261005-9pcum1-photos.json",
+    "phn": 3,
+    "ll": [
+     35.00147,
+     134.5454
+    ]
+   }
   },
   {
    "path": "library/box-20261115-eyyrjq.json",
-   "sha": "ad322bc159d2d5dffb519bc03b05127937dc65ad"
+   "sha": "ad322bc159d2d5dffb519bc03b05127937dc65ad",
+   "m": {
+    "name": "若桜宿ウォーク（裏道コース）",
+    "area": "鳥取県八頭郡若桜町若桜",
+    "by": "",
+    "at": "2026-11-15",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmwhldjma2by5ud:1789042068893",
+    "fp": "55bce7654235e1ee",
+    "cid": "1789042068893",
+    "ts": "2026-11-15T08:56:05.759Z",
+    "ph": "library/box-20261115-eyyrjq-photos.json",
+    "phn": 9,
+    "ll": [
+     35.34229,
+     134.39758
+    ]
+   }
   },
   {
    "path": "library/box-20261115-zdr4g1.json",
-   "sha": "6ec8961e3d55bdcaad4154f6895d45d7b8dab42f"
+   "sha": "6ec8961e3d55bdcaad4154f6895d45d7b8dab42f",
+   "m": {
+    "name": "若桜宿ウォーク（裏道コース）",
+    "area": "鳥取県八頭郡若桜町若桜",
+    "by": "",
+    "at": "2026-11-15",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmwhldjma2by5ud:1789042068893",
+    "fp": "55bce7654235e1ee",
+    "cid": "1789042068893",
+    "ts": "2026-11-15T08:50:01.042Z",
+    "ph": "library/box-20261115-zdr4g1-photos.json",
+    "phn": 9,
+    "ll": [
+     35.34229,
+     134.39758
+    ]
+   }
   },
   {
    "path": "library/box-20261125-s0revt.json",
-   "sha": "a553a553fe318ce691e5fa483c01a1f47a6d3927"
+   "sha": "a553a553fe318ce691e5fa483c01a1f47a6d3927",
+   "m": {
+    "name": "若桜宿ウォーク（裏道コース）",
+    "area": "鳥取県八頭郡若桜町若桜",
+    "by": "",
+    "at": "2026-11-25",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmwhldjma2by5ud:1789042068893",
+    "fp": "55bce7654235e1ee",
+    "cid": "1789042068893",
+    "ts": "2026-11-25T09:20:28.824Z",
+    "ph": "library/box-20261125-s0revt-photos.json",
+    "phn": 9,
+    "ll": [
+     35.34229,
+     134.39758
+    ]
+   }
   },
   {
    "path": "library/box-20261229-7c8tuy.json",
-   "sha": "2960012aed53e89ad240018304a3c703f965b6e0"
+   "sha": "2960012aed53e89ad240018304a3c703f965b6e0",
+   "m": {
+    "name": "千種町 商店街から二つの大森神社へ",
+    "area": "宍粟市千種町",
+    "by": "Claude",
+    "at": "2026-12-29",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmy8dx6guikwtj3:1798527283026",
+    "fp": "24ede73b335335a3",
+    "cid": "1798527283026",
+    "ts": "2026-12-29T07:43:54.102Z",
+    "phChecked": 1,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     35.15283,
+     134.44572
+    ]
+   }
   },
   {
    "path": "library/box-20261229-n0t6h4.json",
-   "sha": "28d5f12fe269c7e3bde179eeec0c89b3ccab41b8"
+   "sha": "28d5f12fe269c7e3bde179eeec0c89b3ccab41b8",
+   "m": {
+    "name": "千種町 商店街から二つの大森神社へ",
+    "area": "宍粟市千種町",
+    "by": "Claude",
+    "at": "2026-12-29",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmy8dx6guikwtj3:1798527283026",
+    "fp": "8d75dde7041486f6",
+    "cid": "1798527283026",
+    "ts": "2026-12-29T09:34:58.358Z",
+    "phChecked": 1,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     35.15283,
+     134.44572
+    ]
+   }
   },
   {
    "path": "library/box-20261229-ps3622.json",
-   "sha": "60da44b220c582b22aa438bf9ab33bc1425ffe0f"
+   "sha": "60da44b220c582b22aa438bf9ab33bc1425ffe0f",
+   "m": {
+    "name": "千種町 商店街から二つの大森神社へ",
+    "area": "宍粟市千種町",
+    "by": "Claude",
+    "at": "2026-12-29",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmy8dx6guikwtj3:1798527283026",
+    "fp": "9ea20e6994a19152",
+    "cid": "1798527283026",
+    "ts": "2026-12-29T07:35:25.532Z",
+    "phChecked": 1,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     35.15283,
+     134.44572
+    ]
+   }
   },
   {
    "path": "library/box-20261229-yc02ke.json",
-   "sha": "6b6fbd87788c75a4ee22cf6b093070f8066298a5"
+   "sha": "6b6fbd87788c75a4ee22cf6b093070f8066298a5",
+   "m": {
+    "name": "千種町 商店街から二つの大森神社へ",
+    "area": "宍粟市千種町",
+    "by": "Claude",
+    "at": "2026-12-29",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmy8dx6guikwtj3:1798527283026",
+    "fp": "5591fd10c0fb5996",
+    "cid": "1798527283026",
+    "ts": "2026-12-29T10:40:00.231Z",
+    "phChecked": 1,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     35.15283,
+     134.44572
+    ]
+   }
   },
   {
    "path": "library/box-20261230-sj12di.json",
-   "sha": "50b3738e20b757dcb42d700a549458e30d368b3d"
+   "sha": "50b3738e20b757dcb42d700a549458e30d368b3d",
+   "m": {
+    "name": "千種町 商店街から二つの大森神社へ",
+    "area": "宍粟市千種町",
+    "by": "Claude",
+    "at": "2026-12-30",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmy8dx6guikwtj3:1798527283026",
+    "fp": "5591fd10c0fb5996",
+    "cid": "1798527283026",
+    "ts": "2026-12-30T07:35:38.496Z",
+    "phChecked": 1,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     35.15283,
+     134.44572
+    ]
+   }
   },
   {
    "path": "library/box-20270101-1bhqyl.json",
-   "sha": "c1f0cbcdc6ec908e0552fb2a32264d98ae39068c"
+   "sha": "c1f0cbcdc6ec908e0552fb2a32264d98ae39068c",
+   "m": {
+    "name": "宇原探検ウォーク",
+    "area": "宍粟市山崎町宇原",
+    "by": "NPO法人奥播磨夢倶楽部",
+    "at": "2027-01-01",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmyckz96ooz4uyi:1798800000005",
+    "fp": "f6fc8614577599ae",
+    "cid": "1798800000005",
+    "ts": "2027-01-01T06:13:09.769Z",
+    "ph": "library/box-20270101-1bhqyl-photos.json",
+    "phn": 1,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     34.96443,
+     134.55371
+    ]
+   }
   },
   {
    "path": "library/box-20270101-7rcawh.json",
-   "sha": "26a8126cb636ae360eddf35abee3ca66b94e5c1b"
+   "sha": "26a8126cb636ae360eddf35abee3ca66b94e5c1b",
+   "m": {
+    "name": "春のいぼがわ千年藤ウォーク",
+    "area": "宍粟市山崎町中広瀬",
+    "by": "NPO法人奥播磨夢倶楽部",
+    "at": "2027-01-01",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmyckz96ooz4uyi:1798800000004",
+    "fp": "31d9d362a5457220",
+    "cid": "1798800000004",
+    "ts": "2027-01-01T06:47:07.103Z",
+    "ph": "library/box-20270101-7rcawh-photos.json",
+    "phn": 2,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     35.00278,
+     134.54802
+    ]
+   }
   },
   {
    "path": "library/box-20270101-gfc5eh.json",
-   "sha": "b2f05c24261c58e97cc82d1d64bb78251a9160ec"
+   "sha": "b2f05c24261c58e97cc82d1d64bb78251a9160ec",
+   "m": {
+    "name": "発酵のまちウォークB",
+    "area": "宍粟市山崎町山崎",
+    "by": "NPO法人奥播磨夢倶楽部",
+    "at": "2027-01-01",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmyckz96ooz4uyi:1798800000008",
+    "fp": "448b0c5be4bce7a0",
+    "cid": "1798800000008",
+    "ts": "2027-01-01T07:40:11.879Z",
+    "ph": "library/box-20270101-gfc5eh-photos.json",
+    "phn": 2,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     35.0048,
+     134.54339
+    ]
+   }
   },
   {
    "path": "library/box-20270101-gpxlf1.json",
-   "sha": "1e0c25f76b99fb1fadd494105bcc4a52b8f0761d"
+   "sha": "1e0c25f76b99fb1fadd494105bcc4a52b8f0761d",
+   "m": {
+    "name": "川戸探検ウォーク",
+    "area": "宍粟市山崎町川戸",
+    "by": "NPO法人奥播磨夢倶楽部",
+    "at": "2027-01-01",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmyckz96ooz4uyi:1798800000006",
+    "fp": "c5ad3c589ece0510",
+    "cid": "1798800000006",
+    "ts": "2027-01-01T06:12:46.215Z",
+    "ph": "library/box-20270101-gpxlf1-photos.json",
+    "phn": 2,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     34.97874,
+     134.54818
+    ]
+   }
   },
   {
    "path": "library/box-20270101-gty63b.json",
-   "sha": "ec876a6f10e0a31908e76dc85f761b34ca930128"
+   "sha": "ec876a6f10e0a31908e76dc85f761b34ca930128",
+   "m": {
+    "name": "しそう御形の里ウォーク",
+    "area": "宍粟市一宮町三方町",
+    "by": "NPO法人奥播磨夢倶楽部",
+    "at": "2027-01-01",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmyckz96ooz4uyi:1798800000001",
+    "fp": "4f0b1b4380955555",
+    "cid": "1798800000001",
+    "ts": "2027-01-01T05:57:20.877Z",
+    "ph": "library/box-20270101-gty63b-photos.json",
+    "phn": 1,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     35.18547,
+     134.62378
+    ]
+   }
   },
   {
    "path": "library/box-20270101-joo0kr.json",
-   "sha": "18ee23bde8330d7992ad080267afe4c6478a548d"
+   "sha": "18ee23bde8330d7992ad080267afe4c6478a548d",
+   "m": {
+    "name": "発酵のまちウォークA",
+    "area": "宍粟市山崎町山崎",
+    "by": "NPO法人奥播磨夢倶楽部",
+    "at": "2027-01-01",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmyckz96ooz4uyi:1798800000007",
+    "fp": "fdc20928705f496e",
+    "cid": "1798800000007",
+    "ts": "2027-01-01T06:47:26.649Z",
+    "ph": "library/box-20270101-joo0kr-photos.json",
+    "phn": 2,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     35.0048,
+     134.54339
+    ]
+   }
   },
   {
    "path": "library/box-20270101-p6gyem.json",
-   "sha": "814a3493384f63129aac55904968668b55b65f1b"
+   "sha": "814a3493384f63129aac55904968668b55b65f1b",
+   "m": {
+    "name": "やまだ石垣の里ウォーク",
+    "area": "宍粟市一宮町能倉・東河内",
+    "by": "NPO法人奥播磨夢倶楽部",
+    "at": "2027-01-01",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmyckz96ooz4uyi:1798800000002",
+    "fp": "db65b7d24271c207",
+    "cid": "1798800000002",
+    "ts": "2027-01-01T07:39:40.662Z",
+    "ph": "library/box-20270101-p6gyem-photos.json",
+    "phn": 1,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     35.11881,
+     134.61572
+    ]
+   }
   },
   {
    "path": "library/box-20270101-qghfcj.json",
-   "sha": "a7fed1efb7408ef0cbefa37fed02ddd1b9936ed0"
+   "sha": "a7fed1efb7408ef0cbefa37fed02ddd1b9936ed0",
+   "m": {
+    "name": "千年藤と高瀬舟ウォーク",
+    "area": "宍粟市山崎町中広瀬",
+    "by": "NPO法人奥播磨夢倶楽部",
+    "at": "2027-01-01",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmyckz96ooz4uyi:1798800000003",
+    "fp": "60cc886720b6abe2",
+    "cid": "1798800000003",
+    "ts": "2027-01-01T06:46:48.646Z",
+    "ph": "library/box-20270101-qghfcj-photos.json",
+    "phn": 2,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     35.00695,
+     134.54832
+    ]
+   }
   },
   {
    "path": "library/box-20270101-r5e2ia.json",
-   "sha": "27ca694f22a86c2067a3db1fbee8b913841377ca"
+   "sha": "27ca694f22a86c2067a3db1fbee8b913841377ca",
+   "m": {
+    "name": "やまだ石垣の里ウォーク",
+    "area": "宍粟市一宮町能倉・東河内",
+    "by": "NPO法人奥播磨夢倶楽部",
+    "at": "2027-01-01",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmyckz96ooz4uyi:1798800000002",
+    "fp": "db65b7d24271c207",
+    "cid": "1798800000002",
+    "ts": "2027-01-01T06:13:39.152Z",
+    "ph": "library/box-20270101-r5e2ia-photos.json",
+    "phn": 1,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     35.11881,
+     134.61572
+    ]
+   }
   },
   {
    "path": "library/box-20270101-s5xhgh.json",
-   "sha": "0c776c4526081e4c46d4fa886cd9e17e538e3386"
+   "sha": "0c776c4526081e4c46d4fa886cd9e17e538e3386",
+   "m": {
+    "name": "千種町 商店街から二つの大森神社へ",
+    "area": "宍粟市千種町",
+    "by": "NPO法人奥播磨夢倶楽部",
+    "at": "2027-01-01",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmy8dx6guikwtj3:1798527283026",
+    "fp": "5591fd10c0fb5996",
+    "cid": "1798527283026",
+    "ts": "2027-01-01T06:12:08.332Z",
+    "ph": "library/box-20270101-s5xhgh-photos.json",
+    "phn": 1,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     35.15283,
+     134.44572
+    ]
+   }
   },
   {
    "path": "library/box-20270101-sa5apn.json",
-   "sha": "0180e58b7e58471a952614a48a58f026371c2dea"
+   "sha": "0180e58b7e58471a952614a48a58f026371c2dea",
+   "m": {
+    "name": "御形の里ウォーク",
+    "area": "宍粟市一宮町三方町",
+    "by": "NPO法人奥播磨夢倶楽部",
+    "at": "2027-01-01",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmyckz96ooz4uyi:1798800000009",
+    "fp": "999128ddda1f6457",
+    "cid": "1798800000009",
+    "ts": "2027-01-01T06:48:05.347Z",
+    "ph": "library/box-20270101-sa5apn-photos.json",
+    "phn": 1,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     35.18547,
+     134.62378
+    ]
+   }
   },
   {
    "path": "library/box-20270101-ta35jg.json",
-   "sha": "ebbadbd60cc41769be71385925ed874768b7d139"
+   "sha": "ebbadbd60cc41769be71385925ed874768b7d139",
+   "m": {
+    "name": "千年藤と高瀬舟ウォーク",
+    "area": "宍粟市山崎町中広瀬",
+    "by": "NPO法人奥播磨夢倶楽部",
+    "at": "2027-01-01",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmyckz96ooz4uyi:1798800000003",
+    "fp": "60cc886720b6abe2",
+    "cid": "1798800000003",
+    "ts": "2027-01-01T07:40:28.725Z",
+    "ph": "library/box-20270101-ta35jg-photos.json",
+    "phn": 2,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     35.00695,
+     134.54832
+    ]
+   }
   },
   {
    "path": "library/box-20270101-uzdofn.json",
-   "sha": "ec0e8d3c29aec22d94097960000b705383e9def7"
+   "sha": "ec0e8d3c29aec22d94097960000b705383e9def7",
+   "m": {
+    "name": "川戸探検ウォーク",
+    "area": "宍粟市山崎町川戸",
+    "by": "NPO法人奥播磨夢倶楽部",
+    "at": "2027-01-01",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmyckz96ooz4uyi:1798800000006",
+    "fp": "c5ad3c589ece0510",
+    "cid": "1798800000006",
+    "ts": "2027-01-01T07:39:55.094Z",
+    "ph": "library/box-20270101-uzdofn-photos.json",
+    "phn": 2,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     34.97874,
+     134.54818
+    ]
+   }
   },
   {
    "path": "library/box-20270101-wt6ulm.json",
-   "sha": "dbb2e609e682e7e488f393ae46ca44cbb74ed6f2"
+   "sha": "dbb2e609e682e7e488f393ae46ca44cbb74ed6f2",
+   "m": {
+    "name": "発酵のまちウォークB",
+    "area": "宍粟市山崎町山崎",
+    "by": "NPO法人奥播磨夢倶楽部",
+    "at": "2027-01-01",
+    "allowEdit": true,
+    "from": "box",
+    "oid": "dmyckz96ooz4uyi:1798800000008",
+    "fp": "448b0c5be4bce7a0",
+    "cid": "1798800000008",
+    "ts": "2027-01-01T06:47:45.885Z",
+    "ph": "library/box-20270101-wt6ulm-photos.json",
+    "phn": 2,
+    "pk": "BDp1LKwl9NXYs0xTtv1rZ5a_YkNWB9Ni5Xd-5E-vjBlVR93KJugLTr1wyffDV3KQMdjjxR-7v8BB0r3aFWwX850",
+    "ll": [
+     35.0048,
+     134.54339
+    ]
+   }
   },
   {
    "path": "footpath_いいみ棚田おにぎりウォーク.json",
-   "sha": "611dacf166c997922ad663c845ffe0d8d13823c4"
+   "sha": "611dacf166c997922ad663c845ffe0d8d13823c4",
+   "m": {
+    "name": "いいみ棚田おにぎりウォーク",
+    "area": "兵庫県宍粟市波賀町飯見",
+    "by": "",
+    "at": "2026-06-18",
+    "allowEdit": true,
+    "raw": 1,
+    "ll": [
+     35.16762,
+     134.53657
+    ]
+   }
   },
   {
    "path": "footpath_千種町千草_岩野辺.json",
-   "sha": "7692865e504fe63d2433664072dd1b8f214f2e87"
+   "sha": "7692865e504fe63d2433664072dd1b8f214f2e87",
+   "m": {
+    "name": "千種町千草〜岩野辺",
+    "area": "宍粟市千種町千草",
+    "by": "",
+    "at": "2026-06-18",
+    "allowEdit": true,
+    "raw": 1,
+    "ll": [
+     35.15598,
+     134.45693
+    ]
+   }
   }
  ]
 }

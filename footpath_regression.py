@@ -745,7 +745,7 @@ def static_checks(src):
         and 'async function _applySharePhotos' in src and 'function _sharePhSet' in src and 'function _sharePhTake' in src
         and "_applySharePhotos();" in src and "what === 'ph'" in src and 'let _viewInfoId = null;' in src)
     chk('静的', '一覧の読み込みを速く：箱と保存先を同時に読み、ファイルもまとめて取り、中身が変わった時だけ取り直す。写真の入れ物は一覧で読まない',
-        'const res = await Promise.all([' in src and 'files.slice(0, 60).map(async f =>' in src
+        'const res = await Promise.all([' in src and 'files.filter(f => inf[f.sha] === undefined).slice(0, 60).map(async f =>' in src
         and "'?s=' + String(f.sha || '').slice(0, 8)" in src and "!/-photos\\.json$/i.test(f.name)" in src
         and 'const LIB_CACHE_MS = 60000;' in src and 'let _libCache = null;' in src
         and '_libRender(fresh ? _libCache.list : null);' in src)
@@ -6858,6 +6858,7 @@ def new_ui_checks(index_path):
                 vw['on'] == 'nvView' and vw['choice'] == 'view' and vw['sample'] and vw['lib'] == 2 and 'みんなのマップを見る' in vw['text'], str(vw)[:160])
             lay['見る（見本だけ）'] = page.evaluate(LAYOUT)
             page.click('#nvView .nvlibbig[data-act=lib]')
+            page.click('#nvLib [data-act=lview][data-v=list]')   # v378：はじめは日本地図
             try:
                 page.wait_for_function("() => { const r = [...document.querySelectorAll('#nv .nvs.on .nvr[data-act=lrow]')]; return r.length && r.every(x => x.querySelector('.nvth svg') && !x.querySelector('.nvthi')); }", timeout=10000)
             except Exception:
@@ -10588,7 +10589,7 @@ def fix365_checks(index_path):
             p.evaluate("() => _nvGo('view')"); p.wait_for_function(MIRU, timeout=20000); p.wait_for_timeout(150)
             return p.evaluate("() => ({n: document.querySelectorAll('#nvView [data-act=libopen]').length, t: [...document.querySelectorAll('#nvView .nvnote')].map(e => e.textContent).join('/')})")
         def zenbu(p):
-            p.locator('#nvView [data-act=lib]').click(); p.wait_for_function(ALL, timeout=20000); p.wait_for_timeout(150)
+            p.locator('#nvView [data-act=lib]').click(); p.wait_for_function(ALL, timeout=20000); p.locator('#nvLib [data-act=lview][data-v=list]').click(); p.wait_for_timeout(150)
             return p.evaluate("() => ({c: document.querySelector('#nvLib .n').textContent, n: document.querySelectorAll('#nvLib .nvr').length, t: [...document.querySelectorAll('#nvLib .nvnote:not(.sm)')].map(e => e.textContent).join('/'), s: [...document.querySelectorAll('#nvLib .nvnote.sm')].map(e => e.textContent).join('/'), names: _nvLibAllSt === 'err' ? [] : _nvLibAllSt.map(e => e.name.normalize('NFC')).sort()})")
         def step(name, f):
             try: ok, dt = f()
@@ -11656,6 +11657,126 @@ def fix373_checks(index_path):
     sv.shutdown()
 
 
+def fix378_checks(index_path):
+    """v378：みんなのマップの日本地図（依頼者 2027-01-02「日本のどこにコースあるかなどをマップと同じような絵柄のデザインの日本地図で見て確認できるように」「地図上の点にはコース名が表示され、タップするとそのコースを見れるように」「日本地図は案１」）"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver, importlib.util
+    C = 'v378 日本地図'
+    sp = importlib.util.spec_from_file_location('box_mirror378', os.path.join(REPO_DIR, 'tools', 'box_mirror.py')); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    J = os.path.join(REPO_DIR, 'japan'); mj = json.load(open(os.path.join(J, 'map.json'), encoding='utf-8')); has = set(); size = 0; disk = set()
+    for z, a in mj['tiles'].items():
+        for i in range(0, len(a), 3): has |= {(int(z), x, a[i]) for x in range(a[i + 1], a[i + 2] + 1)}
+    for r, _, F in os.walk(J):
+        for f in F:
+            if f.endswith('.webp'): q = os.path.relpath(os.path.join(r, f), J).split(os.sep); disk.add((int(q[0]), int(q[1]), int(q[2][:-5]))); size += os.path.getsize(os.path.join(r, f))
+    chk(C, '絵のマスの一覧が、置いてある絵と合っている。段は5〜10が全部あり、合わせて25MBより小さい', has == disk and {k[0] for k in disk} == set(range(5, 11)) and size < 25e6, (len(has), len(disk), size))
+    chk(C, '町の名前：市が700より多く、場所は日本の中、県は47', len(mj['city']) > 700 and len(mj['pref']) == 47 and all(24 < c[1] < 46 and 122 < c[2] < 146.5 and 0 <= c[3] < 47 for c in mj['city']), len(mj['city']))
+    IX = json.load(open(os.path.join(REPO_DIR, 'library', 'index.json'), encoding='utf-8'))['files']; S = [f for f in IX if f.get('m')]
+    chk(C, '一覧の控えに、名前と場所が入っていて、コースの中身は入っていない（どのファイルも、いまの中身から作った物と同じ）', len(S) > 30 and all(f['m'].get('name') and len(f['m'].get('ll') or []) == 2 and 'd' not in f['m'] and 'wps' not in f['m'] for f in S) and {f['sha']: f.get('m') for f in IX if f['path'].startswith('library/')} == {f['sha']: f['m'] for f in m.index_files() if f['path'].startswith('library/')}, len(S))
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    class Sv(socketserver.ThreadingTCPServer):
+        daemon_threads = True; request_queue_size = 128
+        def handle_error(self, *a): pass
+    sv = Sv(('127.0.0.1', 0), functools.partial(Q, directory=REPO_DIR)); threading.Thread(target=sv.serve_forever, daemon=True).start()
+    url = 'http://127.0.0.1:%d/%s?nosw=1' % (sv.server_address[1], os.path.relpath(os.path.abspath(index_path), REPO_DIR)); LSP = 'beta.' if IS_BETA else ''
+    GH = "addEventListener('DOMContentLoaded', () => { window._ghRepo = () => ({user: 'a', repo: 'b'}); });"
+    KASANARI = """() => { const R = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, hit = (a, b) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 1 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 1, o = [];
+        const T = [...document.querySelectorAll('#nvLib .jpt:not(.no)')].map(e => [e.textContent, R(e)]), F = [...document.querySelectorAll('#nvLib .jpa')].map(e => R(e)), X = [...document.querySelectorAll('#nvLib .jph>*, #nvLib .jploc, #nvLib .jpw')].map(e => [e.className, R(e)]), N = [...document.querySelectorAll('#nvLib .jpn b')].map(e => [e.textContent, R(e)]);
+        T.forEach(([t, r], i) => { if (r[0] < 0 || r[2] > innerWidth || r[1] < 0 || r[3] > innerHeight) o.push(['はみ出し', t]); T.slice(i + 1).forEach(([u, q]) => { if (hit(r, q)) o.push(['名札どうし', t, u]); }); X.forEach(([u, q]) => { if (hit(r, q)) o.push(['名札と札', t, u]); }); });
+        N.forEach(([t, r]) => { T.concat(X).forEach(([u, q]) => { if (hit(r, q)) o.push(['町の名前', t, u]); }); });
+        document.querySelectorAll('#nvLib .jph>*').forEach((e, i, a) => { const r = R(e); if (r[0] < 0 || r[2] > innerWidth || e.scrollWidth > e.clientWidth + 1) o.push(['上の札', e.textContent]); if (i && hit(r, R(a[i - 1]))) o.push(['上の札どうし', e.textContent]); });
+        return [o.slice(0, 6), T.length, N.length]; }"""
+    with sync_playwright() as pw:
+        for eng in os.environ.get('FP_ENG', 'chromium webkit').split():   # FP_ENG=webkit で片方だけ（2つに分けて同時に回せる）
+            b = getattr(pw, eng).launch()
+            try:
+                def hiraku(W=390, H=844, st='ehon', geo=None, route=None, lib=True):
+                    kw = dict(viewport={'width': W, 'height': H}, locale='ja-JP', service_workers='block', has_touch=W < 1000)
+                    if geo: kw.update(geolocation={'latitude': geo[0], 'longitude': geo[1]}, permissions=['geolocation'])
+                    c = _EH_RAW(b, **kw); seen = []
+                    def go(r):
+                        u = r.request.url; seen.append(u)
+                        if route and route(r, u): return
+                        if 'api.github.com' in u: return r.fulfill(status=403, body='{}', headers={'access-control-allow-origin': '*'})
+                        return r.continue_() if u.startswith('http://127.0.0.1') or 'cdnjs' in u else r.abort()
+                    c.route('**/*', go); c.add_init_script(GH + "try { localStorage.setItem('%sfp_dm_style', '%s'); localStorage.setItem('%sfp_eh_first', '1'); } catch(_) {}" % (LSP, st, LSP))
+                    p = c.new_page(); p.er = []; p.seen = seen; p.on('pageerror', lambda e: None if 'access control checks' in str(e) else p.er.append(str(e)[:200])); p.goto(url, wait_until='domcontentloaded'); p.wait_for_selector('#nvEntry.on', timeout=20000)
+                    if lib:
+                        p.locator('#nvEntry [data-go=view]').first.click(); p.wait_for_selector('#nvView .nvlibbig'); p.wait_for_load_state('networkidle'); seen.clear();   # 「見る」の新着の4行は、絵を描くのに中身を読む
+                        p.locator('#nvView [data-act=lib]').click(); p.wait_for_function("() => Array.isArray(_nvLibAllSt) && _jpInfo && _jpG.length", timeout=20000); p.wait_for_timeout(500)
+                    return p
+                def yasumi(p): p.wait_for_function("() => { const k = _jpMap.getZoom() + '|' + _jpMap.getCenter(); const r = window.__k === k; window.__k = k; return r; }", polling=250, timeout=12000); p.wait_for_timeout(120)
+                def step(name, f):
+                    try: ok, dt = f()
+                    except Exception as e: ok, dt = False, str(e)[:400]
+                    chk(C, eng + '：' + name, ok, str(dt)[:500])
+                def tosu():
+                    p = hiraku(); n = p.evaluate("() => [_nvLibAllSt.length, _jpG.length, _jpG.map(g => g.nm), _jpMap.getZoom(), document.querySelector('.jpw b').textContent, document.querySelectorAll('#nvLib .leaflet-tile-loaded').length]")
+                    nami = [u for u in p.seen if '/library/box-' in u or '/library/2' in u]; iro = p.evaluate("() => getComputedStyle(document.querySelector('#nv .nvtopb')).backgroundColor")
+                    bb = p.locator('#nvLib .jpa').first.bounding_box(); p.mouse.click(bb['x'] + bb['width'] / 2, bb['y'] + 18); yasumi(p)
+                    a = p.evaluate("() => [_jpG.length, _jpMap.getZoom(), _jpG.every(g => g.nm)]"); k = p.evaluate(KASANARI)
+                    p.locator('#nvLib .jpf[aria-label^=やまだ] .jpt').click(); p.wait_for_selector('.jpw .nvr .nvth svg', timeout=12000); yasumi(p); w = p.evaluate("() => [document.querySelector('.jpw .nvr b').textContent, document.querySelector('.jpt.on').textContent, /全長 5\\.\\dkm/.test(document.querySelector('.jpw small').textContent)]"); z = p.evaluate("() => [_jpMap.getZoom(), _jpMap.getCenter().lat, _jpMap.getCenter().lng]")
+                    p.locator('.jpw .nvr').click(); p.wait_for_selector('body.nvmap', state='attached', timeout=20000); p.wait_for_function("() => routeWps().length > 4", timeout=15000); t = p.evaluate("() => getCourses && document.querySelector('#nvm').textContent.includes('やまだ')")
+                    p.wait_for_timeout(900); p.evaluate("() => _nvmClose()"); p.wait_for_timeout(500); p.evaluate("() => document.querySelector('#nvm .nvm-back').click()"); p.wait_for_function("() => _nvCur === 'lib' && _jpMap && _jpG.length > 1", timeout=12000); y = p.evaluate("() => [_jpMap.getZoom(), _jpMap.getCenter().lat, _jpMap.getCenter().lng]")
+                    e = p.er; p.context.close()
+                    return n[0] >= 16 and n[1] == 1 and n[2] == ['兵庫・鳥取'] and n[3] < 6 and n[4] == '%dコース' % n[0] and n[5] > 3 and not nami and iro == 'rgb(96, 170, 204)' and a[0] > 4 and a[1] > 9 and a[2] and not k[0] and k[1] > 3 and w == ['やまだ石垣の里ウォーク', 'やまだ石垣の里ウォーク', True] and t and all(abs(i - j) < .02 for i, j in zip(z, y)) and not e, (n, nami, iro, a, k, w, t, z, y, e)
+                step('「みんなのマップを見る」で日本地図が開き、旗を押すと近づいて分かれ、名前を押すと行が出て、行を押すとコースが開く。もどると同じ場所（コースの中身は、開くまで読まない）', tosu)
+                def matome():
+                    p = hiraku(); p.evaluate("() => _jpMap.setView([35.003, 134.546], 11, {animate: false})"); p.wait_for_timeout(300)
+                    p.locator('#nvLib .jpf', has_text='山崎町').first.locator('.jpa').click(); p.wait_for_selector('.jpw.sel'); yasumi(p); a = p.evaluate("() => [+document.querySelector('.jpw .cnt').textContent, document.querySelectorAll('.jpw .nvr').length, document.querySelector('.jpw h2').textContent, document.querySelector('.jpw').getBoundingClientRect().top, document.querySelector('.jploc').getBoundingClientRect().bottom]"); k = p.evaluate(KASANARI)
+                    p.mouse.click(60, 300); p.wait_for_timeout(300); z = p.evaluate("() => [document.querySelectorAll('.jpw .nvr').length, document.querySelectorAll('.jpt.on').length]"); e = p.er; p.context.close()
+                    return a[0] == a[1] >= 3 and a[2].startswith('山崎町') and a[4] < a[3] and not k[0] and z == [0, 0] and not e, (a, k, z, e)
+                step('これ以上分かれない旗を押すと、そのコースが下の窓に全部並ぶ。現在地の札は窓の上へよける。地図を押すと閉じる', matome)
+                def kiri():
+                    p = hiraku(); X = "() => [...document.querySelectorAll('#nvLib .jph>*')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })"; a = p.evaluate(X); p.locator('#nvLib [data-act=lview][data-v=list]').click(); p.wait_for_selector('#nvLibQ')
+                    l = p.evaluate("() => [_jpMap === null, document.querySelectorAll('#nvLib .nvr').length, _nvLibAllSt.length, document.querySelectorAll('.jpm .leaflet-pane').length]"); c = p.evaluate(X); p.fill('#nvLibQ', '飯見'); q = p.evaluate("() => document.querySelectorAll('#nvLib .nvr').length")
+                    p.locator('#nvLib [data-act=lview][data-v=map]').click(); p.wait_for_function("() => _jpMap && _jpG.length"); m2 = p.evaluate("() => document.querySelector('.jpw b').textContent"); p.locator('#nvLib [data-go=back]').click(); p.wait_for_timeout(200); g = p.evaluate("() => [_nvCur, _jpMap === null, document.querySelectorAll('.jpm .leaflet-pane').length]"); e = p.er; p.context.close()
+                    return a == c and l[0] and l[1] == l[2] and 0 < q < l[1] and m2 == '%dコース' % l[2] and l[3] == 0 and g == ['view', True, 0] and not e, (a, c, l, q, m2, g, e)
+                step('「地図｜一覧」を替えても上の札は動かない。一覧の検索は今までどおり。離れると日本地図を片付ける', kiri)
+                def takusan():   # 全国に増えたとき
+                    o = []; NM = ['牧場の道', '山のふもとの道', '谷戸の道', '棚田の里を歩く道', '川の町', '海辺の道', '島の道', '石垣の里', '城下町と寺町をめぐる長い名前のフットパスコース', '峠の道', '湖の道', '港町の坂道']; import random; R = random.Random(5); cs = [c for c in mj['city'] if c[4] > 1]
+                    L = [{'id': 'zz%d' % i, 'name': NM[i % 12] + str(i), 'area': mj['pref'][c[3]] + c[0] + '市', 'by': '検査', 'at': '2027-01-01', 'll': [c[1], c[2]]} for i, c in enumerate(R.sample(cs, 60))]
+                    for W, H, st in ((320, 568, 'ehon'), (390, 844, 'aizome'), (844, 390, 'ehon'), (667, 375, 'kinari'), (820, 1180, 'ehon'), (1440, 900, 'aizome')):
+                        p = hiraku(W, H, st); p.evaluate("L => { _nvLibAllSt = L; _jpUpd(); }", L); r = []
+                        for z, c in ((None, None), (6.5, [36, 138.5]), (8.2, [35.2, 136.2]), (9.5, [35.6, 139.6])):
+                            if z: p.evaluate("([z, c]) => _jpMap.setView(c, z, {animate: false})", [z, c])
+                            p.wait_for_timeout(250); k = p.evaluate(KASANARI); r.append(k)
+                        o.append((W, r, p.evaluate("() => _jpG.reduce((n, g) => n + g.a.length, 0)"), p.er)); p.context.close()
+                    return all(not k[0] for x in o for k in x[1]) and all(x[2] == 60 and not x[3] and sum(k[1] for k in x[1]) >= 12 and x[1][2][2] + x[1][3][2] > 3 for x in o), [(x[0], [k for k in x[1]], x[2], x[3]) for x in o if any(k[0] for k in x[1]) or x[3] or x[2] != 60] or [(x[0], [k[1:] for k in x[1]]) for x in o]
+                step('全国に60コースあっても、名札・町の名前・上の札・窓が重ならず、画面からはみ出さない（幅320〜1440・横向き・3つの見た目・4つの段）', takusan)
+                def dame():
+                    p = hiraku(route=lambda r, u: '/japan/' in u and 'webp' in u and (r.abort() or True)); p.wait_for_function("() => /地図を読み込めませんでした/.test(document.querySelector('.jpw').textContent)", timeout=8000); a = p.evaluate("() => _jpG.length"); p.context.close()
+                    p = hiraku(lib=False, route=lambda r, u: 'library' in u and (r.abort() or True)); p.evaluate("() => { _nvGo('view'); }"); p.locator('#nvView [data-act=lib]').click(); p.wait_for_function("() => /みんなのマップを読み込めませんでした/.test((document.querySelector('.jpw') || {}).textContent)", timeout=12000); e = p.er; p.context.close()
+                    return a == 1 and not e, (a, e)
+                step('電波が弱くて絵や一覧が読めないときは、窓にそう書く（旗は出る。0コースと出さない）', dame)
+                def koko():
+                    p = hiraku(geo=(34.85, 134.6)); p.locator('#nvLib .jploc').click(); p.wait_for_selector('#nvLib .jpme', state='attached', timeout=8000); p.wait_for_timeout(1300); yasumi(p); a = p.evaluate("() => { const c = _jpMap.getContainer().getBoundingClientRect(), d = document.querySelector('.jpme .me-dot').getBoundingClientRect(), w = document.querySelector('.jpw').getBoundingClientRect(); return [_jpMap.getZoom(), d.left > c.left && d.right < c.right && d.bottom < w.top && d.top > 60, _jpG.some(g => g.q.y > 60 && g.q.y < w.top && g.q.x > 0 && g.q.x < innerWidth)]; }"); p.context.close()
+                    p = hiraku(geo=(48.85, 2.35)); p.locator('#nvLib .jploc').click(); p.wait_for_timeout(900); t = p.evaluate("() => [document.body.textContent.includes('現在地は日本地図の範囲の外です'), _jpMap.getZoom()]"); e = p.er; p.context.close()
+                    return a[0] > 8 and a[1] and a[2] and t[0] and t[1] < 6 and not e, (a, t, e)
+                step('「現在地」で、今いる所と、いちばん近いコースの旗が入る所へ移る。日本の外なら動かさずに知らせる', koko)
+                if eng == 'chromium':
+                    def namae():
+                        p = hiraku(); T = [(['宍粟市山崎町中広瀬', '宍粟市山崎町川戸'], '山崎町'), (['兵庫県宍粟市波賀町飯見', '宍粟市波賀町飯見'], '波賀町飯見'), (['宍粟市一宮町三方町', '宍粟市千種町'], '宍粟市'), (['東京都東村山市本町', '東村山市'], '東村山市'), (['四日市市富田', '三重県四日市市'], '四日市市'), (['鳥取県八頭郡若桜町若桜', '鳥取県八頭郡八頭町'], '鳥取'), (['北海道札幌市', '北海道函館市'], '北海道'), (['京都府京都市', '大阪府大阪市', '兵庫県神戸市'], '京都・大阪など'), (['大和郡山市', '奈良県大和郡山市矢田町'], '大和郡山市')]
+                        o = [(p.evaluate("A => _jpName(A.map(t => ({area: t, ll: [35, 135]})))", a), w) for a, w in T]; x = p.evaluate("() => [_jpPref({area: '', ll: [43.06, 141.35]}), _jpPref({area: '徳島市', ll: [34.07, 134.55]})]"); p.context.close(); return all(a == w for a, w in o) and x == ['北海道', '徳島県'], [q for q in o if q[0] != q[1]] or x
+                    step('まとめた旗の名前：同じ町なら町、同じ市なら市、ちがえば県（3県からは「など」）。東村山市・四日市市なども切らない', namae)
+                    def onaji():
+                        p = hiraku(); r = p.evaluate("""async () => { const o = _libIndex, f = async use => { _libIndex = async () => ((await o()) || []).map(x => use ? x : {path: x.path, sha: x.sha}); const a = await _libLoad(); _libIndex = o; return a.map(e => { const k = {...e}; ['d', 'lz', 'lzs', 'll'].forEach(n => delete k[n]); return JSON.stringify(Object.keys(k).sort().map(n => [n, k[n]])); }); }; const A = await f(true), B = await f(false);
+                            const many = Array.from({length: 130}, (_, i) => ({path: 'library/box-20280101-x' + i + 'abcd.json', sha: 's' + i, m: {name: 'コース' + i, area: '町' + i, cid: 'c' + i, ll: [35, 135]}})); _libIndex = async () => many; const C = await _libLoad(); _libIndex = o; return [A.length, JSON.stringify(A) === JSON.stringify(B), C.length]; }"""); p.context.close(); return r[0] >= 16 and r[1] and r[2] == 130, r
+                    step('控えだけで並べた一覧は、ファイルを全部読んだ一覧と同じ。60件を超えても全部並ぶ（前は61件目から消えた）', onaji)
+                    def dai():
+                        o = []
+                        for W in (320, 390):
+                            p = hiraku(W); p.evaluate("() => document.body.classList.add('offline')"); p.wait_for_timeout(200); o.append(p.evaluate(KASANARI)[0]); p.context.close()
+                        sw = [open(os.path.join(REPO_DIR, x), encoding='utf-8').read() for x in ('sw.js', 'beta/sw.js')]
+                        return not any(o) and all("url.pathname.includes('/japan/')" in s for s in sw) and "'fp-japan-v1'" in sw[0] and "'fpb-japan-v1'" in sw[1], o
+                    step('電波の無いとき、題の下に「圏外」と出て、上の札が重ならない。一度見た日本地図の絵は端末に残す', dai)
+            finally: b.close()
+    sv.shutdown()
+
 def fix377_checks(index_path):
     """v377：みんなのマップに公開できる条件（依頼者 2027-01-02「スタートとゴールが設定されていて、スポットが少なくとも5箇所以上登録されてて、スタートからゴールまで歩けるコースになっていることが条件」）"""
     try:
@@ -11969,6 +12090,7 @@ CHECKS = [
     (fix362_checks, 170),   # v362：進みの読み違い・行きと帰りの途中・高低差の読み直し・読み込み・圏外の札・小さい画面（本番・試し版とも）
     (fix356_checks, 80),   # v356：見る画面の下の窓・スポットの窓・記録・現在地の印（本番・試し版とも）
     (fix372_checks, 95),   # v372：見る・歩く・作るの画面の作り直し（本番・試し版とも）
+    (fix378_checks, 100),   # v378：みんなのマップの日本地図（本番・試し版とも）
     (fix377_checks, 45),   # v377：みんなのマップに公開できる条件（本番・試し版とも）
     (fix376_checks, 90),   # v376：歩いて線を引く（本番・試し版とも）
     (fix375_checks, 40),   # v375：標準の地図を外す（本番・試し版とも）
