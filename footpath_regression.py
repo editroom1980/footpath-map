@@ -1055,7 +1055,7 @@ def static_checks(src):
         and "try { _loadDmStyle(); _fdApply(); } catch(_) {}" in src and "body.fd{--brand:#2E78AE;" in src
         and "['.vip-dot', '.wp-dot', '.ro-badge', '.sh-lgm', '.nb-dot', '.tc-dot']" in src and "const PH = _fdc('#D3C5AA'), PM = _fdc('#D6C8AE');" in src)
     chk('静的', '新しいデザインの地図に地名（v266）：z14 の地名を、藍の地は生成りの字・生成りの地は藍の字で。マスからはみ出す字と重なる字は描かない。施設の名前は z16 から。浮かぶ部品は生成り（色の付く状態は除く）',
-        'async function _dmDrawNames(g, coords, C, dpr){' in src and "if (z >= DM_NAME_MIN_Z && !coords.nn) await _dmDrawNames(g, coords, DM_COL, dpr);" in src
+        'async function _dmDrawNames(g, coords, C, dpr, L, pic){' in src and "if (z >= DM_NAME_MIN_Z && !coords.nn) await _dmDrawNames(g, coords, DM_COL, dpr);" in src
         and "const DM_NAME_MIN_Z = 14, DM_FAC_MIN_Z = 16, DM_NAME_Z = 14" in src and "name:'#F7EEDC', halo:'#215B87'" in src and "name:'#2A5F8A', halo:'#F7EEDC'" in src
         and "if (b[0] < 1 || b[1] < 1 || b[2] > 255 || b[3] > 255) continue;" in src and 'body.fd .mrb:not(.on):not(.done):not(.mob-save)' in src)
     chk('静的', '新しいデザインの地図の太い道（v267）：道の種類（rdCtg）を読み、国道・高速・県道は道幅の区分より太く、縮めても細くしすぎない。白の町では太い道の縁を濃く。呼び名は「藍の町」「白の町」',
@@ -1099,7 +1099,7 @@ def static_checks(src):
     chk('静的', '藍・白の地図（v279）：下地の地図は見せず（不透明度0）、地図の地をその町の地の色で塗る。描き終わる前のマスからいつもの地図が透けない。データが空のマス（海・404）は水の色。つながらないとき・藍白が描かれない広さでは下地を出す',
         'function _dmBaseSync(){' in src and "const hide = !!_dmLayer && !_dmNetFail && Math.round(leafMap.getZoom()) >= DM_MIN_Z;" in src
         and "leafMap.getContainer().style.backgroundColor = _dmLayer && Math.round(leafMap.getZoom()) >= DM_MIN_Z ? _dmCol().ground : dim < 1 ? '#FBF6EA' : '';" in src and "const dim = _lkOn() && viewMode && !_ehOn() ? LOOK.dim : 1, box = leafMap.getContainer();" in src and "set(_baseTileLayer, hide ? 0 : 1); set(_dmLayer, 1);" in src and "leafMap.on('zoom', _dmBaseSync);" in src
-        and "if (!r.ok) { if (r.status === 404) return []; _dmCache.delete(key); return null; }" in src and "catch(_) { _dmCache.delete(key); _dmNetOk(false); return null; }" in src
+        and "if (!r.ok) return vt && r.status === 404 ? new ArrayBuffer(0) : no();" in src and "catch(_) { if (vt) _dmNetOk(false); return no(); }" in src and "if (!b) { _dmCache.delete(key); return null; } return b.byteLength ? _mvtShapes(b) : [];" in src
         and "if (!f0.length) { g.fillStyle = DM_COL.water; g.fillRect(0, 0, cv.width, cv.height); return; }" in src
         and src.count('_dmBaseSync();') >= 5)
     chk('静的', '地図を回す（v278）：閲覧モードだけ2本指でひねると回す（15度のあそび・8度以内は北に戻す）。mapPane を画面の中心で回し、印と名前の帯は逆に回す。指の位置・ドラッグ・タイルと線の範囲は回しているときだけ直す。北のボタン・編集モードと画像の前は北が上',
@@ -1108,16 +1108,19 @@ def static_checks(src):
         and 'id="mobileRotBtn" onclick="resetMapBearing()"' in src and '#mobileRotBtn[hidden]{display:none!important}' in src
         and 'if (!on) resetMapBearing(); else _syncRotBtn();' in src and "if (_mapBearing) { resetMapBearing(); showToast('北を上にもどしてから画像を作ります')" in src
         and "Math.round(info.rot + (_walkHeading == null ? _mapBearing : 0))" in src and '_rotSetup();   // v278' in src)
-    # v268：ホーム画面のアイコンを新しいデザイン（藍の町）に。大きさ（PNG の IHDR）と、差し替えた絵の指紋を確かめる
+    # v373：ホーム画面のアイコンを切り紙の絵（靴の輪郭の道）に。大きさ（PNG の IHDR）と、差し替えた絵の指紋を確かめる
     def _png_info(fn):
         import hashlib, struct
         p = os.path.join(REPO_DIR, fn)
         if not os.path.exists(p): return None
         b = open(p, 'rb').read()
         return (struct.unpack('>II', b[16:24]) if b[:8] == b'\x89PNG\r\n\x1a\n' else None, hashlib.sha256(b).hexdigest()[:16])
-    _ICONS = {'icon-1024.png': (1024, 'c68bd6f653f61ef2'), 'icon-512.png': (512, '711bee202db6d3f8'), 'icon-192.png': (192, 'c813bcf29b9304f4'), 'apple-touch-icon.png': (180, '6df4b6f1f1a91ffd')}
-    chk('静的', 'ホーム画面のアイコン（v269）：4つの大きさ（1024・512・192・180）とも新しいデザインの「藍の町」（通り・路地・家並み・川と橋・朱の点線は通りの上・札）の絵',
+    _ICONS = {'icon-1024.png': (1024, '30479eff0adaa3ba'), 'icon-512.png': (512, '067f56b407dfc386'), 'icon-192.png': (192, '439895afe9db52a7'), 'apple-touch-icon.png': (180, '76f15a577dc03f4b'), 'icon-maskable-512.png': (512, '849653bbb311246e')}
+    chk('静的', 'ホーム画面のアイコン（v373）：4つの大きさ（1024・512・192・180）と、丸く切り抜く用の1枚が、靴の輪郭の道・家と畑の靴底・左下の旗・2段の山の絵',
         all(_png_info(f) == ((n, n), h) for f, (n, h) in _ICONS.items()))
+    _mf = [json.load(open(os.path.join(REPO_DIR, p), encoding='utf-8'))['icons'] for p in ('manifest.json', 'beta/manifest.json')]
+    chk('静的', '丸く切り抜く Android には、靴と旗がまん中の丸に収まる専用の絵を渡す（本番・試し版とも。ふつうの絵を切り抜き用に使わない）',
+        all([i['src'].split('/')[-1] for i in m if i.get('purpose') == 'maskable'] == ['icon-maskable-512.png'] for m in _mf))
     # --- v246: 押す部品は iOS 27 のぼかし（ノッチの下 約95pt まで）の下に置く。地図はノッチの下まで（塗りつぶさない）---
     chk('静的', '押す部品を置き始める高さ（--sat）はノッチ＋36pt・少なくとも98pt。ノッチが無い画面では0。ページの高さの補いはノッチそのもの（--sat0）で、検査用の ?safe= も --sat0 を偽装する',
         'html,body{touch-action:manipulation;min-height:calc(100% + var(--sat0));' in src
@@ -11258,7 +11261,7 @@ def fix370_checks(index_path):
                     const ids = T => new Set(T.map(t => t.id)), a = ids(A), e = ids(E), cut = A.filter(t => t.x + t.w / 2 > 258 && t.x - t.w / 2 < 254 && !e.has(t.id)).length + E.filter(t => t.x - t.w / 2 < -2 && t.x + t.w / 2 > 2 && !a.has(t.id)).length; return {n: own.length, keep: keep.length, mv: +mv.toFixed(3), more: M.size, cut}; }""")
                 chk(C, eng + '：山の木は、拡大しても同じ地点に立ち続け、間に新しい木が増える。マスの端で半分に切れた木が無い', ki['n'] >= 5 and ki['keep'] == ki['n'] and ki['mv'] < .01 and ki['more'] > ki['keep'] and ki['cut'] == 0, str(ki))
                 os_ = p.evaluate("""async () => { const z = 14, n = 2 ** z, X = Math.floor((134.39 + 180) / 360 * n), Y = _lat2tile(35.335, z), D = async () => { const c = document.createElement('canvas'); c.width = c.height = 256; await _dmDrawTile(c, {x: X, y: Y, z, nn: 1, px: 1}, 'ehon', 9000); return c; }, P = c => c.getContext('2d').getImageData(0, 0, 256, 256).data, df = (a, b) => { let k = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) > 6) k++; return k; };
-                    const ok = P(await D()), g0 = _dmGet, w0 = EHON.waitMs; EHON.waitMs = 60; const t0 = Date.now(); _dmGet = (a, x, y) => x === X && y === Y || Date.now() - t0 > 500 ? g0(a, x, y) : new Promise(r => setTimeout(() => r(g0(a, x, y)), 500)); let c, a1; try { c = await D(); a1 = df(ok, P(c)); await new Promise(r => setTimeout(r, 1500)); } finally { _dmGet = g0; EHON.waitMs = w0; } return [a1, df(ok, P(c))]; }""")
+                    _dw.off = true; const ok = P(await D()); _dw.off = false; const g0 = _dmGet, w0 = EHON.waitMs; EHON.waitMs = 60; const t0 = Date.now(); _dmGet = (a, x, y) => x === X && y === Y || Date.now() - t0 > 500 ? g0(a, x, y) : new Promise(r => setTimeout(() => r(g0(a, x, y)), 500)); let c, a1; try { c = await D(); a1 = df(ok, P(c)); await new Promise(r => setTimeout(r, 1500)); } finally { _dmGet = g0; EHON.waitMs = w0; } return [a1, df(ok, P(c))]; }""")
                 chk(C, eng + '：となりのマスのデータが遅れて届いても、届いたら描き直して、端の木が抜けたままにならない', os_[0] > 0 and os_[1] == 0, str(os_))
                 # 公開前の点検（2027-01-02）で直した所
                 mc = p.evaluate("""async () => { const z = 15, n = 2 ** z, X = Math.floor((134.5465 + 180) / 360 * n), Y = _lat2tile(35.0035, z), N = 512, mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; return c; }, c = mk(), m = mk(), g = m.getContext('2d'), f = await _dmGet(z, X, Y); await _dmDrawTile(c, {x: X, y: Y, z, nn: 1, px: 2}, 'ehon', 9000);
@@ -11581,6 +11584,67 @@ def fix372_checks(index_path):
     sv.shutdown()
 
 
+def fix373_checks(index_path):
+    """v373：地図のマスを裏の流れ（Web Worker）で描く（依頼者 2027-01-02「スペックの低い機種でもスムーズに」「動作が軽くなるようにあらゆる手を尽くせ」）。絵が前の描き方と同じ・2回目は控えから・使えない端末では前の描き方、を確かめる"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver
+    C = 'v373 軽さ'
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    class S(socketserver.ThreadingTCPServer):
+        daemon_threads = True; request_queue_size = 128
+        def handle_error(self, *a): pass
+    sv = S(('127.0.0.1', 0), functools.partial(Q, directory=REPO_DIR)); threading.Thread(target=sv.serve_forever, daemon=True).start()
+    url = 'http://127.0.0.1:%d/%s' % (sv.server_address[1], os.path.relpath(os.path.abspath(index_path), REPO_DIR)); LSP = 'beta.' if IS_BETA else ''
+    LIB = """() => { window.__mk = () => { const c = document.createElement('canvas'); c.width = c.height = 768; return c; };
+        window.__px = c => c.getContext('2d').getImageData(0, 0, 768, 768).data; window.__df = (a, b) => { const p = __px(a), q = __px(b); let s = 0, m = 0, w = 0; for (let i = 0; i < p.length; i++) { const d = Math.abs(p[i] - q[i]); s += d; if (d > 24) w++; if (d > m) m = d; } return [+(s / p.length).toFixed(3), m, +(w / p.length * 100).toFixed(3)]; };
+        window.__q = (x, y, z) => ({x, y, z, px: 3, cv: null}); }"""   # 1マスずつ、同じ場所を両方の描き方で描いて比べる
+    with sync_playwright() as pw:
+        for eng in ('chromium', 'webkit'):
+            b = getattr(pw, eng).launch()
+            try:
+                c = _EH_RAW(b, viewport={'width': 390, 'height': 844}, device_scale_factor=3, locale='ja-JP', service_workers='block', has_touch=True)
+                c.route('**/*', lambda r: r.abort() if r.request.method == 'POST' else r.continue_()); c.add_init_script("try { if (!localStorage.getItem('%sfp_eh_first')) { localStorage.setItem('%sfp_dm_style', 'ehon'); localStorage.setItem('%sfp_eh_first', '1'); } } catch(_) {}" % (LSP, LSP, LSP))
+                def hiraku(js=None, w=True):
+                    p = c.new_page(); p.er = []; p.on('pageerror', lambda e: None if 'access control checks' in str(e) else p.er.append(str(e)[:200]))
+                    if js: p.add_init_script(js)
+                    p.goto(url, wait_until='domcontentloaded'); p.wait_for_function("() => document.querySelector('#nvEntry.on')", timeout=40000); p.evaluate(LIB); return p
+                p = hiraku(); r = p.evaluate("""async () => { const o = {}; for (const [st, x, y, z] of [['ehon', 14318, 6482, 14], ['ehon', 57273, 25930, 16], ['aizome', 28637, 12965, 15], ['kinari', 57273, 25930, 16], ['plain', 28637, 12965, 15]]) {
+                    const a = __mk(), b = __mk(), n0 = _dw.n.draw + _dw.n.hit; const r1 = await _dmDrawTile(a, __q(x, y, z), st, 15000), n1 = _dw.n.draw + _dw.n.hit; await new Promise(r => setTimeout(r, 500)); _dw.off = true; const r2 = await _dmDrawTile(b, __q(x, y, z), st, 15000); _dw.off = false; o[st + z] = [n1 - n0, r1 === r2, ...__df(a, b)]; } return [o, _dw.n.main, _dw.err || '']; }""")
+                chk(C, eng + '：絵地図・藍の町・白の町・標準のどれも、裏の流れで描いた絵が、画面の側で描いた絵と同じ', all(v[0] >= 1 and v[1] and v[2] < 1.2 and v[4] < .6 for v in r[0].values()) and r[1:] == [0, ''] and not p.er, str((r, p.er))[:700])
+                r = p.evaluate("""async () => { await new Promise(r => setTimeout(r, 1500)); const a = __mk(), b = __mk(), h0 = _dw.n.hit, t = performance.now(); let nm = 0; await _dmDrawTile(a, Object.assign(__q(14318, 6482, 14), {onNames: l => { nm = l.length; }}), 'ehon', 15000); const ms = performance.now() - t; _dw.off = true; let n2 = 0; await _dmDrawTile(b, Object.assign(__q(14318, 6482, 14), {onNames: l => { n2 = l.length; }}), 'ehon', 15000); _dw.off = false; return [_dw.n.hit - h0, nm, n2, Math.round(ms), ...__df(a, b)]; }""")
+                chk(C, eng + '：一度描いたマスは、次からは端末に残した絵で出す。地名も同じ数だけ書き、絵はほとんど変わらない', r[0] == 1 and r[1] == r[2] and r[1] > 0 and r[4] < 2.5 and r[6] < 1, str(r)); 
+                r = p.evaluate("""async () => { const X = Math.floor((134.39 + 180) / 360 * 16384), Y = _lat2tile(35.335, 14), T = async () => { _dw.W.forEach(w => w.terminate()); _dw.W = null; await caches.delete(DW_BOX); }, D = async () => { const c = __mk(); await _dmDrawTile(c, __q(X, Y, 14), 'ehon', 9000); return c; }; await D(); await T(); const ok = await D(); await T();
+                    const g0 = _dmRaw, w0 = EHON.waitMs, d0 = _dw.n.draw + _dw.n.hit; EHON.waitMs = 60; _dmRaw = (k, z, x, y) => k !== 'vt' || x === X && y === Y ? g0(k, z, x, y) : new Promise(r => setTimeout(() => r(g0(k, z, x, y)), 700)); let c, a1; try { c = await D(); a1 = __df(ok, c); await new Promise(r => setTimeout(r, 2500)); } finally { _dmRaw = g0; EHON.waitMs = w0; } return [_dw.n.draw + _dw.n.hit - d0, a1[2], __df(ok, c)[2], _dw.jobs.size]; }""")
+                chk(C, eng + '：裏の流れでも、となりのマスのデータが遅れたときは先に描いて出し、届いたら端の木まで描き直す', r[0] == 1 and r[1] > 0 and r[2] == 0 and r[3] == 0, str(r))
+                r = p.evaluate("""async () => { const a = __mk(), q = __q(28600, 12950, 15), P = _dmDrawTile(a, q, 'ehon', 15000); await new Promise(r => setTimeout(r, 0)); const n = [..._dw.jobs.values()].filter(j => j.cv === a).length; _dwDrop(a); const e = await Promise.race([P.then(() => 'おわり'), new Promise(r => setTimeout(() => r('止まった'), 3000))]); return [n, e, [..._dw.jobs.values()].filter(j => j.cv === a).length, _dw.W.every(w => w.n >= 0)]; }""")
+                chk(C, eng + '：画面から外れたマスは途中でやめる（待ったままにならない）', r == [1, 'おわり', 0, True], str(r))
+                r = p.evaluate("""async () => { const a = __mk(), P = _dmDrawTile(a, __q(28601, 12951, 15), 'ehon', 15000); await new Promise(r => setTimeout(r, 0)); _dw.W[0].onerror(); await P; const d = __px(a); let n = 0; for (let i = 3; i < d.length; i += 4000) if (d[i] > 250) n++; return [_dw.off, _dw.W, n > 500]; }""")
+                chk(C, eng + '：裏の流れが途中で止まっても、頼んであったマスは画面の側で描き終える', r == [True, None, True] and not p.er, str((r, p.er)))
+                r = p.evaluate("() => [20, 500].map(v => { localStorage.setItem(LS.dmSlow, 'x ' + v); const k = _dmPx(); localStorage.removeItem(LS.dmSlow); return k; })")
+                chk(C, eng + '：描くのが遅いと分かった端末だけ、地図の細かさを1段下げる（3→2）', r == [3, 2], str(r)); p.context.pages and p.close()
+                # 検品で見つかった不具合：道のデータの取り直しを待つ時間まで「描くのにかかった時間」に入り、電波が悪いだけで粗い地図に替わっていた
+                p = hiraku(); r = p.evaluate("""async () => { const g0 = _dmRaw; let n = 0; localStorage.removeItem(LS.dmSlow); _dmRaw = (k, z, x, y) => k !== 'vt' ? g0(k, z, x, y) : new Promise(r => setTimeout(() => r(null), 300)).then(() => ++n % 3 === 0 ? null : g0(k, z, x, y)); for (let i = 0; i < 6; i++) await _dmDrawTile(__mk(), __q(14316 + i % 3, 6481 + (i / 3 | 0), 14), 'ehon', 6000); await new Promise(r => setTimeout(r, 3500)); _dmRaw = g0; const a = (localStorage.getItem(LS.dmSlow) || '').split(' ')[1]; return [n > 5, a === undefined || +a <= DW.slow, _dmPx(), a || '']; }""")
+                chk(C, eng + '：電波が悪いだけの端末を「描くのが遅い端末」と取り違えない', r[:3] == [True, True, 3], str(r)); p.close()
+                for nm, js in (('Worker が無い', "delete window.Worker; window.Worker = undefined;"), ('裏で絵を描けない', "window.OffscreenCanvas = undefined;")):
+                    p = hiraku(js); r = p.evaluate("""async () => { const a = __mk(); const k = await _dmDrawTile(a, __q(14318, 6482, 14), 'ehon', 15000), d = __px(a); return [k === undefined, d[3], _dw.off, _dw.n.draw]; }""")
+                    chk(C, eng + '：' + nm + '端末では、前と同じ描き方で地図が出る', r == [True, 255, True, 0] and not p.er, str((r, p.er))); p.close()
+                p = hiraku("window.addEventListener('DOMContentLoaded', () => { DW.keep = 3; });"); p.evaluate("async () => { for (let i = 0; i < 7; i++) await _dmDrawTile(__mk(), __q(14310 + i, 6480, 14), 'ehon', 15000); }"); p.wait_for_timeout(600); N = "async () => { const c = await caches.open(DW_BOX); return (await c.keys()).length; }"; n1 = p.evaluate(N); p.close()
+                p = hiraku("window.addEventListener('DOMContentLoaded', () => { DW.keep = 3; });"); p.evaluate("() => _dwStart()"); p.wait_for_timeout(11000); n2 = p.evaluate(N); chk(C, eng + '：端末に残す絵は決めた数までで、古い物から消える', n1 >= 5 and n2 <= 6 and n2 < n1, str((n1, n2))); p.close()
+                # 検品で見つかった不具合：圏外では下地の失敗が道のデータの失敗より先に届き、地図が1枚も無いのに何も知らせなかった
+                p = hiraku(); p.route('**/*', lambda r: r.abort() if re.search(r'gsi\.go\.jp|openstreetmap|cartocdn', r.request.url) else r.fallback())
+                r = p.evaluate("""async () => { const o = [], m = document.getElementById('mapMsg'), g0 = _fetchTimeout, W = ms => new Promise(r => setTimeout(r, ms)); _fetchTimeout = (u, ...a) => /bvmap|\\.pbf/.test(u) ? W(900).then(() => { throw new Error('x'); }) : g0(u, ...a);
+                    setCourses([{id: 784, name: '圏外の道', area: '', wps: [{id: 1, type: 'spot', name: 'テスト', desc: '', lat: 36.52, lng: 138.41, onRoute: true, photos: []}], vps: [], savedAt: '2027-01-01T00:00:00Z'}]); _nvOpen(getCourses()[0], 'view'); for (let i = 0; i < 60 && !_dmLayer; i++) await W(100); await W(1500); leafMap.setView([36.62, 138.51], 15, {animate: false}); await W(1500); _hideMapMsg(); _dmNetFail = false; _baseTileLayer.redraw(); _applyDesignMap(true); await W(500); o.push(_dmNetFail, _mapMsgW >= MAP_MSG_FAILS, !m.hidden); for (let i = 0; i < 40 && m.hidden; i++) await W(200); o.push(_dmNetFail, !m.hidden);
+                    m.hidden = true; const T = Object.values(_dmLayer._tiles).filter(t => t.current); T[0].el._dmNo = false; _mapMsgChk(); o.push(!m.hidden); T[0].el._dmNo = true; _mapMsgChk(); o.push(!m.hidden); _hideMapMsg(); _mapMsgChk(); o.push(!m.hidden); return o; }""")
+                chk(C, eng + '：圏外で地図が1枚も描けないときは、どの失敗が先に届いても「地図を読み込めません」を出す。1枚でも描けていれば出さない', r == [False, True, False, True, True, False, True, False], str(r)); p.close()
+                c.close()
+            finally: b.close()
+    sv.shutdown()
+
+
 CHECKS = [
     (functional_checks, 129),
     (offline_checks, 37),
@@ -11611,6 +11675,7 @@ CHECKS = [
     (fix362_checks, 170),   # v362：進みの読み違い・行きと帰りの途中・高低差の読み直し・読み込み・圏外の札・小さい画面（本番・試し版とも）
     (fix356_checks, 80),   # v356：見る画面の下の窓・スポットの窓・記録・現在地の印（本番・試し版とも）
     (fix372_checks, 95),   # v372：見る・歩く・作るの画面の作り直し（本番・試し版とも）
+    (fix373_checks, 75),   # v373：地図を裏の流れで描く（本番・試し版とも）
     (fix370c_checks, 90),   # v370：同じ検査を Safari の側で
     (fix370b_checks, 90),   # v370：重ね紙と紙の山の高低差（本番・試し版とも）
     (fix370_checks, 60),   # v370：見た目「絵地図」（本番・試し版とも）

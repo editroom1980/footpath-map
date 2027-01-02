@@ -4066,6 +4066,7 @@ const GSI_VT_LABEL_M = 150;     // 記号に名前を結びつけるときの近
 /* v263：新しいデザインの地図（大会の印と同じ「藍の町」「白の町」）。画面に映った所を、その都度、地理院ベクトルタイルから描く（日本のどこでも）。
    閲覧モードと編集モードで別々に選べる（編集の最初は今までの地図）。
    色はオーナーが選んだ案2・川は「エ 淡い水色」（2026-11-07） */
+const DW = {raw: 90, vt: 36, png: 40, keep: 320, days: 30, q: .9, full: .6, slow: 80};   // v373：地図を裏の流れで描く。raw＝読んだデータを覚えておく枚数、vt・png＝裏で覚えておく枚数、keep・days＝描いたマスを端末に残す数と日数、q＝残す絵の画質、full＝端末の空きがこれより少なければ残さない、slow＝1マスを描くのにこれより（ms）かかる端末は細かさを1段下げる
 const DM_MIN_Z = 12;            // これより縮めたら描かない（今の地図だけ）。地理院のベクトルタイルは z12 から道が入っている
 const DM_SRC_MAX_Z = 16;        // 元のデータの一番細かい段階（z17 より先は z16 を引き伸ばして描く）
 const DM_BLD_MIN_Z = 15;        // 建物はこれより拡大したときだけ（縮めると点々になる）
@@ -4332,6 +4333,7 @@ const LS = {
   gsiFit:      'fp_gsi_fit',      // v341：道を書き足すとき地図の細い道に合わせる
   probe:       '_fp_t',           // localStorage 可用性チェック用
   ehFirst:     'fp_eh_first',     // v370：絵地図に切り替えた端末の印（前から藍・白を選んでいた端末も、いちどだけ絵地図にする。そのあと選び直したら、選んだ物のまま）
+  dmSlow:      'fp_dm_slow',      // v373：この端末が地図の1マスを描く時間（描き方の印と ms）。遅ければ細かさを1段下げる
   dmStyle:     'fp_dm_style',     // v263：閲覧モードの地図の色（aizome・kinari・off）
   dmEditStyle: 'fp_dm_edit_style',// v263：編集モードの地図の色（最初は off＝今までの地図）
   sampleDone:  'fp_sample_done',  // サンプルコースを取り込み済み(または削除済み)かの記録
@@ -4595,6 +4597,8 @@ async function setupOffline(){
   if (!_swSupported()) return false;
   if (new URLSearchParams(location.search).get('nosw') === '1') {   // 解除スイッチ
     const ok = await _swUnregisterAll();
+    const c = navigator.serviceWorker.controller, nv = performance.getEntriesByType('navigation')[0];   // 解除しても、この画面が閉じるまでは前の仕組みが動き、地図を読むたびに入れ物を作り直す → 1回だけ開き直して消し切る（v373）
+    if (ok && c && /\/beta\/sw\.js$/.test(c.scriptURL) === (APP_CHANNEL === 'beta') && nv && nv.type !== 'reload') { location.reload(); return false; }
     if (ok && typeof showToast === 'function') showToast(NEW_UI ? '圏外用に保存したデータを削除しました。アプリを開き直してください' : 'オフライン機能を解除しました（再読込してください）');
     return false;
   }
@@ -5293,11 +5297,17 @@ function pcMapPick(v){   // PC の「地図」の窓：藍の町・白の町・�
 }
 
 /* v350：地図の絵が続けて来ないときだけ知らせる（前は、最初の1枚が来るまで「プレビュー環境では…GitHub Pagesに公開すると…」という作り手向けの文が、使う人にも出ていた） */
-let _mapMsgN = 0, _baseMiss = false;   // _baseMiss＝来なかった地図の絵がある（電波が戻ったら読み直す）
-function _hideMapMsg(){ _mapMsgN = 0; const el = document.getElementById('mapMsg'); if (el) el.hidden = true; }
+let _mapMsgN = 0, _mapMsgW = 0, _baseMiss = false;   // _mapMsgW＝道のデータが来ないと分かる前に来なかった下地の枚数。_baseMiss＝来なかった地図の絵がある（電波が戻ったら読み直す）
+function _hideMapMsg(){ _mapMsgN = _mapMsgW = 0; const el = document.getElementById('mapMsg'); if (el) el.hidden = true; }
 function _mapMsgErr(){ if (++_mapMsgN < MAP_MSG_FAILS) return; const el = document.getElementById('mapMsg'); if (el) el.hidden = false; }
 
-function _baseMsgOn(){ _baseTileLayer.on('tileload', _hideMapMsg).on('tileerror', () => { _baseMiss = true; if (!_dmOn() || _dmNetFail) _mapMsgErr(); _baseFar(true); }); }   // v350：藍・白の町が描けているのに、下に敷いた地図の絵が無いだけで知らせていた
+function _baseMsgOn(){ _baseTileLayer.on('tileload', _hideMapMsg).on('tileerror', () => { _baseMiss = true; if (!_dmOn() || _dmNetFail) _mapMsgErr(); else _mapMsgW++; _mapMsgChk(); _baseFar(true); }); }   // v350：藍・白の町が描けているのに、下に敷いた地図の絵が無いだけで知らせていた
+// v373：圏外では、下地の失敗が道のデータの失敗より先に届くことがある（マスを裏の流れで描くため）。先に来た分も数え、見えているマスが1枚も描けていないときだけ知らせる
+function _mapMsgChk(){
+  if (!_dmNetFail || !_mapMsgW || !_dmLayer || _mapMsgN + _mapMsgW < MAP_MSG_FAILS) return;
+  const T = Object.values(_dmLayer._tiles || {}).filter(t => t.current); if (!T.length || !T.every(t => t.el._dmNo)) return;
+  const el = document.getElementById('mapMsg'); if (el) el.hidden = false;
+}
 function _baseFar(off){   // 圏外では、取ってある縮尺（OFFLINE_WALK_Z）の絵を伸ばして見せる。電波が戻ったら元の細かさに
   const l = _baseTileLayer; if (!l || !leafMap) return; const full = (BASEMAPS[_baseMapId] || {}).maxNativeZoom || 19, want = off ? Math.min(full, OFFLINE_WALK_Z) : full;
   if (l.options.maxNativeZoom === want || (off && (navigator.onLine !== false || leafMap.getZoom() <= OFFLINE_WALK_Z))) return;
@@ -5616,7 +5626,7 @@ let _pressStartT = 0;        // タップ判定用の押下開始時刻
 let _customTraceMode = false; // 手描きの道なぞり描きモード中か
 let _customSession   = [];    // 今回追加した手描きの道id（直前取り消し用）
 const SNAP_TH_M   = 25;
-const APP_VERSION = 'v372';
+const APP_VERSION = 'v373';
 (function(){ try { const q = new URLSearchParams(location.search), v = parseInt(q.get('safe') || '', 10); if (v > 0) { document.documentElement.style.setProperty('--sat0', v + 'px'); document.documentElement.style.setProperty('--sab', '34px'); } } catch(_) {} })();   // v161：安全域の偽装（検査用）   // 最初の画面のアプリ名の横に表示。?v=N と一致していれば反映済み
 window.addEventListener('load', function(){ try{
   var ve=document.getElementById('s1Ver'); if(ve) ve.textContent=APP_VERSION;
@@ -6884,8 +6894,8 @@ function _ehDot(wp){   // 道の上の番号（近づいているとき・PC。�
    ・入らないときは、絵を小さく → 名札だけ → 絵だけ → 番号だけ、の順に省く。番号はいつも残る
    ・スポットの場所・道順・保存データは変えない */
 let _ehLay = null, _ehK = '', _ehN = 0, _ehT = null; const _ehM = new Map();
-const EH_PUT = {mxw: 170, pic: {lk: 50, z16: 57, z17: 67}, small: .78, foot: 3, gaps: [2, 8, 18, 32], dirs: 16, fs: 12.5, fold: 128, cost: {small: 20, label: 120, none: 520}, route: 1.5, rpic: .24, gap: 1.7, far: 140, name: 34, dot: 60, hide: 150, again: 4, back: 340, turn: 700, pad: 2};   // 絵は、そのスポットの番号の真上にだけ立てる（依頼者 2027-01-01「実際にそこにはない棚田の絵があると紛らわしい」）。立てられなければ絵は出さず、番号と名札だけにする。foot＝足元を番号に重ねる px、rpic＝絵がルートの線に重なる、far＝名札から見て、ほかの番号の方が近い（どのスポットの名前か紛らわしい）、name＝地名に重なる（地名はあとでよけて描き直す）、dot＝ほかのスポットの丸に重なる（どれも1つごと）
-function _ehSoon(){ if (!_ehT) _ehT = setTimeout(() => { _ehT = null; _ehPlace(); }, 30); }
+const EH_PUT = {names: 170, mxw: 170, pic: {lk: 50, z16: 57, z17: 67}, small: .78, foot: 3, gaps: [2, 8, 18, 32], dirs: 16, fs: 12.5, fold: 128, cost: {small: 20, label: 120, none: 520}, route: 1.5, rpic: .24, gap: 1.7, far: 140, name: 34, dot: 60, hide: 150, again: 4, back: 340, turn: 700, pad: 2};   // 絵は、そのスポットの番号の真上にだけ立てる（依頼者 2027-01-01「実際にそこにはない棚田の絵があると紛らわしい」）。立てられなければ絵は出さず、番号と名札だけにする。foot＝足元を番号に重ねる px、rpic＝絵がルートの線に重なる、far＝名札から見て、ほかの番号の方が近い（どのスポットの名前か紛らわしい）、name＝地名に重なる（地名はあとでよけて描き直す）、dot＝ほかのスポットの丸に重なる（どれも1つごと）
+let _ehTat = 0; function _ehSoon(ms){ const at = performance.now() + (ms || 30); if (_ehT) { if (_ehTat <= at) return; clearTimeout(_ehT); } _ehTat = at; _ehT = setTimeout(() => { _ehT = null; _ehPlace(); }, ms || 30); }
 let _ehRz = null, _ehRw = window.innerWidth;
 window.addEventListener('resize', () => { clearTimeout(_ehRz); _ehRz = setTimeout(() => { if (_ehRw === window.innerWidth) return; _ehRw = window.innerWidth; if (!_ehLay) return; if (_nvmPage) { _ehUn = true; return; } _ehK = ''; _ehPlace(); }, EH_PUT.turn); });   // 向きを変えたら、ボタンと帯が並び直ってから、名札の場所を決め直す
 function _ehClear(){ if (_ehLay) { try { leafMap.removeLayer(_ehLay); } catch(_) {} _ehLay = null; } _ehM.clear(); _ehK = ''; }
@@ -9571,25 +9581,29 @@ function _raNeed(co){   // 要るマス。長いルートは、画面に見え�
   go(null); if (T.size <= RA.max) return T;
   T.clear(); const v = leafMap.getBounds().pad(.3); go((la, ln) => v.contains([la, ln])); return T;
 }
+let _raPre = false;
+function _raGraph(base, T, have, key){ if (_raGr && _raGr.key === key) return; const O = base[0], G = _gvBuild(O, T, have.map(k => ({t: T.get(k), f: _raTile.get(k)}))), grid = new _WaGrid(RA.cell); G.S.forEach(s => grid.add(G.N[s.a], G.N[s.b], s)); _raGr = {key, G, grid}; }   // 道のつながりの表
 function _raCoords(base){
   if (!base || base.length < 2 || !_raOn()) return base;
   const T = _raNeed(base), miss = [...T.keys()].filter(k => !_raTile.has(k));
-  if (miss.length) _raLoad(miss.map(k => T.get(k)));
+  if (miss.length) _raLoad(miss.map(k => T.get(k)), base);
   const have = [...T.keys()].filter(k => _raTile.has(k)).sort(), key = have.join(' ');
   if (_ra && _ra.base === base && (_ra.key === key || miss.length)) return _ra.out;   // 読んでいる途中は、前の結果のまま（少しずつ動いて見えないように）
-  if (miss.length) return base;
+  if (miss.length || _raPre) return _ra && _ra.base === base ? _ra.out : base;   // _raPre＝道の表を作っている途中
   try {
-    if (!_raGr || _raGr.key !== key) { const O = base[0], G = _gvBuild(O, T, have.map(k => ({t: T.get(k), f: _raTile.get(k)}))), grid = new _WaGrid(RA.cell); G.S.forEach(s => grid.add(G.N[s.a], G.N[s.b], s)); _raGr = {key, G, grid}; }
+    _raGraph(base, T, have, key);
     const r = _raMatch(_raGr.G, _raGr.grid, base, _raStraight()); _ra = {base, key, out: r.out, P: r.P, Q: r.Q, K: r.K};
   } catch(_) { _ra = {base, key, out: base, P: [], Q: []}; }
   return _ra.out;
 }
-async function _raLoad(list){   // マスを読む。読めたら描き直す（読めなければ元の位置のまま。次に地図を動かしたとき読み直す）
+async function _raLoad(list, base){   // マスを読む。読めたら描き直す（読めなければ元の位置のまま。次に地図を動かしたとき読み直す）
   if (_raBusy) return; _raBusy = true; let ok = 0, i = 0;
   const pull = async () => { while (i < list.length) { const t = list[i++], f = await _dmGet(GSI_VT_Z, t[0], t[1]); if (f) { ok++; _raTile.set(t[0] + '/' + t[1], f.filter(s => s.layer === 'road' && s.gt === 2)); } } };
   try { await Promise.all(Array.from({length: RA.pull}, pull)); } catch(_) {}
   _raBusy = false; while (_raTile.size > RA.keep) _raTile.delete(_raTile.keys().next().value);
-  if (ok) { _redrawRouteOffset(); _raVps(); }
+  if (!ok) return;
+  if (base && base === _routeLineBase && _raOn()) { const W = () => new Promise(r => setTimeout(r, 0)), T = _raNeed(base), K = [...T.keys()].sort(); if (K.every(k => _raTile.has(k))) { _raPre = true; try { await W(); _raGraph(base, T, K, K.join(' ')); await W(); } catch(_) {} _raPre = false; } }   // v373：表作りと線を寄せる計算を続けてすると、遅い機種で操作が止まる。間を空けて2回に分ける
+  _redrawRouteOffset(); _raVps();
 }
 function _raStraight(){   // 「まっすぐ」の区間：着く点の座標 → {a: 出る点, sa・sb: その点がスポットか}。選んだとおり、まっすぐのまま見せる
   const M = new Map(), sp = p => !!p.type && p.type !== 'node';
@@ -13189,19 +13203,29 @@ function _mvtShapes(buf){          // 線と面を読む（点は _mvtParse）�
   }
   return out;
 }
+const _dmRawC = new Map();
+function _dmRaw(k, z, x, y){   // v373：地図のデータ1枚をそのままの形で（k＝vt：道や川、dem：標高、sh：陰影）。データの無い所（404）は空、つながらなければ null（覚えない）
+  const key = k + z + '/' + x + '/' + y; if (_dmRawC.has(key)) { const v = _dmRawC.get(key); _dmRawC.delete(key); _dmRawC.set(key, v); return v; }
+  const vt = k === 'vt', url = vt ? GSI_VT_URL.replace('/16/', '/{z}/') : k === 'dem' ? EHON.dem : DM_SHADE.url, no = () => { _dmRawC.delete(key); return null; };
+  const v = (async () => {
+    try { const r = await _fetchTimeout(url.replace('{z}', z).replace('{x}', x).replace('{y}', y), {priority: vt ? 'high' : 'low'}, NEARBY_TIMEOUT_MS); if (vt) _dmNetOk(true);   // 道や家を先に。重い標高が先に回線をふさぐと、弱い電波で何も出ない時間が延びる
+       if (!r.ok) return vt && r.status === 404 ? new ArrayBuffer(0) : no(); return await r.arrayBuffer(); }   // v279：404＝データの無い所（海）
+    catch(_) { if (vt) _dmNetOk(false); return no(); }
+  })();
+  _dmRawC.set(key, v); while (_dmRawC.size > DW.raw) _dmRawC.delete(_dmRawC.keys().next().value);
+  return v;
+}
 function _dmGet(z, x, y){          // タイルを1回だけ読む（失敗したら null。サービスワーカーが端末に残す）
   const key = z + '/' + x + '/' + y;
   if (_dmCache.has(key)) { const v = _dmCache.get(key); _dmCache.delete(key); _dmCache.set(key, v); return v; }   // 使ったものを後ろへ（古い順に捨てるため）
-  const v = (async () => {
-    try { const r = await _fetchTimeout(GSI_VT_URL.replace('/16/', '/' + z + '/').replace('{x}', x).replace('{y}', y), {}, NEARBY_TIMEOUT_MS); _dmNetOk(true); if (!r.ok) { if (r.status === 404) return []; _dmCache.delete(key); return null; } return _mvtShapes(await r.arrayBuffer()); }   // v279：404＝データの無い所（海）
-    catch(_) { _dmCache.delete(key); _dmNetOk(false); return null; }   // つながらなかったときは覚えない（次に見たとき取り直す）
-  })();
+  const v = _dmRaw('vt', z, x, y).then(b => { if (!b) { _dmCache.delete(key); return null; } return b.byteLength ? _mvtShapes(b) : []; });   // つながらなかったときは覚えない（次に見たとき取り直す）
   _dmCache.set(key, v);
   while (_dmCache.size > DM_CACHE_MAX) _dmCache.delete(_dmCache.keys().next().value);
   return v;
 }
 /* v342：山の影の1マス分。粗い絵から要る所だけを切り出し、まわりの1画素まで（隣の絵にまたがっても）読んでから引き伸ばす＝マスの継ぎ目に段が出ない。読めなければ null（影なしで描く） */
 const _dmShCache = new Map();
+function _dmShPix(d){ const o = new Uint8Array(65536); for (let i = 0; i < 65536; i++) o[i] = d[i * 4 + 3] < 128 ? DM_SHADE.flat : d[i * 4]; return o; }   // 絵の無い所（海）は平らとみなす
 function _dmShadeGet(z, x, y){          // 陰影起伏図の1枚を明るさの配列で（つながらなかったときは覚えない）
   const n = Math.pow(2, z), key = z + '/' + x + '/' + y; if (y < 0 || y >= n) return Promise.resolve(null);
   if (_dmShCache.has(key)) { const v = _dmShCache.get(key); _dmShCache.delete(key); _dmShCache.set(key, v); return v; }
@@ -13210,8 +13234,7 @@ function _dmShadeGet(z, x, y){          // 陰影起伏図の1枚を明るさの
     im.crossOrigin = 'anonymous'; im.onerror = bad;
     im.onload = () => { clearTimeout(t); try {
       const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0, 256, 256);
-      const d = g.getImageData(0, 0, 256, 256).data, o = new Uint8Array(65536); for (let i = 0; i < 65536; i++) o[i] = d[i * 4 + 3] < 128 ? DM_SHADE.flat : d[i * 4];   // 絵の無い所（海）は平らとみなす
-      res(o); } catch(_) { bad(); } };
+      res(_dmShPix(g.getImageData(0, 0, 256, 256).data)); } catch(_) { bad(); } };
     im.src = DM_SHADE.url.replace('{z}', z).replace('{x}', ((x % n) + n) % n).replace('{y}', y);
   });
   _dmShCache.set(key, v); while (_dmShCache.size > DM_SHADE.cache) _dmShCache.delete(_dmShCache.keys().next().value);
@@ -13219,6 +13242,7 @@ function _dmShadeGet(z, x, y){          // 陰影起伏図の1枚を明るさの
 }
 /* v370：標高の1枚（z14 まで）を 1/8m の整数で持つ。値の無い所（海）は 0m */
 const _ehDem = new Map();
+function _ehDemPix(d){ const o = new Int16Array(65536); for (let i = 0, k = 0; i < 65536; i++, k += 4) { const q = d[k] * 65536 + d[k + 1] * 256 + d[k + 2]; o[i] = q === 8388608 || d[k + 3] < 128 ? 0 : Math.round((q < 8388608 ? q : q - 16777216) * .08); } return o; }
 function _ehDemGet(z, x, y){
   const n = Math.pow(2, z), key = z + '/' + x + '/' + y; if (y < 0 || y >= n) return Promise.resolve(null);
   if (_ehDem.has(key)) { const v = _ehDem.get(key); _ehDem.delete(key); _ehDem.set(key, v); return v; }
@@ -13227,8 +13251,7 @@ function _ehDemGet(z, x, y){
     im.crossOrigin = 'anonymous'; im.onerror = bad;
     im.onload = () => { clearTimeout(t); try {
       const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0);
-      const d = g.getImageData(0, 0, 256, 256).data, o = new Int16Array(65536); for (let i = 0, k = 0; i < 65536; i++, k += 4) { const q = d[k] * 65536 + d[k + 1] * 256 + d[k + 2]; o[i] = q === 8388608 || d[k + 3] < 128 ? 0 : Math.round((q < 8388608 ? q : q - 16777216) * .08); }
-      res(o); } catch(_) { bad(); } };
+      res(_ehDemPix(g.getImageData(0, 0, 256, 256).data)); } catch(_) { bad(); } };
     im.src = EHON.dem.replace('{z}', z).replace('{x}', ((x % n) + n) % n).replace('{y}', y);
   });
   _ehDem.set(key, v); while (_ehDem.size > EHON.cache) _ehDem.delete(_ehDem.keys().next().value);
@@ -13328,7 +13351,7 @@ async function _ehTrees(coords, k, sh, D){   // 1マスに掛かる木の一覧 
   if (!out.length) return out;
   const sc = Math.pow(2, z - D.sz), near = new Map(); let miss = false;
   for (const t of out) for (const u of [t.x - t.w / 2 - 4, t.x + t.w / 2 + 4]) for (const v of [t.y - t.h - 4, t.y + 4]) { const a = Math.floor((X0 + u) / 256 / sc), b = Math.floor((Y0 + v) / 256 / sc), key = a + '/' + b; if (!near.has(key) && !(a === D.got[0].x && b === D.got[0].y)) near.set(key, _dmGet(D.sz, a, b).then(f => ({x: a, y: b, f}))); }
-  const more = near.size ? await Promise.race([Promise.all(near.values()), new Promise(r => setTimeout(() => r(null), EHON.waitMs))]) : []; if (!more) D.late = Promise.all(near.values()); if (!more || more.some(t => !t.f)) miss = true;   // D.late＝となりのデータが遅いとき。届いたら描き直す（_dmDrawTile）
+  const more = near.size ? await Promise.race([Promise.all(near.values()), new Promise(r => setTimeout(() => r(null), EHON.waitMs))]) : []; if (!more) D.late = Promise.all(near.values()); if (!more || more.some(t => !t.f)) miss = D.miss = true;   // D.late＝となりのデータが遅いとき。届いたら描き直す（_dmDrawTile）
   const B = _ehBusy(D.sz, coords, D.got.concat((more || []).filter(t => t.f))), free = t => { const a = Math.floor((t.x - t.w * .36 + EH_SIDE) / 4), b = Math.floor((t.x + t.w * .36 + EH_SIDE) / 4), c = Math.floor((t.y - t.h * .88 + EH_SIDE) / 4), d = Math.floor((t.y - 2 + EH_SIDE) / 4); for (let y = Math.max(0, c); y <= d && y < EH_BN; y++) for (let x = Math.max(0, a); x <= b && x < EH_BN; x++) if (B[y * EH_BN + x]) return false; return true; };
   const edge = t => t.x - t.w / 2 < 3 || t.x + t.w / 2 > 253 || t.y - t.h < 3 || t.y > 253;
   return out.filter(t => free(t) && !(miss && edge(t))).sort((a, b) => a.y - b.y || a.x - b.x);
@@ -13388,6 +13411,7 @@ async function _dmShade(coords, st){
   g.putImageData(D, 0, 0); return {c, m, sc: sc / U};
 }
 async function _dmDrawTile(cv, coords, st, waitMs, late){   // 1マス（256px）を描く。データが空のマス（海）は水の色。取れなかったマス（圏外）は透明＝下地の地図が見える（_dmBaseSync）
+  if (!late && _dwUse()) { const r = await _dwDraw(cv, coords, st || _dmCur(), waitMs); if (r !== 'main') return r; }   // v373：裏の流れで描く。使えない端末は、この下で描く
   const DM_COL = _dmCol(st), z = coords.z, CM = z >= DM_CALM.near ? DM_CALM.close : DM_CALM.wide, lt = coords.lt, dpr = coords.px || Math.min(3, window.devicePixelRatio || 1), g = cv.getContext('2d');
   const sz = Math.min(z, DM_SRC_MAX_Z), sc = Math.pow(2, z - sz);   // 元のデータの段階と、その1枚がこのズームで何マス分か
   const K = Math.min(sc, 4) * dpr * Math.pow(2, Math.min(0, z - 16) * 0.5);   // 線の太さの倍率（縮めると細く・z18 より先は太くしない）
@@ -13398,8 +13422,10 @@ async function _dmDrawTile(cv, coords, st, waitMs, late){   // 1マス（256px�
   const f0 = await _dmGet(sz, tx, ty);
   if (!f0) return false;   // v350：取れなかった（_dmMissAdd が後で描き直す）
   if (!f0.length) { g.fillStyle = DM_COL.water; g.fillRect(0, 0, cv.width, cv.height); return; }   // v279：海だけのマス（下地を見せないので、水の色で塗る）
+  if (coords.dead && coords.dead()) return;   // v373：待っている間に画面から外れたマスは描かない
   const sh = late || await Promise.race([shade, new Promise(r => setTimeout(() => r(undefined), waitMs || (DM_COL.eh ? EHON.waitMs : DM_SHADE.waitMs)))]);   // 影が遅いときは、先に影なしで描く（下の終わりで描き直す）
-  const got = [{x: tx, y: ty, f: f0}], redo = (q, n) => (q ? Promise.resolve(q) : shade).then(o => { if (!o) { if (coords.noDem) coords.noDem(); return; } const t = document.createElement('canvas'); t.width = cv.width; t.height = cv.height; return _dmDrawTile(t, coords, st, 0, o).then(w => { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); if (w && w.late && !n) w.late.then(a => { if (a.every(t => t.f)) redo(o, 1); }); }); }).catch(() => {});   // 影が届いたら、別の紙に描いてから一度に差し替える
+  const got = [{x: tx, y: ty, f: f0}], redo = (q, n) => (q ? Promise.resolve(q) : shade).then(o => { if (!o) { if (coords.noDem) coords.noDem(); return; } const t = document.createElement('canvas'); t.width = cv.width; t.height = cv.height; return _dmDrawTile(t, coords, st, 0, o).then(w => { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); const L = w && w.late && !n; if (coords.again) coords.again(L, w && w.miss); if (L) w.late.then(a => { if (a.every(t => t.f)) redo(o, 1); else if (coords.again) coords.again(0, 1); }); }); }).catch(() => {});   // 影が届いたら、別の紙に描いてから一度に差し替える
+  if (coords.dead && coords.dead()) return; if (sh === undefined) coords.soon = 1; if (coords.go) coords.go();
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.fillStyle = DM_COL.ground; g.fillRect(0, 0, 256, 256);
   g.setTransform(1, 0, 0, 1, 0, 0); g.lineCap = 'round'; g.lineJoin = 'round';
@@ -13417,7 +13443,7 @@ async function _dmDrawTile(cv, coords, st, waitMs, late){   // 1マス（256px�
   if (DM_COL.eh) {   // v370：絵地図（切り紙）は描き方が違うので、ここで描いて終わる
     const E = {sh, lt, z, sz, got, K, KM, each, path, seam, C: DM_COL, pos: t => [(t.x * 256 * sc - ox) * dpr, (t.y * 256 * sc - oy) * dpr, 256 * sc * dpr]}; await _ehDraw(g, coords, E);
     if (!lt && z >= DM_NAME_MIN_Z && !coords.nn) await _dmDrawNames(g, coords, DM_COL, dpr);
-    if (late) return {late: E.late}; if (lt) return sh ? undefined : 'dem'; if (sh === undefined) redo(); else if (E.late) E.late.then(a => { if (a.every(t => t.f)) redo(sh, 1); }); return sh === null ? 'dem' : undefined;   // 'dem'＝標高が届かず、山の無い緑の地で描いた
+    if (late) return {late: E.late, miss: E.miss}; if (E.late) coords.soon = 1; if (E.miss) coords.rough = 1; if (lt) return sh ? undefined : 'dem'; if (sh === undefined) redo(); else if (E.late) E.late.then(a => { if (a.every(t => t.f)) redo(sh, 1); else if (coords.again) coords.again(0, 1); }); return sh === null ? 'dem' : undefined;   // 'dem'＝標高が届かず、山の無い緑の地で描いた
   }
   if (!lt) { const cols = _dmContourCols(DM_COL), bins = cols.map(() => []);   // v273：標高の段ごとにまとめて描く（色を替えるのは最大 steps 回）
     each('contour', 2, (t, f) => bins[_dmContourStep(f.props.alti)].push([t, f]));
@@ -13442,12 +13468,88 @@ async function _dmDrawTile(cv, coords, st, waitMs, late){   // 1マス（256px�
   if (z >= DM_NAME_MIN_Z && !coords.nn) await _dmDrawNames(g, coords, DM_COL, dpr);   // v266：地名
   if (sh === undefined) redo();
 }
+/* v373：地図のマスを、画面の操作とは別の流れ（Web Worker）で描く（依頼者 2027-01-02「iPhone16Proでも一瞬時間がかかった。動作が軽くなるようにあらゆる手を尽くせ」「スペックの低い機種でもスムーズに動作するように」）。
+   ・描き方は画面の側と同じ関数（_dmDrawTile など）を、文字にして裏へ渡す。1ファイルのまま・描き方は1つ。定数は DW_C、関数は DW_F に書く（足し忘れると裏の試し描きが失敗し、画面の側で描く）
+   ・通信は画面の側でする（サービスワーカーの控えと圏外の知らせがそのまま効く）。裏へはデータだけを渡す
+   ・描き上がったマスは JPEG で端末に残し（Cache API。DW.keep 枚・DW.days 日）、次からは描かずに出す。描き方か色が変わると印（ver）が変わり、古い絵は使わない
+   ・地名は画面の側で書く（札をよけて動かすため）。裏は名前の一覧だけを返す
+   ・使えない端末（Safari 16.3 まで など）・途中で止まったときは、前と同じ描き方に戻る */
+const DW_C = () => ({EHON, DM_STYLES, DM_SHADE, DM_CALM, DM_ROAD_W, DM_ROAD_SHRINK, DM_CONTOUR, DM_CONTOUR_INK, DM_SRC_MAX_Z, DM_BLD_MIN_Z, DM_NAME_MIN_Z, DM_NAME_Z, ENTRY_MAP, EH_SEG, EH_SIDE, EH_BN, EH_TREE0, EH_TREE1, DW});
+const DW_BOX = (APP_CHANNEL === 'beta' ? 'fpb-' : 'fp-') + 'dm-v1';   // 描いたマスの入れ物（?nosw=1 の解除で、地図の控えと一緒に消える）
+const DW_F = [_mvtVarint, _mvtZig, _mvtFields, _mvtShapes, _dmMix, _dmContourCols, _dmContourStep, _dmShPix, _ehDemPix, _ehDemZ, _ehWin, _ehBox, _ehLow, _ehRelief, _ehUp, _ehShape, _ehHs, _ehGrain, _ehKi, _ehBusy, _ehTrees, _ehWoods, _ehDraw, _ehIe, _dmShade, _dmDrawTile];
+const _dw = {W: null, off: false, jobs: new Map(), id: 0, org: [_dmGet, _dmShadeGet, _ehDemGet], n: {draw: 0, hit: 0, main: 0}};   // W＝動いている裏の流れ、jobs＝頼んだマス、n＝描いた・端末に残っていた・画面の側で描いた数
+function _dwMain(){   // ここから下は、裏の流れの中だけで動く
+  const pend = new Map(), jobs = new Map(), post = (m, t) => self.postMessage(m, t || []); let rn = 0, ver = '', box = null, puts = 0;
+  self.window = self; self.document = {createElement: () => new OffscreenCanvas(1, 1)}; self._dmCol = st => DM_STYLES[st] || DM_STYLES.aizome; self._dmCur = () => 'ehon'; self._dwUse = () => false; self._ehGr = null; self._dmContourCache = {}; self._ehKiC = new Map(); self._dmDrawNames = async () => {};
+  const ask = (k, z, x, y) => new Promise(r => { const i = ++rn; pend.set(i, r); post({need: i, k, z, x, y}); });
+  const memo = (max, f) => { const M = new Map(); return (z, x, y) => { const n = Math.pow(2, z); if (y < 0 || y >= n) return Promise.resolve(null); const X = ((x % n) + n) % n, k = z + '/' + X + '/' + y; let v = M.get(k); if (v) { M.delete(k); M.set(k, v); return v; } v = f(z, X, y).then(o => { if (!o) M.delete(k); return o; }, () => { M.delete(k); return null; }); M.set(k, v); while (M.size > max) M.delete(M.keys().next().value); return v; }; };
+  const png = async (k, z, x, y, f) => { const b = await ask(k, z, x, y); if (!b) return null; const m = await createImageBitmap(new Blob([b], {type: 'image/png'}), {colorSpaceConversion: 'none', premultiplyAlpha: 'none'}), c = new OffscreenCanvas(256, 256), g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(m, 0, 0); m.close(); return f(g.getImageData(0, 0, 256, 256).data); };
+  self._dmGet = memo(DW.vt, async (z, x, y) => { const b = await ask('vt', z, x, y); return !b ? null : b.byteLength ? _mvtShapes(b) : []; });
+  self._ehDemGet = memo(DW.png, (z, x, y) => png('dem', z, x, y, _ehDemPix)); self._dmShadeGet = memo(DW.png, (z, x, y) => png('sh', z, x, y, _dmShPix));
+  const url = k => self.location.origin + '/__dm/' + ver + '/' + k, day = () => Math.floor(Date.now() / 864e5);
+  const load = async k => { if (!box) return null; try { const r = await (await box).match(url(k)); if (!r) return null; const b = await r.arrayBuffer(), n = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); return {bm: await createImageBitmap(new Blob([new Uint8Array(b, 4 + n)], {type: 'image/jpeg'})), names: h.names, old: day() - h.day > DW.days}; } catch(_) { return null; } };
+  const save = async (k, cv, names) => { if (!box) return; try { if (puts && puts % 80 === 0) trim();
+    if (puts++ % 40 === 0 && navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); if (e.quota && e.usage / e.quota > DW.full) { box = null; return; } }   // 写真やマップの保存場所を減らさない
+    const j = await cv.convertToBlob({type: 'image/jpeg', quality: DW.q}), h = new TextEncoder().encode(JSON.stringify({day: day(), names})); await (await box).put(url(k), new Response(new Blob([new Uint32Array([h.length]), h, j]))); } catch(_) {} };
+  const trim = async () => { try { const c = await box, K = await c.keys(), my = url(''), old = K.filter(q => q.url.indexOf(my) !== 0), now = K.filter(q => q.url.indexOf(my) === 0); for (const q of old.concat(now.slice(0, Math.max(0, now.length - DW.keep)))) await c.delete(q); } catch(_) {} };   // 前の描き方の絵と、数を超えた古い絵を消す
+  const run = async m => {
+    const J = {dead: false}; jobs.set(m.id, J); const c = m.c, end = () => jobs.delete(m.id); let drew = 0;
+    const hit = m.key ? await load(m.key) : null; if (J.dead) { if (hit) hit.bm.close(); return end(); }
+    if (hit && !hit.old) { post({id: m.id, bm: hit.bm, names: hit.names, fin: 1, hit: 1}, [hit.bm]); return end(); }
+    const z = c.z, k = Math.pow(2, z - DM_NAME_Z), nx = Math.floor(c.x / k), ny = Math.floor(c.y / k), lab = !c.lt && z >= DM_NAME_MIN_Z ? _dmGet(DM_NAME_Z, nx, ny).then(f => f && f.filter(x => x.layer === 'label' && x.props.knj && x.rings[0] && Math.floor((nx + x.rings[0][0]) * k) === c.x && Math.floor((ny + x.rings[0][1]) * k) === c.y)) : Promise.resolve([]);
+    const cv = new OffscreenCanvas(m.w, m.w), put = async (r, more, rough, ms) => { const N = drew ? await lab : []; if (J.dead) return; const bm = await createImageBitmap(cv); if (J.dead) { bm.close(); return; } post({id: m.id, bm, names: N, r, fin: !more, ms}, [bm]); if (more) return; end(); J.dead = true; if (m.key && r === undefined && N && !rough) await save(m.key, cv, N); cv.width = cv.height = 1; };
+    EHON.waitMs = m.eh; Object.assign(c, {nn: 1, dead: () => J.dead, go: () => { drew = 1; }, noDem: () => { if (!J.dead) { post({id: m.id, nd: 1}); end(); } }, again: (more, rough) => { put(undefined, more, rough).catch(() => {}); }});
+    const r = await _dmDrawTile(cv, c, m.st, m.wait); if (J.dead) { if (hit) hit.bm.close(); return end(); }
+    if (r === false) { if (hit) post({id: m.id, bm: hit.bm, names: hit.names, fin: 1, hit: 1}, [hit.bm]); else post({id: m.id, r, fin: 1}); return end(); }   // 読めなければ、日数を過ぎた絵でも出す
+    if (hit) hit.bm.close(); await put(r, c.soon && r === undefined, c.rough); if (m.pace && r === undefined && drew && !c.rough && !c.soon && !c.lt && c.z >= DM_BLD_MIN_Z) last = m;
+  };
+  let last = null, paced = 0; const pace = async () => {   // この端末が1マスを描く速さ：ひまなときに、読み終えたデータで同じマスをもう3回描き、いちばん速い回を使う（通信の待ちが入らない）
+    if (paced || !last || jobs.size) return; paced = 1; let ms = 1e9; const r0 = rn; for (let i = 0; i < 3; i++) { const cv = new OffscreenCanvas(768, 768), t = performance.now(); await _dmDrawTile(cv, {x: last.c.x, y: last.c.y, z: last.c.z, px: 3, nn: 1}, 'ehon', EHON.waitMs); cv.getContext('2d').getImageData(0, 0, 1, 1); ms = Math.min(ms, performance.now() - t); cv.width = cv.height = 1; if (jobs.size) { paced = 0; return; } }
+    if (rn !== r0) { last = null; paced = 0; return; }   // 途中で通信をした（失敗したとなりのデータの取り直しなど）測定は使わない
+    post({pace: Math.round(ms)}); };
+  self.onmessage = e => { const m = e.data;
+    if (m.have) { const r = pend.get(m.have); pend.delete(m.have); if (r) r(m.b); return; }
+    if (m.drop) { const J = jobs.get(m.drop); if (J) J.dead = true; return; }
+    if (m.clear) { if (box) self.caches.delete(m.clear).catch(() => {}); return; }
+    if (m.init) { try { const c = new OffscreenCanvas(8, 8), g = c.getContext('2d'); new Path2D(); g.fillRect(0, 0, 8, 8); if (!c.convertToBlob || !self.createImageBitmap) throw 0; ver = m.ver; if (m.box && self.caches) { box = self.caches.open(m.box); box.catch(() => { box = null; }); if (m.trim) setTimeout(trim, 9000); } post({ok: 1}); } catch(_) { post({ng: 1}); } return; }
+    run(m).then(() => { if (last && !paced) setTimeout(() => pace().catch(() => {}), 2500); }, x => { jobs.delete(m.id); post({id: m.id, err: String(x && x.stack || x).slice(0, 300)}); }); };
+}
+function _dwSrc(){ const C = DW_C(); return Object.keys(C).map(k => 'const ' + k + '=' + JSON.stringify(C[k]) + ';').join('\n') + '\n' + DW_F.map(f => f.toString()).join('\n') + '\n(' + _dwMain.toString() + ')();'; }
+function _dwStart(){
+  if (_dw.W || _dw.off) return; if (typeof Worker !== 'function' || typeof OffscreenCanvas !== 'function' || typeof createImageBitmap !== 'function') { _dw.off = true; return; }
+  try {
+    const src = _dwSrc(), u = URL.createObjectURL(new Blob([src], {type: 'text/javascript'})), n = (navigator.hardwareConcurrency || 2) >= 4 ? 2 : 1; let h = 5381; for (let i = 0; i < src.length; i++) h = (h * 33 ^ src.charCodeAt(i)) >>> 0;
+    _dw.W = Array.from({length: n}, (_, i) => { const w = new Worker(u); w.n = 0; w.onerror = () => _dwStop(); w.onmessage = e => _dwGot(w, e.data); w.postMessage({init: 1, ver: h.toString(36), box: new URLSearchParams(location.search).get('nosw') === '1' ? '' : DW_BOX, trim: !i}); return w; }); _dw.ver = h.toString(36); let P = ''; try { P = localStorage.getItem(LS.dmSlow) || ''; } catch(_) {} _dw.pace = P.indexOf(_dw.ver + ' ') !== 0 || +P.split(' ')[1] > DW.slow;   // 遅いと出た端末は、開くたびに測り直す（たまたま忙しかっただけなら、次から元の細かさに戻る）
+   
+  } catch(_) { _dwStop(); }
+}
+function _dwStop(){ if (_dw.W) _dw.W.forEach(w => w.terminate()); _dw.W = null; _dw.off = true; const J = [..._dw.jobs.values()]; _dw.jobs.clear(); J.forEach(j => { if (!j.done) j.res('main'); }); }   // 裏の流れが動かないとき：頼んであったマスは画面の側で描く
+function _dwUse(){ if (_dw.off || _dmGet !== _dw.org[0] || _dmShadeGet !== _dw.org[1] || _ehDemGet !== _dw.org[2]) return false; _dwStart(); return !!_dw.W; }
+function _dwDraw(cv, coords, st, waitMs){
+  const id = ++_dw.id, c = {x: coords.x, y: coords.y, z: coords.z, px: coords.px || Math.min(3, window.devicePixelRatio || 1)}; if (coords.lt) c.lt = coords.lt;
+  const a = _dw.W, p = a.length > 1 ? (c.x >> 1) + (c.y >> 1) & 1 : 0, w = a.length > 1 && a[p].n > a[1 - p].n + 2 ? a[1 - p] : a[p];   // となり合うマスは同じ流れに（読んだデータを使い回せる）。片方に偏ったら空いているほうへ
+  return new Promise(res => { w.n++; const wd = setTimeout(() => { const j = _dw.jobs.get(id); if (!j || j.done) return; _dw.jobs.delete(id); w.postMessage({drop: id}); _dwFin(id, j, 'main'); }, (waitMs || EHON.waitMs) + NEARBY_TIMEOUT_MS * 3);   // 裏の流れが（メモリ不足などで）黙って止まったとき
+    _dw.jobs.set(id, {cv, coords, st, px: c.px, w, res, wd, done: false}); w.postMessage({id, c, st, w: cv.width, wait: waitMs, eh: EHON.waitMs, pace: _dw.pace, key: [st, c.z, c.x, c.y, cv.width, c.lt ? c.lt.toFixed(3) : 0].join('_')}); });
+}
+function _dwFin(id, j, r){ if (!j.done) { j.done = true; clearTimeout(j.wd); j.w.n--; j.res(r); } }
+function _dwGot(w, m){
+  if (m.need) { _dmRaw(m.k, m.z, m.x, m.y).then(b => w.postMessage({have: m.need, b})); return; }
+  if (m.ng) { _dwStop(); return; } if (m.ok) return; if (m.pace) { _dw.pace = false; try { localStorage.setItem(LS.dmSlow, _dw.ver + ' ' + m.pace); } catch(_) {} return; } const j = _dw.jobs.get(m.id); if (!j) { if (m.bm) m.bm.close(); return; }
+  if (m.err) { _dw.jobs.delete(m.id); _dw.err = m.err; _dw.n.main++; _dwFin(m.id, j, 'main'); return; }
+  const nd = () => { _dw.jobs.delete(m.id); if (j.coords.noDem) j.coords.noDem(); }; if (m.nd) { if (j.done) nd(); else j.nd = 1; return; }   // 標高が届かなかった知らせが、絵より先に着くことがある
+  if (m.bm) { const g = j.cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(m.bm, 0, 0); const bm = m.bm;
+    if (!j.coords.lt && !j.coords.nn && j.coords.z >= DM_NAME_MIN_Z && m.names) _dmDrawNames(g, j.coords, _dmCol(j.st), j.px, m.names, bm).then(() => bm.close(), () => bm.close()); else bm.close();
+    if (!j.done) _dw.n[m.hit ? 'hit' : 'draw']++; }
+  if (m.fin) _dw.jobs.delete(m.id); _dwFin(m.id, j, m.r); if (j.nd) nd();
+}
+function _dwDrop(cv){ _dw.jobs.forEach((j, id) => { if (j.cv !== cv && j.coords.cv !== cv) return; _dw.jobs.delete(id); j.w.postMessage({drop: id}); _dwFin(id, j); }); }   // 画面から外れたマスは、途中でやめる
+function _dmPx(){ const d = Math.min(3, window.devicePixelRatio || 1); let ms = 0; try { ms = +(localStorage.getItem(LS.dmSlow) || '').split(' ')[1] || 0; } catch(_) {} return ms > DW.slow ? Math.min(2, d) : d; }   // v373：地図の細かさ（1px を何画素で描くか）。描くのが遅い端末では1段下げる（次に地図を出すときから。途中で細かさは混ざらない）
 /* v266：地名（町名・字名、拡大すると公園・役所・学校などの名前も）。地理院のデータは z14 の区画に入っているので、
    拡大しても z14 の区画を使う。字がマスの外にはみ出すものは描かない（途中で切れた字を出さない）。重なるものは先に置いたほうを残す */
 const DM_NAME_MIN_Z = 14, DM_FAC_MIN_Z = 16, DM_NAME_Z = 14, DM_NAME_SHIFT = {place: 30, far: 50, fac: 28, step: 5};   // DM_NAME_SHIFT＝札をよけるために動かしてよい幅（px。地名・近くに空きが無いときの地名・施設の名前）と刻み
-async function _dmDrawNames(g, coords, C, dpr){
+async function _dmDrawNames(g, coords, C, dpr, L, pic){   // L＝裏の流れが読んだ名前、pic＝名前を書く前の絵
   const z = coords.z, k = Math.pow(2, z - DM_NAME_Z), tx = Math.floor(coords.x / k), ty = Math.floor(coords.y / k);
-  const f = await _dmGet(DM_NAME_Z, tx, ty); if (!f) return;
+  const f = L || await _dmGet(DM_NAME_Z, tx, ty); if (!f) return;
   const ox = coords.x * 256, oy = coords.y * 256, seen = new Set(), boxes = [];
   const list = f.filter(x => x.layer === 'label' && x.props.knj && x.rings[0]).map(x => {
     const c = Number(x.props.annoCtg), place = c === 210 || c === 220;
@@ -13465,7 +13567,7 @@ async function _dmDrawNames(g, coords, C, dpr){
     if (b[0] < 1 || b[1] < 1 || b[2] > 255 || b[3] > 255) continue;   // マスからはみ出す
     if (boxes.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) continue;
     boxes.push(b); seen.add(it.t);
-    b.nm = {t: it.t, x: it.x, y: it.y, place: it.place, font: g.font, halo: C.halo, ink: C.name, dpr, cv: coords.cv || null}; _dmNamePut(g, b, 0, 0);
+    b.nm = {t: it.t, x: it.x, y: it.y, place: it.place, font: g.font, halo: C.halo, ink: C.name, dpr, cv: coords.cv || null}; _dmNamePut(g, b, 0, 0, pic);
   }
   g.setTransform(1, 0, 0, 1, 0, 0);
   if (coords.onNames) coords.onNames(boxes);
@@ -13473,11 +13575,12 @@ async function _dmDrawNames(g, coords, C, dpr){
 /* v352：名前の札や印・道順の線の下に入る地名は、近くの空いた所へずらして描き直す（札を置き直すたびに、元の所から選び直す）。
    空きが無いとき：町や字の名前は、少し遠くまで探し、それでも無ければ線に掛かるのがいちばん少ない所に残す（札や印しか無ければ隠す）。学校や郵便局などの名前は、欠けた字を残さずその名前だけ隠す。
    前は、広い範囲を大きい字で見ると、札の下から地名の端だけがのぞいていた。字の下の絵を控えてから描くので、マスを描き直さずに動かせる */
-function _dmNamePut(g, b, dx, dy){   // 1つ描く。cv＝画面に出ているマス（縮図など、動かさない絵では控えを取らない）
+function _dmNamePut(g, b, dx, dy, pic){   // 1つ描く。cv＝画面に出ているマス（縮図など、動かさない絵では控えを取らない）
   const n = b.nm, q = n.dpr;
   if (n.cv) {
     const x = Math.floor((b[0] + dx) * q), y = Math.floor((b[1] + dy) * q), c = document.createElement('canvas'); c.width = Math.ceil((b[2] - b[0]) * q) + 1; c.height = Math.ceil((b[3] - b[1]) * q) + 1;
-    c.getContext('2d').drawImage(g.canvas, x, y, c.width, c.height, 0, 0, c.width, c.height); n.bg = {c, x, y}; n.at = [dx, dy];
+    c.getContext('2d').drawImage(pic || g.canvas, x, y, c.width, c.height, 0, 0, c.width, c.height);   // v373：描いたばかりの大きい絵から1つずつ読み戻すと、そのたびに1マス全部の仕上げを待った
+    n.bg = {c, x, y}; n.at = [dx, dy];
   }
   g.setTransform(q, 0, 0, q, 0, 0); g.font = n.font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   g.strokeStyle = n.halo; g.lineWidth = 3; g.strokeText(n.t, n.x + dx, n.y + dy); g.fillStyle = n.ink; g.fillText(n.t, n.x + dx, n.y + dy);
@@ -13519,7 +13622,8 @@ function _dmNameShift(pt, cover, road){   // cover＝札と印の四角、road�
 const _dmNameAt = new Map();   // 'z/x/y' → [左・上・右・下（そのマスの中の px）]
 function _dmNameSet(c, boxes){   // v352：マスを描き直すと地名は元の所に戻るので、描き終わるたびに札をよけ直す
   if (boxes.length && !boxes[0].nm.cv.isConnected) return;   // 描き終わる前に画面から外れたマス
-  if (_dmNameAt.size > 400) _dmNameAt.clear(); _dmNameAt.set(c.z + '/' + c.x + '/' + c.y, boxes); if (boxes.length) { scheduleAutoLabels(); if (_ehOn()) _ehSoon(); }
+  if (_dmNameAt.size > 400) _dmNameAt.clear(); _dmNameAt.set(c.z + '/' + c.x + '/' + c.y, boxes); if (boxes.length) { if (_ehOn()) _ehSoon(EH_PUT.names); else scheduleAutoLabels(); }   // v373：絵地図では、地名が届くたびに二重に置き直していた。続けて届く分はまとめて1回にする
+ 
 }
 function _dmNameOut(e){ const k = e.coords.z + '/' + e.coords.x + '/' + e.coords.y, L = _dmNameAt.get(k); if (L && L[0] && L[0].nm && L[0].nm.cv === e.tile) _dmNameAt.delete(k); }   // 画面から外れたマスの絵を持ち続けない
 function _dmNameRects(pt){
@@ -13611,16 +13715,16 @@ function _applyDesignMap(on){ if (!_ehOn()) _ehClear();      // 今のモード�
   if (!on || st === 'off' || typeof L.GridLayer !== 'function') { _dmBaseSync(); _dmRefresh(); if (walkArea) try { _renderCustom(); } catch(_) {} return; }
   const DMLayer = L.GridLayer.extend({
     createTile: function(coords, done){
-      const cv = document.createElement('canvas'), dpr = Math.min(3, window.devicePixelRatio || 1);
+      const cv = document.createElement('canvas'), dpr = _dmPx();
       cv.width = cv.height = 256 * dpr; cv.style.width = cv.style.height = '256px';
-      let no = 0; const q = {x: coords.x, y: coords.y, z: coords.z, nn, cv, onNames: b => _dmNameSet(coords, b), noDem: () => { if (no++ < EHON.retry) _dmMissAdd(cv, job2); }};   // v370：標高が届かなかったマスも後で描き直す（海ぎわは初めから無いので、回数を限る）
-      const job = () => _dmDrawTile(cv, q, st).then(ok => { if (ok === false) _dmMissAdd(cv, job); else if (ok === 'dem') q.noDem(); });   // nn＝地名を描かない
+      let no = 0; const q = {x: coords.x, y: coords.y, z: coords.z, px: dpr, nn, cv, onNames: b => _dmNameSet(coords, b), noDem: () => { if (no++ < EHON.retry) _dmMissAdd(cv, job2); }};   // v370：標高が届かなかったマスも後で描き直す（海ぎわは初めから無いので、回数を限る）
+      const job = () => _dmDrawTile(cv, q, st).then(ok => { cv._dmNo = ok === false; if (ok === false) { _dmMissAdd(cv, job); _mapMsgChk(); } else if (ok === 'dem') q.noDem(); });   // nn＝地名を描かない
       const job2 = () => { const t = document.createElement('canvas'); t.width = cv.width; t.height = cv.height; return _dmDrawTile(t, q, st, EHON.retryMs).then(ok => { if (ok === false || ok === 'dem') { q.noDem(); return; } const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); }); };   // 別の紙に描き、届いたときだけ差し替える
       job().then(() => done(null, cv), e => done(e, cv));
       return cv;
     }
   });
-  _dmLayer = new DMLayer({minZoom: DM_MIN_Z, maxZoom: 21, updateWhenZooming: false, keepBuffer: 2, className: 'fp-design', attribution: '国土地理院ベクトルタイル・陰影起伏図（加工して作成）'}).on('tileunload', _dmNameOut).addTo(leafMap);
+  _dmLayer = new DMLayer({minZoom: DM_MIN_Z, maxZoom: 21, updateWhenZooming: false, keepBuffer: 2, className: 'fp-design', attribution: '国土地理院ベクトルタイル・陰影起伏図（加工して作成）'}).on('tileunload', e => { _dmNameOut(e); _dwDrop(e.tile); }).addTo(leafMap);
   _dmBaseSync();   // v279
   _dmRefresh();
   if (walkArea) try { _renderCustom(); } catch(_) {}   // v343
