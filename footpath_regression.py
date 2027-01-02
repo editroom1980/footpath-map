@@ -11322,7 +11322,7 @@ def fix370_checks(index_path):
                     q.wait_for_timeout(900); yk.append(q.evaluate(YK)); mk.append(q.evaluate("() => { const f = () => [...document.querySelectorAll('.ehl')].map(e => { const r = e.getBoundingClientRect(); return e.textContent + Math.round(r.left) + ',' + Math.round(r.top); }).sort().join('|'), a = f(); _ehK = ''; _ehPlace(); return [a.length > 20, a === f()]; }"))
                 chk(C, eng + '：iPhone の向きを変えると、ボタンと帯が並び直ってから名札の場所を決め直す（下の帯に隠れたままにならない）', mk == [[True, True]] * 2, str(mk))
                 q.evaluate("() => { window._dmNameRects = window.__nr; _ehK = ''; _ehPlace(); }")
-                chk(C, eng + '：作る画面を横に回しても縦に戻しても、スポットのときは地図の上に何もかぶせない。「現在地」は「公開」に重ならず、道具4つも縮まない', yk == [['wp', False, True, True]] * 2, str(yk)); q.context.close()
+                chk(C, eng + '：作る画面を横に回しても縦に戻しても、上の段は「長押しで置く｜歩いて線を引く」だけ（v376）。「現在地」は「公開」に重ならず、道具4つも縮まない', yk == [['wp', True, True, True]] * 2, str(yk)); q.context.close()
                 q = hiraku(320, 568); q.wait_for_function(NV, timeout=40000); q.evaluate(PUT); q.evaluate("() => _nvGo('entry')"); hm = []
                 HM = "s => [...document.querySelectorAll(s)].filter(b => b.offsetWidth && [...b.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).filter(b => { const r = document.createRange(); r.selectNodeContents(b); const t = r.getBoundingClientRect(), o = (b.closest('button') || b).getBoundingClientRect(); return b.scrollWidth > b.clientWidth + 1 || t.left < o.left || t.right > o.right; }).map(b => b.textContent.trim())"
                 for sz in ((568, 232), (568, 320), (667, 287), (750, 280), (750, 342), (844, 390), (320, 568)):
@@ -11574,7 +11574,7 @@ def fix372_checks(index_path):
                 for v in ('wp', 'draw', 'via', 'custom'):
                     q = p.locator('#nvm .nvetb [data-v=%s]' % v); q = q if q.count() else p.locator('#nvm .nvetb .nvmt').nth(3); q.tap(); p.wait_for_timeout(700); R[v] = p.evaluate(E)
                 X = list(R.values())
-                chk(C, '%d×%d：作る画面は、4つの道具のどれを選んでも、下の窓の高さ・高低差・道具のボタンの場所が変わらない。上の段は、スポットのときは無く、線の道具のときは引き方になる（v374）' % (W, H), len({x[0] for x in X}) == 1 and len({x[1] for x in X}) == 1 and X[0][1] and len({x[2] for x in X}) == 1 and len({x[3] for x in X}) == 4 and not any(x[4] for x in X) and [x[5] for x in X] == [False, True, True, True] and not p.er, str((R, p.er))[:900])
+                chk(C, '%d×%d：作る画面は、4つの道具のどれを選んでも、下の窓の高さ・高低差・道具のボタンの場所が変わらない。上の段は、スポットのときは置き方（v376）、線の道具のときは引き方になり、種類の絵の並びは無い（v374）' % (W, H), len({x[0] for x in X}) == 1 and len({x[1] for x in X}) == 1 and X[0][1] and len({x[2] for x in X}) == 1 and len({x[3] for x in X}) == 4 and not any(x[4] for x in X) and [x[5] for x in X] == [True, True, True, True] and not p.er, str((R, p.er))[:900])
                 p.locator('#nvm .nvetb .nvmt').nth(0).tap(); p.wait_for_timeout(500); hid = p.evaluate("() => { const k = document.querySelector('#nvm .nvmseg').getBoundingClientRect(); return [...document.querySelectorAll('.lk-n, .ehi .ehp')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (e.className + '').includes('lk-n') && r.top + r.height / 2 < k.bottom; }).map(e => e.textContent); }")
                 chk(C, '%d×%d：作る画面を開いたとき、上のボタンの下に番号が隠れない' % (W, H), hid == [], str(hid)); p.context.close()
             # 検品で見つかった物：大きい字のときの「説明」と一覧の見出し・字の色・1か所だけのマップのはじめの札
@@ -11727,10 +11727,28 @@ def fix378_checks(index_path):
                 step('「みんなのマップを見る」で日本地図が開き、旗を押すと近づいて分かれ、名前を押すと行が出て、行を押すとコースが開く。もどると同じ場所（コースの中身は、開くまで読まない）', tosu)
                 def matome():
                     p = hiraku(); p.evaluate("() => _jpMap.setView([35.003, 134.546], 11, {animate: false})"); p.wait_for_timeout(300)
-                    p.locator('#nvLib .jpf', has_text='山崎町').first.locator('.jpa').click(); p.wait_for_selector('.jpw.sel'); yasumi(p); a = p.evaluate("() => [+document.querySelector('.jpw .cnt').textContent, document.querySelectorAll('.jpw .nvr').length, document.querySelector('.jpw h2').textContent, document.querySelector('.jpw').getBoundingClientRect().top, document.querySelector('.jploc').getBoundingClientRect().bottom]"); k = p.evaluate(KASANARI)
+                    p.locator('#nvLib .jpf', has_text='川戸・宇原').first.locator('.jpa').click(); p.wait_for_selector('.jpw.sel'); yasumi(p); a = p.evaluate("() => [+document.querySelector('.jpw .cnt').textContent, document.querySelectorAll('.jpw .nvr').length, document.querySelector('.jpw h2').textContent, document.querySelector('.jpw').getBoundingClientRect().top, document.querySelector('.jploc').getBoundingClientRect().bottom]"); k = p.evaluate(KASANARI)
                     p.mouse.click(60, 300); p.wait_for_timeout(300); z = p.evaluate("() => [document.querySelectorAll('.jpw .nvr').length, document.querySelectorAll('.jpt.on').length]"); e = p.er; p.context.close()
-                    return a[0] == a[1] >= 3 and a[2].startswith('山崎町') and a[4] < a[3] and not k[0] and z == [0, 0] and not e, (a, k, z, e)
+                    return a[0] == a[1] >= 3 and a[2].startswith('川戸・宇原') and a[4] < a[3] and not k[0] and z == [0, 0] and not e, (a, k, z, e)
                 step('これ以上分かれない旗を押すと、そのコースが下の窓に全部並ぶ。現在地の札は窓の上へよける。地図を押すと閉じる', matome)
+                def namae():   # 検品の直し：コースの名前がほとんど出ない・名札の無い旗が残る・現在地の丸が旗の数字に重なる
+                    o = []; yomu = set(); N = "() => { const V = _jpMap.getSize(), q = g => g.q; return [_jpG.filter(g => q(g).x > 20 && q(g).x < V.x - 30 && q(g).y > 130 && q(g).y < V.y - 130).filter(g => !g.at).map(g => g.nm), [...document.querySelectorAll('#nvLib .jpt:not(.no)')].flatMap(t => t.classList.contains('ls') ? [...t.children].map(x => x.textContent) : [t.textContent]), _jpG.map(g => g.nm)]; }"
+                    for W, H, st in ((390, 844, 'ehon'), (320, 568, 'aizome'), (1440, 900, 'kinari')):
+                        p = hiraku(W, H, st, geo=[35.005, 134.5465])
+                        for z, c in ((8.2, [35.15, 134.5]), (9.2, [35.12, 134.5]), (10, [35.12, 134.5]), (11, [35.0, 134.54]), (11, [35.16, 134.50]), (11, [35.15, 134.56]), (11, [35.33, 134.40]), (11, [35.13, 134.43])):
+                            p.evaluate("([z, c]) => _jpMap.setView(c, z, {animate: false})", [z, c]); p.wait_for_timeout(250); n = p.evaluate(N); k = p.evaluate(KASANARI)
+                            if n[0] or k[0] or len(set(n[2])) != len(n[2]): o.append((W, z, c, n[0], k[0], n[2]))
+                            if W == 390: yomu |= set(n[1])
+                        if W == 390: mei = p.evaluate("() => _nvLibAllSt.map(e => e.name)")
+                        if p.er: o.append(p.er)
+                        if W != 390: p.context.close(); continue
+                        p.evaluate("() => _jpMap.setView([35.0, 134.54], 11, {animate: false})"); p.wait_for_timeout(250); p.locator('#nvLib .jploc').click(); p.wait_for_function("() => !!_jpMe"); yasumi(p); me = p.evaluate("() => [+_jpMe._icon.style.zIndex, Math.min(..._jpG.map(g => +g.mk._icon.style.zIndex))]")
+                        p.evaluate("() => _jpMap.setView([35.0, 134.54], 11, {animate: false})"); p.wait_for_timeout(250); t = p.locator('#nvLib .jpt.ls:not(.no) span', has_text='宇原探検'); t.click(); p.wait_for_selector('.jpw .nvr'); yasumi(p)
+                        a = p.evaluate("() => [document.querySelectorAll('.jpw .nvr').length, document.querySelector('.jpw .nvr b').textContent, [...document.querySelectorAll('.jpt.ls:not(.no) span.on')].map(x => x.textContent), document.querySelectorAll('.jpt.on').length]"); k = p.evaluate(KASANARI)
+                        t.click(); p.wait_for_selector('body.nvmap', state='attached', timeout=20000); p.wait_for_function("() => document.querySelector('#nvm').textContent.includes('宇原探検')", timeout=15000); p.context.close()
+                    nai = [x for x in mei if x not in yomu]
+                    return not o and not nai and me[0] < me[1] and a[:3] == [1, '宇原探検ウォーク', ['宇原探検ウォーク']] and not k[0], (o[:4], nai, me, a, k)
+                step('近づくと、まとめた旗にもコースの名前が並び、全部のコースの名前が読める。どの旗にも名札があり、同じ名前の旗は無い。名前を押すとそのコースの行、もう一度でコースが開く。現在地の丸は旗の下', namae)
                 def kiri():
                     p = hiraku(); X = "() => [...document.querySelectorAll('#nvLib .jph>*')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })"; a = p.evaluate(X); p.locator('#nvLib [data-act=lview][data-v=list]').click(); p.wait_for_selector('#nvLibQ')
                     l = p.evaluate("() => [_jpMap === null, document.querySelectorAll('#nvLib .nvr').length, _nvLibAllSt.length, document.querySelectorAll('.jpm .leaflet-pane').length]"); c = p.evaluate(X); p.fill('#nvLibQ', '飯見'); q = p.evaluate("() => document.querySelectorAll('#nvLib .nvr').length")
@@ -11748,9 +11766,22 @@ def fix378_checks(index_path):
                         o.append((W, r, p.evaluate("() => _jpG.reduce((n, g) => n + g.a.length, 0)"), p.er)); p.context.close()
                     return all(not k[0] for x in o for k in x[1]) and all(x[2] == 60 and not x[3] and sum(k[1] for k in x[1]) >= 12 and x[1][2][2] + x[1][3][2] > 3 for x in o), [(x[0], [k for k in x[1]], x[2], x[3]) for x in o if any(k[0] for k in x[1]) or x[3] or x[2] != 60] or [(x[0], [k[1:] for k in x[1]]) for x in o]
                 step('全国に60コースあっても、名札・町の名前・上の札・窓が重ならず、画面からはみ出さない（幅320〜1440・横向き・3つの見た目・4つの段）', takusan)
+                def fuda():   # 作る画面の「長押しで置く｜歩いて線を引く」の札の下に、番号が入らない
+                    o = []; U = "() => { const q = document.querySelector('#nvm .nveseg').getBoundingClientRect(), z = leafMap.getSize(); return [q.height, wps.filter(_onRouteOf).map((w, i) => [i, leafMap.latLngToContainerPoint([w.lat, w.lng])]).filter(([i, c]) => c.x < 0 || c.y < 0 || c.x > z.x || c.y > z.y || c.x > q.left - 8 && c.x < q.right + 8 && c.y > q.top - 8 && c.y < q.bottom + 8).map(x => x[0])]; }"
+                    for W, H in ((390, 844), (320, 568), (844, 390), (667, 375)):
+                        p = hiraku(W, H, lib=False)
+                        p.wait_for_function("() => getCourses().length", timeout=20000)
+                        for s in ((1, 1), (.35, 1), (1, .35), (-1, 1)):   # 見本の形を、横長・縦長・裏返しにして開く
+                            p.evaluate("([a, b]) => { const c = JSON.parse(JSON.stringify(getCourses()[0])), o = c.wps[0]; c.id = 99; c.routes = null; c.wps.concat(c.vps || []).forEach(w => { w.lat = o.lat + (w.lat - o.lat) * a; w.lng = o.lng + (w.lng - o.lng) * b; }); _nvOpen(c, 'make'); }", list(s)); p.wait_for_function("() => wps.length > 3 && document.body.classList.contains('nvedit')", timeout=15000); p.wait_for_timeout(700); q = p.evaluate(U); o.append((W, s, q)); p.evaluate("() => _doBackToS1()"); p.wait_for_timeout(200)
+                        e = p.er; p.context.close()
+                    return all(x[2][0] > 40 and not x[2][1] for x in o), [x for x in o if x[2][1] or x[2][0] <= 40]
+                step('作る画面を開いたとき、「長押しで置く｜歩いて線を引く」の札の下にルートの番号が隠れない（縦・横、いろいろな形のコース）', fuda)
                 def dame():
                     p = hiraku(route=lambda r, u: '/japan/' in u and 'webp' in u and (r.abort() or True)); p.wait_for_function("() => /地図を読み込めませんでした/.test(document.querySelector('.jpw').textContent)", timeout=8000); a = p.evaluate("() => _jpG.length"); p.context.close()
-                    p = hiraku(lib=False, route=lambda r, u: 'library' in u and (r.abort() or True)); p.evaluate("() => { _nvGo('view'); }"); p.locator('#nvView [data-act=lib]').click(); p.wait_for_function("() => /みんなのマップを読み込めませんでした/.test((document.querySelector('.jpw') || {}).textContent)", timeout=12000); e = p.er; p.context.close()
+                    p = hiraku(lib=False, route=lambda r, u: 'library' in u and (r.abort() or True)); p.evaluate("() => { _nvGo('view'); }"); p.locator('#nvView [data-act=lib]').click(); 
+                    try: p.wait_for_function("() => /みんなのマップを読み込めませんでした/.test((document.querySelector('.jpw') || {}).textContent)", timeout=12000)
+                    except Exception: return False, (p.evaluate("() => [_nvCur, _nvLibV, String(_nvLibAllSt).slice(0, 60), !!_jpInfo, (document.querySelector('.jpw') || {}).textContent]"), [u[-50:] for u in p.seen][-12:])
+                    e = p.er; p.context.close()
                     return a == 1 and not e, (a, e)
                 step('電波が弱くて絵や一覧が読めないときは、窓にそう書く（旗は出る。0コースと出さない）', dame)
                 def koko():
@@ -11924,6 +11955,10 @@ def fix376_checks(index_path):
                     p = hiraku(W, H, st); p.evaluate("() => _recStart()"); p.wait_for_timeout(300); iku(p, Y[:60]); p.wait_for_timeout(500)
                     k = p.evaluate("""() => { const B = [...document.querySelectorAll('#nvm>button,#nvm .nveseg,#nvm .nvewin,#nvm .nvmseg,#nvm .nvehint:not([hidden])')].filter(e => e.offsetWidth && getComputedStyle(e).display !== 'none'), o = []; B.forEach((a, i) => B.slice(i + 1).forEach(b => { const r = a.getBoundingClientRect(), s = b.getBoundingClientRect(); if (Math.min(r.right, s.right) - Math.max(r.left, s.left) > 1 && Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top) > 1) o.push(a.className + '×' + b.className); }));
                         const e = document.querySelector('#nvm .nvm-put'), r = e.getBoundingClientRect(); document.querySelectorAll('#nvm .nvm-put span,#nvm .nveseg button').forEach(x => { if (x.scrollWidth > x.clientWidth + 1 || x.tagName === 'SPAN' && x.offsetHeight > 20) o.push('字 ' + x.textContent); }); if (r.width < 44 || r.height < 44 || r.right > innerWidth || r.bottom > innerHeight) o.push('外'); return o; }""")
+                    if st == 'ehon' and H > W and W < 700:   # v378：いちばん高い所がコースの終わりにあるとき、「最高◯m」の札が「ここに置く」「現在地」に隠れない
+                        t = p.evaluate("""() => { const A = _lastRouteCoords && _lastRouteCoords.length > 9 ? _lastRouteCoords : _rec.pts; _lastRouteCoords = A; _elevData = {pts: A.map(c => [c[0], c[1]]), elevs: A.map((c, i) => 100 + i * 200 / A.length)}; _elevBusy = false; _nvmLayout(); const g = [...document.querySelectorAll('.ehev svg text')].find(x => x.textContent.startsWith('最高')); if (!g) return ['札なし']; const r = g.previousElementSibling.getBoundingClientRect();
+                            return [...document.querySelectorAll('#nvm>button')].filter(e => e.offsetWidth && getComputedStyle(e).display !== 'none').filter(e => { const s = e.getBoundingClientRect(); return Math.min(r.right, s.right) - Math.max(r.left, s.left) > 0 && Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top) > 0; }).map(e => '最高の札×' + e.className); }"""); k += t
+                        if eng == 'chromium' and os.environ.get('FP_SHOT'): p.screenshot(path=os.environ['FP_SHOT'] + '_%d.png' % W)
                     if k or p.er: o.append((W, k, p.er))
                     p.context.close()
                 chk(C, eng + '：歩いている間の札が、縦・横・小さい iPhone・タブレットのどれでも重ならず、字が切れず、44以上ある', not o, str(o))
