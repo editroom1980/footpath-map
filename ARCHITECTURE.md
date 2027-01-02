@@ -574,7 +574,7 @@ CONSTANTS(904) → STATE(968) → STORAGE(1015) → 版のお知らせ(1021) →
 - `--sab` は `max(env(safe-area-inset-bottom), var(--sab-min))`。`<head>` の script がホームバーのある iPhone に 34pt・iPad に 20pt を入れる（v260）。下に固定する部品は必ず `--sab` を使う。
 - 一覧 `#s1` と地図 `#s2` は固定（`position:fixed`）で `background-color` のある箱（v258）。
 
-## 絵地図（v370）＝ はじめの見た目。藍の町・白の町・標準は設定で選べる
+## 絵地図（v370）＝ はじめの見た目。藍の町・白の町は設定で選べる（標準＝OSM の絵は v375 で外した。`_dmStyle === 'off'` は `?ui=old` だけ）
 - **見た目の選び**：`_dmStyle`（`fp_dm_style`）＝ `ehon`／`aizome`／`kinari`／`off`。`_ehOn()` が真のときだけ絵地図の作りになる。前から使っている端末も、`LS.ehFirst`（`fp_eh_first`）が無ければ1回だけ絵地図へ移り、そのあと選んだ物は残る。`?ui=old` と埋め込みには出さない（`_loadDmStyle` は2回呼ばれるので、選択肢から外す処理は「あれば外す」で書く）
 - **地図（切り紙）**：`DM_STYLES.ehon` と `EHON`。陰影起伏図は読まず、標高の絵（`dem_png`）だけから描く。`_dmDrawTile` は絵地図のとき `_ehDraw` を描いて終わる（藍・白の描き方とは別）
   - `_ehRelief`：1マス分の H（谷の底から紙何枚分の高さか）・F（森か＝傾きが `slope` より急）・S（日なたの度合い）。まわりまで読むので継ぎ目に段が出ない。届かなければ null＝緑の地に道と川だけ

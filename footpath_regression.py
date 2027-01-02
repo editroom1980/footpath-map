@@ -905,8 +905,8 @@ def static_checks(src):
         and 'function _gpsTapHint' in src and "t = setTimeout(openPicker, GPS_HOLD_MS);" in src
         and "m.on('click', function(ev){" not in src)
     # --- v186: 航空写真＋地名（写真の上に文字だけの透明タイルを重ねる）---
-    chk('静的', '背景地図に「航空写真＋地図（道）」がある（写真＝地理院・重ねるのは OSM の地図＝道が見える）。濃さは3段階。地名を消すときは重ねた層も外す',
-        'gsi_photo_label:' in src and "overlay:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'" in src and 'const OVERLAY_ALPHAS = [0.3, 0.55, 0.85];' in src
+    chk('静的', '背景地図に「航空写真＋地図（道）」がある（写真も、重ねる地図も国土地理院＝道が見える。v375 で OSM の絵をやめた）。濃さは3段階。地名を消すときは重ねた層も外す',
+        'gsi_photo_label:' in src and "overlay:GSI_PALE," in src and 'tile.openstreetmap' not in src and 'const OVERLAY_ALPHAS = [0.3, 0.55, 0.85];' in src
         and 'function setOverlayAlpha' in src and 'data-ova="1"' in src and '航空写真＋地図（道）' in src and 'voyager_only_labels' not in src
         and 'function _applyBaseOverlay' in src and 'let _labelTileLayer' in src
         and "_applyBaseOverlay(_baseMapId, show);" in src and 'cartocdn' not in src
@@ -956,7 +956,7 @@ def static_checks(src):
         and "sh.id = 'fixRouteSheet'" in src and 'mm-map-l">ルートを引き直す<' in src and 'closePcPops();openFixRouteSheet()' in src)
     # --- v173: 地図を軽くする（オーナー指摘「もっさり」）---
     chk('静的', '最初のつなぎ先を用意（preconnect）／タイルは拡大縮小中に取りに行かず画面外も少し先に用意／往復ずらしは同じズームなら計算し直さない／描き直しは1フレーム1回',
-        '<link rel="preconnect" href="https://cdnjs.cloudflare.com"' in src and 'rel="preconnect" href="https://a.tile.openstreetmap.org"' in src
+        '<link rel="preconnect" href="https://cdnjs.cloudflare.com"' in src and '<link rel="preconnect" href="https://cyberjapandata.gsi.go.jp" crossorigin>' in src
         and 'updateWhenZooming:false' in src and 'keepBuffer:3' in src and 'let _dispMemo = null;' in src and '_dispMemo.base === coords && _dispMemo.z === _mz' in src
         and 'function _scheduleViewUpdate' in src and "leafMap.on('zoomend', () => _scheduleViewUpdate(true));" in src and "leafMap.on('moveend', () => _scheduleViewUpdate(false));" in src
         and src.count("leafMap.on('zoomend'") == 1 and src.count("leafMap.on('moveend'") == 1)
@@ -1040,7 +1040,7 @@ def static_checks(src):
         "ground:'#2E78AE', bld:'#3B85BA', road:'#F7EEDC', roadCase:null,      water:'#C4DCEE'," in src
         and "kinari: {label:'白の町',     short:'白',     name:" in src and "const DM_STYLE_ORDER = ['ehon', 'aizome', 'kinari', 'off'];" in src
         and "dmStyle:     'fp_dm_style'," in src and 'id="mobileDmBtn" onclick="cycleDesignMap()"' in src and "_applyDesignMap(!document.body.classList.contains('embed'));" in src
-        and 'function _mvtShapes(buf)' in src and 'function _dmDrawTile(cv, coords, st, waitMs, late)' in src and "dmEditStyle: 'fp_dm_edit_style'," in src and "let _dmEditStyle = 'off';" in src and "attribution: '国土地理院ベクトルタイル・陰影起伏図（加工して作成）'" in src and '国土地理院ベクトルタイル・陰影起伏図・標高タイル（加工して作成）、© OpenStreetMap 協力者' in src
+        and 'function _mvtShapes(buf)' in src and 'function _dmDrawTile(cv, coords, st, waitMs, late)' in src and "dmEditStyle: 'fp_dm_edit_style'," in src and "let _dmEditStyle = 'off';" in src and "attribution: '国土地理院ベクトルタイル・陰影起伏図（加工して作成）'" in src and '国土地理院ベクトルタイル・陰影起伏図・標高タイル（加工して作成）</li>' in src and '地形図：© OpenStreetMap 協力者、SRTM、OpenTopoMap（CC BY-SA）' in src
         and 'DM_PAD_M' not in src and 'DM_BASE_DIM' not in src)
     chk('静的', '山の影（v342）：国土地理院の陰影起伏図を2段粗い絵で読み、端末に残る地図の置き場（サービスワーカー）の対象。縮図は影が届くまで待つ。影は等高線の上に重ねる',
         "url: 'https://cyberjapandata.gsi.go.jp/xyz/hillshademap/{z}/{x}/{y}.png', up: 2, max: 14," in src and "im.crossOrigin = 'anonymous'; im.onerror = bad;" in src and "st, DM_SHADE.thumbMs).then(r => { if (r === 'dem') cv.noDem = 1; return r === false ? null : cv; }, () => null);" in src and 'DM_COL.dots' not in src
@@ -1671,8 +1671,8 @@ def functional_checks(index_path):
 
         # INV-G: 地図種別の保存設定がLS経由で往復する
         bm = page.evaluate("""()=>{ try{
-            const before=_loadBaseMapPref(); _saveBaseMapPref('osm');
-            const ok=_loadBaseMapPref()==='osm'; _saveBaseMapPref(before);
+            const before=_loadBaseMapPref(); _saveBaseMapPref('gsi_photo');
+            const ok=_loadBaseMapPref()==='gsi_photo'; _saveBaseMapPref(before);
             return ok;
           }catch(e){ return 'ERR:'+e.message; } }""")
         chk('機能', '地図種別設定のLS往復が機能', bm is True, str(bm))
@@ -2907,7 +2907,7 @@ def functional_checks(index_path):
         cas = page.evaluate("""()=>{ try{
             if (!routeCasing || !routeLine) return {has:false};
             const a = routeCasing.getLatLngs();
-            const b = _buildDisplayCoords(_routeLineBase);      // 赤い線は切れ端に分かれるので素の表示座標と比べる
+            const b = _buildDisplayCoords(_raCoords(_routeLineBase));      // 赤い線は切れ端に分かれるので素の表示座標と比べる
             const same = a.length === b.length && a.every((p,i)=>
                 Math.abs(p.lat-b[i][0]) < 1e-9 && Math.abs(p.lng-b[i][1]) < 1e-9);
             return {has:true, same:same,
@@ -3189,7 +3189,7 @@ def functional_checks(index_path):
             // 背景地図 → 2階層目 → 航空写真 → 戻る
             openMmSub('map');
             out.subMap = vis(document.getElementById('mmSub')) && !vis(document.getElementById('mmMain'))
-                         && [...sh.querySelectorAll('.mm-subpane.show .mm-map[data-bm]')].filter(vis).length === 5;   // v224：色ちがいの地図を削除
+                         && [...sh.querySelectorAll('.mm-subpane.show .mm-map[data-bm]')].filter(vis).length === 4;   // v224：色ちがいの地図を削除。v375：標準とうすい色を1つにした
             sh.querySelector('.mm-map[data-bm="gsi_photo"]').click();
             closeMmSub();
             out.valMap1 = document.getElementById('mmValMap').textContent;
@@ -4342,8 +4342,8 @@ def functional_checks(index_path):
             const keepId = _baseMapId, keepLbl = _showMapLabels;
             const count = () => { let n = 0; leafMap.eachLayer(l => { if (l instanceof L.TileLayer) n++; }); return n; };
             setBaseMap('gsi_photo_label'); await new Promise(r => setTimeout(r, 250));
-            const out = {two: count() === 2, url: !!_labelTileLayer && _labelTileLayer._url.indexOf('tile.openstreetmap.org') >= 0,
-                         attr: (BASEMAPS.gsi_photo_label.attribution || '').indexOf('OpenStreetMap') >= 0,
+            const out = {two: count() === 2, url: !!_labelTileLayer && _labelTileLayer._url === GSI_PALE,
+                         attr: (BASEMAPS.gsi_photo_label.attribution || '').indexOf('国土地理院') >= 0,
                          alpha: Math.abs(_labelTileLayer.options.opacity - OVERLAY_ALPHAS[_overlayAlphaIdx]) < 0.001};
             setOverlayAlpha(2); out.thick = Math.abs(_labelTileLayer.options.opacity - 0.85) < 0.001;
             setOverlayAlpha(0); out.thin  = Math.abs(_labelTileLayer.options.opacity - 0.3) < 0.001; setOverlayAlpha(1);
@@ -4351,13 +4351,13 @@ def functional_checks(index_path):
             out.offLabels = !_labelTileLayer && count() === 1;
             _showMapLabels = true; _applyMapLabelState(true); await new Promise(r => setTimeout(r, 150));
             out.onLabels = !!_labelTileLayer && count() === 2;
-            setBaseMap('osm'); await new Promise(r => setTimeout(r, 150));
+            setBaseMap('base'); await new Promise(r => setTimeout(r, 150));
             out.gone = !_labelTileLayer && count() === 1;
             setBaseMap(keepId); _showMapLabels = keepLbl; _applyMapLabelState(keepLbl); await new Promise(r => setTimeout(r, 150));
             document.querySelectorAll('#toastBox .toast').forEach(e => e.remove());
             return out;
           }catch(e){ return 'ERR:'+e.message; } }""")
-        chk('機能', '航空写真＋地図：2枚重なる（重ねるのは OSM）／濃さ3段階が効く／地名を消すと重ねた層だけ外れる／別の地図に変えると外れる',
+        chk('機能', '航空写真＋地図：2枚重なる（どちらも国土地理院）／濃さ3段階が効く／地名を消すと重ねた層だけ外れる／別の地図に変えると外れる',
             isinstance(ov, dict) and all(ov.get(k) for k in ('two', 'url', 'attr', 'alpha', 'thick', 'thin', 'offLabels', 'onLabels', 'gone')), str(ov)[:240])
 
         # v185: みんなのマップ：library.json を読んで並べる／押すと #d= のリンクで開く／空でも壊れない
@@ -8307,7 +8307,8 @@ def fix346_checks(index_path):
             p = _open(390, 844, True); r = {}
             for k in ('aizome', 'kinari', 'off'):
                 p.evaluate(MAP, {'dm': k}); r[k] = p.evaluate(LINE)
-            chk(C, 'v346：藍の町・白の町では、ルートの線が地図の道の真ん中に重なる（標準の地図では元の位置のまま）', all(abs(r[k]['seen'] - 1) < .15 for k in ('aizome', 'kinari')) and abs(r['off']['seen']) < .05, str(r))
+            r['photo'] = p.evaluate("async () => { setBaseMap('gsi_photo'); await new Promise(r => setTimeout(r, 400)); _redrawRouteOffset(); await new Promise(r => setTimeout(r, 300)); }") or p.evaluate(LINE); p.evaluate("() => setBaseMap(BASEMAP_DEFAULT)")
+            chk(C, 'v346：藍の町・白の町と、手元で描けないときの淡色地図では、ルートの線が地図の道の真ん中に重なる（航空写真では元の位置のまま）', all(abs(r[k]['seen'] - 1) < .15 for k in ('aizome', 'kinari', 'off')) and abs(r['photo']['seen']) < .05, str(r))
             chk(C, 'v346：合わせるのは見た目だけ（道順のデータ・距離は、どの地図でも同じ）', all(abs(v['data']) < .02 for v in r.values()) and len({(v['dist'], v['n']) for v in r.values()}) == 1, str(r))
             p.evaluate(MAP, {'dm': 'aizome'}); q = {'michi': p.evaluate(LINE)['seen']}
             ST = "async on => { routeWps().forEach(w => { w.fitBefore = w.fitAfter = on; }); await doRouting(); await new Promise(r => setTimeout(r, 400)); const q = _raAt(..._LL(.4, .5)), P = c => leafMap.latLngToLayerPoint(c), L0 = _raCoords(_routeLineBase).map(P); return routeWps().map(w => { const m = P([w.lat, w.lng]); let d = 1e9; for (let i = 1; i < L0.length; i++) d = Math.min(d, L.LineUtil.pointToSegmentDistance(m, L0[i - 1], L0[i])); return Math.round(d); }).concat(q ? Math.round(leafMap.distance(q, _LL(.4, .5))) : -1); }"
@@ -9185,7 +9186,7 @@ def pc_screen_checks(index_path):
                     while ((t = w.nextNode())) for (let i = 0; i < t.length; i++) { const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + 1); const b = r.getBoundingClientRect(); if (y === null || b.top > y + 4) { g.push(''); y = b.top; } g[g.length - 1] += t.data[i]; }
                     const b = document.querySelector('#nvm .nvseg button.on'), r = document.createRange(); r.selectNodeContents(b); const a = r.getBoundingClientRect(), c = b.getBoundingClientRect();
                     return [g, Math.round(Math.min(a.left - c.left, c.right - a.right)), [..._nvNm('<b>の道')].join('').includes('<b>')]; }""")
-                chk(C, f'v351：2行になる名前は語の切れ目で折る（波賀森林／鉄道線路跡）。幅320で「スタンプ　0/6」の字が札の端から 6px 以上離れる（{nm}）', q[0] == ['波賀森林', '鉄道線路跡'] and q[1] >= 6 and not q[2], str(q))
+                chk(C, f'v374：12字までの名前は1行に収まる（波賀森林鉄道線路跡）。幅320で「スタンプ　0/6」の字が札の端から 6px 以上離れる（{nm}）', q[0] == ['波賀森林鉄道線路跡'] and q[1] >= 6 and not q[2], str(q))
                 chk(C, f'v351：左の「もどる」で一覧へもどれる。JS の誤りも出ない（{nm}）', not errs, str(errs[:3])); br.close()
     except Exception as e:
         chk(C, 'PC の画面の検査を最後まで流せる', False, str(e)[:600])
@@ -11217,7 +11218,7 @@ def fix370_checks(index_path):
                 p.evaluate(PUT); p.evaluate(OPEN, 'view'); p.wait_for_function("() => document.body.classList.contains('nvmap') && wps.length === 7", timeout=20000); p.wait_for_timeout(900); p.evaluate("() => { _nvmClose(); _nvmOpen('set'); }"); p.wait_for_timeout(300)
                 n = p.evaluate("() => [...document.querySelectorAll('#nvm .nvmlook b')].map(x => x.textContent)"); p.locator('#nvm .nvmlook [data-v=aizome]').click(); p.wait_for_timeout(300); a2 = p.evaluate("() => [_dmStyle, document.body.classList.contains('eh'), document.querySelectorAll('.ehi').length]")
                 p.reload(wait_until='domcontentloaded'); p.wait_for_function(NV.replace("'#nvEntry.on'", "'#nvEntry'"), timeout=40000); p.wait_for_timeout(500); a3 = p.evaluate("() => [_dmStyle, document.body.classList.contains('eh')]")
-                chk(C, eng + '：前に白の町を選んでいた端末も、いちどだけ絵地図になる。設定で藍の町を選ぶと前の印と色に戻り、開き直しても藍の町のまま', a == ['ehon', True, True] and n == ['絵地図', '藍の町', '白の町', '標準'] and a2 == ['aizome', False, 0] and a3 == ['aizome', False] and not p.er, str((a, n, a2, a3, p.er)))
+                chk(C, eng + '：前に白の町を選んでいた端末も、いちどだけ絵地図になる。設定で藍の町を選ぶと前の印と色に戻り、開き直しても藍の町のまま', a == ['ehon', True, True] and n == ['絵地図', '藍の町', '白の町'] and a2 == ['aizome', False, 0] and a3 == ['aizome', False] and not p.er, str((a, n, a2, a3, p.er)))
                 p = hiraku(q='&ui=old'); p.wait_for_function("() => typeof _dmStyle !== 'undefined' && document.readyState === 'complete'", timeout=40000); a = p.evaluate("() => [_dmStyle, DM_STYLE_ORDER.join(), document.body.classList.contains('eh')]")
                 chk(C, eng + '：古い画面（?ui=old）には絵地図を出さない', a == ['aizome', 'aizome,kinari,off', False] and not p.er, str((a, p.er)))
                 # 入口（幅320は地図が狭く、試し版は上の札が1行増えるので、番号の真上に置けない絵が省かれて2つになる。名札は全部出る）
@@ -11471,7 +11472,7 @@ def fix370b_checks(index_path, engs=('chromium',)):
                 for k in ('Enter', 'Enter', ' ', ' '): p.keyboard.press(k); p.wait_for_timeout(400); f.append(p.evaluate(K))
                 chk(C, eng + '：山を選んで Enter かスペースを押すと開いて「閉じる」に移り、もう一度押すと閉じて山に戻る', f == [[True, '閉じる'], [False, 'ehev']] * 2 and not p.er, str((f, p.er))); p.context.close()
                 # 横向き・PC・ほかの見た目には出さない
-                for W, H, st in ((844, 390, 'ehon'), (1280, 800, 'ehon'), (390, 844, 'aizome'), (390, 844, 'kinari'), (390, 844, 'off')):
+                for W, H, st in ((844, 390, 'ehon'), (1280, 800, 'ehon'), (390, 844, 'aizome'), (390, 844, 'kinari')):
                     p = hiraku(W, H, st); view(p); p.evaluate("() => _nvmClose()"); p.wait_for_timeout(500); f = p.evaluate("() => ({c: ['ehyama', 'ehst1', 'ehbig'].filter(x => document.body.classList.contains(x)), n: document.querySelectorAll('#nvm .ehev, #nvm .ehst').length, pe: getComputedStyle(document.body).pointerEvents, y: document.querySelectorAll('.yh').length, go: 1})"); t = p.evaluate(TOP, '#nvm .nvm-set')
                     chk(C, '%s %d×%d %s：窓に載る山と右の1枚の紙は出さない。%s' % (eng, W, H, {'ehon': '絵地図', 'aizome': '藍の町', 'kinari': '白の町', 'off': '標準'}[st], '高低差の図は紙の山で描く' if st == 'ehon' else '図は前のまま'), not f['c'] and not f['n'] and f['pe'] == 'auto' and (f['y'] >= 1 if st == 'ehon' else f['y'] == 0) and t is True and not p.er, str((f, t, p.er))); p.context.close()
                 # 見た目を替えたら、その場で片づく
@@ -11520,7 +11521,7 @@ def fix372_checks(index_path):
                 p.evaluate("([i, h]) => _nvOpen(getCourses().find(c => c.id === i), h)", [i, how]); p.wait_for_function("() => wps.length === 6 && _lastRouteCoords && _lastRouteCoords.length > 1 && _nvmEvSt() === 'ok'" if i == 781 else "() => document.body.classList.contains('nvedit') || document.body.classList.contains('nvmap')", timeout=25000); p.wait_for_timeout(900); p.evaluate("() => _nvmClose()"); p.wait_for_timeout(600); return p
             def osu(p, s): p.locator(s).first.tap(timeout=5000); p.wait_for_timeout(700)
             # 見る：見方を替えても、ボタンも高低差も動かない
-            for W, H, st in ((390, 844, 'ehon'), (375, 667, 'ehon'), (320, 568, 'ehon'), (390, 844, 'aizome'), (390, 844, 'off')):
+            for W, H, st in ((390, 844, 'ehon'), (375, 667, 'ehon'), (320, 568, 'ehon'), (390, 844, 'aizome'), (390, 844, 'kinari')):
                 p = hiraku(W, H, st); L = []
                 for v in (0, 1, 2, 0): osu(p, '#nvm .b4 [data-v="%d"]' % v); L.append(p.evaluate(LAY))
                 eh = st == 'ehon'; ev = p.evaluate("() => { const e = document.querySelector('#nvm .nvmwin svg.ev'); return !!e && e.getBoundingClientRect().height > 20; }") if not eh else True
@@ -11532,7 +11533,7 @@ def fix372_checks(index_path):
                 osu(p, '#nvm .ls .li:nth-child(3)'); z = p.evaluate("() => [_lkM(), document.querySelector('#nvm .rw .hd b').textContent, document.querySelector('#nvm .rw .nnum').textContent]")
                 chk(C, '%d×%d：一覧を開いても、歩く道の9割以上が地図に見え、どの番号も下の窓やボタンの外にある。行を押すとその場所の「順に見る」になる' % (W, H), a[0] >= .9 and len(a[1]) >= 6 and all(x[1] for x in a[1]) and all(x[5] for x in pn) and z[0] == 1 and z[1] == a[1][2][1] and not p.er, str((a, pn, z, p.er))[:900]); p.context.close()
             # 順に見る：選んだ番号は朱。薄くならない。地図の番号を押しても同じ場所になる
-            for st in ('ehon', 'aizome', 'kinari', 'off'):
+            for st in ('ehon', 'aizome', 'kinari'):
                 p = hiraku(390, 844, st); osu(p, '#nvm .b4 [data-v="1"]'); f = []
                 for k in range(3):
                     osu(p, '#nvm [data-m=lknext]'); n = p.evaluate("() => document.querySelector('#nvm .rw .nnum').textContent"); f.append([n, [x for x in p.evaluate(PIN) if x[0] == n]])
@@ -11579,7 +11580,7 @@ def fix372_checks(index_path):
                 p.context.set_geolocation({'latitude': 35.1012, 'longitude': 134.5332, 'accuracy': 5}); p.wait_for_timeout(1500); R.append(p.evaluate(OK))
                 chk(C, '%d×%d・表示の大きさ「%s」：歩く前も歩いている間も、「説明」の字が残り、名前の行も一覧の見出しもはみ出さず・折れず、下のボタンの高さが変わらない' % (W, H, ['標準', '大', '特大'][sz]), all(x[1] for x in R) and len({x[0] for x in R}) == 1 and not p.er, str((R, p.er))[:900]); p.context.close()
             co = {}
-            for st in ('aizome', 'kinari', 'off', 'ehon'):
+            for st in ('aizome', 'kinari', 'ehon'):
                 p = hiraku(st=st); osu(p, '#nvm .b4 [data-v="1"]'); co[st] = p.evaluate("() => ['#nvm .b4 .go', '#nvm .rw .nnum'].map(s => { const c = getComputedStyle(document.querySelector(s)).color.match(/\\d+/g).slice(0, 3).map(Number); return Math.min(...c); })"); p.context.close()
             chk(C, '「歩く」の字と番号の丸の字は、どの見た目でも白い（濃い地に濃い字にならない）', all(min(v) >= 225 for v in co.values()), str(co)); chk('静的', 'CSS の色の値に、書体の名前が混ざっていない', not re.search(r"#'Hiragino|serif[0-9A-F]{2,4}[;}]", open(index_path, encoding='utf8').read()))
             p = hiraku(); p.evaluate("() => { const c = getCourses().find(x => x.id === 781), d = JSON.parse(JSON.stringify(c)); d.id = 783; d.name = '1か所だけ'; d.wps = [d.wps[0]]; setCourses([d].concat(getCourses())); localStorage.removeItem(LS.coverSeen); _nvOpen(getCourses().find(x => x.id === 783), 'view'); }"); p.wait_for_function("() => wps.length === 1 && _nvmPage === 'cover'", timeout=20000); p.wait_for_timeout(700)
@@ -11620,7 +11621,7 @@ def fix373_checks(index_path):
                     p.goto(url, wait_until='domcontentloaded'); p.wait_for_function("() => document.querySelector('#nvEntry.on')", timeout=40000); p.evaluate(LIB); return p
                 p = hiraku(); r = p.evaluate("""async () => { const o = {}; for (const [st, x, y, z] of [['ehon', 14318, 6482, 14], ['ehon', 57273, 25930, 16], ['aizome', 28637, 12965, 15], ['kinari', 57273, 25930, 16], ['plain', 28637, 12965, 15]]) {
                     const a = __mk(), b = __mk(), n0 = _dw.n.draw + _dw.n.hit; const r1 = await _dmDrawTile(a, __q(x, y, z), st, 15000), n1 = _dw.n.draw + _dw.n.hit; await new Promise(r => setTimeout(r, 500)); _dw.off = true; const r2 = await _dmDrawTile(b, __q(x, y, z), st, 15000); _dw.off = false; o[st + z] = [n1 - n0, r1 === r2, ...__df(a, b)]; } return [o, _dw.n.main, _dw.err || '']; }""")
-                chk(C, eng + '：絵地図・藍の町・白の町・標準のどれも、裏の流れで描いた絵が、画面の側で描いた絵と同じ', all(v[0] >= 1 and v[1] and v[2] < 1.2 and v[4] < .6 for v in r[0].values()) and r[1:] == [0, ''] and not p.er, str((r, p.er))[:700])
+                chk(C, eng + '：絵地図・藍の町・白の町・地名なしのどれも、裏の流れで描いた絵が、画面の側で描いた絵と同じ', all(v[0] >= 1 and v[1] and v[2] < 1.2 and v[4] < .6 for v in r[0].values()) and r[1:] == [0, ''] and not p.er, str((r, p.er))[:700])
                 r = p.evaluate("""async () => { await new Promise(r => setTimeout(r, 1500)); const a = __mk(), b = __mk(), h0 = _dw.n.hit, t = performance.now(); let nm = 0; await _dmDrawTile(a, Object.assign(__q(14318, 6482, 14), {onNames: l => { nm = l.length; }}), 'ehon', 15000); const ms = performance.now() - t; _dw.off = true; let n2 = 0; await _dmDrawTile(b, Object.assign(__q(14318, 6482, 14), {onNames: l => { n2 = l.length; }}), 'ehon', 15000); _dw.off = false; return [_dw.n.hit - h0, nm, n2, Math.round(ms), ...__df(a, b)]; }""")
                 chk(C, eng + '：一度描いたマスは、次からは端末に残した絵で出す。地名も同じ数だけ書き、絵はほとんど変わらない', r[0] == 1 and r[1] == r[2] and r[1] > 0 and r[4] < 2.5 and r[6] < 1, str(r)); 
                 r = p.evaluate("""async () => { const X = Math.floor((134.39 + 180) / 360 * 16384), Y = _lat2tile(35.335, 14), T = async () => { _dw.W.forEach(w => w.terminate()); _dw.W = null; await caches.delete(DW_BOX); }, D = async () => { const c = __mk(); await _dmDrawTile(c, __q(X, Y, 14), 'ehon', 9000); return c; }; await D(); await T(); const ok = await D(); await T();
@@ -11647,6 +11648,56 @@ def fix373_checks(index_path):
                     m.hidden = true; const T = Object.values(_dmLayer._tiles).filter(t => t.current); T[0].el._dmNo = false; _mapMsgChk(); o.push(!m.hidden); T[0].el._dmNo = true; _mapMsgChk(); o.push(!m.hidden); _hideMapMsg(); _mapMsgChk(); o.push(!m.hidden); return o; }""")
                 chk(C, eng + '：圏外で地図が1枚も描けないときは、どの失敗が先に届いても「地図を読み込めません」を出す。1枚でも描けていれば出さない', r == [False, True, False, True, True, False, True, False], str(r)); p.close()
                 c.close()
+            finally: b.close()
+    sv.shutdown()
+
+
+def fix375_checks(index_path):
+    """v375：標準の地図（OpenStreetMap の絵）を外す（依頼者 2027-01-02「標準の地図が使えないなら外せ」）"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver
+    C = 'v375 標準を外す'
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    class S(socketserver.ThreadingTCPServer):
+        daemon_threads = True; request_queue_size = 128
+        def handle_error(self, *a): pass
+    sv = S(('127.0.0.1', 0), functools.partial(Q, directory=REPO_DIR)); threading.Thread(target=sv.serve_forever, daemon=True).start()
+    url = 'http://127.0.0.1:%d/%s' % (sv.server_address[1], os.path.relpath(os.path.abspath(index_path), REPO_DIR)); LSP = 'beta.' if IS_BETA else ''
+    OPEN = "h => _nvOpen(_nvFind(localStorage.getItem(LS.sampleId)), h)"
+    with sync_playwright() as pw:
+        for eng in ('chromium', 'webkit'):
+            b = getattr(pw, eng).launch()
+            try:
+                def hiraku(st, q='?nosw=1', W=390, H=844):
+                    c = _EH_RAW(b, viewport={'width': W, 'height': H}, locale='ja-JP', service_workers='block'); osm = []
+                    def go(r):
+                        u = r.request.url
+                        if 'tile.openstreetmap' in u: osm.append(u); return r.abort()
+                        return r.abort() if any(x in u for x in ('router.project-osrm', 'routing.openstreetmap', 'overpass')) or r.request.method == 'POST' else r.continue_()
+                    c.route('**/*', go); c.add_init_script("try { if (!sessionStorage.a) { sessionStorage.a = '1'; localStorage.setItem('%sfp_dm_style', '%s'); localStorage.setItem('%sfp_basemap', 'osm'); localStorage.setItem('%sfp_eh_first', '1'); localStorage.setItem('%sfp_off_maps', '{\"1\":1}'); } } catch(_) {}" % (LSP, st, LSP, LSP, LSP))
+                    p = c.new_page(); p.er = []; p.osm = osm; p.on('pageerror', lambda e: None if 'access control checks' in str(e) else p.er.append(str(e)[:200])); p.on('dialog', lambda d: d.accept()); p.goto(url + q, wait_until='domcontentloaded'); return p
+                p = hiraku('off'); p.wait_for_function("() => document.querySelector('#nvEntry.on') && localStorage.getItem(LS.sampleId)", timeout=40000)
+                a = p.evaluate("() => [_dmStyle, document.body.classList.contains('eh'), localStorage.getItem(LS.dmStyle), (localStorage.getItem(LS.offMaps) || '').includes('\"1\"'), _baseMapId]")
+                chk(C, eng + '：標準を選んであった端末は、絵地図で開く。標準のまま取ってあった圏外用の印は消える', a == ['ehon', True, None, False, 'base'] and not p.er, str((a, p.er)))
+                o = []
+                for how in ('view', 'make'):
+                    p.wait_for_function("() => _nvFind(localStorage.getItem(LS.sampleId))", timeout=20000); p.evaluate(OPEN, how); p.wait_for_function("() => (document.body.classList.contains('nvmap') || document.body.classList.contains('nvedit')) && wps.length > 3", timeout=20000); p.wait_for_timeout(900); p.evaluate("() => { _nvmClose(); _nvmOpen('set'); }"); p.wait_for_timeout(300)
+                    o.append(p.evaluate("() => [...document.querySelectorAll('#nvm .nvmlook b')].map(x => x.textContent)"))
+                    for bm in ('gsi_photo_label', 'gsi_photo', 'base'): p.evaluate("v => setBaseMap(v)", bm); p.wait_for_timeout(300)
+                    p.evaluate("() => { _nvmClose(); _doBackToS1(); }"); p.wait_for_timeout(300)
+                chk(C, eng + '：見る・作るのどちらの設定も、見た目は絵地図・藍の町・白の町の3つ。どの地図を選んでも OpenStreetMap の絵を1枚も頼まない', o == [['絵地図', '藍の町', '白の町']] * 2 and not p.osm and not p.er, str((o, p.osm[:3], p.er))); p.context.close()
+                p = hiraku('aizome', '?nosw=1&ui=old'); p.wait_for_function("() => typeof getCourses === 'function' && getCourses().length", timeout=40000); p.wait_for_timeout(500); z = p.evaluate("() => { try { setBaseMap('base'); } catch(_) {} return [_dmStyle, BASEMAPS.base.url === GSI_PALE, 'osm' in BASEMAPS]; }"); p.wait_for_timeout(300)
+                chk(C, eng + '：前の画面（?ui=old）でも OpenStreetMap の絵を頼まない', z[1:] == [True, False] and not p.osm, str((z, p.osm[:3]))); p.context.close()
+                if eng == 'chromium':   # 前の版が残した OpenStreetMap の絵は、新しい版に替わったときに消える。地理院の絵は残る
+                    c = _EH_RAW(b, viewport={'width': 390, 'height': 844}); p = c.new_page(); p.goto(url + '?nosw=1', wait_until='domcontentloaded'); T = 'fpb-tiles-v1' if IS_BETA else 'fp-tiles-v1'
+                    K = "async T => (await (await caches.open(T)).keys()).map(r => r.url)"
+                    p.evaluate("async T => { const c = await caches.open(T); for (const u of ['https://a.tile.openstreetmap.org/14/1/1.png', 'https://tile.openstreetmap.org/14/2/1.png', 'https://cyberjapandata.gsi.go.jp/xyz/pale/14/1/1.png']) await c.put(u, new Response('x')); }", T); n0 = len(p.evaluate(K, T))
+                    p.goto(url, wait_until='domcontentloaded'); p.evaluate("() => navigator.serviceWorker.ready.then(r => new Promise(k => { const w = r.active; if (w.state === 'activated') k(); else w.onstatechange = () => w.state === 'activated' && k(); }))"); p.wait_for_timeout(600)
+                    q = p.evaluate(K, T); chk(C, '前の版が端末に残した OpenStreetMap の絵は、新しい版に替わると消え、地理院の絵は残る', n0 == 3 and not any('openstreetmap' in u for u in q) and any('pale/14/1/1' in u for u in q), str((n0, q[:5]))); c.close()
             finally: b.close()
     sv.shutdown()
 
@@ -11716,7 +11767,7 @@ def fix374_checks(index_path):
                         chk(C, eng + '：作る画面の上に、種類の絵の並びは無い', r == [0, '地図を長押しして置く'], str(r))
                     p.context.close()
                 # 紙の山が無い見た目と横向き：下の窓の図を押すと、高低差だけの窓が開く
-                for w, h, st in ((390, 844, 'kinari'), (390, 844, 'off'), (844, 390, 'ehon'), (667, 375, 'ehon')):
+                for w, h, st in ((390, 844, 'kinari'), (844, 390, 'ehon'), (667, 375, 'ehon')):
                     p = hiraku(w, h, st); slim = w == 667
                     if slim: p.evaluate("() => _nvmOpen('info')"); p.wait_for_timeout(500); r = p.evaluate("() => [_nvmPage, !document.querySelector('#nvm .nvmev').hidden, document.querySelectorAll('#nvm .nvmev svg path, #nvm .nvmev svg polyline').length > 0]")
                     else: p.locator('#nvm .nvmwin svg.ev').tap(); p.wait_for_timeout(600); r = p.evaluate("() => [_nvmPage, !document.querySelector('#nvm .nvmev').hidden, document.querySelectorAll('#nvm .nvmev svg path, #nvm .nvmev svg polyline').length > 0]")
@@ -11760,6 +11811,7 @@ CHECKS = [
     (fix362_checks, 170),   # v362：進みの読み違い・行きと帰りの途中・高低差の読み直し・読み込み・圏外の札・小さい画面（本番・試し版とも）
     (fix356_checks, 80),   # v356：見る画面の下の窓・スポットの窓・記録・現在地の印（本番・試し版とも）
     (fix372_checks, 95),   # v372：見る・歩く・作るの画面の作り直し（本番・試し版とも）
+    (fix375_checks, 40),   # v375：標準の地図を外す（本番・試し版とも）
     (fix374_checks, 60),   # v374：欠けない地図・高低差を払う・設定の整理（本番・試し版とも）
     (fix373_checks, 75),   # v373：地図を裏の流れで描く（本番・試し版とも）
     (fix370c_checks, 90),   # v370：同じ検査を Safari の側で

@@ -16,11 +16,11 @@ const LIB_CACHE  = 'fpb-lib-v1';              // CDNライブラリ
 const TILE_MAX   = 2400;                     // 保存するタイルの上限（超えたら古い順に削除）
 
 const TILE_HOSTS = [
-  'tile.openstreetmap.org',
-  'tile.openstreetmap.fr',
   'tile.opentopomap.org',
   'cyberjapandata.gsi.go.jp',
 ];
+
+const OLD_TILE_RE = /^https:\/\/[a-z.]*tile\.openstreetmap\.(org|fr)\//;
 
 // 最初の表示はサービスワーカーがまだ動いていないため、この場で本体を確保しておく
 // （これをしないと「一度も圏外テストに耐えられない」状態になる）
@@ -42,6 +42,11 @@ self.addEventListener('activate', e => {
     // 旧版のアプリキャッシュだけ捨てる（タイルとライブラリは残す）
     await Promise.all(keys.filter(k => k.startsWith('fpb-app-') && k !== APP_CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
+    // v375：使わなくなった OpenStreetMap の絵を消す（前の版が残した分）
+    try {
+      const c = await caches.open(TILE_CACHE), gone = (await c.keys()).filter(r => OLD_TILE_RE.test(r.url));
+      for (const r of gone) await c.delete(r);
+    } catch (_) {}
   })());
 });
 
