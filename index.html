@@ -15511,7 +15511,7 @@ function _ehEvHost(){   // 紙の山を載せる窓（縦のスマホの、見�
 }
 function _ehEvSync(){   // 山を今のようすに合わせる。地図にかかる高さを返す
   const host = _ehEvHost(), B = document.body.classList; B.toggle('ehyama', !!host); let el = _ehEvEl;
-  if (!host) { if (el) el.remove(); if (B.contains('ehbig')) { B.remove('ehbig'); setTimeout(_ehSee, 0); } return 0; }
+  if (!host) { if (el) { el.remove(); el._mv = ''; } if (B.contains('ehbig')) { B.remove('ehbig'); setTimeout(_ehSee, 0); } return 0; }
   if (!el) { el = _ehEvEl = document.createElement('div'); el.className = 'ehev'; el.innerHTML = '<svg></svg><div class="t"><b role="status"></b><button type="button" data-m="elev">' + _nvI('cd', 17) + '閉じる</button></div><p class="k"><i class="m"></i>やや急 4%〜<i class="s"></i>急 8%〜<span></span></p>';
     el.addEventListener('pointerdown', e => { if (B.contains('ehbig')) e.stopPropagation(); });   // 開いた図をなぞる指で、下の窓を引き上げない
     el.addEventListener('click', e => { if (B.contains('ehbig') && !e.target.closest('button')) e.stopPropagation(); });   // 開いた図をちょんと押しても、下の窓（押すと情報）は開かない
@@ -15537,7 +15537,7 @@ function _ehEvSync(){   // 山を今のようすに合わせる。地図にか�
     else { y = _ehYama({W, H, x0: 26, x1: W - 26, top: EH_EV.tag, base: EH_EV.tag + A, foot: H - 8, D, E: Z.elevs, mk, tag: !lg, wave: 32, here}); sv.innerHTML = y.s; el._rc = y.rc.concat({x: 0, y: EH_EV.tag + A * .6, w: W, h: H - EH_EV.tag - A * .6}, {x: y.pk - W * .16, y: EH_EV.tag, w: W * .32, h: A}); }
     if (ok && !gd && !big) { el.dataset.m = 'elev'; el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', '高低差。最高 ' + Math.round(Math.max(...Z.elevs)) + 'm、最低 ' + Math.round(Math.min(...Z.elevs)) + 'm。大きく開く'); } else { delete el.dataset.m; ['role', 'tabindex', 'aria-label'].forEach(a => el.removeAttribute(a)); if (big) { el.setAttribute('role', 'group'); el.setAttribute('aria-label', '高低差'); } }
   }
-  if (!gd) _ehMv(el); return H - 2 - (big ? 0 : plain ? 4 : EH_EV.tag);
+  if (gd) el._mv = ''; else _ehMv(el); return H - 2 - (big ? 0 : plain ? 4 : EH_EV.tag);
 }
 function _ehCvSync(){   // 表紙の札（はじめて開いたマップ）の上の山
   const sh = document.querySelector('#nvm .nvmsh'); if (!sh) return; let el = sh.querySelector(':scope>.ehev'); const on = _nvmPage === 'cover' && _ehOn() && !_nvLandNow() && matchMedia(NVM_PHONE_MQ).matches; sh.classList.toggle('ehcv', on); document.getElementById('nvm').classList.toggle('ehcv', on); _ehStrip();
@@ -15550,7 +15550,7 @@ function _ehCvSync(){   // 表紙の札（はじめて開いたマップ）の�
   _ehMv(el); if (ok) { el.dataset.m = 'evcv'; el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', '高低差を大きく開く'); } else { delete el.dataset.m; ['role', 'tabindex', 'aria-label'].forEach(a => el.removeAttribute(a)); }
 }
 let _ehReT = 0; function _ehRe(){ clearTimeout(_ehReT); _ehReT = setTimeout(() => { if (_ehOn()) { _ehK = ''; _ehPlace(); } }, EH_PUT.back); }   // 地図をずらしたら、名札の場所を決め直す
-function _ehMv(el){   // v371：標高はスポットを動かしたあと遅れて届く。届いて山の形が変わったら、名札の場所を決め直す（決め直さないと、あとから盛り上がった山に名札が隠れた）
+function _ehMv(el){   // v371：標高はスポットを動かしたあと遅れて届く。届いて山の形が変わったら、名札の場所を決め直す（決め直さないと、あとから盛り上がった山に名札が隠れた）。歩く間や場所を動かす間は山が低いか無いので、やめて山が戻ったときも決め直す（_mv を空にしておく）
   const k = el.style.height + el._rc.map(q => [q.x, q.y, q.w, q.h].map(Math.round)).join('|'); if (el._mv === k) return; el._mv = k; if (!_ehLay) return;
   if (_nvmPage && _nvmPage !== 'cover') _ehUn = true; else _ehRe();
 }
