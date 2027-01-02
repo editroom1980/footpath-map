@@ -19,6 +19,7 @@
 import base64
 import hashlib
 import json
+import math
 import os
 import re
 import sys
@@ -192,6 +193,32 @@ def _course_from_d(d, kind='d'):
         return c if isinstance(c, dict) else None
     except Exception:
         return None
+
+
+NEED_SPOTS, NEED_SPAN_M = 5, 50                 # v377：みんなのマップに載せる条件（アプリの PUB_NEED と対）
+
+
+def _lack(c):
+    """みんなのマップに載せる条件に足りない物（v377・依頼者「でないとコースになってないようなゴミが溢れることになりかねない」）。無ければ ''。
+    道につながっているかまでは、アプリの _pubNeed が見る。ここは、アプリを通さずに箱へ入れた物を止めるための、あらい確かめ"""
+    wps, vps = [[w for w in x if isinstance(w, dict)] if isinstance(x, list) else [] for x in ((c or {}).get('wps'), (c or {}).get('vps'))]
+    role = {w.get('role') or w.get('type') for w in wps}
+    if not role & {'start', 'both'}:
+        return 'スタートが無い'
+    if not role & {'goal', 'both'}:
+        return 'ゴールが無い'
+    if sum(1 for w in wps if w.get('type') != 'node') < NEED_SPOTS:
+        return 'スポットが%dか所より少ない' % NEED_SPOTS
+    on = [w for w in wps if w.get('onRoute') is True or (w.get('type') in ('spot', 'course') and w.get('onRoute') is not False)]
+    pts = []
+    for w in on + vps:
+        try:
+            pts.append((float(w['lat']) * 111320, float(w['lng']) * 111320 * math.cos(math.radians(float(w['lat'])))))
+        except Exception:
+            pass
+    if len(pts) < 2 or max(math.dist(pts[0], p) for p in pts) < NEED_SPAN_M:
+        return '歩く線が無い'
+    return ''
 
 
 def _fingerprint(c):
@@ -596,6 +623,11 @@ def main():
             pk, kind = (st or {}).get('pk') or '', (row if st else body).get('k') or 'd'
             course = _course_from_d(d, kind)
             fp, oid = _fingerprint(course), str(row.get('oid') or ((course or {}).get('origin') or {}).get('oid') or '')
+            why = _lack(course)
+            if why:
+                print('載せません（' + why + '）:', cid)
+                bad.append(cid)
+                continue
             name, mcid, ts = str(row.get('name') or ''), str(row.get('cid') or '')[:24], str(row.get('ts') or '')[:24]
             out_at = str(gone.get(_gone_key(pk, mcid, cid)) or '') if pk else ''
             if out_at and ts <= out_at:

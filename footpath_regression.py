@@ -8,7 +8,7 @@ Footpath Mapmaker 回帰テスト (regression harness)
         省略時は同じフォルダの index.html を対象にする。
 本体コードは一切変更しない。判定はすべて読み取り専用。
 """
-import sys, re, json, os, subprocess, tempfile, time
+import sys, re, json, os, subprocess, tempfile, time, zlib, base64
 
 INDEX = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'index.html')
 # v300：試し版（beta/index.html）も同じ検査にかける。アプリのファイル（sw.js・version.json・manifest.json）は index.html の隣、
@@ -778,12 +778,15 @@ def static_checks(src):
             _mod.LIB_DIR = os.path.join(_tmp, 'library')
             _mod.BOX_FILE = os.path.join(_tmp, 'box.json')
             _base = 'https://例.test/api/data/'
+            def _pl(k):   # v377：載せる条件（スタート・ゴール・5か所・歩く線）を満たすマップ
+                _z = zlib.compressobj(9, zlib.DEFLATED, -15); _c = {'wps': [{'id': i + 1, 'type': 'spot', 'role': {0: 'start', 4: 'goal'}.get(i), 'lat': 35 + k + i * .001, 'lng': 134.5} for i in range(5)]}
+                return base64.urlsafe_b64encode(_z.compress(json.dumps(_c).encode()) + _z.flush()).decode().rstrip('=')
             open(_mod.BOX_FILE, 'w', encoding='utf-8').write(json.dumps({'kind': 'textdb', 'base': _base, 'key': 'k1'}))
             _store = {_base + 'k1': json.dumps({'courses': [
                         {'id': '20260912-aaaa', 'name': '写しテスト', 'area': '兵庫県', 'by': '検査', 'at': '2026-09-12', 'allowEdit': False},
                         {'id': '20260912-bbbb', 'name': '大きすぎ', 'at': '2026-09-12'},
                         {'id': '../ずる', 'name': 'だめなID', 'at': '2026-09-12'}]}),
-                      _base + 'k1-20260912-aaaa': json.dumps({'d': 'PAYLOAD-AAAA'}),
+                      _base + 'k1-20260912-aaaa': json.dumps({'d': _pl(0.1)}),
                       _base + 'k1-20260912-bbbb': json.dumps({'d': 'x' * (_mod.MAX_BYTES + 1)})}
             def _fake(url, data=None, ctype='text/plain'):
                 key = url.split('?')[0]
@@ -797,7 +800,7 @@ def static_checks(src):
             _img = lambda c: 'data:image/jpeg;base64,' + c * 40
             _store[_base + 'k1'] = json.dumps({'courses': json.loads(_store[_base + 'k1'])['courses'] + [
                 {'id': '20261003-pppp', 'name': '写真テスト', 'at': '2026-10-03', 'ph': 2}]})
-            _store[_base + 'k1-20261003-pppp'] = json.dumps({'d': 'PAYLOAD-PPPP'})
+            _store[_base + 'k1-20261003-pppp'] = json.dumps({'d': _pl(0.2)})
             _store[_base + 'k1-20261003-pppp-ph'] = json.dumps({'p': {'1': [_img('A'), _img('B')], '2': [_img('C')]}})
             _store[_base + 'k1-20261003-pppp-ph1'] = json.dumps({'p': {'2': [_img('D')], '3': [_img('E')]}})
             os.makedirs(_mod.LIB_DIR, exist_ok=True)
@@ -823,7 +826,7 @@ def static_checks(src):
             # つながらないときは、写真を写さず箱に残す（次の回にやり直す）
             _store[_base + 'k1'] = json.dumps({'courses': json.loads(_store[_base + 'k1'])['courses'] + [
                 {'id': '20261003-qqqq', 'name': '途中で切れる', 'at': '2026-10-03', 'ph': 2}]})
-            _store[_base + 'k1-20261003-qqqq'] = json.dumps({'d': 'PAYLOAD-QQQQ'})
+            _store[_base + 'k1-20261003-qqqq'] = json.dumps({'d': _pl(0.3)})
             _store[_base + 'k1-20261003-qqqq-ph'] = json.dumps({'p': {'1': [_img('G')]}})              # 2つ目（-ph1）が届いていない
             _mod.main()
             _mv['retry'] = (not os.path.exists(os.path.join(_mod.LIB_DIR, 'box-20261003-qqqq.json'))
@@ -833,7 +836,7 @@ def static_checks(src):
             _f = os.path.join(_mod.LIB_DIR, 'box-20260912-aaaa.json')
             _mv['wrote'] = os.path.exists(_f)
             _one = json.load(open(_f, encoding='utf-8')) if _mv['wrote'] else {}
-            _mv['body'] = _one.get('d') == 'PAYLOAD-AAAA' and _one.get('name') == '写しテスト' and _one.get('allowEdit') is False and _one.get('from') == 'box'
+            _mv['body'] = _one.get('d') == _pl(.1) and _one.get('name') == '写しテスト' and _one.get('allowEdit') is False and _one.get('from') == 'box'
             _left = json.loads(_store[_base + 'k1']).get('courses', [])
             _mv['gone'] = all(r.get('id') != '20260912-aaaa' for r in _left)              # 写したものは箱から外す
             _mv['kept'] = any(r.get('id') == '20260912-bbbb' for r in _left)              # 大きすぎるものは残す（勝手に消さない）
@@ -3419,7 +3422,8 @@ def functional_checks(index_path):
               return new Response(store[s] || '', {status: (store[s] === undefined ? 404 : 200)}); };
             const png = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
             setCourses([{id: 993001, name:'箱の検査コース', area:'兵庫県', savedAt:new Date().toISOString(),
-                         wps:[{id:1, type:'spot', name:'あ', lat:35.1, lng:134.4, photos:[png]}]}]);
+                         wps:[0,1,2,3,4].map(i => ({id:i + 1, type:'spot', name:i ? 'い' + i : 'あ', role:i ? i === 4 ? 'goal' : '' : 'start', lat:35.1 + i * .001, lng:134.4, photos:i ? [] : [png]})),
+                         routes:Object.fromEntries([0,1,2,3].map(i => [_segKey(35.1 + i * .001, 134.4, 35.101 + i * .001, 134.4), [[35.1 + i * .001, 134.4], [35.101 + i * .001, 134.4]]]))}]);   // v377：公開の条件を満たす形
             currentCourseId = null;
             const out = {};
             openPublishSheet(getCourses()[0]); await new Promise(r => setTimeout(r, 800));
@@ -7449,7 +7453,7 @@ def new_make_checks(index_path):
             pg.click('#nvePg [data-pg=pbnext]'); pg.wait_for_timeout(200)
             p2 = pg.evaluate("() => [...document.querySelectorAll('#nvePg .nvpb-lk b')].map(e => e.textContent)")
             pg.click('#nvePg [data-pg=pbstep][data-v="1"]'); pg.wait_for_timeout(200); pg.click('#nvePg [data-pg=pbhow][data-v=pub]'); pg.click('#nvePg [data-pg=pbnext]'); pg.wait_for_timeout(300)
-            p3 = pg.evaluate("() => ({rows: document.querySelectorAll('#nvePg .nvpb-row').length, cks: document.querySelectorAll('#nvePg .nvpb-ck').length, w: !!(courseInfo.check || {}).walked})")
+            p3 = pg.evaluate("() => ({rows: document.querySelectorAll('#nvePg .nvpb-row').length, cks: document.querySelectorAll('#nvePg .nvpb-ck[data-pg=pbck]').length, need: [...document.querySelectorAll('#nvePg [data-pg=pbneed]')].map(b => b.classList.contains('on')), next: document.querySelector('#nvePg [data-pg=pbnext]').disabled, w: !!(courseInfo.check || {}).walked})")
             pg.click('#nvePg [data-pg=pbck][data-v=walked]'); pg.wait_for_timeout(200)
             p4 = pg.evaluate("() => ({w: !!(courseInfo.check || {}).walked, on: document.querySelector('#nvePg [data-pg=pbck][data-v=walked]').classList.contains('on')})")
             pg.click('#nvePg [data-pg=pbck][data-v=walked]'); pg.click('#nvePg [data-pg=pbrow][data-v=koko]'); pg.wait_for_timeout(300)
@@ -7465,7 +7469,7 @@ def new_make_checks(index_path):
             pg.evaluate("""() => { localStorage.setItem(LS.boxOwn, JSON.stringify(_boxOwnList().filter(e => e.id !== 'nvtest'))); _nvePgClose(true); }"""); pg.wait_for_timeout(200)
             chk(C, '公開は見本 4-1〜4-6 の全面の頁。選ぶまで次へは押せず、画像・印刷は2段・みんなのマップは確認を通る3段。確認の行から開いた欄はもどると公開の頁へ。公開中は 4-4',
                 p0['h'] == '公開' and p0['st'] == 3 and p0['opt'] == 3 and p0['dis'] and p0['old'] == 'none' and p1['st'] == 2 and not p1['dis'] and p2 == ['画像で保存', '印刷用シート', 'GPX で書き出す']
-                and p3['rows'] == 6 and p3['cks'] == 6 and p4['w'] != p3['w'] and p4['on'] == p4['w'] and p5 == '歩く人の心得' and p6['h'] == '公開' and p6['step'] == 2 and p6['rows'] == 6
+                and p3['rows'] == 6 and p3['cks'] == 6 and p3['need'] == [True] * 4 and not p3['next'] and p4['w'] != p3['w'] and p4['on'] == p4['w'] and p5 == '歩く人の心得' and p6['h'] == '公開' and p6['step'] == 2 and p6['rows'] == 6
                 and p7['step'] == 3 and p7['fs'] == '16px' and p7['seg'] == 2 and p7['go'] and p8['now'] == 'みんなのマップに公開中' and p8['stop'] and p9['how'] == 'link' and p9['link'] and p9['copy'] and p9['st'] == 2,
                 str(p0) + str(p1) + str(p2) + str(p3) + str(p4) + str(p5) + str(p6) + str(p7) + str(p8) + str(p9))
             pg.evaluate("() => _nvmOpen('set')"); pg.wait_for_timeout(300); pg.click('#nvm [data-act=howto]'); pg.wait_for_timeout(400)
@@ -7583,8 +7587,8 @@ def new_make_checks(index_path):
             chk(C, '印刷用シート（見本 4-7）は「もどる」と題・紙・印刷・PDF で保存／画像で保存。新しいマップ（1-6）は名前とエリアと「作る」の下からの窓（欄の id と作る処理は今の版）',
                 ps['nv'] and ps['shown'] == 'block' and ps['h'] == '印刷用シート' and ps['btns'] == ['印刷・PDF で保存', '画像で保存'] and ps['paper'] and ps['closed']
                 and nc['nv'] and nc['h'] == '新しいマップ' and nc['ids'] and nc['btn'] == '作る' and nc['name'] == '' and nc['closed'], str(ps) + str(nc))
-            chk(C, '使い方は見本 1-1（作る人・6段。v355 で渡し方は「配る」へ）と 1-9（歩く人・6行。v372 で「コース」「順に見る」「一覧」に分けた）の全面の頁で、もどると設定へ。ホーム画面に追加（1-3）は下からのシートで「手順を見ながら追加」で手順の帯（1-4）、LINE などの中（1-5）も同じシート',
-                hw['h'] == '使い方' and hw['h3'] == 6 and not hw['tour'] and hw2 == 'set' and hw3 == 6 and a2['show'] and a2['h'] == 'ホーム画面に追加します' and a2['li'] >= 3 and a2['go'] == '手順を見ながら追加'
+            chk(C, '使い方は見本 1-1（作る人・7段。v355 で渡し方は「配る」へ、v376 で「歩きながら作る」を足した）と 1-9（歩く人・6行。v372 で「コース」「順に見る」「一覧」に分けた）の全面の頁で、もどると設定へ。ホーム画面に追加（1-3）は下からのシートで「手順を見ながら追加」で手順の帯（1-4）、LINE などの中（1-5）も同じシート',
+                hw['h'] == '使い方' and hw['h3'] == 7 and not hw['tour'] and hw2 == 'set' and hw3 == 6 and a2['show'] and a2['h'] == 'ホーム画面に追加します' and a2['li'] >= 3 and a2['go'] == '手順を見ながら追加'
                 and not a2['old'] and a2['strip'] and a2['closed'] and a2['stripClosed'] and a2['in'] == 'ブラウザで開いてください' and 'このまま使う' in a2['inBtns'] and a2['inClosed'], str(hw) + str(hw2) + str(hw3) + str(a2))
             chk(C, 'メニューは、上に札2つ（スポットの出し方・設定。v358）、2つのまとまり（マップの中身・スポットとルート）の7行、下に札2つ（マップを書き出す・マップを削除）。行を押すとその窓が開く',
                 mn['page'] == 'emenu' and mn['labs'] == ['マップの内容', 'スポットとルート'] and len(mn['rows']) == 7 and '歩く範囲と細い道' in mn['rows'] and mn['fuda'] == ['epts', 'eset', 'ebak', 'edel'] and ro['page'] is None and ro['open'], str(mn)[:240] + str(ro))
@@ -9752,7 +9756,7 @@ def fix352_checks(index_path):
             def dasu():   # 公開の頁を開いて、1回押しただけで出る。直してから「公開を新しくする」と、新しい中身が出る
                 p.evaluate("""() => { window.__box = {}; const f = window.fetch, B = 'https://example.invalid/api/data/'; _boxCfgCache = undefined; _boxOn = false; _pubData = '';
                     window.fetch = async (u, o) => { const s = String(u).split('?')[0]; if (s.endsWith(BOX_FILE)) return new Response(JSON.stringify({kind: 'textdb', base: B, key: 'k9'}), {status: 200}); if (s.indexOf(B) !== 0) return f(u, o); if (o && o.method === 'POST') { __box[s] = o.body; return new Response('ok', {status: 200}); } return new Response(__box[s] || '', {status: __box[s] === undefined ? 404 : 200}); };
-                    const g = _makeDataLink; _makeDataLink = async (...a) => { const r = await g(...a); await new Promise(z => setTimeout(z, 250)); return r; }; __toast.length = 0; _nvePgOpen('pub'); }"""); p.wait_for_timeout(500)
+                    const g = _makeDataLink; _makeDataLink = async (...a) => { const r = await g(...a); await new Promise(z => setTimeout(z, 250)); return r; }; __toast.length = 0; [8, 9].forEach(i => wps.push(Object.assign({}, wps[1], {id: i, name: '道の外' + i, role: '', onRoute: false, lat: 35.18 + i / 1000, photos: []}))); _dirty = true; _nvePgOpen('pub'); }"""); p.wait_for_timeout(500)
                 p.click('#nvePg [data-pg="pbhow"][data-v="pub"]'); p.wait_for_timeout(200)
                 for _ in range(2): p.click('#nvePg [data-pg="pbnext"]'); p.wait_for_timeout(250)
                 p.fill('#nvePubBy', 'テスト会'); p.click('#nvePg [data-pg="pbedit"][data-v="0"]'); p.wait_for_timeout(200); p.click('#nvePg [data-pg="pbgo"]'); p.wait_for_timeout(1800)
@@ -10398,7 +10402,7 @@ def fix369_checks(index_path):
                 return r.fulfill(content_type='application/json', headers=cors, body=json.dumps([{'type': 'file', 'name': n, 'sha': '0' * 40} for n in lib()] if u.endswith('/library') else []))
             return r.continue_() if 'cdnjs' in u else r.abort()
         c.route('**/*', h); p = c.new_page(); p.goto(HOST + ('beta/' if IS_BETA else '') + '?nosw=1', wait_until='domcontentloaded'); p.wait_for_selector('#nvEntry.on', timeout=20000); p.wait_for_function("() => localStorage.getItem(LS.sampleId)", timeout=20000)
-        p.evaluate("""() => { window.DASU = async (o) => { const c = {id: o.cid, name: o.name, area: '検査町', desc: o.desc || '', wps: [[35.1, 134.5], [35.101, 134.501], [35.102, 134.5]].map((q, i) => ({id: i + 1, type: 'spot', name: 'P' + i, lat: q[0] + (o.d || 0), lng: q[1]}))};
+        p.evaluate("""() => { window.DASU = async (o) => { const c = {id: o.cid, name: o.name, area: '検査町', desc: o.desc || '', wps: [[35.1, 134.5], [35.101, 134.501], [35.102, 134.5], [35.103, 134.5], [35.104, 134.5]].map((q, i) => ({id: i + 1, type: 'spot', name: 'P' + i, role: i ? i === 4 ? 'goal' : '' : 'start', lat: q[0] + (o.d || 0), lng: q[1]}))};
             const u = await _makeDataLink(c); _pubKind = u.charAt(u.indexOf('#') + 1); const e = {id: await _boxNewId(), name: c.name, area: c.area, by: o.by, at: '2027-01-02', ts: o.ts || new Date().toISOString(), cid: String(o.cid), oid: o.oid || _devId() + ':' + o.cid, allowEdit: true, box: true};
             const r = await _boxPublish(e, u.slice(u.indexOf('#') + 3), o.ph ? {'1': ['data:image/jpeg;base64,AAAA']} : null); return r.ok ? e.id : 'ERR:' + r.why; }; }""")
         return p
@@ -10477,7 +10481,7 @@ def fix369_checks(index_path):
             except Exception as x: e = repr(x)
             M = m._maps(); kara0 = [n for n in lib() if os.path.getsize(os.path.join(m.LIB_DIR, n)) < 30]; L = miru()
             chk(C, '壊れたマップを置かれても、写す仕事は止まらない（残りのマップと取り下げは済み、壊れた行は箱から外れる）', not e and b4 in M and b3 not in M and not kara0 and '20270101-doku1' not in M and not [x for x in idx().get('courses') or [] if 'doku' in x['id']] and any(x[2] == b4 for x in L), str([e, kara0, idx(), t[-300:]]))
-            N = page(b); N.evaluate("() => { const a = getCourses(); a.unshift({id: 8004, name: '巻きこまれるマップ', area: '検査町', savedAt: '2027-01-02T00:00:00.000Z', wps: [{id: 1, type: 'spot', name: 'P0', lat: 38.1, lng: 134.5}, {id: 2, type: 'spot', name: 'P1', lat: 38.101, lng: 134.501}]}); setCourses(a); window.__t = []; const f = showToast; showToast = (...a) => { __t.push(String(a[0])); return f(...a); }; _nvOpen(a[0], 'make'); }")
+            N = page(b); N.evaluate("() => { const a = getCourses(); a.unshift({id: 8004, name: '巻きこまれるマップ', area: '検査町', savedAt: '2027-01-02T00:00:00.000Z', wps: [0, 1, 2, 3, 4].map(i => ({id: i + 1, type: 'spot', name: 'P' + i, role: i ? i === 4 ? 'goal' : '' : 'start', lat: 38.1 + i * .001, lng: 134.5, fitBefore: false, fitAfter: false})), vps: [0, 1, 2, 3].map(i => ({id: 'v' + i, segAfter: i + 1, order: 0, lat: 38.1005 + i * .001, lng: 134.5, fitBefore: false, fitAfter: false}))}); setCourses(a); window.__t = []; const f = showToast; showToast = (...a) => { __t.push(String(a[0])); return f(...a); }; _nvOpen(a[0], 'make'); }")
             N.wait_for_function("() => currentCourseId == 8004 && document.body.classList.contains('nvedit')", timeout=20000); N.wait_for_timeout(500); N.evaluate("() => _nvePgOpen('pub')"); N.wait_for_timeout(400); N.click('#nvePg [data-pg="pbhow"][data-v="pub"]'); N.wait_for_timeout(200); v = st.get(K)
             for _ in range(2): N.click('#nvePg [data-pg="pbnext"]'); N.wait_for_timeout(250)
             N.fill('#nvePubBy', '本人'); N.click('#nvePg [data-pg="pbgo"]'); N.wait_for_timeout(2500); t = N.evaluate("() => [__t, !!document.querySelector('#nvePg .nvpb-ok'), (document.querySelector('#nvePg [data-pg=pbgo]') || {}).disabled]")
@@ -11652,6 +11656,62 @@ def fix373_checks(index_path):
     sv.shutdown()
 
 
+def fix377_checks(index_path):
+    """v377：みんなのマップに公開できる条件（依頼者 2027-01-02「スタートとゴールが設定されていて、スポットが少なくとも5箇所以上登録されてて、スタートからゴールまで歩けるコースになっていることが条件」）"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+    import threading, functools, http.server, socketserver, importlib.util
+    C = 'v377 公開の条件'
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    class S(socketserver.ThreadingTCPServer):
+        daemon_threads = True; request_queue_size = 128
+        def handle_error(self, *a): pass
+    sv = S(('127.0.0.1', 0), functools.partial(Q, directory=REPO_DIR)); threading.Thread(target=sv.serve_forever, daemon=True).start()
+    url = 'http://127.0.0.1:%d/%s?nosw=1' % (sv.server_address[1], os.path.relpath(os.path.abspath(index_path), REPO_DIR))
+    sp = importlib.util.spec_from_file_location('box_mirror377', os.path.join(REPO_DIR, 'tools', 'box_mirror.py')); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    W = [{'id': i + 1, 'type': 'spot', 'role': {0: 'start', 4: 'goal'}.get(i), 'onRoute': True, 'lat': 35.1 + i * .001, 'lng': 134.5} for i in range(5)]
+    w = lambda **k: [dict(x, **k) for x in W]
+    L = [m._lack({'wps': x}) for x in (W, [dict(W[0], role='both')] + w(role=None)[1:], W[1:], W[:4] + [dict(W[4], role=None)], [W[0], W[4], W[1]], W[:3] + [dict(W[3], type='node'), W[4]], w(onRoute=False), w(lat=35.1))] + [m._lack(None), m._lack({'wps': 5})]
+    chk(C, '写す道具：スタート・ゴール・5か所・歩く線のどれかが無いマップは載せない（分かれ道の点は数えない。中身が読めなくても止まらない）', [bool(x) for x in L] == [False, False] + [True] * 8 and 'スタート' in L[2] and 'ゴール' in L[3] and '5か所' in L[4] and '5か所' in L[5] and '線' in L[6] and '線' in L[7], str(L))
+    M = {i: m._course_from_d(j.get('d'), j.get('k') or 'd') for i, j in m._maps().items()}
+    chk(C, '写す道具：前からあるマップは、線の引かれていない1つのほかは条件を満たす（更新が止まらない）', len(M) > 30 and [i for i, c in M.items() if m._lack(c)] == ['20260913-9576a1'], str([(i, m._lack(c)) for i, c in M.items() if m._lack(c)]))
+    MOTO = """o => { const N = ['神社', '橋', '広場', '水車', '駅', '店'], c = {id: 9377, name: '条件の検査', area: '検査町', savedAt: new Date().toISOString(), vps: [], wps: N.slice(0, o.n || 5).map((n, i) => ({id: i + 1, type: 'spot', name: n, lat: 35.17 + i * .001, lng: 134.54, onRoute: true, role: '', photos: [], desc: ''}))};
+        window.__net = true; window.__t = []; const T = showToast; showToast = (...a) => { __t.push(String(a[0])); return T(...a); };
+        fetchOSRM = async (k, p) => { const a = p[0], b = p[p.length - 1], s = [[a.lat, a.lng], [b.lat, b.lng]]; if (!__net) { _routeFailAt = Date.now(); s.fallback = true; return s; } await new Promise(r => setTimeout(r, 400)); segCache[k] = s; return s; }; _fetchElevs = async q => q.map(() => 200);
+        setCourses([c].concat(getCourses().filter(x => x.id !== 9377))); _nvOpen(c, 'make'); }"""
+    CK = "() => ({ck: [...document.querySelectorAll('#nvePg [data-pg=pbneed]')].map(b => b.classList.contains('on')), sub: [...document.querySelectorAll('#nvePg [data-pg=pbneed]')].map(b => (b.querySelector('small') || {}).textContent || ''), lab: (document.querySelector('#nvePg .nvsp-lab') || {}).textContent, next: !document.querySelector('#nvePg [data-pg=pbnext]').disabled, yaku: wps.filter(_roleOf).map(x => [x.name, _roleOf(x)])})"
+    with sync_playwright() as pw:
+        for eng in ('chromium', 'webkit'):
+            b = getattr(pw, eng).launch()
+            try:
+                c = _EH_RAW(b, viewport={'width': 390, 'height': 844}, locale='ja-JP', service_workers='block', has_touch=True); c.route('**/*', lambda r: r.continue_() if '127.0.0.1' in r.request.url or 'cdnjs' in r.request.url else r.abort())
+                p = c.new_page(); er = []; p.on('pageerror', lambda e: None if 'access control checks' in str(e) else er.append(str(e)[:200])); p.goto(url, wait_until='domcontentloaded'); p.wait_for_function("() => document.querySelector('#nvEntry.on') && _nvFind(localStorage.getItem(LS.sampleId))", timeout=40000)
+                def hiraku(n=5): p.evaluate(MOTO, {'n': n}); p.wait_for_function("n => currentCourseId == 9377 && document.body.classList.contains('nvedit') && wps.length === n && !_rtWait()", arg=n, timeout=20000); p.wait_for_timeout(400)
+                def kakunin(): p.evaluate("() => { _nvePub = {step: 1, how: null}; _nvePgOpen('pub'); }"); p.click('#nvePg [data-pg=pbhow][data-v=pub]'); p.click('#nvePg [data-pg=pbnext]'); p.wait_for_timeout(200)
+                def osu(k): p.click('#nvePg [data-pg=pbneed][data-v=%s]' % k); p.wait_for_timeout(300)
+                def erabu(n): p.click('#nvePg [data-pg=pbrole]:has-text("%s")' % n); p.wait_for_timeout(150)
+                hiraku(); kakunin(); a = p.evaluate(CK); p.evaluate("() => document.querySelector('#nvePg [data-pg=pbnext]').click()"); st = p.evaluate("() => { _nvePubNext(); return _nvePub.step; }")
+                osu('start'); h = p.evaluate("() => [document.querySelector('#nvePg h2').textContent, document.querySelectorAll('#nvePg [data-pg=pbrole]').length]"); erabu('神社'); osu('goal'); erabu('駅'); q = p.evaluate(CK); p.wait_for_function("() => !_rtWait()", timeout=10000); p.wait_for_timeout(200); z = p.evaluate(CK)
+                chk(C, eng + '：スタートとゴールが無いと次へ進めず、条件の行を押して選ぶと、そろったところで進める。道順を調べている間は、つながらないとは言わない', a['ck'] == [False, False, True, False] and '1 / 4' in a['lab'] and not a['next'] and st == 2 and h == ['スタートを決める', 5] and q['ck'] == [True, True, True, False] and '調べています' in q['sub'][3] and z['ck'] == [True] * 4 and z['next'] and z['yaku'] == [['神社', 'start'], ['駅', 'goal']] and not er, str((a, st, h, q, z, er)))
+                osu('goal'); erabu('神社'); p.wait_for_function("() => !_rtWait()", timeout=10000); p.wait_for_timeout(200); z = p.evaluate(CK); p.evaluate("() => { _nvePgClose(true); undoLast(); }"); p.wait_for_timeout(300); u = p.evaluate("() => wps.filter(_roleOf).map(x => [x.name, _roleOf(x)])")
+                chk(C, eng + '：スタートと同じ場所をゴールに選ぶと、ひと回りのコースになる。選び直しは取り消せる', z['ck'] == [True] * 4 and z['yaku'] == [['神社', 'both']] and u == [['神社', 'start'], ['駅', 'goal']] and not er, str((z, u, er)))
+                # 電波が無くて道順が分からない → 押すと調べ直す
+                p.evaluate("() => { __net = false; segCache = {}; _routeFailAt = 0; scheduleRouting(); }"); p.wait_for_function("() => !_rtWait()", timeout=10000); kakunin(); a = p.evaluate(CK); p.evaluate("() => { __net = true; }"); osu('way'); p.wait_for_function("() => !_rtWait()", timeout=10000); p.wait_for_timeout(200); z = p.evaluate(CK)
+                chk(C, eng + '：電波が無くて道順を調べられないときは、そう書き、押すと調べ直す', not a['ck'][3] and '調べられませんでした' in a['sub'][3] and not a['next'] and z['ck'] == [True] * 4 and z['next'] and not er, str((a, z, er)))
+                # 4か所・道につながらない・まっすぐの長い線
+                n4 = p.evaluate("() => { const c = JSON.parse(JSON.stringify(_nvFind(9377))), W = i => c.wps[i], R = {}; c.wps[0].role = 'start'; c.wps[4].role = 'goal'; [0, 1, 2, 3].forEach(i => R[_segKey(W(i).lat, W(i).lng, W(i + 1).lat, W(i + 1).lng)] = [[W(i).lat, W(i).lng], [W(i + 1).lat, W(i + 1).lng]]); const T = (f) => { const d = JSON.parse(JSON.stringify(c)); d.routes = JSON.parse(JSON.stringify(R)); f(d); return _pubNeed(d).map(x => x.ok); }, V = d => { d.routes = {}; d.vps = [1, 2, 3, 4].map(i => ({id: 'v' + i, segAfter: i, order: 0, lat: d.wps[i - 1].lat + .0005, lng: 134.54, fitBefore: false, fitAfter: false})); d.wps.forEach(x => { x.fitBefore = x.fitAfter = false; }); }; return {ok: T(d => 0), tsuna: T(d => { delete d.routes[Object.keys(d.routes)[1]]; }), yon: T(d => { d.wps[1].type = 'node'; }), te: T(V), naga: T(d => { V(d); d.vps[3].lng += .01; }), nashi: T(d => d.wps.forEach((w, i) => w.onRoute = false))}; }")
+                chk(C, eng + '：線の抜け・5か所に足りない・長いまっすぐ・線の無いマップは通さず、手で引いた（歩いて引いた）線は通す', n4['ok'] == n4['te'] == [True] * 4 and n4['tsuna'] == n4['naga'] == [True, True, True, False] and n4['yon'] == [True, True, False, True] and not n4['nashi'][3], str(n4))
+                # 条件を通らずに出す道が無い
+                r_ = p.evaluate("async () => { _nvePgClose(true); wps.forEach(w => w.role = ''); _dirty = true; await saveCourse(); __t.length = 0; let out = 0; const B = _boxPublish; _boxPublish = async () => { out++; return {ok: true}; }; _boxCfgCache = {kind: 'textdb', base: 'https://example.invalid/', key: 'k'}; _boxOn = true; _nvePub = {step: 3, how: 'pub', by: '', edit: true}; _nvePgOpen('pub'); await _nvePubGo(); _boxPublish = B; return [out, __t.slice(), _nvePub.step]; }")
+                chk(C, eng + '：条件が欠けたまま出そうとしても出ず、足りない物を知らせて条件の段へもどる', r_[0] == 0 and any('スタートを決めてください' in t for t in r_[1]) and r_[2] == 2 and not er, str((r_, er)))
+                c.close()
+            finally: b.close()
+    sv.shutdown()
+
+
 def fix376_checks(index_path):
     """v376：歩いて線を引く（依頼者 2027-01-02「実際に歩いた位置情報に従ってルートを引く機能」「スポットを記録するときにでも自動でルートをつないで」）"""
     try:
@@ -11909,6 +11969,7 @@ CHECKS = [
     (fix362_checks, 170),   # v362：進みの読み違い・行きと帰りの途中・高低差の読み直し・読み込み・圏外の札・小さい画面（本番・試し版とも）
     (fix356_checks, 80),   # v356：見る画面の下の窓・スポットの窓・記録・現在地の印（本番・試し版とも）
     (fix372_checks, 95),   # v372：見る・歩く・作るの画面の作り直し（本番・試し版とも）
+    (fix377_checks, 45),   # v377：みんなのマップに公開できる条件（本番・試し版とも）
     (fix376_checks, 90),   # v376：歩いて線を引く（本番・試し版とも）
     (fix375_checks, 40),   # v375：標準の地図を外す（本番・試し版とも）
     (fix374_checks, 60),   # v374：欠けない地図・高低差を払う・設定の整理（本番・試し版とも）
