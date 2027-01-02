@@ -18261,7 +18261,7 @@ function _nvpcSync(){
   if (!el) { el = document.createElement('div'); el.id = 'nvpc'; sb.insertBefore(el, sb.firstChild); el.addEventListener('click', _nvpcClick); }
   const ed = document.body.classList.contains('nvedit'), L = _nveLsSpots(), R = L.r.filter(w => ed || w.type !== 'node'), nR = L.r.filter(w => w.type !== 'node').length;
   const vo = document.body.classList.contains('viewonly');
-  const h = '<div class="hd">' + (vo ? '' : '<button type="button" class="bk" data-pc="back">' + _nvI('back', 24) + '<span>もどる</span></button>') + '<div class="tx"><b>' + escHtml((courseInfo && courseInfo.name) || '名前のないマップ') + '</b><small>' + escHtml(_nvpcSum()) + '</small></div></div>'
+  const h = '<div class="hd">' + (vo && !_jpFrom ? '' : '<button type="button" class="bk" data-pc="back">' + _nvI('back', 24) + '<span>もどる</span></button>') + '<div class="tx"><b>' + escHtml((courseInfo && courseInfo.name) || '名前のないマップ') + '</b><small>' + escHtml(_nvpcSum()) + '</small></div></div>'
     + '<button type="button" class="in" data-pc="' + (ed ? 'name' : 'info') + '">' + _nvI(ed ? 'image' : 'info', 20) + (ed ? '名前・表紙・説明' : 'マップの情報') + '</button>'
     + '<div class="ls"><div class="lab"><span>ルート　' + nR + 'か所</span>' + (ed && nR > 1 ? '<button type="button" data-pc="rev">逆回り</button><button type="button" data-pc="loop">周回</button><button type="button" data-pc="sel">選ぶ</button>' : '') + '</div>'
     + (R.length ? '<div class="rows">' + R.map(w => _nvpcRow(w, true, ed)).join('') + '</div>' : '<p class="no">' + (ed ? '<span class="ib">地図を長押しすると、</span><span class="ib">スポットを置けます</span><span class="ib">（マウスは押したまま）</span>' : 'スポットはありません。') + '</p>')
@@ -19426,8 +19426,10 @@ function _jpUpd(){
     _jpG.forEach(g => {
       const n = g.a.length, n0 = nmOf.get(g), nm = n > 1 && _jpG.some(o => o !== g && nmOf.get(o) === n0) && _jpName(g.a, 1) || n0, ls = n > 1 && n <= JPM.names && z >= JPM.nameZ, W = n > 1 ? [46, 9.5, 47] : [34, 8.5, 39];
       g.nm = nm; g.fx = W[1]; g.fy = W[2]; g.fw = W[0];
-      g.mk = L.marker(g.ll, {keyboard: true, riseOnHover: false, zIndexOffset: n > 1 ? 400 : 0, icon: L.divIcon({className: 'jpf', iconSize: null, iconAnchor: [0, 0], html: '<i class="jpa" style="left:' + -W[1] + 'px;top:' + -W[2] + 'px;width:' + W[0] + 'px;height:' + (W[2] + 4) + 'px">' + _jpFlag(n) + '</i>' + (nm ? '<b class="jpt">' + escHtml(nm) + '</b>' : '') + (ls ? '<b class="jpt ls">' + g.a.map((e, i) => '<span data-i="' + i + '">' + escHtml(e.name || '（名前なし）') + '</span>').join('') + '</b>' : '')})}).addTo(m);
-      const el = g.mk.getElement(); el.setAttribute('role', 'button'); el.setAttribute('aria-label', n > 1 ? nm + '、' + n + 'コース' : nm);
+      g.mk = L.marker(g.ll, {keyboard: true, riseOnHover: false, autoPanOnFocus: false, zIndexOffset: n > 1 ? 400 : 0, icon: L.divIcon({className: 'jpf', iconSize: null, iconAnchor: [0, 0], html: '<i class="jpa" style="left:' + -W[1] + 'px;top:' + -W[2] + 'px;width:' + W[0] + 'px;height:' + (W[2] + 4) + 'px">' + _jpFlag(n) + '</i>' + (nm ? '<b class="jpt">' + escHtml(nm) + '</b>' : '') + (ls ? '<b class="jpt ls">' + g.a.map((e, i) => '<span data-i="' + i + '">' + escHtml(e.name || '（名前なし）') + '</span>').join('') + '</b>' : '')})}).addTo(m);
+      const el = g.mk.getElement(); el.addEventListener('focus', () => { if (el.matches(':focus-visible')) m.panInside(g.ll, _jpPads(40, 50)); });
+      el.addEventListener('mousedown', e => e.preventDefault());   // 指で押したときは、選んだ旗を見せようとしてブラウザが地図をずらすのを止める（画面の端の旗で、押し先が外れる）
+      el.setAttribute('role', 'button'); el.setAttribute('aria-label', n > 1 ? nm + '、' + n + 'コース' : nm);
       g.mk.on('click', ev => { const x = ev.originalEvent && ev.originalEvent.target, i = x && x.closest && x.closest('.jpt.ls [data-i]'); _jpTap(i ? {a: [g.a[+i.dataset.i]], ll: g.ll, nm} : g); });
       g.T = [...el.querySelectorAll('.jpt')].map(t => ({t, w: t.offsetWidth, h: t.offsetHeight}));   // [地名（1本ならコース名）, コース名を並べた札]
     });
@@ -19442,17 +19444,19 @@ function _jpTags(){   // 名札の置き場所。上の札・窓・ほかの旗�
   const V = [p.l + 4, p.t + 4, p.w - p.r - 4, p.h - p.b - 4];
   _jpG.forEach(g => { const q = at(g); g.q = q; g.r = [q.x - g.fx, q.y - g.fy, q.x - g.fx + g.fw, q.y + 3]; });
   const has = g => !!_jpSel && _jpSel.a.every(e => g.a.includes(e)), A = _jpG.slice().sort((a, b) => has(b) - has(a) || (a.a.length > 1) - (b.a.length > 1) || b.a.length - a.a.length), put = new Map();
-  const fit = (g, T, must) => {   // 札 T を置ける所。右・左・下・上、だめなら斜め
+  const sel = _jpSel && _jpSel.k && Math.abs(m.getZoom() - _jpSel.z) < .05 ? _jpSel : null;   // 押した名札は、拡大縮小するまで旗に対して同じ所に置く
+  const fit = (g, T, must, held) => {   // 札 T を置ける所。右・左・下・上、だめなら斜め
     const q = g.q, {w, h} = T, R = q.x - g.fx + g.fw + 2, L1 = q.x - g.fx - 5 - w, y = q.y - g.fy + 2, B = q.y + 6, U = q.y - g.fy - h - 4, x0 = q.x - w / 2;
     const C = {r: [R, y], l: [L1, y], b: [x0, B], t: [x0, U], r1: [R, q.y - h + 4], l1: [L1, q.y - h + 4], r2: [R, q.y - g.fy - h + 22], l2: [L1, q.y - g.fy - h + 22], b1: [q.x - 12, B], b2: [q.x - w + 12, B], t1: [q.x - 12, U], t2: [q.x - w + 12, U], t3: [q.x - w + 3, U], b3: [q.x - w + 3, B], r3: [R, q.y - 12], l3: [L1, q.y - 12]};
     const ok = k => { const c = C[k], r = [c[0], c[1], c[0] + w, c[1] + h + 2]; if (r[0] < V[0] || r[1] < V[1] || r[2] > V[2] || r[3] > V[3] || block.some(b => hit(r, b)) || _jpG.some(o => o !== g && hit(r, o.r))) return false; for (const [o, b] of put) if (o !== g && hit(r, b)) return false; return true; };
-    const k = [g.sd].concat(Object.keys(C)).filter((x, n, a) => x && a.indexOf(x) === n).find(ok) || (must ? R + w <= V[2] ? 'r' : 'l' : ''); return k ? {k, c: C[k], T} : null;
+    if (held && sel.hold) return {k: held, c: C[held], T};
+    const k = [held || g.sd].concat(Object.keys(C)).filter((x, n, a) => x && a.indexOf(x) === n).find(ok) || (must ? R + w <= V[2] ? 'r' : 'l' : ''); return k ? {k, c: C[k], T} : null;
   };
   const set = (g, f) => { g.at = f; g.sd = f.k; put.set(g, [f.c[0] - 3, f.c[1] - 3, f.c[0] + f.T.w + 3, f.c[1] + f.T.h + 5]); };
-  const first = B => { put.clear(); let bad = []; B.forEach(g => { g.at = null; const q = g.q, vis = q.x > V[0] - 30 && q.x < V[2] + 30 && q.y > V[1] && q.y < V[3] + 40; if (!g.T.length || !vis && !has(g)) return; const f = fit(g, g.T[0], has(g)); if (f) set(g, f); else { g.sd = ''; bad.push(g); } }); return bad; };
+  const first = B => { put.clear(); let bad = []; B.forEach(g => { g.at = null; const q = g.q, vis = q.x > V[0] - 30 && q.x < V[2] + 30 && q.y > V[1] && q.y < V[3] + 40; if (!g.T.length || !vis && !has(g)) return; const on = has(g), T1 = on && (sel ? g.T[sel.t] : g.T[1]), f = T1 && fit(g, T1, false, sel && sel.k) || fit(g, g.T[0], on); if (f) set(g, f); else { g.sd = ''; bad.push(g); } }); return bad; };
   let B = A, bad = first(A); for (let n = 0; n < 3 && bad.length; n++) {   // 名札を置けない旗があれば、それを先に置いてやり直す
     const C = bad.concat(B.filter(g => !bad.includes(g))).sort((a, b) => has(b) - has(a)), S0 = B.map(g => g.sd); _jpG.forEach(g => { g.sd = ''; }); const b2 = first(C); if (b2.length < bad.length) { B = C; bad = b2; } else { B.forEach((g, i) => { g.sd = S0[i]; }); bad = first(B); break; } }
-  A.filter(g => g.T[1]).sort((a, b) => has(b) - has(a) || a.a.length - b.a.length).forEach(g => { const q = g.q; if (q.x < V[0] || q.x > V[2] || q.y < V[1] || q.y > V[3] + 20) return; const f = fit(g, g.T[1]); if (f) set(g, f); });   // 全部の旗に名札を付けてから、空いている所は、まとめた旗のコースの名前を並べる
+  A.filter(g => g.T[1] && !(g.at && g.at.T === g.T[1])).sort((a, b) => has(b) - has(a) || a.a.length - b.a.length).forEach(g => { const q = g.q; if (q.x < V[0] || q.x > V[2] || q.y < V[1] || q.y > V[3] + 20) return; const f = fit(g, g.T[1]); if (f) set(g, f); });   // 全部の旗に名札を付けてから、空いている所は、まとめた旗のコースの名前を並べる
   A.forEach(g => {
     const on = has(g), all = on && _jpIs(g, _jpSel); g.mk.setZIndexOffset(on ? 3000 : g.a.length > 1 ? 400 : 0);
     g.T.forEach((T, n) => { const f = g.at && g.at.T === T ? g.at : null; T.t.classList.toggle('no', !f); T.t.classList.toggle('on', n ? all : on); if (n) [...T.t.children].forEach((x, i) => x.classList.toggle('on', on && !all && _jpSel.a.includes(g.a[i]))); if (f) T.t.style.transform = 'translate(' + Math.round(f.c[0] - g.q.x) + 'px,' + Math.round(f.c[1] - g.q.y) + 'px)'; });
@@ -19482,9 +19486,17 @@ function _jpTap(g){
     const zt = Math.min(JPM.max, m.getBoundsZoom(b, false, L.point(P.paddingTopLeft).add(P.paddingBottomRight)));
     if (zt > m.getZoom() + .05 && _jpGroups(zt, g.a).length > 1) { _jpSel = null; _jpWin(); m.flyToBounds(b, Object.assign({maxZoom: zt, duration: .8, animate: _jpAnim()}, _jpPads(56, 60))); return; }
   }
-  _jpSel = {a: g.a.slice(), nm: g.nm}; _jpUpd(); _nvLibFill(_jpSel.a);
-  const q = _jpPads(70, 64), far = m.getZoom() < JPM.near - 1.5;
-  if (far) m.flyToBounds(b, Object.assign({maxZoom: JPM.near, duration: .8, animate: _jpAnim()}, q)); else m.panInside(g.ll, Object.assign({animate: _jpAnim()}, q));
+  const o = _jpG.find(x => g.a.every(e => x.a.includes(e))), t = o && o.at ? o.T.indexOf(o.at.T) : -1, near = t === 1 || t === 0 && o.a.length === 1;   // near＝コースの名前がもう出ている（その場で選ぶ）
+  const far = m.getZoom() < JPM.near - 1.5 && !near; _jpSel = {a: g.a.slice(), nm: g.nm}; if (t >= 0 && !far) Object.assign(_jpSel, {k: o.at.k, t, z: m.getZoom(), hold: true}); _jpUpd(); _nvLibFill(_jpSel.a);
+  if (far) { m.flyToBounds(b, Object.assign({maxZoom: JPM.near, duration: .8, animate: _jpAnim()}, _jpPads(70, 64))); return; }
+  const S = _jpSel, d = _jpShift(o), end = () => { if (S.hold) { S.hold = false; if (_jpMap === m && _jpSel === S) { _jpTags(); _jpCity(); } } }; if (!d) { end(); return; }
+  m.once('moveend', end); m.panBy([-d[0], -d[1]], {animate: _jpAnim()});
+}
+function _jpShift(g){   // 選んだ旗と名札が、上の札・下の窓・現在地の札に隠れないために、絵を動かす px（動かさなくてよければ null）
+  if (!g || !g.r) return null; const p = _jpPad(), B = document.querySelector('#nvLib .jpm').getBoundingClientRect(), l = document.querySelector('#nvLib .jploc').getBoundingClientRect(), c = g.at && g.at.c, T = g.at && g.at.T, u = c ? [Math.min(g.r[0], c[0]), Math.min(g.r[1], c[1]), Math.max(g.r[2], c[0] + T.w), Math.max(g.r[3], c[1] + T.h + 2)] : g.r;
+  const to = (a, b, lo, hi) => a < lo ? lo - a : b > hi ? Math.max(lo - a, hi - b) : 0, x = to(u[0], u[2], p.l + 10, p.w - p.r - 10); let y = to(u[1], u[3], p.t + 12, p.h - p.b - 26), q = x;
+  const L0 = l.left - B.left - 10, T0 = l.top - B.top - 10; if (u[2] + q > L0 && u[3] + y > T0 && u[1] + y < l.bottom - B.top + 8) { const up = T0 - u[3], le = L0 - u[2]; if (u[1] + up >= p.t + 12 && (y - up <= q - le || u[0] + le < p.l + 10)) y = up; else if (u[0] + le >= p.l + 10) q = le; }
+  return Math.abs(q) > .5 || Math.abs(y) > .5 ? [Math.round(q), Math.round(y)] : null;
 }
 function _jpWin(){   // 下の窓：選んだコース。選んでいなければ、件数
   const w = document.querySelector('#nvLib .jpc'); if (!w) return; const S = _nvLibAllSt, n = _jpList().length; let h;

@@ -11728,7 +11728,7 @@ def fix378_checks(index_path):
                 def matome():
                     p = hiraku(); p.evaluate("() => _jpMap.setView([35.003, 134.546], 11, {animate: false})"); p.wait_for_timeout(300)
                     p.locator('#nvLib .jpf', has_text='川戸・宇原').first.locator('.jpa').click(); p.wait_for_selector('.jpw.sel'); yasumi(p); a = p.evaluate("() => [+document.querySelector('.jpw .cnt').textContent, document.querySelectorAll('.jpw .nvr').length, document.querySelector('.jpw h2').textContent, document.querySelector('.jpw').getBoundingClientRect().top, document.querySelector('.jploc').getBoundingClientRect().bottom]"); k = p.evaluate(KASANARI)
-                    p.mouse.click(60, 300); p.wait_for_timeout(300); z = p.evaluate("() => [document.querySelectorAll('.jpw .nvr').length, document.querySelectorAll('.jpt.on').length]"); e = p.er; p.context.close()
+                    p.mouse.click(*p.evaluate("() => { for (let y = 140; y < 420; y += 10) for (let x = 20; x < 370; x += 10) if ([[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9]].every(([a, b]) => { const e = document.elementFromPoint(x + a, y + b); return e && e.closest('.jpm') && !e.closest('.jpf'); })) return [x, y]; }")); p.wait_for_timeout(300); z = p.evaluate("() => [document.querySelectorAll('.jpw .nvr').length, document.querySelectorAll('.jpt.on').length]"); e = p.er; p.context.close()
                     return a[0] == a[1] >= 3 and a[2].startswith('川戸・宇原') and a[4] < a[3] and not k[0] and z == [0, 0] and not e, (a, k, z, e)
                 step('これ以上分かれない旗を押すと、そのコースが下の窓に全部並ぶ。現在地の札は窓の上へよける。地図を押すと閉じる', matome)
                 def namae():   # 検品の直し：コースの名前がほとんど出ない・名札の無い旗が残る・現在地の丸が旗の数字に重なる
@@ -11749,6 +11749,26 @@ def fix378_checks(index_path):
                     nai = [x for x in mei if x not in yomu]
                     return not o and not nai and me[0] < me[1] and a[:3] == [1, '宇原探検ウォーク', ['宇原探検ウォーク']] and not k[0], (o[:4], nai, me, a, k)
                 step('近づくと、まとめた旗にもコースの名前が並び、全部のコースの名前が読める。どの旗にも名札があり、同じ名前の旗は無い。名前を押すとそのコースの行、もう一度でコースが開く。現在地の丸は旗の下', namae)
+                def nokoru():   # 検品2回目の直し：コース名を押すと、下の窓が開いて地図が動き、押した名札が消える・別の所へ飛ぶ
+                    o = []; n = 0; ROW = "() => [...document.querySelectorAll('#nvLib .jpt:not(.no)')].flatMap(t => t.classList.contains('ls') ? [...t.children] : _jpG.some(g => g.a.length === 1 && g.T[0].t === t) ? [t] : []).map(e => { const r = e.getBoundingClientRect(), f = e.closest('.jpf').querySelector('.jpa').getBoundingClientRect(); return {t: e.textContent, x: r.left + r.width / 2, y: r.top + r.height / 2, d: [r.left - f.left, r.top - f.top]}; })"
+                    for W, H, st, V in ((390, 844, 'ehon', ((11, [34.97, 134.5]), (10.3, [35.12, 134.52]))), (320, 568, 'aizome', ((11, [35.15, 134.5]),)), (1440, 900, 'kinari', ((10.3, [35.12, 134.52]),)), (844, 390, 'ehon', ((11, [35.02, 134.54]),))):
+                        p = hiraku(W, H, st)
+                        for z, c in V:
+                            SET = lambda: (p.evaluate("([z, c]) => { _jpSel = null; _jpUpd(); _jpMap.setView(c, z, {animate: false}); }", [z, c]), p.wait_for_timeout(250))
+                            SET(); na = [r['t'] for r in p.evaluate(ROW)]
+                            for t in na:
+                                SET(); a = next((r for r in p.evaluate(ROW) if r['t'] == t), None)
+                                if not a: o.append((W, z, t, '無い')); continue
+                                p.mouse.click(a['x'], a['y']); p.wait_for_timeout(200); yasumi(p); n += 1; b2 = next((r for r in p.evaluate(ROW) if r['t'] == t), None); on = p.evaluate("() => [...document.querySelectorAll('#nvLib .jpt.on:not(.no), #nvLib .jpt .on')].map(e => e.textContent)"); k = p.evaluate(KASANARI)[0]
+                                if not b2 or max(abs(b2['d'][0] - a['d'][0]), abs(b2['d'][1] - a['d'][1])) > 2 or on != [t] or k: o.append((W, z, t, a['d'], b2 and b2['d'], on, k))
+                        o += p.er; p.context.close()
+                    return not o and n > 25, (n, o[:5])
+                step('どのコース名を押しても、押した名札は旗のそばの同じ所に残り、選んだ印が付き、札や窓に隠れない（4つの大きさ）', nokoru)
+                def pcmodoru():   # PC：みんなのマップから開いたコースにも「もどる」があり、地図の同じ場所へもどる
+                    p = hiraku(1440, 900); p.evaluate("() => _jpMap.setView([35.1, 134.6], 11, {animate: false})"); p.wait_for_timeout(300); t = p.locator('#nvLib .jpf[aria-label^=やまだ] .jpt'); t.click(); p.wait_for_timeout(200); yasumi(p); z = p.evaluate("() => [_jpMap.getZoom(), _jpMap.getCenter().lat, _jpMap.getCenter().lng]")
+                    t.click(); p.wait_for_selector('body.nvmap', state='attached', timeout=20000); p.wait_for_function("() => routeWps().length > 4", timeout=15000); p.wait_for_timeout(900); p.evaluate("() => _nvmClose()"); p.locator('#nvpc [data-pc=back]').click(); p.wait_for_function("() => _nvCur === 'lib' && _jpMap && _jpG.length > 1", timeout=12000); y = p.evaluate("() => [_jpMap.getZoom(), _jpMap.getCenter().lat, _jpMap.getCenter().lng]"); e = p.er; p.context.close()
+                    return all(abs(i - j) < .02 for i, j in zip(z, y)) and not e, (z, y, e)
+                step('PC でも、みんなのマップから開いたコースに「もどる」があり、地図の同じ場所へもどる', pcmodoru)
                 def kiri():
                     p = hiraku(); X = "() => [...document.querySelectorAll('#nvLib .jph>*')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })"; a = p.evaluate(X); p.locator('#nvLib [data-act=lview][data-v=list]').click(); p.wait_for_selector('#nvLibQ')
                     l = p.evaluate("() => [_jpMap === null, document.querySelectorAll('#nvLib .nvr').length, _nvLibAllSt.length, document.querySelectorAll('.jpm .leaflet-pane').length]"); c = p.evaluate(X); p.fill('#nvLibQ', '飯見'); q = p.evaluate("() => document.querySelectorAll('#nvLib .nvr').length")
